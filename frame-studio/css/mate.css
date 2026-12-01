@@ -620,3 +620,8 @@ body.gated #wa-fab, body.printing #wa-fab { display: none; }
 }
 /* 📡 the studio's computer answering the phone (ai-relay.js) */
 #mt .mt-relay { margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: rgba(120, 160, 220, .09); font-size: 14px; line-height: 1.55; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+
+/* v227: ✕ delete on every photo, always there (top corner), the zoom under it */
+.mt-del { position: absolute; top: 6px; inset-inline-end: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; font: 700 14px/1 system-ui, sans-serif; cursor: pointer; z-index: 3; opacity: .85; }
+.mt-del:hover, .mt-del:focus-visible { background: #c62828; opacity: 1; }
+#mt .mt-zoomb, .mt-zoomb { top: 40px; }

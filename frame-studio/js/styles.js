@@ -502,14 +502,19 @@
           if (miss > (n0 <= 5 ? 0 : 1)) { if (window.console) console.warn('AI: ' + miss + ' of ' + n0 + ' people not where they stood, from ' + (im.aiSource || '?')); lost = true; n = Math.min(n, n0 - miss); }
           var bodyOk = !miss;
           if (!lost && !extra) return same(im, i);
+          /* (v227 tried letting a new face inside the people pass, for a baby held at a brit: in the batch test it let a man
+             added to a brit photo through, the grandmother drawn young. Left out: a photo left as shot is better than a wrong one.) */
+          return turned(true);
+          function turned(maybeBodies) {
           /* bodies instead of faces only when no face at all was found (a drawn style can hide every face); fewer faces than
              people is a person missing */
-          return (lost && n === 0 && bodyOk ? bodiesKept(im) : Promise.resolve(false)).then(function (kept) {
+          return (maybeBodies && lost && n === 0 && bodyOk ? bodiesKept(im) : Promise.resolve(false)).then(function (kept) {
             if (kept) return same(im, i);
             if (window.console) console.warn('AI: the answer ' + (lost ? 'lost the people' : 'added people') + ' (' + n0 + ' faces → ' + n + '), from ' + (im.aiSource || '?'));
             if (i + 1 < plan.length) return go(i + 1);
             return ask(im, lost);
           });
+          }
         });
       });
     }

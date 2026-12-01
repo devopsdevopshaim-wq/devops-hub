@@ -364,7 +364,7 @@
       : a && a.verdict === 'none' ? '<span class="mt-ppl" title="לא נמצאו פנים בתמונה">👥 0</span>'
       : !a && FS.prefs.autoFaceCheck !== false ? '<span class="mt-ppl wait" title="' + ((p._fcErr || 0) >= 4 ? 'לא הצלחתי לבדוק את התמונה' : 'בודק כמה אנשים בתמונה…') + '">👥 ' + ((p._fcErr || 0) >= 4 ? '?' : '…') + '</span>' : '';
     return '<div class="mt-tile' + (S.marked[p.id] ? ' sel' : '') + (w ? ' warn' : '') + (p.id === focusId ? ' focus' : '') + '" data-id="' + p.id + '" data-px="' + px + '"' + (w ? ' title="' + esc(w) + '"' : '') + '><div class="mt-th">' + (w ? '<span class="mt-warn">' + esc(w) + '</span>' : '') + ppl +
-      '<button class="mt-chk" title="סימון">✓</button><button class="mt-zoomb" title="הגדלה">🔍</button>' +
+      '<button class="mt-chk" title="סימון">✓</button><button class="mt-del" title="מחיקת התמונה" aria-label="מחיקת התמונה">✕</button><button class="mt-zoomb" title="הגדלה">🔍</button>' +
       '<div class="mt-band"><b>' + sizeTxt(p) + '</b><span class="mt-cp"><button data-cp="-1" title="פחות (על כל המסומנות, כשהתמונה מסומנת)" aria-label="פחות הדפסים">−</button><i data-cpn title="לחיצה: להקליד מספר · או מקלידים 0–9 כשהעכבר על התמונה">' + copies(p) + ' הדפסים</i><button data-cp="1" title="עוד (על כל המסומנות, כשהתמונה מסומנת)" aria-label="עוד הדפסים">+</button></span>' +
       (p.printed ? '<small>הודפסו ' + p.printed + '</small>' : '') + '</div>' + advTag(p) + '</div><div class="mt-name" title="' + esc(p.name || '') + '">' + esc(String(p.name || '').replace(/\.[^.]+$/, '')) + '</div></div>';
   }
@@ -454,6 +454,7 @@
     if (e.target.closest('[data-cpn]')) { typeCopies(p, e.target.closest('[data-cpn]')); return; }
     var av = e.target.closest('[data-advset]'); if (av) { setCopies([p], function () { return Number(av.dataset.advset); }); FS.toast('👥 ' + av.dataset.advset + ' הדפסים, לפי האנשים בתמונה', 2500); return; }
     if (e.target.closest('.mt-zoomb')) { big(p); return; }
+    if (e.target.closest('.mt-del')) { if (focusId === p.id) focusId = null; if (FS.deletePhoto) FS.deletePhoto(p); buildGrid(); foot(); stat(); return; }
     var l = shown(), i = l.indexOf(p);
     if (e.shiftKey && lastClick >= 0) { var a = Math.min(i, lastClick), b = Math.max(i, lastClick); for (var k = a; k <= b; k++) mark(l[k], true); buildGrid(); }
     else { mark(p, !S.marked[p.id]); t.classList.toggle('sel', !!S.marked[p.id]); }
