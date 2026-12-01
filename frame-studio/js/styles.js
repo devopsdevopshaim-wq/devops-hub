@@ -185,6 +185,7 @@
   FS.AI_WOW = [
     /* (crochet dolls and vinyl figures were tried too and left out: every person came out a bearded man with glasses and a
        kippah, the details named in the prompt laid on everyone) */
+    /* (v225 also tried: swirling post-impressionist strokes, which turned the skin yellow-green; left out) */
     /* (v218 also tried: cinematic anime, which made older women young and blonde, and soft pastel, too pale for a printed
        magnet; both left out) */
     /* v217-218: premium looks, each tried on five event photos (people kept, faces recognisable) before they went in */
@@ -192,7 +193,6 @@
     ['gouache-story', 'איור ספר מעוצב', '📕', 'Redraw this photo as a beautiful modern picture-book illustration in gouache: soft matte colours, gentle textured brush work, warm light, charming simplified shapes, every person drawn true to the photo with their own face, hair and clothes, the background a cosy illustrated version of the same place.'],
     ['impasto', 'ציור בסכין', '🎨', 'Repaint this photo as a rich impasto oil painting made with a palette knife: thick textured strokes of paint, bold warm colours and deep shadows, every face painted true to the photo so each person is instantly recognisable, their own hair and clothes, the background a vivid textured painting of the same place.'],
     ['color-pencil', 'עפרונות צבעוניים', '✏️', 'Redraw this photo as a detailed coloured-pencil portrait drawing on soft white paper: fine visible pencil strokes, gentle cross-hatching, warm natural colours, every face drawn true to the photo so each person is instantly recognisable, their own hair and clothes, the background a light pencil sketch of the same place.'],
-    ['swirl-paint', 'משיכות מכחול סוערות', '🌀', 'Repaint this photo as a post-impressionist oil painting with swirling expressive brushstrokes and glowing deep blues and golden yellows, every face painted true to the photo so each person is instantly recognisable, their own hair and clothes, the background the same place full of swirling light.'],
     ['ink-water', 'קו דיו וצבעי מים', '🖋️', 'Redraw this photo as an elegant illustration with fine black ink lines and loose transparent watercolour washes, white paper showing through, every face drawn true to the photo so each person is instantly recognisable, their own hair and clothes, a light watercolour sketch of the same place behind them.'],
     ['gold-art', 'ציור עם עלי זהב', '🪙', 'Repaint this photo as a luxurious fine-art painting with real gold leaf: warm oil paint for the people, every face painted true to the photo so each person is instantly recognisable, the background turned into shimmering gold leaf patterns and soft ornaments, rich and elegant like a gallery piece.'],
     ['fashion-illus', 'איור אופנה', '👗', 'Redraw this photo as an elegant fashion magazine illustration: confident ink lines and soft alcohol-marker colour, white paper showing through, graceful stylish figures, every face drawn true to the photo so each person is instantly recognisable, their own hair and clothes, a light sketched hint of the same place behind them.'],
