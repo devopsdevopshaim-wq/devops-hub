@@ -113,7 +113,7 @@
   function emptyMain() {
     main.innerHTML = '<div class="hw-none"><p class="hw-none-t">🎬 כאן ירוצו התמונות של בעלי השמחה</p><p>החתן והכלה, בר או בת המצווה: מוסיפים את התמונות שלהם, והן ירוצו כאן בגדול כל האירוע.</p>' +
       '<div class="hw-none-b"><button type="button" class="hw-btn gold" data-add="files">➕ הוספת תמונות</button><button type="button" class="hw-btn" data-add="dir">📁 תיקייה שלמה</button></div>' +
-      '<p class="hw-none-s">או מאופטימוס: מסמנים את התמונות ← ״🎉 אירוע חי״ ← ״📺 שליטה במסך״ ← ״שליחת המסומנות למסך״.</p></div>';
+      '<p class="hw-none-s">או מאופטימוס: מסמנים את התמונות ← ״🎉 אירוע חי״ ← ״📺 שליטה במסך״ ← ״⬆️ שליחת המסומנות למסך״. כך הן מגיעות לכל מסך שמחובר לאירוע.</p></div>';
     cur = null;
   }
   function nextSlide(step) {

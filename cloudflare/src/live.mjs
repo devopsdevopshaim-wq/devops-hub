@@ -46,7 +46,7 @@ function cleanScreenSet(o, cur) {
   if ('text' in x) r.text = clean(x.text, 80).trim();
   return r;
 }
-const screenOut = (ev) => { const S = ev.screen || {}; return { seq: S.seq || 0, set: S.set || {}, cmd: S.cmd || null, cmds: S.cmds || [], owners: S.owners || [], tvAt: S.tvAt || 0, tv: S.tvName || '' }; };
+const screenOut = (ev) => { const S = ev.screen || {}; return { seq: S.seq || 0, set: S.set || {}, cmd: S.cmd || null, cmds: S.cmds || [], owners: S.owners || [], tvAt: S.tvAt || 0, tv: S.tvName || '', tvUa: S.tvUa || '' }; };
 
 // what the owner sees of an event (with the keys) and what the public sees (without)
 function ownerView(ev) {
@@ -271,7 +271,7 @@ export async function frameLive(storage, who, b, site) {
     const ev = await getEv(storage, b.e);
     if (!ev || !KEY.test(String(b.v || '')) || b.v !== ev.v) return out({ ok: false, error: 'not-found' }, 404);
     const S = ev.screen = ev.screen || {}, now = Date.now();
-    if (now - (S.tvAt || 0) > 20000) { S.tvAt = now; S.tvName = clean(b.name, 40); await storage.put('lv:' + ev.id, ev); }
+    if (now - (S.tvAt || 0) > 20000) { S.tvAt = now; S.tvName = clean(b.name, 40); S.tvUa = clean(b.ua, 12).replace(/[^\w. ]/g, ''); await storage.put('lv:' + ev.id, ev); }
     return out(Object.assign({ ok: true }, (b.seq != null && Number(b.seq) >= 0 ? Number(b.seq) : -1) === (S.seq || 0) ? { same: true, seq: S.seq || 0 } : screenOut(ev)));
   }
   // pairing a TV: it shows a 6-digit code (with a secret only it knows); the studio types the code and picks the event

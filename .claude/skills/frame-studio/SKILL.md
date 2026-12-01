@@ -3162,3 +3162,14 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - **📋 יומן ה־AI** (the AI card in the AI tab): every batch on this computer, kept in 'fs-ai-log', last 80. Each entry has the time, the look, how many came out of how many, the seconds, and why the rest did not (by reason). It also notes a stop, no internet, and the engine. A copy button, for sending after an event. FS.aiLogAdd / FS.aiLogShow.
 - **The retry bar:** after a batch with photos left as shot, a bar "🛡️ N תמונות לא יצאו · 🔁 עוד ניסיון ל־N" runs the same look on those photos only (30 s, or ✕).
 - **✕ on every photo:** in the quick workspace's grid (.mt-del, top corner, the zoom moved under it) and in the strip (.th .x, now always shown, not only on hover). FS.deletePhoto(p) removes the photo at once, with "↩ ביטול" for 8 seconds back in its place (.fs-undo).
+
+## The hall screen on old TV browsers (v228)
+- **Report:** paired to a TV, the owners' screen showed neither the owners' photos nor the guests' strip; on the computer it worked.
+- **Likely cause:** `inset` (Chrome 87+) and `clamp()` (79+). A TV's Android System WebView is often older. There, `.hw-main` / `.hw-strip`, which were placed only with `inset`, got no size at all, so nothing showed.
+- **The fix:**
+  - wall.css, host-wall.css and tv.css have no `inset` / `inset-inline` any more; they use top / right / bottom / left.
+  - Every declaration with clamp(), min() or max() has a plain fallback line before it (the middle value of clamp, the first of min / max).
+  - The converter is a one-off script (scratchpad oldcss.py). Write new CSS for these pages the same way: no `inset`, and a fallback before any clamp/min/max. aspect-ratio and flex `gap` only decorate there.
+- **Tested:** in Chromium, every clamp/min/max value, inset and aspect-ratio was removed through CSSOM (36 rules). The owners' area stayed 1600×666 and the strip 234 high, and the photos and the strip showed.
+- **The TV reports its browser:** tv-remote.js sends `ua` ("Chrome NN"), the server keeps `screen.tvUa`, and `screenOut` returns `tvUa`.
+- **Optimus' panel** (`stLine` in tv-control.js) shows the version. Below Chrome 70 it says to update Android System WebView or use a stick. When a TV is connected but no owners' photos were sent, it explains that the screen's own ⚙️ photos stay on that device only, and to use "⬆️ שליחת המסומנות למסך".
