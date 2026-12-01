@@ -3153,3 +3153,12 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - Added: 🎨 ציור בסכין (impasto), ✏️ עפרונות צבעוניים (color-pencil), 🖋️ קו דיו וצבעי מים (ink-water).
   - Left out: swirling post-impressionist strokes, because the skin came out yellow-green.
   - Brit-1 was turned down in three looks (2 of 3 faces found): the sleeping baby in profile is not found as a face once drawn. A known limit; the owner's "apply anyway" window decides.
+
+## The event batch tested end to end, ✕ on every photo, the AI diary, a retry bar (v227)
+- The owner: at an event "many AI designs did not work", with no record of why. `.github/scripts/batch-test.cjs` runs the studio's own FS.runAI (6 at once, the people check, the second round) on all 19 photos of media/real through the live server. It prints how many came out, why the rest did not, the time and the server calls, and saves a sheet (red edge = left as shot). It runs through people-test.yml with style `batch:<id>` (people-test.cjs hands over). Results, Dec 1:
+  - big-head: 16 of 19 in 437 s; the two brits with a baby and a group of six were "added people".
+  - anime: 18 of 19 in 244 s; only brit-3, the man kissing the baby, was turned down.
+- **Tried and taken back:** a new face inside the original's person mask (a baby held) was let pass. In two runs it let through a brit photo with an added man and the grandmother drawn young. The rule was removed: a photo left as shot is better than a wrong one. Look at every sheet; counts alone hid this.
+- **📋 יומן ה־AI** (the AI card in the AI tab): every batch on this computer, kept in 'fs-ai-log', last 80. Each entry has the time, the look, how many came out of how many, the seconds, and why the rest did not (by reason). It also notes a stop, no internet, and the engine. A copy button, for sending after an event. FS.aiLogAdd / FS.aiLogShow.
+- **The retry bar:** after a batch with photos left as shot, a bar "🛡️ N תמונות לא יצאו · 🔁 עוד ניסיון ל־N" runs the same look on those photos only (30 s, or ✕).
+- **✕ on every photo:** in the quick workspace's grid (.mt-del, top corner, the zoom moved under it) and in the strip (.th .x, now always shown, not only on hover). FS.deletePhoto(p) removes the photo at once, with "↩ ביטול" for 8 seconds back in its place (.fs-undo).
