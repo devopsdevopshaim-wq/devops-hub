@@ -185,7 +185,7 @@
   FS.AI_WOW = [
     /* (crochet dolls and vinyl figures were tried too and left out: every person came out a bearded man with glasses and a
        kippah, the details named in the prompt laid on everyone) */
-    /* (v225 also tried: swirling post-impressionist strokes, which turned the skin yellow-green; left out) */
+    /* (v226 also tried: swirling post-impressionist strokes, which turned the skin yellow-green; left out) */
     /* (v218 also tried: cinematic anime, which made older women young and blonde, and soft pastel, too pale for a printed
        magnet; both left out) */
     /* v217-218: premium looks, each tried on five event photos (people kept, faces recognisable) before they went in */

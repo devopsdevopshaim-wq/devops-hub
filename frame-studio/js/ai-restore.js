@@ -203,7 +203,7 @@
     FS.LOCAL_PLUS = [['printpro', '🖨️ איכות הדפסה (AI)'], ['realesr', '🔍 הגדלה מקצועית ×4'], ['gfpgan', '🙂 שחזור פנים']].concat(FS.LOCAL_PLUS.filter(function (x) { return x[0] !== 'sharp2x'; }));
   }
 
-  /* ---------- v225: every AI design sharpened for print, by itself ----------
+  /* ---------- v226: every AI design sharpened for print, by itself ----------
      The AI draws at about 1024 px and the design was stretched to the photo's size (up to 3000 px): soft on a magnet, blurry on
      15×20 (owner: "התמונות בהדפסה יוצאים לא ברורים"). Now each design shows at once and, in the background, one at a time,
      Real-ESRGAN draws it again at about 4000 px from its own 1000 px of detail; the sharper copy takes its place in the same

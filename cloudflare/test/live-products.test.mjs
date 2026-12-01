@@ -97,7 +97,7 @@ check('printed', r.body.items[0].st === 'printed');
 r = await call(OWNER, { action: 'ev-save', event: Object.assign({}, ev, { offer: { on: true, pct: 25, enlarge: { on: true, pct: 20, code: 'big20' }, extra: { on: true, pct: 35 } } }) });
 check('the enlargement and the extra albums kept', r.body.event.offer.enlarge.pct === 20 && r.body.event.offer.enlarge.code === 'BIG20' && r.body.event.offer.extra.pct === 35, r.body.event.offer);
 
-// v225: a licensed studio's event has no store and no benefits, whatever it sends
+// v226: a licensed studio's event has no store and no benefits, whatever it sends
 r = await call(LIC, { action: 'ev-save', event: { title: 'של לקוח', date: back(1), closeAt: '', offer: { on: true, pct: 50, what: 'אלבום' } } });
 const evL = r.body.event;
 check("a licensee's event: no store, no benefit kept", evL.shop === false && evL.offer === null, evL);

@@ -13,7 +13,7 @@
   var KEY = 'fs-live-events', NAG = 'fs-live-app';
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var env = (window.FS && FS.installEnv) || {};
-  var deferred = null, store = '', shopOk = false;   /* v225: the store only on the business owner's events (guest-info shop) */
+  var deferred = null, store = '', shopOk = false;   /* v226: the store only on the business owner's events (guest-info shop) */
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function list() { try { return JSON.parse(ls(KEY) || '[]') || []; } catch (e) { return []; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

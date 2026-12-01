@@ -340,7 +340,7 @@ export async function frameLive(storage, who, b, site) {
     Object.assign(ev, { title, date: DAY.test(e.date || '') ? e.date : today(), dealId: clean(e.dealId, 48), couple, open: e.open !== false, album: e.album !== false,
       design: e.design && EMAIL.test(String(e.design.email || '')) && /^[\w-]{1,48}$/.test(String(e.design.id || '')) ? { email: String(e.design.email).toLowerCase(), id: String(e.design.id), name: clean(e.design.name, 60) } : null,
       copies: num(e.copies, 1, 4, 1), cost: num(e.cost, 0, 1000, 0), price: num(e.price, 0, 1e6, 0), bizName: clean(e.bizName || (site && site.name), 60), google: clean(e.google, 300),
-      // v225: the store and the guests' benefits are the business owner's alone; a licensed studio's guests get printing only
+      // v226: the store and the guests' benefits are the business owner's alone; a licensed studio's guests get printing only
       shop: who.role === 'admin', products: cleanProducts(e.products), offer: who.role === 'admin' ? cleanOffer(e.offer) : null, closeAt: e.closeAt === '' ? '' : HHMM.test(String(e.closeAt || '')) ? e.closeAt : '23:00' });
     await storage.put('lv:' + ev.id, ev);
     if (isNew) { idx[ev.id] = who.email; await storage.put('lvidx', idx); }
