@@ -12,6 +12,16 @@
   function api(op, data) { var e = ev(); return FS.liveApi('screen', Object.assign({ e: e && e.id, op: op }, data || {})); }
   function site() { return FS.liveSiteBase ? FS.liveSiteBase() : new URL('.', location.href).href; }
   function err(r) { return r && r.error === 'offline' ? 'אין חיבור לאינטרנט' : r && r.error === 'tv-code' ? 'הקוד לא נמצא. בודקים את הקוד שעל הטלוויזיה (הוא מתחלף כל 20 דקות).' : r && r.error === 'signed-out' ? 'צריך להיכנס לאופטימוס מחדש' : r && r.error === 'full' ? 'הגעתם ל־150 תמונות של בעלי השמחה' : 'משהו השתבש, מנסים שוב'; }
+  /* the screen's line: connected or not, its browser, and a warning when the browser is too old (the screen then shows
+     blank) or when no owners' photos were sent */
+  function stLine(r) {
+    var on = r && r.tvAt && Date.now() - r.tvAt < 30000, ua = r && r.tvUa || '', v = +(ua.match(/Chrome (\d+)/) || [])[1] || 0;
+    var s = on ? '🟢 מסך מחובר: <b>' + esc(r.tv || 'מסך') + '</b> · ' + ago(r.tvAt) : r && r.tvAt ? '🟠 המסך האחרון (' + esc(r.tv || '') + ') נראה ' + ago(r.tvAt) : '⚪ עוד לא מחובר מסך לאירוע הזה';
+    if (ua) s += ' · <small dir="ltr">' + esc(ua) + '</small>';
+    if (v && v < 70) s += '<br>⚠️ הדפדפן של המסך ישן מאוד (' + esc(ua) + '). אם המסך ריק: בחנות של הטלוויזיה מעדכנים את <b>Android System WebView</b>, או מחברים סטרימר.';
+    if (r && r.tvAt && !(r.owners || []).length) s += '<br>💡 עוד לא נשלחו למסך תמונות של בעלי השמחה: מסמנים אותן בתוכנה ולוחצים "⬆️ שליחת המסומנות למסך" (למטה). תמונות שנוספו ב־⚙️ של מסך אחר נשמרות רק שם.';
+    return s;
+  }
   function ago(t) { var s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'עכשיו' : s < 3600 ? 'לפני ' + Math.round(s / 60) + ' דק׳' : 'לפני ' + Math.round(s / 3600) + ' שע׳'; }
 
   /* a photo for the TV: at most 2000 px, JPEG */
@@ -33,7 +43,7 @@
     var e = ev(), S = (st && st.set) || {}, on = st && st.tvAt && Date.now() - st.tvAt < 30000, marked = FS.marked().filter(function (p) { return !p.craft && !p.strip; });
     var mode = S.mode || 'host', strip = 'strip' in S ? S.strip : 26;
     body.innerHTML = '<div class="tvc">' +
-      '<div class="tvc-st ' + (on ? 'on' : '') + '">' + (on ? '🟢 מסך מחובר: <b>' + esc(st.tv || 'מסך') + '</b> · ' + ago(st.tvAt) : st && st.tvAt ? '🟠 המסך האחרון (' + esc(st.tv || '') + ') נראה ' + ago(st.tvAt) : '⚪ עוד לא מחובר מסך לאירוע הזה') + '</div>' +
+      '<div class="tvc-st ' + (on ? 'on' : '') + '">' + stLine(st) + '</div>' +
       '<section><h4>🔗 חיבור טלוויזיה</h4><p class="hint">באפליקציה "אופטימוס מסך" (או בדפדפן של הטלוויזיה בכתובת הזו) מופיע קוד של 6 ספרות:</p>' +
         '<p class="tvc-url"><b dir="ltr">' + esc(site().replace(/^https?:\/\//, '') + 'tv.html') + '</b> <button type="button" class="btn small" id="tvc-copy">📋 העתקה</button></p>' +
         '<div class="lv-row"><input id="tvc-code" inputmode="numeric" maxlength="7" placeholder="הקוד מהמסך, למשל 482 913" dir="ltr" autocomplete="off"><button type="button" class="btn primary" id="tvc-pair">חיבור</button></div>' +
@@ -116,7 +126,7 @@
       if (!r.ok || !open) return; st = r; st.set = Object.assign({}, r.set, pend);
       var box = document.querySelector('#dlg-body .tvc-st'); if (!box) return;
       var on = r.tvAt && Date.now() - r.tvAt < 30000;
-      box.className = 'tvc-st' + (on ? ' on' : ''); box.innerHTML = on ? '🟢 מסך מחובר: <b>' + esc(r.tv || 'מסך') + '</b> · ' + ago(r.tvAt) : r.tvAt ? '🟠 המסך האחרון (' + esc(r.tv || '') + ') נראה ' + ago(r.tvAt) : '⚪ עוד לא מחובר מסך לאירוע הזה';
+      box.className = 'tvc-st' + (on ? ' on' : ''); box.innerHTML = stLine(r);
     });
   }
   FS.tvControl = function () {
