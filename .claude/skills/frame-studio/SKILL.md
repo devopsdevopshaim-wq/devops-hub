@@ -3126,3 +3126,22 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - per device: Android TV from USB (File Commander, unknown sources, Play Protect), sticks through Downloader, Fire TV (developer options), and a computer with the USB launchers;
   - Samsung / LG / Hisense VIDAA: no installs outside their stores, so a stick or the built-in browser.
 - **In Optimus:** the panel "📺 שליטה במסך" links to screen.html.
+
+## 🖼️ Three layouts for the guests' photos on the owners' screen; the "pop" figures cut out (v225)
+- `cfg.layout` (host-wall.js; server `cleanScreenSet` also takes `layout` and `popOld`; set from Optimus in "📺 שליטה במסך" → "בעלי השמחה: איפה מופיעות תמונות האורחים", or in the screen's ⚙️):
+  - `strip`: the bottom strip (as before).
+  - `sides`: the owners in the middle (`.hw-main` inset 0 23vw) and two columns of 2 cards each (`.hw-slot`). They change one at a time every 3.5 s, in the order 0, 3, 1, 2. New photos go first (`sideNew`) with a gold "✨ חדש" for 20 s. The QR is under the left column, the count under the right.
+  - `pop`: the owners' photos on the whole screen. Each guest photo's people, cut out with no frame and no background, pulse in at a random spot at the sides: in with a springy scale, a heartbeat `hwbeat` 1.8 s, a gold light `hw-glow` breathing behind them, then fade.
+    - New photos (`popQ`) stay 10 s, older ones 7.5 s; up to 3 at once.
+    - When nothing new comes for 7 s and `popOld` is on, an older one pops.
+    - The QR sits in the bottom-left corner. No CSS filter on the figures (weak TV graphics).
+  - `.hw-img` is now sized in % of `.hw-main`, so the centre column fits.
+- **`js/cutout.js`** (`window.FLCut`, loaded in wall.html before host-wall.js; in sw FILES):
+  - MediaPipe `selfie_multiclass_256x256` (else `selfie_segmenter`) from `vendor/mediapipe` + `models/`, on the screen itself, offline, one photo at a time, cached by address. About 0.45 s a photo on a CPU in headless Chromium; the first one about 1.4 s while the model loads.
+  - Alpha = (p − 0.35) / 0.4. Connected pieces of the mask under a fifth of the biggest are dropped (balloons, specks, a stranger at the edge); soft pixels stay only within 3 mask pixels of a kept piece.
+  - Where the photo's own edge cuts a person (more than 6% of that edge), the cut fades out over 16% (8% at the top), so the figure floats. The result is cropped to the people with a 3% margin, as a PNG data URL.
+  - With nobody in the photo (under 3%), `FLCut.soft` gives the whole photo with a radial, frameless edge (`.hw-fig.soft`).
+  - host-wall cuts ahead of time while `pop` runs (one every 2.5 s, the queue first). The guest photos load with `crossOrigin='anonymous'` (the worker sends ACAO for the site).
+- Tests: `cloudflare/test/live-screen.test.mjs` (the layout is kept; an unknown layout is ignored).
+  - Browser, against the real `frameLive` in memory: Optimus switches the TV to sides (4 cards, a new one marked), to pop (cut figures, a new one marked, the QR shown) and back to the strip.
+  - A grid of 12 sample photos was cut and looked at.

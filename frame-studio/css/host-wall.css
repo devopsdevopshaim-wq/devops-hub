@@ -11,7 +11,7 @@ body.host > .wall { display: none; }
 .hw-slide.fx-rise { transform: translateY(6%); }
 .hw-slide.fx-blur { filter: blur(22px); }
 .hw-bg { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(40px) brightness(.42) saturate(1.2); }
-.hw-img { position: absolute; top: 3vh; left: 3vw; width: 94vw; height: calc(100% - 6vh); object-fit: contain; }   /* no drop-shadow: a filter on a big moving image goes blank on weak graphics */
+.hw-img { position: absolute; top: 3vh; left: 3%; width: 94%; height: calc(100% - 6vh); object-fit: contain; }   /* no drop-shadow: a filter on a big moving image goes blank on weak graphics */
 .hw.has-title .hw-img { top: calc(2.2vh + clamp(34px, 4.6vw, 84px)); height: calc(100% - 3vh - clamp(34px, 4.6vw, 84px)); }
 .hw-img.kb { animation: hwkb 9s ease-out both; }
 .hw-img.kb2 { animation-name: hwkb2; }
@@ -92,3 +92,51 @@ body.host.idle .hw-ctl { opacity: 0; pointer-events: none; }
 .hw-big p { position: absolute; inset-inline: 0; bottom: 2vh; margin: 0; text-align: center; font-size: clamp(18px, 2.4vw, 44px); color: #fff; text-shadow: 0 3px 16px #000; }
 .hw-big p b { color: #F3DDA6; }
 @media (prefers-reduced-motion: reduce) { .hw-say, .hw-big { transition-duration: .2s; transform: none; } }
+/* 🖼️ the guests' photos on both sides ('sides') or popping up over the owners' photos ('pop'); the strip is hidden in both */
+.hw-sides, .hw-pops { display: none; }
+.hw.lay-sides .hw-strip, .hw.lay-pop .hw-strip { display: none; }
+.hw.lay-sides .hw-main { inset: 0 23vw; }
+.hw.lay-sides .hw-title { inset-inline: 23vw; }
+.hw.lay-pop .hw-main, .hw.lay-sides .hw-main { bottom: 0; }
+.hw.lay-sides .hw-sides { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.hw-col { position: absolute; top: 0; bottom: 0; width: 23vw; display: grid; grid-template-rows: 1fr 1fr auto; gap: 2vh; padding: 2.4vh 1.4vw; background: linear-gradient(180deg, #15101c, #0b0910); }
+.hw-col.l { left: 0; border-right: 1px solid rgba(214,183,126,.35); }
+.hw-col.r { right: 0; border-left: 1px solid rgba(214,183,126,.35); }
+.hw-slot { position: relative; min-height: 0; }
+.hw-slotempty { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-size: 5vw; opacity: .25; }
+.hw-card { position: absolute; inset: 0; margin: 0; background: #fff; padding: .5vw .5vw 0; border-radius: 8px; box-shadow: 0 18px 40px -14px #000; display: flex; flex-direction: column; opacity: 0; transform: scale(.92) translateY(14px); transition: opacity .9s ease, transform 1s cubic-bezier(.2,1.2,.4,1); }
+.hw-card.in { opacity: 1; transform: none; }
+.hw-card.out { opacity: 0; transform: scale(.96); }
+.hw-card img { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 4px; display: block; }
+.hw-card figcaption { flex: 0 0 auto; padding: .45vh 4px .6vh; text-align: center; color: #1d1633; font-weight: 700; font-size: clamp(11px, 1.15vw, 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; }
+.hw.no-names .hw-card figcaption { display: none; }
+.hw.no-names .hw-card { padding-bottom: .5vw; }
+.hw-card.new { box-shadow: 0 0 0 3px #F3DDA6, 0 0 34px 6px rgba(243,221,166,.55), 0 18px 40px -14px #000; }
+.hw-card .hw-newb { top: -8px; right: -8px; }
+.hw-qr2 { display: flex; gap: .8vw; align-items: center; justify-content: center; direction: rtl; }
+.hw-qr2 canvas { width: 7.5vw; height: auto; background: #fff; border-radius: 8px; padding: 3px; flex: none; }
+.hw-qr2 p { margin: 0; font-size: clamp(11px, 1.05vw, 20px); line-height: 1.3; color: #efe6d6; }
+.hw-qr2 b { color: #F3DDA6; display: block; }
+.hw-sidecnt { margin: 0; align-self: center; text-align: center; color: #c9bfd8; font-size: clamp(11px, 1vw, 18px); }
+/* pop: the guests' people, cut out (no frame, no background), pulse in over the couple's photos at a random spot at the
+   sides, beat gently, then fade; a soft gold light breathes behind them. No CSS filter on the figure: filters on moving
+   layers draw blank on weak TV graphics. */
+.hw.lay-pop .hw-pops { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.hw-fig { position: absolute; margin: 0; height: var(--h); display: flex; flex-direction: column; align-items: center; opacity: 0; transform: scale(.35); transform-origin: 50% 70%; transition: opacity .5s ease, transform .9s cubic-bezier(.2,1.6,.4,1); }
+.hw-fig.l { left: var(--x); }
+.hw-fig.r { right: var(--x); }
+.hw-fig img { height: 100%; width: auto; max-width: 30vw; object-fit: contain; display: block; position: relative; z-index: 1; }
+.hw-fig.in { opacity: 1; transform: none; animation: hwbeat 1.8s ease-in-out .9s infinite; }
+.hw-fig.out { opacity: 0; transform: scale(.8) translateY(4vh); animation: none; transition-duration: .9s; }
+@keyframes hwbeat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.05); } 28% { transform: scale(1); } 42% { transform: scale(1.035); } 60% { transform: scale(1); } }
+.hw-glow { position: absolute; z-index: 0; left: 50%; top: 55%; width: 120%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(243,221,166,.42), rgba(243,221,166,.12) 55%, transparent); animation: hwglow 1.8s ease-in-out infinite; }
+.hw-fig.new .hw-glow { background: radial-gradient(closest-side, rgba(255,236,180,.65), rgba(243,221,166,.2) 55%, transparent); }
+@keyframes hwglow { 0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(.9); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+.hw-fig figcaption { position: relative; z-index: 1; margin-top: -1.2vh; padding: .3em .9em; border-radius: 999px; background: rgba(11,9,16,.72); color: #F3DDA6; font-weight: 700; font-size: clamp(12px, 1.3vw, 26px); white-space: nowrap; direction: rtl; }
+.hw.no-names .hw-fig figcaption { display: none; }
+.hw.lay-pop .hw-qr2 { position: absolute; left: 1.6vw; bottom: 2vh; z-index: 4; background: rgba(11,9,16,.78); padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(243,221,166,.4); }
+.hw.lay-pop .hw-sides { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.hw.lay-pop .hw-col { display: contents; }
+.hw.lay-pop .hw-slot, .hw.lay-pop .hw-sidecnt { display: none; }
+@media (prefers-reduced-motion: reduce) { .hw-card { transition-duration: .3s; } .hw-fig, .hw-fig.in, .hw-fig.out { transform: none; animation: none; } .hw-glow { animation: none; } }
+.hw-qr2[hidden] { display: none !important; }
