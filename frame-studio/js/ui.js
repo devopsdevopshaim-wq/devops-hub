@@ -310,10 +310,10 @@
     S.photos.forEach(function (p, i) {
       if (only && !S.marked[p.id] && i !== S.cur) return;
       var b = document.createElement('div'); b.className = 'th' + (i === S.cur ? ' on' : '') + (S.marked[p.id] ? ' marked' : ''); b.title = p.name; b.dataset.i = i; b.tabIndex = 0;
-      b.innerHTML = '<label class="mk" title="סימון"><input type="checkbox"' + (S.marked[p.id] ? ' checked' : '') + '></label><div class="thc"></div><div class="tmeta"></div><span class="tn">' + (i + 1) + '</span><span class="x" title="הסרה">✕</span>';
+      b.innerHTML = '<label class="mk" title="סימון"><input type="checkbox"' + (S.marked[p.id] ? ' checked' : '') + '></label><div class="thc"></div><div class="tmeta"></div><span class="tn">' + (i + 1) + '</span><span class="x" title="מחיקת התמונה" role="button" aria-label="מחיקת התמונה">✕</span>';
       tileInfo(b, p);
       b.querySelector('input').addEventListener('click', function (e) { e.stopPropagation(); toggleMark(i, e.shiftKey); });
-      b.querySelector('.x').addEventListener('click', function (e) { e.stopPropagation(); removePhoto(i); });
+      b.querySelector('.x').addEventListener('click', function (e) { e.stopPropagation(); FS.deletePhoto(p); });
       b.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey) toggleMark(i); else if (e.shiftKey) toggleMark(i, true); else select(i); });
       frag.appendChild(b);
       if (io) io.observe(b); else drawTile(b);
@@ -376,6 +376,26 @@
     S.sel = null; buildStrip(); FS.emit('doc'); FS.emit('history');
   }
   FS.removePhoto = function (i) { if (S.photos[i]) removePhoto(i); };
+  /* v227: ✕ on every photo (the strip and the quick workspace): it goes at once, and "↩ ביטול" for 8 seconds brings it back to
+     its place (the owner: "בכל תמונה יהיה X למחיקה") */
+  var undoBar = null, undoT = 0;
+  FS.deletePhoto = function (p) {
+    var i = S.photos.indexOf(p); if (i < 0) return;
+    var wasMarked = !!S.marked[p.id];
+    removePhoto(i); if (FS.buildGrid) FS.buildGrid(); FS.emit('photos-changed');
+    if (!undoBar) {
+      undoBar = document.createElement('div'); undoBar.className = 'fs-undo'; undoBar.setAttribute('role', 'status');
+      undoBar.innerHTML = '<span></span><button type="button">↩ ביטול</button>';
+      document.body.appendChild(undoBar);
+    }
+    undoBar.querySelector('span').textContent = '🗑️ התמונה נמחקה' + (p.name ? ': ' + String(p.name).replace(/\.[^.]+$/, '').slice(0, 30) : '');
+    undoBar.querySelector('button').onclick = function () {
+      clearTimeout(undoT); undoBar.classList.remove('on');
+      S.photos.splice(Math.min(i, S.photos.length), 0, p); if (wasMarked) S.marked[p.id] = true;
+      S.cur = S.photos.indexOf(p); buildStrip(); if (FS.buildGrid) FS.buildGrid(); FS.emit('doc'); FS.emit('history'); FS.emit('photos-changed');
+    };
+    undoBar.classList.add('on'); clearTimeout(undoT); undoT = setTimeout(function () { undoBar.classList.remove('on'); }, 8000);
+  };
   FS.select = function (i) { select(i); };
   function select(i) {
     var prev = FS.cur(); if (prev && prev !== S.photos[i]) prev.cache = {}; /* only the photo on screen keeps its big preview in memory */

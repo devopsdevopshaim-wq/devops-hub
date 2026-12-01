@@ -272,6 +272,24 @@
       });
     });
   }
+  /* v227: 📋 the AI's diary on this computer: every batch, how many came out, how long, and why the others did not. The owner
+     had a bad evening at an event and nothing was left to tell what failed; now "📋 יומן ה־AI" shows it and copies it to send. */
+  var LOGK = 'fs-ai-log';
+  function logAll() { try { return JSON.parse(localStorage.getItem(LOGK) || '[]') || []; } catch (e) { return []; } }
+  FS.aiLogAdd = function (o) { try { localStorage.setItem(LOGK, JSON.stringify([o].concat(logAll()).slice(0, 80))); } catch (e) { /* storage full */ } };
+  function logText(o) {
+    var d = new Date(o.at), r = Object.keys(o.why || {}).map(function (k) { return k + ' ×' + o.why[k]; }).join(', ');
+    return d.toLocaleDateString('he-IL') + ' ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) + ' · ' + o.label + ' · ' + o.done + ' מתוך ' + o.n + ' יצאו · ' + o.sec + ' שניות' +
+      (o.kept ? ' · ' + o.kept + ' לא יצאו' + (r ? ' (' + r + ')' : '') : '') + (o.stop ? ' · נעצר ביד' : '') + (o.fail ? ' · עצר: ' + o.fail : '') + (o.net === false ? ' · בלי אינטרנט' : '') + (o.eng ? ' · מנוע: ' + o.eng : '');
+  }
+  FS.aiLogShow = function () {
+    var all = logAll(), txt = all.map(logText).join('\n');
+    var body = FS.dialog('📋 יומן ה־AI', '<p class="hint">כל עריכת AI במחשב הזה: כמה תמונות יצאו, כמה זמן לקח, ולמה השאר לא יצאו. אם משהו לא עבד באירוע, מעתיקים ושולחים.</p>' +
+      (all.length ? '<ol class="ax-log">' + all.map(function (o) { return '<li' + (o.kept || o.fail ? ' class="bad"' : '') + '>' + FS.esc(logText(o)) + '</li>'; }).join('') + '</ol>' : '<p>עוד אין רשומות.</p>') +
+      '<div class="row2"><button class="btn primary" id="ax-log-copy">📋 העתקה</button><button class="btn" id="ax-log-clear">🗑️ ניקוי</button></div>');
+    body.querySelector('#ax-log-copy').addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { FS.toast('📋 הועתק'); }, function () { window.prompt('מעתיקים:', txt); }); });
+    body.querySelector('#ax-log-clear').addEventListener('click', function () { try { localStorage.removeItem(LOGK); } catch (e) { /* blocked */ } FS.closeDialog(); FS.toast('היומן נוקה'); });
+  };
   FS.runAI = function (prompt, label, list) {
     list = list || FS.targets(); if (!list.length) return FS.toast('בוחרים תמונה קודם');
     if (FS.aiBatch) FS.aiBatch(list.length > 1);
@@ -340,7 +358,11 @@
         });
       }, Promise.resolve());
     }
+    var t0 = Date.now();
     return Promise.all(lanesP).then(secondRound).then(function () {
+      var why = {}; list.forEach(function (p) { if (p.aiBad) { var k = /פנים שונות/.test(p.aiBad) ? 'פנים שונות' : /חסרים או נוספים/.test(p.aiBad) ? 'אנשים חסרים/נוספים' : (String(p.aiBad).match(/\[([^\]]+)\]$/) || [0, 'שגיאה'])[1]; why[k] = (why[k] || 0) + 1; } });
+      FS.aiLogAdd({ at: Date.now(), label: label, n: list.length, done: list.filter(function (p) { return !p.aiBad && p.origSrc; }).length, kept: list.filter(function (p) { return p.aiBad; }).length,
+        sec: Math.round((Date.now() - t0) / 1000), why: why, stop: stop, fail: failed ? String(failed.message || failed).slice(0, 60) : '', net: navigator.onLine, eng: FS.aiEngine() || (local ? 'מקומי' : both ? 'שרת + מחשב' : 'שרת') });
       FS.busy(); FS.emit('doc'); FS.refreshStrip && FS.refreshStrip(); FS.buildGrid && FS.gridMode && FS.gridMode() && FS.buildGrid();
       if (stop) FS.toast('⏹ העריכה נעצרה' + (done ? '. ' + done + ' תמונות כבר עודכנו ("↩ החזרת המקור" מבטל).' : '. התמונות לא השתנו.'), 5000);
       else if (kept && !done && /quota|no-free-tier/.test(lastErr)) FS.toast(FS.aiError(/quota-plan/.test(lastErr) ? 'quota-plan' : 'quota'), 12000);
@@ -483,7 +505,7 @@
     '<div class="card cr-card-box" id="ax-crafts"></div>' +
     '<div class="card ax-off"><h3>🖥️ מובנה בתוכנה · עובד בלי אינטרנט</h3><p class="hint" id="ax-net"></p>' +
       '<div class="ai-styles" id="ax-offline"></div></div>' +
-    '<div class="card ax-eng"><h3>⚙️ מנוע ה־AI</h3><div class="ax-chips" id="ax-eng"></div>' +
+    '<div class="card ax-eng"><h3>⚙️ מנוע ה־AI <button type="button" class="btn small" id="ax-log" style="float:inline-end">📋 יומן ה־AI</button></h3><div class="ax-chips" id="ax-eng"></div>' +
       '<label class="ax-var"><input type="checkbox" id="ax-one"> 👤 רק על אדם אחד <small>בתמונה עם כמה אנשים בוחרים את מי לעצב, והשאר נשארים כמו בצילום (בכמה תמונות יחד: האדם הגדול בכל תמונה)</small></label>' +
       '<label class="ax-var"><input type="checkbox" id="ax-only"> 🎯 רק על הדמות <small>הרקע והמקום נשארים מהצילום המקורי, ה־AI משנה רק את האדם (מתאים לתלבושות וגיבורי על)</small></label>' +
       '<label class="ax-var"><input type="checkbox" id="ax-keep"> 🙂 שמירת הפנים המקוריות <small>בעיצובים על אדם אמיתי, גיבורי על ועריכות חכמות: הפנים האמיתיות מוחזרות לתוצאה, בלי עיוות (על המחשב)</small></label>' +
@@ -617,6 +639,7 @@
     var a = $('#ax-la'); if (a) a.addEventListener('click', function (e) { e.preventDefault(); if (FS.localAI && FS.localAI.open) FS.localAI.open(); else FS.toast('מנוע ה־AI המקומי זמין בתוכנה למחשב'); });
   }
   window.addEventListener('online', net); window.addEventListener('offline', net); setTimeout(net, 1500); net();
+  var lg = $('#ax-log'); if (lg) lg.addEventListener('click', FS.aiLogShow);
 
   $('#style-back').addEventListener('click', function () { var n = 0; FS.targets().forEach(function (q) { if (FS.unstyleStep(q)) n++; }); FS.emit('doc'); FS.refreshStrip && FS.refreshStrip(); FS.toast(n ? '↶ עיצוב ה־AI האחרון בוטל ב־' + n + ' תמונות' : 'אין עיצוב AI לבטל'); });
   $('#style-orig').addEventListener('click', function () { var n = 0; FS.targets().forEach(function (q) { if (FS.unstyle(q)) n++; }); FS.emit('doc'); FS.refreshStrip && FS.refreshStrip(); FS.toast(n ? '↩ המקור הוחזר ל־' + n + ' תמונות' : 'אין עריכת AI להחזיר'); });
