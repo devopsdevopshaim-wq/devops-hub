@@ -40,6 +40,7 @@
         '<div class="tvc-row"><button type="button" class="btn small" id="tvc-here">🖥️ לפתוח את המסך במחשב הזה (מסך שני / מקרן)</button>' +
         '<a class="btn small" href="' + esc(site()) + 'screen.html" target="_blank" rel="noopener">📲 אפליקציית המסך לטלוויזיה / סטרימר / USB</a></div></section>' +
       '<section><h4>🎬 מה רץ על המסך</h4>' + seg('mode', mode, [['host', '🎬 בעלי השמחה + פס אורחים'], ['wall', '📸 מצגת האורחים'], ['mosaic', '🧩 פסיפס חי']]) +
+        '<div class="tvc-f">בעלי השמחה: איפה מופיעות תמונות האורחים ' + seg('layout', S.layout || 'strip', [['strip', '⬇️ פס בתחתית'], ['sides', '◧◨ בשני הצדדים'], ['pop', '✨ קופצות בצדדים']]) + '</div>' +
         '<div class="tvc-play"><button type="button" class="btn" data-cmd="prev" title="הקודמת">⏮</button><button type="button" class="btn primary" data-cmd="' + (S.paused ? 'play' : 'pause') + '">' + (S.paused ? '▶ המשך' : '⏸ עצירה') + '</button><button type="button" class="btn" data-cmd="next" title="הבאה">⏭</button><button type="button" class="btn" data-cmd="reload" title="טעינה מחדש של המסך">🔄</button></div></section>' +
       '<section><h4>📣 הודעה על המסך</h4><div class="lv-row"><input id="tvc-say" maxlength="160" placeholder="למשל: כולם לרחבה! 💃"><select id="tvc-sec"><option value="10">10 שנ׳</option><option value="20" selected>20 שנ׳</option><option value="60">דקה</option><option value="300">5 דק׳</option></select></div>' +
         '<div class="tvc-row"><button type="button" class="btn primary" id="tvc-say-go">📣 להציג</button><button type="button" class="btn" data-cmd="unsay">✕ להסתיר</button>' +
@@ -55,7 +56,7 @@
         '<div class="tvc-f">מהירות הפס ' + seg('speed', S.speed || 'mid', [['slow', 'איטית'], ['mid', 'רגילה'], ['fast', 'מהירה']]) + '</div>' +
         '<div class="tvc-f">כיוון ' + seg('dir', S.dir || 'right', [['right', 'ימינה ➡️'], ['left', '⬅️ שמאלה']]) + '</div>' +
         '<div class="tvc-f">סדר ' + seg('order', S.order || 'seq', [['seq', 'לפי הסדר'], ['mix', 'מעורבב']]) + '</div>' +
-        [['names', 'שם השולח מתחת לתמונה', true], ['qr', 'קוד QR בקצה הפס', true], ['title', 'להציג כותרת', true], ['studio', 'גם המגנטים שהודפסו בעמדה', false], ['local', 'גם תמונות שנוספו במחשב של המסך עצמו', true]].map(function (x) {
+        [['names', 'שם השולח מתחת לתמונה', true], ['popOld', 'במצב קופצות: כשאין חדשות, להקפיץ גם קודמות', true], ['qr', 'קוד QR בקצה הפס', true], ['title', 'להציג כותרת', true], ['studio', 'גם המגנטים שהודפסו בעמדה', false], ['local', 'גם תמונות שנוספו במחשב של המסך עצמו', true]].map(function (x) {
           var v = x[0] in S ? S[x[0]] : x[2]; return '<label class="tvc-ck"><input type="checkbox" data-ck="' + x[0] + '"' + (v ? ' checked' : '') + '> ' + x[1] + '</label>';
         }).join('') + '</section></div>';
     bind(body);

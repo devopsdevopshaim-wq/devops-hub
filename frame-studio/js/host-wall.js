@@ -9,8 +9,9 @@
   if (!/[?&]host=1/.test(location.search)) return;
   var L = window.FL, esc = L.esc, EV = L.e || '_', hasFeed = !!(L.e && L.v);
   var KS = 'fs-hostwall', KT = 'fs-hostwall-title-' + EV;
-  var cfg = Object.assign({ sec: 7, order: 'seq', strip: 26, speed: 'mid', dir: 'right', names: true, studio: false, qr: true, title: true }, read(KS));
+  var cfg = Object.assign({ sec: 7, order: 'seq', strip: 26, speed: 'mid', dir: 'right', names: true, studio: false, qr: true, title: true, layout: 'strip', popOld: true }, read(KS));
   var title = read(KT).t || '';
+  var LAYOUTS = ['strip', 'sides', 'pop'];
   var SPEED = { slow: 0.16, mid: 0.28, fast: 0.42 };   /* strip heights per second */
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function keep() { try { localStorage.setItem(KS, JSON.stringify(cfg)); localStorage.setItem(KT, JSON.stringify({ t: title })); } catch (e) { /* private mode */ } }
@@ -78,8 +79,12 @@
   var toastEl = document.getElementById('toast');
   function toast(t, ms) { if (L.toast) L.toast(t, ms); else if (toastEl) toastEl.textContent = t; }
   function applyCfg() {
-    root.style.setProperty('--strip', cfg.strip === 0 ? '0vh' : Math.max(14, Math.min(40, cfg.strip)) + 'vh');
-    root.classList.toggle('no-strip', cfg.strip === 0);
+    var lay = LAYOUTS.indexOf(cfg.layout) >= 0 ? cfg.layout : 'strip', noStrip = cfg.strip === 0 || lay !== 'strip';
+    root.style.setProperty('--strip', noStrip ? '0vh' : Math.max(14, Math.min(40, cfg.strip)) + 'vh');
+    root.classList.toggle('no-strip', noStrip);
+    LAYOUTS.forEach(function (x) { root.classList.toggle('lay-' + x, x === lay); });
+    if (lay !== curLay) { curLay = lay; layoutStart(); }
+    var q2 = $('#hw-qr2'); if (q2) q2.hidden = !cfg.qr || !qrReady || lay === 'strip';
     root.classList.toggle('dir-left', cfg.dir === 'left');
     root.classList.toggle('no-names', !cfg.names);
     $('#hw-title').hidden = !cfg.title || !($('#hw-t').textContent);
@@ -128,7 +133,7 @@
   }
 
   /* ---------- the guests' strip ---------- */
-  var items = {}, vis = [], loopQ = [], newQ = [], last = 0, since = 0, total = 0, qrReady = false;
+  var items = {}, vis = [], loopQ = [], newQ = [], last = 0, since = 0, total = 0, qrReady = false, curLay = '';
   function H() { return track.clientHeight || 200; }
   function W() { return track.clientWidth || 1000; }
   function gap() { return Math.round(H() * 0.12); }
@@ -142,7 +147,7 @@
         it.src = src; it.ar = Math.max(0.5, Math.min(2.2, im.naturalWidth / im.naturalHeight)); it.ok = true;
         total++; count();
         (isNew ? newQ : loopQ).push(it);
-        if (isNew) toast('📸 תמונה חדשה' + (p.name ? ' מ' + p.name : '') + ' בדרך לפס', 3000);
+        if (isNew) { layoutNew(it); toast('📸 תמונה חדשה' + (p.name ? ' מ' + p.name : '') + (curLay === 'strip' ? ' בדרך לפס' : ' על המסך'), 3000); }
       };
       im.onerror = function () { delete items[p.id]; };   /* hidden by the studio, or gone */
       im.src = src;
@@ -198,7 +203,7 @@
   }
   function qr(k) {
     if (!k) return;
-    L.qr(L.site('live.html?e=' + L.e + '&k=' + k), 360).then(function (c) { var t = $('#hw-qrc'); t.width = c.width; t.height = c.height; t.getContext('2d').drawImage(c, 0, 0); qrReady = true; applyCfg(); }).catch(function () {});
+    L.qr(L.site('live.html?e=' + L.e + '&k=' + k), 360).then(function (c) { var t = $('#hw-qrc'); t.width = c.width; t.height = c.height; t.getContext('2d').drawImage(c, 0, 0); var t2 = $('#hw-qrc2'); if (t2) { t2.width = c.width; t2.height = c.height; t2.getContext('2d').drawImage(c, 0, 0); } qrReady = true; applyCfg(); }).catch(function () {});
   }
 
   /* ---------- settings ---------- */
@@ -217,6 +222,8 @@
         '<label>כיוון<select id="hw-dir"><option value="right"' + (cfg.dir === 'right' ? ' selected' : '') + '>זזות ימינה ➡️</option><option value="left"' + (cfg.dir === 'left' ? ' selected' : '') + '>⬅️ זזות שמאלה</option></select></label>' +
         '<label class="hw-ck"><input type="checkbox" id="hw-nm"' + (cfg.names ? ' checked' : '') + '> שם השולח מתחת לתמונה</label>' +
         '<label class="hw-ck"><input type="checkbox" id="hw-qrk"' + (cfg.qr ? ' checked' : '') + '> קוד QR בקצה הפס (התמונות יוצאות ממנו)</label>' +
+        '<label>איך מוצגות תמונות האורחים<select id="hw-lay"><option value="strip"' + (cfg.layout === 'strip' ? ' selected' : '') + '>פס בתחתית המסך</option><option value="sides"' + (cfg.layout === 'sides' ? ' selected' : '') + '>בשני הצדדים, בעלי השמחה במרכז</option><option value="pop"' + (cfg.layout === 'pop' ? ' selected' : '') + '>קופצות בצדדים, בעלי השמחה על כל המסך</option></select></label>' +
+        '<label class="hw-ck"><input type="checkbox" id="hw-po"' + (cfg.popOld !== false ? ' checked' : '') + '> כשאין תמונות חדשות, להקפיץ גם תמונות קודמות</label>' +
         '<label class="hw-ck"><input type="checkbox" id="hw-sd"' + (cfg.studio ? ' checked' : '') + '> גם המגנטים שהודפסו בעמדה</label>' +
         (hasFeed ? '' : '<p class="hw-note">⚠️ המסך נפתח בלי אירוע חי, ולכן אין בו תמונות אורחים. פותחים אותו מהסטודיו: 🎉 אירוע חי ← 🎬 מסך בעלי השמחה.</p>') + '</section>' +
         '<p class="hw-keys">מקשים: רווח עצירה · ← → תמונה הבאה/הקודמת · F מסך מלא · S הגדרות</p></form>';
@@ -232,6 +239,8 @@
       on('#hw-dir', 'change', function () { cfg.dir = this.value; keep(); applyCfg(); });
       on('#hw-nm', 'change', function () { cfg.names = this.checked; keep(); applyCfg(); });
       on('#hw-qrk', 'change', function () { cfg.qr = this.checked; keep(); applyCfg(); });
+      on('#hw-lay', 'change', function () { cfg.layout = this.value; keep(); applyCfg(); });
+      on('#hw-po', 'change', function () { cfg.popOld = this.checked; keep(); });
       on('#hw-sd', 'change', function () { cfg.studio = this.checked; keep(); since = 0; firstFeed = true; poll(); });
       on('#hw-clear', 'click', function () { if (!confirm('למחוק את כל התמונות של בעלי השמחה מהמסך?')) return; Promise.all(a.map(function (x) { return delPhoto(x.id); })).then(loadMain).then(drawSet); });
       Array.prototype.forEach.call(setDlg.querySelectorAll('[data-del]'), function (b) { b.addEventListener('click', function () { delPhoto(b.dataset.del).then(loadMain).then(drawSet); }); });
@@ -295,6 +304,87 @@
   document.addEventListener('visibilitychange', wakeLock); wakeLock();
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(relayout, 200); });
 
+  /* ---------- 🖼️ how the guests' photos show: the strip at the bottom (default), on both sides with the owners in the
+     middle ('sides': four cards that change one at a time, new photos first), or popping up at the sides over the owners'
+     photos on the whole screen ('pop': each new photo pops in, and when it is quiet an earlier one, if popOld) ---------- */
+  var sides = document.createElement('div'); sides.className = 'hw-sides'; sides.setAttribute('aria-hidden', 'true');
+  sides.innerHTML = '<div class="hw-col l"><div class="hw-slot"></div><div class="hw-slot"></div><div class="hw-qr2" id="hw-qr2" hidden><canvas id="hw-qrc2"></canvas><p><b>צלמו ושלחו</b> ותופיעו כאן 📸</p></div></div>' +
+    '<div class="hw-col r"><div class="hw-slot"></div><div class="hw-slot"></div><p class="hw-sidecnt" id="hw-sidecnt"></p></div>';
+  root.appendChild(sides);
+  var pops = document.createElement('div'); pops.className = 'hw-pops'; pops.setAttribute('aria-hidden', 'true'); root.appendChild(pops);
+  var slots = Array.prototype.slice.call(sides.querySelectorAll('.hw-slot')), ORDER = [0, 3, 1, 2];
+  var sideNew = [], popQ = [], layT = 0, turn = 0, cyc = 0, lastPop = 0, popSide = 0;
+  function pool() { return Object.keys(items).map(function (k) { return items[k]; }).filter(function (it) { return it.ok; }); }
+  function card(it, isNew) {
+    var f = document.createElement('figure'); f.className = 'hw-card' + (isNew ? ' new' : '');
+    f.innerHTML = '<img src="' + it.src + '" alt="">' + (it.p.name ? '<figcaption>' + esc(it.p.name) + '</figcaption>' : '') + (isNew ? '<span class="hw-newb">✨ חדש</span>' : '');
+    return f;
+  }
+  function layoutNew(it) { if (curLay === 'sides') sideNew.push(it); else if (curLay === 'pop') popQ.push(it); }
+  function shown() { return slots.map(function (s) { var c = s.querySelector('.hw-card:not(.out)'); return c && c.dataset.id; }); }
+  function nextOld() {
+    var all = pool(); if (!all.length) return null;
+    var on = shown();
+    for (var i = 0; i < all.length; i++) { var it = all[(cyc++) % all.length]; if (on.indexOf(it.p.id) < 0) return it; }
+    return all[(cyc++) % all.length];
+  }
+  function sideStep() {
+    if (paused) return;
+    var it = sideNew.shift(), isNew = !!it; it = it || nextOld();
+    var slot = slots[ORDER[turn++ % 4]];
+    if (!it) { if (!slot.firstChild) slot.innerHTML = '<p class="hw-slotempty">📸</p>'; return; }
+    var c = card(it, isNew); c.dataset.id = it.p.id; slot.appendChild(c);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { c.classList.add('in'); }); });
+    Array.prototype.forEach.call(slot.children, function (x) { if (x !== c) { x.classList.add('out'); setTimeout(function () { x.remove(); }, 1100); } });
+    if (isNew) setTimeout(function () { c.classList.remove('new'); var b = c.querySelector('.hw-newb'); if (b) b.remove(); }, 20000);
+  }
+  /* 'pop': the people of each guest photo, cut out (cutout.js: no frame, no background), pulse in at a random spot at the
+     sides over the couple's photos, beat gently for a few seconds and fade. A photo with nobody in it comes with soft
+     edges instead. The cut is made once per photo, ahead of time when possible. */
+  var popBusy = false;
+  function figOf(it) {
+    if (it.fig) return Promise.resolve(it.fig);
+    var C = window.FLCut;
+    if (!C) return Promise.resolve(it.src);
+    return C.cut(it.src).then(function (u) { return u || C.soft(it.src).then(function (s) { it.soft = true; return s; }); })
+      .then(function (u) { it.fig = u || it.src; return it.fig; }, function () { it.fig = it.src; return it.fig; });
+  }
+  function popStep() {
+    if (paused || popBusy) return;
+    var now = Date.now(), live = pops.querySelectorAll('.hw-fig:not(.out)').length;
+    if (live >= 3) return;
+    var it = popQ.shift(), isNew = !!it;
+    if (!it) { if (cfg.popOld === false || now - lastPop < 7000) return; var all = pool(); if (!all.length) return; it = all[Math.floor(Math.random() * all.length)]; }
+    popBusy = true;
+    figOf(it).then(function (url) {
+      popBusy = false; lastPop = Date.now();
+      if (curLay !== 'pop') return;
+      var side = (popSide++) % 2 ? 'r' : 'l', f = document.createElement('figure');
+      f.className = 'hw-fig ' + side + (isNew ? ' new' : '') + (it.soft ? ' soft' : '');
+      f.style.setProperty('--h', (34 + Math.random() * 22).toFixed(1) + 'vh');
+      f.style.setProperty('--x', (1.5 + Math.random() * 16).toFixed(1) + 'vw');
+      f.style.top = (4 + Math.random() * 38).toFixed(1) + 'vh';
+      f.innerHTML = '<span class="hw-glow"></span><img src="' + url + '" alt="">' + (cfg.names && it.p.name ? '<figcaption>' + esc(it.p.name) + (isNew ? ' ✨' : '') + '</figcaption>' : '');
+      pops.appendChild(f);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('in'); }); });
+      setTimeout(function () { f.classList.add('out'); setTimeout(function () { f.remove(); }, 1000); }, isNew ? 10000 : 7500);
+    }, function () { popBusy = false; });
+  }
+  /* while 'pop' runs, cut the next photos ahead of time, one every few seconds, so a pop never waits */
+  setInterval(function () {
+    if (curLay !== 'pop' || !window.FLCut) return;
+    var next = popQ.filter(function (x) { return !x.fig; })[0] || pool().filter(function (x) { return !x.fig; })[0];
+    if (next) figOf(next);
+  }, 2500);
+  function layoutStart() {
+    clearInterval(layT); layT = 0; sideNew = []; popQ = [];
+    slots.forEach(function (s) { s.innerHTML = ''; }); pops.innerHTML = '';
+    if (curLay === 'sides') { turn = 0; [0, 1, 2, 3].forEach(function (i) { setTimeout(sideStep, 300 + i * 450); }); layT = setInterval(sideStep, 3500); }
+    else if (curLay === 'pop') { lastPop = 0; popBusy = false; if (window.FLCut) window.FLCut.warm(); layT = setInterval(popStep, 1000); }
+  }
+  function sideCount() { var e = $('#hw-sidecnt'); if (e) e.textContent = total ? '📸 ' + total + ' תמונות מהאורחים' : '📸 התמונות של האורחים יופיעו כאן'; }
+  setInterval(sideCount, 3000);
+
   /* ---------- 📺 run from the studio (tv-remote.js) ---------- */
   var say = document.createElement('div'); say.className = 'hw-say'; say.hidden = true; root.appendChild(say);
   var big = document.createElement('div'); big.className = 'hw-big'; big.hidden = true; root.appendChild(big);
@@ -310,7 +400,7 @@
   if (window.FLTV) window.FLTV.on(function (r, cmd, only) {
     if (only) return runCmd(cmd);
     var S = r.set || {}, old = JSON.stringify([cfg.sec, cfg.order, cfg.local]), oldStudio = cfg.studio;
-    ['sec', 'order', 'strip', 'speed', 'dir', 'names', 'qr', 'studio', 'title', 'local'].forEach(function (k) { if (k in S) cfg[k] = S[k]; });
+    ['sec', 'order', 'strip', 'speed', 'dir', 'names', 'qr', 'studio', 'title', 'local', 'layout', 'popOld'].forEach(function (k) { if (k in S) cfg[k] = S[k]; });
     remoteTitle = S.text || '';
     if (remoteTitle) { $('#hw-t').textContent = remoteTitle; } else if (!title) $('#hw-t').textContent = $('#hw-t').dataset.ev || '';
     keep(); applyCfg(); relayout();

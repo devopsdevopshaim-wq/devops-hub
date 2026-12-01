@@ -41,7 +41,8 @@ function cleanScreenSet(o, cur) {
   if ('strip' in x) r.strip = num(x.strip, 0, 40, 26);
   if ('speed' in x) r.speed = ['slow', 'mid', 'fast'].includes(x.speed) ? x.speed : 'mid';
   if ('dir' in x) r.dir = x.dir === 'left' ? 'left' : 'right';
-  for (const k of ['names', 'qr', 'studio', 'title', 'local']) if (k in x) r[k] = !!x[k];
+  if ('layout' in x && ['strip', 'sides', 'pop'].includes(x.layout)) r.layout = x.layout;
+  for (const k of ['names', 'qr', 'studio', 'title', 'local', 'popOld']) if (k in x) r[k] = !!x[k];
   if ('text' in x) r.text = clean(x.text, 80).trim();
   return r;
 }
