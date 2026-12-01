@@ -485,7 +485,11 @@
        "added people" three times: the baby was drawn with a face the photo did not show. Each new face is looked up in the
        original's person mask (MediaPipe): inside the people already there, it stays; on the background, it is an invented person. */
     function insidePeople(im) {
-      var F = im.extraFaces || []; if (!F.length || F.length > 2 || !FS.ensureMask) return Promise.resolve(false);
+      /* only one new face, and a small one (a baby's or a child's, under 80% of the other faces): two new faces were a man and a
+         second baby added to a brit photo (batch test, Dec 1), and that must stay turned down */
+      var F = im.extraFaces || []; if (F.length !== 1 || !FS.ensureMask) return Promise.resolve(false);
+      var all = (im.aiRaw && FS.posingFaces ? FS.posingFaces(im.aiRaw) : []).filter(function (g) { return g !== F[0]; }).map(function (g) { return g.w; }).sort(function (a, b) { return a - b; });
+      if (!all.length || F[0].w > all[Math.floor(all.length / 2)] * 0.8) return Promise.resolve(false);
       return FS.ensureMask(p).then(function (m) {
         var mw = m.naturalWidth || m.width, mh = m.naturalHeight || m.height, c = FS.canvas(mw, mh), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0);
         var d = x.getImageData(0, 0, mw, mh).data, sx = mw / im.naturalWidth, sy = mh / im.naturalHeight;
@@ -521,7 +525,7 @@
           if (miss > (n0 <= 5 ? 0 : 1)) { if (window.console) console.warn('AI: ' + miss + ' of ' + n0 + ' people not where they stood, from ' + (im.aiSource || '?')); lost = true; n = Math.min(n, n0 - miss); }
           var bodyOk = !miss;
           if (!lost && !extra) return same(im, i);
-          if (extra && !lost && n <= nA + 2) return insidePeople(im).then(function (inside) {
+          if (extra && !lost && n <= nA + 1) return insidePeople(im).then(function (inside) {
             if (inside) { if (window.console) console.warn('AI: the new face is inside the people of the photo (a baby, a child held), kept, from ' + (im.aiSource || '?')); return same(im, i); }
             return turned(false);
           });
