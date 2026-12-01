@@ -281,7 +281,7 @@
     return { on: true, pct: Number(body.querySelector('#lo-' + k + '-pct').value) || 0, code: body.querySelector('#lo-' + k + '-code').value.trim() };
   }
   function readOffer(body) {
-    if (!body.querySelector('#lo-on').checked) return { on: false };
+    if (!body.querySelector('#lo-on') || !body.querySelector('#lo-on').checked) return { on: false };
     return { on: true, pct: Number(body.querySelector('#lo-pct').value) || 20, what: body.querySelector('#lo-what').value.trim(), after: Number(body.querySelector('#lo-after').value),
       days: Number(body.querySelector('#lo-days').value) || 7, url: body.querySelector('#lo-url').value.trim(), code: body.querySelector('#lo-code').value.trim(),
       enlarge: readLine(body, 'enl'), extra: readLine(body, 'ext') };
@@ -296,7 +296,7 @@
       '<div class="row2"><div class="field"><label>מחיר האירוע (₪)</label><input type="number" id="lf-price" min="0" value="' + (e.price || 0) + '"></div><div class="field"><label>עלות נייר + מגנט ליחידה (₪)</label><input type="number" id="lf-cost" min="0" step="0.1" value="' + (e.cost || 0) + '"></div></div>' +
       '<label class="check"><input type="checkbox" id="lf-dbl"' + (e.copies > 1 ? ' checked' : '') + '> הדפסה כפולה: מגנט לאורח ועוד אחד לאלבום של הזוג</label>' +
       '<label class="check"><input type="checkbox" id="lf-album"' + (e.album !== false ? ' checked' : '') + '> המגנטים שמודפסים נכנסים גם לאלבום הדיגיטלי</label>' +
-      frameForm(e) + closeForm(e) + productsForm(e) + offerForm(e) +
+      frameForm(e) + closeForm(e) + productsForm(e) + (isAdmin() ? offerForm(e) : '') +
       '<div class="inline"><button class="btn primary" id="lf-save">' + (isNew ? '✔ פתיחת האירוע' : '✔ שמירה') + '</button>' + (isNew ? '' : '<button class="btn danger" id="lf-del">🗑 מחיקת האירוע</button>') + '</div></div>');
     if (isNew && FS.deals && FS.account && FS.account.isAdmin()) {
       FS.deals.all().then(function (ds) {
@@ -755,7 +755,7 @@
         if (!ge) return FS.toast('האירוע כבר לא ברשימה');
         var gu = siteBase + 'live.html?e=' + ge.id + '&k=' + ge.k;
         return wa(g.dataset.wg, 'שלום' + (g.dataset.wn ? ' ' + g.dataset.wn : '') + ', כאן ' + ((FS.BIZ && FS.BIZ.name) || 'פריים מגנטים') + ' 🧲 תודה שהייתם איתנו ב' + ge.title + '! ' +
-          'כל התמונות ששלחתם מחכות לכם באפליקציה, עם הטבות מיוחדות לאורחים: הגדלות, מגנטים ואלבום מהאירוע 🎁\n' + gu);
+          (ge.shop ? 'כל התמונות ששלחתם מחכות לכם באפליקציה, עם הטבות מיוחדות לאורחים: הגדלות, מגנטים ואלבום מהאירוע 🎁\n' : 'כל התמונות ששלחתם מחכות לכם באפליקציה 📸\n') + gu);
       }
       var w = e2.target.closest('[data-wa]'); if (w) wa(w.dataset.wa, 'שלום' + (w.dataset.wn ? ' ' + w.dataset.wn : '') + ', כאן ' + ((FS.BIZ && FS.BIZ.name) || 'פריים מגנטים') + ' 🧲 ' + (w.dataset.ws ? 'שמחנו לשמוע שיש לכם ' + (SOON[w.dataset.ws] || 'אירוע').replace(/^\S+\s/, '') + ' בקרוב! ' : '') + '');
       var dl = e2.target.closest('[data-ldel]'); if (dl) { var pr = dl.dataset.ldel.split('|'); if (!confirm('למחוק את הפרטים של ' + pr[1] + '?')) return; api('lead-del', { e: pr[0], phone: pr[1] }).then(function (r) { if (!r.ok) return FS.toast('לא נמחק: ' + err(r)); leads = leads.filter(function (x) { return !(x.e === pr[0] && x.phone === pr[1]); }); draw2(); }); }

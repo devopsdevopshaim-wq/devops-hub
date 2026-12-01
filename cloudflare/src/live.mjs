@@ -51,7 +51,7 @@ const screenOut = (ev) => { const S = ev.screen || {}; return { seq: S.seq || 0,
 function ownerView(ev) {
   return { id: ev.id, title: ev.title, date: ev.date, dealId: ev.dealId || '', couple: ev.couple || {}, open: ev.open !== false, copies: ev.copies || 1,
     cost: ev.cost || 0, price: ev.price || 0, album: ev.album !== false, design: ev.design || null, k: ev.k, v: ev.v, n: ev.n || {}, stations: ev.stations || {}, created: ev.created,
-    reviewAt: ev.reviewAt || null, purged: !!ev.purged, products: ev.products || [], offer: ev.offer || null, closeAt: ev.closeAt === '' ? '' : ev.closeAt || '23:00', frame: !!ev.frame, frameAt: ev.frame || 0 };
+    reviewAt: ev.reviewAt || null, purged: !!ev.purged, products: ev.products || [], offer: ev.offer || null, closeAt: ev.closeAt === '' ? '' : ev.closeAt || '23:00', frame: !!ev.frame, frameAt: ev.frame || 0, shop: !!ev.shop };
 }
 const isOwner = (who, ev) => who && ev && (ev.owner === who.email);
 async function getEv(storage, e) { return ID.test(String(e || '')) ? storage.get('lv:' + e) : null; }
@@ -214,7 +214,7 @@ export async function frameLive(storage, who, b, site) {
     if (!ev || ev.purged || !KEY.test(String(b.k || '')) || b.k !== ev.k) return out({ ok: false, error: 'not-found' }, 404);
     if (a === 'guest-info') { ev.n = ev.n || {}; ev.n.scans = (ev.n.scans || 0) + 1; await storage.put('lv:' + ev.id, ev); }
     if (a === 'guest-info') return out({ ok: true, title: ev.title, date: ev.date, open: ev.open !== false, night: nightClosed(ev), closeAt: ev.closeAt === '' ? '' : ev.closeAt || '23:00',
-      frame: !!ev.frame, biz: { name: ev.bizName || biz.name }, products: ev.products || [], offer: offerNow(ev) });
+      frame: !!ev.frame, shop: !!ev.shop, biz: { name: ev.bizName || biz.name }, products: ev.products || [], offer: ev.shop ? offerNow(ev) : null });
     if (ev.open === false) return out({ ok: false, error: 'closed' }, 403);
     if (nightClosed(ev)) return out({ ok: false, error: 'night' }, 403);
     if ((ev.n && ev.n.in || 0) >= MAX_PHOTOS) return out({ ok: false, error: 'full' }, 413);
@@ -339,7 +339,8 @@ export async function frameLive(storage, who, b, site) {
     Object.assign(ev, { title, date: DAY.test(e.date || '') ? e.date : today(), dealId: clean(e.dealId, 48), couple, open: e.open !== false, album: e.album !== false,
       design: e.design && EMAIL.test(String(e.design.email || '')) && /^[\w-]{1,48}$/.test(String(e.design.id || '')) ? { email: String(e.design.email).toLowerCase(), id: String(e.design.id), name: clean(e.design.name, 60) } : null,
       copies: num(e.copies, 1, 4, 1), cost: num(e.cost, 0, 1000, 0), price: num(e.price, 0, 1e6, 0), bizName: clean(e.bizName || (site && site.name), 60), google: clean(e.google, 300),
-      products: cleanProducts(e.products), offer: cleanOffer(e.offer), closeAt: e.closeAt === '' ? '' : HHMM.test(String(e.closeAt || '')) ? e.closeAt : '23:00' });
+      // v225: the store and the guests' benefits are the business owner's alone; a licensed studio's guests get printing only
+      shop: who.role === 'admin', products: cleanProducts(e.products), offer: who.role === 'admin' ? cleanOffer(e.offer) : null, closeAt: e.closeAt === '' ? '' : HHMM.test(String(e.closeAt || '')) ? e.closeAt : '23:00' });
     await storage.put('lv:' + ev.id, ev);
     if (isNew) { idx[ev.id] = who.email; await storage.put('lvidx', idx); }
     return out({ ok: true, event: ownerView(ev) });
