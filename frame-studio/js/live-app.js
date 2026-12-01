@@ -13,7 +13,7 @@
   var KEY = 'fs-live-events', NAG = 'fs-live-app';
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var env = (window.FS && FS.installEnv) || {};
-  var deferred = null, store = '';
+  var deferred = null, store = '', shopOk = false;   /* v226: the store only on the business owner's events (guest-info shop) */
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function list() { try { return JSON.parse(ls(KEY) || '[]') || []; } catch (e) { return []; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -52,8 +52,8 @@
     if (standalone || !env.phone || snoozed() || document.getElementById('lv-app')) return;
     css();
     var b = document.createElement('div'); b.id = 'lv-app'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'התקנת האפליקציה');
-    b.innerHTML = '<span>📲 שמרו את האפליקציה בטלפון: התמונות שלכם מהאירוע והטבות לאורחים, תמיד בלחיצה</span><button type="button" data-i>התקנה</button>' +
-      (store ? '<a href="' + esc(store) + '" target="_blank" rel="noopener" aria-label="חנות המתנות">🛍️</a>' : '') +
+    b.innerHTML = '<span>📲 שמרו את האפליקציה בטלפון: התמונות שלכם מהאירוע, תמיד בלחיצה</span><button type="button" data-i>התקנה</button>' +
+      (store && shopOk ? '<a href="' + esc(store) + '" target="_blank" rel="noopener" aria-label="חנות המתנות">🛍️</a>' : '') +
       '<button type="button" data-x aria-label="לא עכשיו">✕</button>';
     b.addEventListener('click', function (ev) {
       if (ev.target.closest('[data-i]')) install();
@@ -77,7 +77,8 @@
       var b = document.getElementById('lv-app'); if (b) b.remove();
       setTimeout(install, 900);
     },
-    store: function () { return store; },
-    storeHtml: function () { return store ? '<p class="lv-store"><a class="lv-send alt" href="' + esc(store) + '" target="_blank" rel="noopener">🛍️ מגנטים, מתנות וחבילות לאירועים</a></p>' : ''; }
+    setShop: function (v) { shopOk = !!v; var a = document.querySelector('#lv-app a'); if (a && !shopOk) a.remove(); },
+    store: function () { return shopOk ? store : ''; },
+    storeHtml: function () { return store && shopOk ? '<p class="lv-store"><a class="lv-send alt" href="' + esc(store) + '" target="_blank" rel="noopener">🛍️ מגנטים, מתנות וחבילות לאירועים</a></p>' : ''; }
   };
 })();

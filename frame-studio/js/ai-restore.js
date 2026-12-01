@@ -202,4 +202,53 @@
     /* the new upscaler takes the old ×2 button's place (the old one stays for a computer where the new one fails) */
     FS.LOCAL_PLUS = [['printpro', '🖨️ איכות הדפסה (AI)'], ['realesr', '🔍 הגדלה מקצועית ×4'], ['gfpgan', '🙂 שחזור פנים']].concat(FS.LOCAL_PLUS.filter(function (x) { return x[0] !== 'sharp2x'; }));
   }
+
+  /* ---------- v226: every AI design sharpened for print, by itself ----------
+     The AI draws at about 1024 px and the design was stretched to the photo's size (up to 3000 px): soft on a magnet, blurry on
+     15×20 (owner: "התמונות בהדפסה יוצאים לא ברורים"). Now each design shows at once and, in the background, one at a time,
+     Real-ESRGAN draws it again at about 4000 px from its own 1000 px of detail; the sharper copy takes its place in the same
+     spot on the page (photo.s scaled by the size change). A design changed or undone meanwhile is left alone. */
+  var sharpQ = Promise.resolve(), sharpN = 0;
+  function sharpen(p) {
+    var src = p.src; if (!src || p.aiSharp === src) return;
+    sharpN++; FS.emit('ai-sharp', sharpN);
+    sharpQ = sharpQ.then(function () {
+      if (p.src !== src) return;
+      var img0 = FS.img(src);
+      return (img0 && img0.naturalWidth ? Promise.resolve(img0) : FS.loadImg(src)).then(function (img) {
+        var W = img.naturalWidth, H = img.naturalHeight, k = Math.min(1, 2000 / Math.max(W, H));   /* Real-ESRGAN aims at twice its input: 4000 px, from 1000 px of the model's own */
+        var c = FS.canvas(Math.round(W * k), Math.round(H * k)), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+        return FS.realEsrgan(c).then(function (big) {
+          if (!big || p.src !== src || big.width <= W) return;
+          /* the model alone makes skin and hair a little waxy: the design's own texture, stretched, stays under it (a photo look keeps
+             more of it, a drawn look takes the model almost whole) */
+          var out = FS.canvas(big.width, big.height), ox = out.getContext('2d'); ox.imageSmoothingQuality = 'high';
+          ox.drawImage(img, 0, 0, out.width, out.height); ox.globalAlpha = p.aiPhoto ? 0.6 : 0.85; ox.drawImage(big, 0, 0); ox.globalAlpha = 1; big = out;
+          return new Promise(function (ok) { big.toBlob(ok, 'image/jpeg', 0.93); }).then(function (b) {
+            if (!b || p.src !== src) return;
+            var u = URL.createObjectURL(b);
+            return FS.loadImg(u).then(function (nim) {
+              if (p.src !== src) return;
+              p.doc.photo.s *= W / nim.naturalWidth;
+              p.src = u; p.aiSharp = u; p.cache = {}; p.mask = null; p.maskV = (p.maskV || 0) + 1; p._gt = null; p._pt = null;
+              if (FS.snap) FS.snap(p); if (FS.cur && FS.cur() === p && FS.render) FS.render(); FS.emit('doc');
+            });
+          });
+        });
+      }).catch(function (e) { if (window.console) console.warn('AI sharpen: ' + (e && e.message || e)); });
+    }).then(function () { sharpN--; FS.emit('ai-sharp', sharpN); });
+  }
+  FS.aiSharpPending = function () { return sharpN; };
+  FS.aiSharpWait = function () { return sharpQ; };
+  /* printing waits for the designs still being sharpened (a print right after a batch gets the sharp copies) */
+  var doPrint0 = FS.doPrint;
+  if (doPrint0) FS.doPrint = function () {
+    var a = arguments, self = this;
+    if (!sharpN) return doPrint0.apply(self, a);
+    FS.busy('✨ משפר את חדות העיצובים להדפסה… (' + sharpN + ')');
+    /* at most a minute: a long batch on a slow computer prints with what is ready */
+    return Promise.race([sharpQ, new Promise(function (ok) { setTimeout(ok, 60000); })]).then(function () { FS.busy(); return doPrint0.apply(self, a); });
+  };
+  var applyAI0 = FS.applyAI;
+  if (applyAI0 && FS.prefs && FS.prefs.aiSharp !== false) FS.applyAI = function (p, im) { var r = applyAI0.apply(this, arguments); setTimeout(function () { sharpen(p); }, 50); return r; };
 })();

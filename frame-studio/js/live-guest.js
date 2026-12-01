@@ -41,7 +41,7 @@
   L.call({ action: 'guest-info', e: L.e, k: L.k }).then(function (r) {
     if (!r.ok) return fail(L.msg(r));
     info = r; document.title = 'צלמו מגנט · ' + r.title;
-    if (window.FLApp) FLApp.remember(r.title);
+    if (window.FLApp) { FLApp.remember(r.title); if (FLApp.setShop) FLApp.setShop(!!r.shop); }
     if (!r.open || r.night) return after(r.night && r.open);
     var ps = r.products || []; product = ps.length === 1 ? ps[0].id : ''; step = ps.length > 1 ? 'product' : 'photo';
     if (r.frame) L.base.then(function (u) { var im = new Image(); im.onload = function () { frame = { src: im.src, ar: im.naturalWidth / im.naturalHeight }; if (step === 'photo' && photo) draw(); }; im.src = u + '/frame-live-img?e=' + L.e + '&fr=1&v=' + L.k; });
@@ -213,8 +213,9 @@
   /* after the event (uploads closed, or closed for the night at the event's hour) */
   function after(night) {
     var hour = info.closeAt || '23:00';
-    app.innerHTML = '<section class="card hero"><p class="brand">' + (night ? '🌙' : '💛') + '</p><p class="hello">' + (night
+    app.innerHTML = '<section class="card hero"><p class="brand">' + (night ? '🌙' : '💛') + '</p><p class="hello">' + (night && info.shop
       ? 'ההעלאה להדפסה באירוע נסגרה ב־' + esc(hour) + '.<br><b>מחר</b> תוכלו לשלוח את התמונות שלכם ולהזמין מהן מגנטים, הגדלות ואלבום, דרך האפליקציה 🛍️'
+      : night ? 'ההעלאה להדפסה באירוע נסגרה ב־' + esc(hour) + '. תודה שהייתם איתנו! 💛<br>התמונות ששלחתם שמורות כאן.'
       : 'העלאת התמונות לאירוע הזה נסגרה. תודה שהייתם איתנו! 💛') + '</p></section>' + offerHtml() + '<div id="mine"></div>' + (window.FLApp ? FLApp.storeHtml() : '');
     drawMine();
   }
