@@ -290,6 +290,15 @@
     body.querySelector('#ax-log-copy').addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { FS.toast('📋 הועתק'); }, function () { window.prompt('מעתיקים:', txt); }); });
     body.querySelector('#ax-log-clear').addEventListener('click', function () { try { localStorage.removeItem(LOGK); } catch (e) { /* blocked */ } FS.closeDialog(); FS.toast('היומן נוקה'); });
   };
+  var rbar = null, rbarT = 0;
+  function retryBar(bad, prompt, label) {
+    if (!rbar) { rbar = document.createElement('div'); rbar.className = 'fs-undo fs-retry'; rbar.setAttribute('role', 'status'); rbar.innerHTML = '<span></span><button type="button"></button><button type="button" class="x" aria-label="סגירה">✕</button>'; document.body.appendChild(rbar); }
+    rbar.querySelector('span').textContent = '🛡️ ' + bad.length + (bad.length === 1 ? ' תמונה לא יצאה' : ' תמונות לא יצאו') + ' ונשארו כמו שצולמו';
+    var go = rbar.querySelector('button'); go.textContent = '🔁 עוד ניסיון ל' + (bad.length === 1 ? 'תמונה' : '־' + bad.length);
+    go.onclick = function () { rbar.classList.remove('on'); FS.runAI(prompt, label, bad.filter(function (p) { return FS.state.photos.indexOf(p) >= 0; })); };
+    rbar.querySelector('.x').onclick = function () { rbar.classList.remove('on'); };
+    rbar.classList.add('on'); clearTimeout(rbarT); rbarT = setTimeout(function () { rbar.classList.remove('on'); }, 30000);
+  }
   FS.runAI = function (prompt, label, list) {
     list = list || FS.targets(); if (!list.length) return FS.toast('בוחרים תמונה קודם');
     if (FS.aiBatch) FS.aiBatch(list.length > 1);
@@ -367,6 +376,9 @@
       if (stop) FS.toast('⏹ העריכה נעצרה' + (done ? '. ' + done + ' תמונות כבר עודכנו ("↩ החזרת המקור" מבטל).' : '. התמונות לא השתנו.'), 5000);
       else if (kept && !done && /quota|no-free-tier/.test(lastErr)) FS.toast(FS.aiError(/quota-plan/.test(lastErr) ? 'quota-plan' : 'quota'), 12000);
       else if (done || kept) FS.toast('✨ ' + label + ': ' + done + ' תמונות' + (kept ? ' · ' + kept + ' נשארו כמו שצולמו (מסומנות באדום; אפשר לנסות שוב רק עליהן)' : '') + '. "↩ החזרת המקור" מבטל.', kept ? 8000 : 4500);
+      /* v227: the photos that did not come out, one click away from another try (they stay as shot until then) */
+      var bad = list.filter(function (p) { return p.aiBad && FS.state.photos.indexOf(p) >= 0; });
+      if (bad.length && !stop && list.length > 1) retryBar(bad, prompt, label);
       if (failed && !stop && /offline/.test(String(failed.message)) && !localReady()) { noNet = true; setTimeout(function () { noNet = false; }, 60000); FS.offlineChooser(label); }
       else if (failed && !stop) FS.toast(FS.aiError(String(failed.message)) + (/timeout/.test(String(failed.message)) ? ' בלי אינטרנט עובדים העיצובים ב"🖥️ מובנה בתוכנה" שבראש הלשונית.' : ''), 9000);
     });

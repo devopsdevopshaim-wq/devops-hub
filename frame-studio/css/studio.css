@@ -830,3 +830,5 @@ body.clean-shell .app { grid-template-rows: 1fr; grid-template-areas: "tools pan
 
 .ax-log { max-height: 50vh; overflow: auto; padding-inline-start: 20px; font-size: 14px; line-height: 1.6; }
 .ax-log li.bad { color: #c62828; }
+.fs-retry { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.fs-retry .x { background: none; color: #cfc8de; padding: 6px; }

@@ -476,32 +476,9 @@
       F1.forEach(function (g) {
         var gx = g.x + g.w / 2, gy = g.y + g.h / 2, hit = -1;
         F0.forEach(function (f, j) { if (used[j] || hit >= 0) return; var d = Math.hypot((f.x + f.w / 2) * kx - gx, (f.y + f.h / 2) * kx - gy); if (d < Math.max(f.w * kx, g.w) * 0.8) hit = j; });
-        if (hit < 0) { add++; im.extraFaces = (im.extraFaces || []).concat([g]); } else used[hit] = 1;
+        if (hit < 0) add++; else used[hit] = 1;
       });
       return add;
-    }
-    /* v227: a face the AI drew where the photo has people but no face was found (a baby held in the arms, sleeping in profile; a
-       child pressed to a parent) is not an added person. In a batch of 19 event photos both brit photos were turned down as
-       "added people" three times: the baby was drawn with a face the photo did not show. Each new face is looked up in the
-       original's person mask (MediaPipe): inside the people already there, it stays; on the background, it is an invented person. */
-    function insidePeople(im) {
-      /* only one new face, and a small one (a baby's or a child's, under 80% of the other faces): two new faces were a man and a
-         second baby added to a brit photo (batch test, Dec 1), and that must stay turned down */
-      var F = im.extraFaces || []; if (F.length !== 1 || !FS.ensureMask) return Promise.resolve(false);
-      var all = (im.aiRaw && FS.posingFaces ? FS.posingFaces(im.aiRaw) : []).filter(function (g) { return g !== F[0]; }).map(function (g) { return g.w; }).sort(function (a, b) { return a - b; });
-      if (!all.length || F[0].w > all[Math.floor(all.length / 2)] * 0.8) return Promise.resolve(false);
-      return FS.ensureMask(p).then(function (m) {
-        var mw = m.naturalWidth || m.width, mh = m.naturalHeight || m.height, c = FS.canvas(mw, mh), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0);
-        var d = x.getImageData(0, 0, mw, mh).data, sx = mw / im.naturalWidth, sy = mh / im.naturalHeight;
-        return F.every(function (g) {
-          var cx = (g.x + g.w / 2) * sx, cy = (g.y + g.h / 2) * sy, r = Math.max(2, g.w * sx * 0.25), inside = 0, all = 0;
-          for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
-            var px = Math.round(cx + dx * r), py = Math.round(cy + dy * r); if (px < 0 || py < 0 || px >= mw || py >= mh) continue;
-            all++; if (d[(py * mw + px) * 4] > 128) inside++;
-          }
-          return all && inside / all >= 0.6;
-        });
-      }).catch(function () { return false; });
     }
     function go(i) {
       return restyleOnce(p, prompt, plan[i], i).then(function (im) {
@@ -525,10 +502,8 @@
           if (miss > (n0 <= 5 ? 0 : 1)) { if (window.console) console.warn('AI: ' + miss + ' of ' + n0 + ' people not where they stood, from ' + (im.aiSource || '?')); lost = true; n = Math.min(n, n0 - miss); }
           var bodyOk = !miss;
           if (!lost && !extra) return same(im, i);
-          if (extra && !lost && n <= nA + 1) return insidePeople(im).then(function (inside) {
-            if (inside) { if (window.console) console.warn('AI: the new face is inside the people of the photo (a baby, a child held), kept, from ' + (im.aiSource || '?')); return same(im, i); }
-            return turned(false);
-          });
+          /* (v227 tried letting a new face inside the people pass, for a baby held at a brit: in the batch test it let a man
+             added to a brit photo through, the grandmother drawn young. Left out: a photo left as shot is better than a wrong one.) */
           return turned(true);
           function turned(maybeBodies) {
           /* bodies instead of faces only when no face at all was found (a drawn style can hide every face); fewer faces than
