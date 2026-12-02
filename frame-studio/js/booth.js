@@ -38,6 +38,14 @@
   var root = document.createElement('div'); root.id = 'booth'; root.hidden = true; root.setAttribute('dir', 'rtl');
   root.innerHTML =
     '<button type="button" class="bo-x" id="bo-x" title="יציאה: להחזיק לחוץ שנייה וחצי">🏠 <span>יציאה לראשי · להחזיק</span></button>' +
+    '<button type="button" class="bo-x bo-gear" id="bo-gear" title="הגדרות הצלם: להחזיק לחוץ שנייה">⚙️ <span>מצלמה ומסכים · להחזיק</span></button>' +
+    '<div class="bo-set" id="bo-set" hidden><div class="bo-setin"><h2>⚙️ מצלמה ומסכים</h2>' +
+      '<label class="bo-setf">📷 המצלמה<select id="bo-camsel"></select></label>' +
+      '<p class="bo-sethint">מצלמה חיצונית: מחברים ב־USB (מצלמת רשת, או מצלמת DSLR / מירורלס דרך כרטיס לכידה או תוכנת Webcam של היצרן), והיא מופיעה כאן.</p>' +
+      '<label class="bo-setc"><input type="checkbox" id="bo-mirror"> 🪞 תצוגה כמו מראה (התמונה עצמה יוצאת ישרה)</label>' +
+      '<div class="bo-setrow"><button type="button" class="bo-big" id="bo-screen">📺 העמדה למסך השני (לאורחים)</button><button type="button" class="bo-big" id="bo-mon">🖥️ מוניטור לצלם (חלון נפרד)</button></div>' +
+      '<p class="bo-sethint" id="bo-screens"></p>' +
+      '<button type="button" class="bo-big primary" id="bo-setok">✔ סגירה</button></div></div>' +
     '<section class="bo-step" data-s="cam"><h1>📸 מצטלמים!</h1><div class="bo-cam"><video id="bo-v" playsinline muted></video><div class="bo-count" id="bo-count" hidden></div><p class="bo-nocam" id="bo-nocam" hidden>אין מצלמה במכשיר הזה. בוחרים תמונה מהצלם או מהמחשב.</p></div>' +
       '<div class="bo-row"><button type="button" class="bo-big primary" id="bo-shot">📸 צילום (3, 2, 1)</button><button type="button" class="bo-big" id="bo-last">🖼️ התמונה האחרונה של הצלם</button><label class="bo-big">📂 תמונה מהמחשב<input type="file" id="bo-file" accept="image/*" hidden></label></div></section>' +
     '<section class="bo-step" data-s="style" hidden><h1>בוחרים סגנון וכמה עותקים</h1><div class="bo-main"><div class="bo-pv"><canvas id="bo-pv"></canvas><div class="bo-wait" id="bo-wait" hidden>מעצב…</div></div>' +
@@ -50,21 +58,43 @@
   var $ = function (s) { return root.querySelector(s); };
   var stream = null, p = null, n = 1, cur = '', thumbs = {}, busy = false, back = null;
 
-  function step(s) { Array.prototype.forEach.call(root.querySelectorAll('.bo-step'), function (x) { x.hidden = x.dataset.s !== s; }); }
+  function step(s) { Array.prototype.forEach.call(root.querySelectorAll('.bo-step'), function (x) { x.hidden = x.dataset.s !== s; }); stepNow = s; if (typeof tell === 'function') tell({ t: 'step', step: s }); }
+  /* v230: the camera chosen by the photographer (an external one: a USB webcam, or a DSLR / mirrorless through a capture card or the
+     maker's webcam program), kept on this computer ('fs-booth-cam'); the largest picture it gives. Without it, the default camera. */
+  function camId() { return ls('fs-booth-cam') || ''; }
+  function mirrorOn() { return ls('fs-booth-mirror') !== '0'; }
   function camOn() {
     if (stream || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#bo-nocam').hidden = !!stream; return; }
-    navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false }).then(function (st) {
-      stream = st; var v = $('#bo-v'); v.srcObject = st; v.play().catch(function () {}); $('#bo-nocam').hidden = true; $('#bo-shot').disabled = false;
-    }, function () { $('#bo-nocam').hidden = false; $('#bo-shot').disabled = true; });
+    var id = camId(), want = { width: { ideal: 3840 }, height: { ideal: 2160 } };
+    if (id) want.deviceId = { exact: id };
+    navigator.mediaDevices.getUserMedia({ video: want, audio: false }).catch(function (e) {
+      if (!id) throw e; FS.toast('המצלמה שנבחרה לא נמצאה. עוברים למצלמה הרגילה.', 4000); return navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+    }).then(function (st) {
+      stream = st; var v = $('#bo-v'); v.srcObject = st; v.play().catch(function () {}); v.classList.toggle('bo-mir', mirrorOn()); $('#bo-nocam').hidden = true; $('#bo-shot').disabled = false;
+      var tr = st.getVideoTracks()[0], set = tr && tr.getSettings ? tr.getSettings() : {};
+      tell({ t: 'cam', name: tr ? tr.label : '', w: set.width || 0, h: set.height || 0, id: set.deviceId || id });
+    }, function () { $('#bo-nocam').hidden = false; $('#bo-shot').disabled = true; tell({ t: 'cam', none: true }); });
   }
+  /* the photographer's monitor (booth-monitor.html, another window, on the computer's own screen): every step, the countdown,
+     each photo taken, the design and the print, through a channel of this site; the monitor can also start a photo or start over */
+  var chan = null; try { chan = new BroadcastChannel('fs-booth'); } catch (e) { chan = null; }
+  function tell(o) { o.at = Date.now(); try { if (chan) chan.postMessage(o); } catch (e) { /* closed */ } }
+  if (chan) chan.onmessage = function (e) {
+    var m = e.data || {}; if (root.hidden && m.t !== 'hello') return;
+    if (m.t === 'shoot' && !$('#bo-shot').disabled && !$('[data-s="cam"]').hidden) $('#bo-shot').click();
+    else if (m.t === 'restart') reset();
+    else if (m.t === 'hello') tell({ t: 'state', on: !root.hidden, step: stepNow, cam: stream ? (stream.getVideoTracks()[0] || {}).label : '' });
+  };
+  var stepNow = '';
   function camOff() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } }
   function open() {
     root.hidden = false; document.body.classList.add('bo-on'); if (FS.mate && FS.mate.isOn()) FS.mate.close();
-    reset();
+    reset(); tell({ t: 'opened' });
   }
-  function close() { root.hidden = true; document.body.classList.remove('bo-on'); camOff(); clearTimeout(back); p = null; }
+  function close() { root.hidden = true; document.body.classList.remove('bo-on'); camOff(); clearTimeout(back); p = null; tell({ t: 'closed' }); if (document.fullscreenElement === root && document.exitFullscreen) document.exitFullscreen().catch(function () {}); }
   function reset() { clearTimeout(back); p = null; cur = ''; tab = 'wow'; n = 1; thumbs = {}; step('cam'); camOn(); }
 
+  function thumbData(c) { var k = Math.min(1, 360 / Math.max(c.width, c.height)), t = FS.canvas(Math.round(c.width * k), Math.round(c.height * k)); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.75); }
   /* the photo */
   function take(file) {
     if (busy) return; busy = true; FS.busy && FS.busy('מכין את התמונה…');
@@ -76,10 +106,13 @@
   }
   $('#bo-shot').addEventListener('click', function () {
     var v = $('#bo-v'); if (!stream || !v.videoWidth) return; var c = $('#bo-count'), k = 3; c.hidden = false; c.textContent = k;
+    tell({ t: 'count', k: k });
     var t = setInterval(function () {
-      k--; if (k > 0) { c.textContent = k; return; }
+      k--; if (k > 0) { c.textContent = k; tell({ t: 'count', k: k }); return; }
       clearInterval(t); c.textContent = '😊';
-      var cv = FS.canvas(v.videoWidth, v.videoHeight), x = cv.getContext('2d'); x.translate(cv.width, 0); x.scale(-1, 1); x.drawImage(v, 0, 0);
+      /* v230: the photo as the camera sees it (a mirrored photo turned writing and signs backwards); only the screen is a mirror */
+      var cv = FS.canvas(v.videoWidth, v.videoHeight), x = cv.getContext('2d'); x.drawImage(v, 0, 0);
+      tell({ t: 'shot', thumb: thumbData(cv), w: cv.width, h: cv.height });
       root.classList.add('bo-flash'); setTimeout(function () { root.classList.remove('bo-flash'); c.hidden = true; }, 350);
       cv.toBlob(function (b) { take(new File([b], 'עמדת צילום ' + new Date().toLocaleTimeString('he-IL').replace(/:/g, '.') + '.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.95);
     }, 900);
@@ -144,7 +177,9 @@
       FS.aiBatch && FS.aiBatch(true);
       job = v ? FS.restyle(p, v[2]).then(function (r) { FS.aiBatch && FS.aiBatch(false); return r; }, function (e) { FS.aiBatch && FS.aiBatch(false); throw e; }) : Promise.reject(new Error('style'));
     } else { $('#bo-wait').textContent = 'מעצב…'; job = !key ? Promise.resolve() : key.indexOf('i:') === 0 ? Promise.resolve(p.doc.photo.style = { id: key.slice(2), amt: 100 }) : FS.restyleOffline(p, key.slice(2)); }
-    job.then(function () { p.cache = {}; if (FS.snap) FS.snap(p); cur = key; preview(); }, function (e) {
+    tell({ t: 'design', name: key ? 'מעצבים…' : 'רגיל', busy: true });
+    job.then(function () { p.cache = {}; if (FS.snap) FS.snap(p); cur = key; preview(); tell({ t: 'design', name: styleName(), thumb: thumbData($('#bo-pv')) }); }, function (e) {
+      tell({ t: 'design', name: 'העיצוב לא יצא', failed: true });
       var m = String(e && e.message || '');
       FS.toast(/lost|extra|not-same/.test(m) ? 'העיצוב הזה לא שמר על כל האנשים, אז הוא לא הוחל. בוחרים עיצוב אחר 🙂' : key.indexOf('a:') === 0 ? (FS.aiError ? FS.aiError(m) : 'העיצוב לא הצליח. בוחרים עיצוב אחר.') : 'הסגנון הזה לא נטען במכשיר הזה. בוחרים סגנון אחר.', 6000);
       Array.prototype.forEach.call(root.querySelectorAll('.bo-st'), function (b) { b.classList.toggle('on', b.dataset.k === ''); }); cur = ''; preview(); })
@@ -205,10 +240,47 @@
     if (!p) return; p.copies = n; if (FS.snap) FS.snap(p);
     var q = qp(); if (window.FSDesktop && FSDesktop.print && q && q.printer) { if (FS.choosePrinter) FS.choosePrinter(q.printer); else if (FS.printerChoice) FS.printerChoice(q.printer); }
     FS.doPrint(plan());
+    tell({ t: 'print', copies: n, design: styleName(), thumb: thumbData($('#bo-pv')) });
     $('#bo-thanks').textContent = n + (n > 1 ? ' תמונות' : ' תמונה') + ' · ' + styleName();
     step('done'); back = setTimeout(reset, 6000);
   });
   root.addEventListener('click', function (e) { if (e.target.closest('[data-s="done"]')) reset(); });
+
+  /* ⚙️ the photographer's settings (hold the gear a second, so a guest's tap does not open them): the camera, the mirror, the
+     booth on the second screen, the monitor window */
+  var gh = null, gb = $('#bo-gear');
+  gb.addEventListener('pointerdown', function () { gb.classList.add('holding'); gh = setTimeout(function () { gb.classList.remove('holding'); openSet(); }, 1000); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { gb.addEventListener(ev, function () { clearTimeout(gh); gb.classList.remove('holding'); }); });
+  function openSet() {
+    $('#bo-set').hidden = false; $('#bo-mirror').checked = mirrorOn();
+    var sel = $('#bo-camsel'); sel.innerHTML = '<option value="">מחפש מצלמות…</option>';
+    (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices ? navigator.mediaDevices.enumerateDevices() : Promise.resolve([])).then(function (l) {
+      var cams = l.filter(function (d) { return d.kind === 'videoinput'; }), cur = camId() || (stream && stream.getVideoTracks()[0] && stream.getVideoTracks()[0].getSettings().deviceId) || '';
+      sel.innerHTML = cams.length ? cams.map(function (d, i) { return '<option value="' + FS.esc(d.deviceId) + '"' + (d.deviceId === cur ? ' selected' : '') + '>' + FS.esc(d.label || 'מצלמה ' + (i + 1)) + '</option>'; }).join('') : '<option value="">לא נמצאה מצלמה. מחברים ובודקים שוב.</option>';
+    });
+    screensTxt();
+  }
+  function screensTxt() {
+    var el = $('#bo-screens');
+    if (!window.getScreenDetails) { el.textContent = 'למסך השני: גוררים את חלון התוכנה אל המסך של האורחים ולוחצים F11 (מסך מלא).'; return; }
+    window.getScreenDetails().then(function (d) { el.textContent = d.screens.length > 1 ? '📺 נמצאו ' + d.screens.length + ' מסכים.' : 'נמצא מסך אחד. מחברים מסך או טלוויזיה (HDMI) ומגדירים "הרחבה" (Extend) ב־Windows.'; }, function () { el.textContent = ''; });
+  }
+  $('#bo-camsel').addEventListener('change', function () { ls('fs-booth-cam', this.value); camOff(); camOn(); });
+  $('#bo-mirror').addEventListener('change', function () { ls('fs-booth-mirror', this.checked ? '1' : '0'); $('#bo-v').classList.toggle('bo-mir', this.checked); });
+  $('#bo-setok').addEventListener('click', function () { $('#bo-set').hidden = true; });
+  /* 📺 the booth full screen on the other screen (the guests'), this computer's screen free for the photographer */
+  $('#bo-screen').addEventListener('click', function () {
+    if (!root.requestFullscreen) return FS.toast('גוררים את החלון למסך של האורחים ולוחצים F11', 5000);
+    var go = function (scr) { return root.requestFullscreen(scr ? { screen: scr } : {}); };
+    (window.getScreenDetails ? window.getScreenDetails().then(function (d) { var other = d.screens.filter(function (x) { return x !== d.currentScreen; })[0]; return go(other || null).then(function () { return other; }); }) : go(null).then(function () { return null; }))
+      .then(function (other) { $('#bo-set').hidden = true; FS.toast(other ? '📺 העמדה במסך של האורחים. את המוניטור לצלם פותחים מכאן במסך שלכם.' : 'העמדה במסך מלא. למסך השני: מחברים מסך ומגדירים "הרחבה".', 6000); },
+        function () { FS.toast('לא הצלחתי לפתוח במסך השני. גוררים את החלון לשם ולוחצים F11.', 6000); });
+  });
+  $('#bo-mon').addEventListener('click', function () {
+    var w = window.open('booth-monitor.html', 'fs-booth-monitor', 'width=1100,height=760');
+    if (!w) FS.toast('החלון נחסם. מאפשרים חלונות קופצים לאתר ולוחצים שוב.', 5000);
+    else setTimeout(function () { tell({ t: 'state', on: !root.hidden, step: stepNow, cam: stream ? (stream.getVideoTracks()[0] || {}).label : '' }); }, 1500);
+  });
 
   /* leaving: hold ✕ (or Esc on the keyboard) */
   var hold = null, xb = $('#bo-x');
