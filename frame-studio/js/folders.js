@@ -51,7 +51,7 @@
       .then(function (w) { return w.write(blob).then(function () { return w.close(); }); });
   }
   function rendered(p) {
-    return new Promise(function (ok, no) { var c = FS.renderFull(p, 1, false); c.toBlob(function (b) { if (b) ok(b); else no(new Error('jpeg')); }, 'image/jpeg', 0.95); });
+    return FS.withFull([p], function () { return new Promise(function (ok, no) { var c = FS.renderFull(p, 1, false); c.toBlob(function (b) { if (b) ok(b); else no(new Error('jpeg')); }, 'image/jpeg', 0.95); }); });
   }
   /* one photo: the finished magnet (when it changed since it was last written) and its original file once */
   function savePhoto(p, onlyOrig) {

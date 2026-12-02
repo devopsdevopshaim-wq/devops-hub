@@ -3263,3 +3263,12 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - The computer draws only with no internet (navigator.onLine === false).
   - A chosen local engine with internet gives up after 40 s (was 100) and the picture goes to the cloud.
 - Without internet the local FLUX stays slow on a laptop (minutes, or about 10–40 s on a strong NVIDIA with CUDA). The built-in styles ("🖥️ מובנה בתוכנה") take seconds.
+
+## The photo's full size kept for saving and printing (v237)
+- The owner: "I don't want it to lose its original size". FS.addPhotoFile has made every photo over FS.PHOTO_MAX (2400 px) a 2400 px work copy since early versions. A 6000 px camera photo was saved at 2400.
+- Now a plain JPEG / PNG / WEBP that was made smaller keeps `p.full = { file, w, h }`, the file itself (a disk-backed File costs no memory). A RAW keeps its developed copy only.
+- **FS.withFull(list, fn)** (output.js) loads the full-size images only for a job (p._fullIm), and lets them go right after. FS.processed uses p._fullIm (when there is no AI design: `!p.origSrc`), drawn in the same place, because the page uses the work copy's size. Hand edits' places (blurs, skin) are scaled by w / work width. FS.renderFull asks up to the full size: `need = min(fullTop, max(800, top × s × scale × 1.05))`.
+- **Used by:** the saved files and the PDF (fileOf, makePdf), the event folder (folders.js rendered), and FS.doPrint for photos that print bigger than the work copy gives at 300 dpi (`plan._full`, busy "מכין את התמונות בגודל המלא…").
+- **"המקור" as a page** (fmt 'orig') of such a photo is its full size, up to 6000 px (was 2400).
+- **Test:** a 6000×4000 JPEG of fine lines. The work copy is 2400×1600; the saved file is 6000×4000 at Laplacian variance 23274, against 2064 for the work copy enlarged. A 7.5×10 magnet is unchanged (1181×886).
+- An AI design still has the AI's size (1024–1536, at most 3000 after matchShape). The original's pixels are not used under a design.
