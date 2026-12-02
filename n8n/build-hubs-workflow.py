@@ -261,8 +261,11 @@ if (b.action === 'restyle' || b.action === 'image') {
     };
     // the picture is made at most 1024px on its long side: FLUX's cost grows with the pixels, so the free daily allowance
     // makes about three times as many pictures as at 1920px (the studio enlarges the result for print)
-    const fk = 1024 / Math.max(Number(b.w) || 1024, Number(b.h) || 1024, 1);
-    const dim = (v) => Math.max(256, Math.min(1024, Math.round(((Number(v) || 1024) * Math.min(1, fk)) / 16) * 16));
+    // v234: a sharper picture when the studio asks (b.hd: 1280 or 1536, for print and for groups, where each face got only a few
+    // pixels at 1024 and came out smudged); never over 1536
+    const FL = Math.max(1024, Math.min(1536, Number(b.hd) || 1024));
+    const fk = FL / Math.max(Number(b.w) || FL, Number(b.h) || FL, 1);
+    const dim = (v) => Math.max(256, Math.min(FL, Math.round(((Number(v) || FL) * Math.min(1, fk)) / 16) * 16));
     const W = dim(b.w), Hh = dim(b.h);
     // FLUX.2 takes a multipart form; the photo is input_image_0
     const form = () => {

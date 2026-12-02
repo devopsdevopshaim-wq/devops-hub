@@ -1,7 +1,7 @@
 // End to end on the live server: the studio page's own FS.restyleTry (people count, the people check, retries) with one
 // AI style on a few event photos. Prints the people found before and after, and saves before/after pictures to out/.
 // STYLE=batch:<id> runs the event-batch test instead (.github/scripts/batch-test.cjs), through this workflow
-if (/^batch:/.test(process.env.STYLE || '')) { process.env.STYLE = process.env.STYLE.slice(6); if (/:nosharp$/.test(process.env.STYLE)) { process.env.STYLE = process.env.STYLE.replace(/:nosharp$/, ''); process.env.SHARP = '0'; } require('./batch-test.cjs'); return; }
+if (/^batch:/.test(process.env.STYLE || '')) { process.env.STYLE = process.env.STYLE.slice(6); if (/:full$/.test(process.env.STYLE)) { process.env.STYLE = process.env.STYLE.replace(/:full$/, ''); process.env.FULL = '1'; process.env.PHOTOS = 'barmitzvah-1.webp,birthday-2.webp,company-3.webp,company-1.webp,brit-1.webp,wedding-1.webp'; } if (/:nosharp$/.test(process.env.STYLE)) { process.env.STYLE = process.env.STYLE.replace(/:nosharp$/, ''); process.env.SHARP = '0'; } require('./batch-test.cjs'); return; }
 const { chromium } = require('playwright');
 const fs = require('fs');
 const SITE = 'https://devopsdevopshaim-wq.github.io', WORKER = 'https://spider-auth.devopsdevopshaim.workers.dev';

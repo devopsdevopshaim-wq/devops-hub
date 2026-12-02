@@ -3244,3 +3244,8 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - **The fix (ai-restore.js):** the print sharpening runs only where WebGPU has a real adapter (gpuHere, once), and waits while an AI batch runs (FS.aiBatchOn, counted by FS.runAI; at most 20 minutes). Printing waits for it at most 15 s (was 60). Without a graphics card a design keeps the auto look's own sharpening, as before v226.
 - After the fix the same batch took 101 s (18 of 19; only brit-3 turned down), with 32 server calls.
 - `batch:<id>:nosharp` in people-test.yml runs the batch with the sharpening off, for a comparison.
+
+## Groups drawn bigger by the AI (v234)
+- The owner: AI designs of group photos come out "zוועה", not sharp, not the real people. At 1024 px each face of a six-person photo had about 100 px; FLUX drew them smudged and alike (a dark-haired woman came out blonde, premium-paint, company-3).
+- restyleOnce asks for a bigger picture when there are more people: 3 and more 1536, two 1280, one 1024 (the local engine keeps 1024), and sends the photo at that size too (photoB64(p, L)). The hubs server (n8n/build-hubs-workflow.py, FLUX on Cloudflare) takes `b.hd` (1024–1536) for the longest side, never more. The cost and time grow with the pixels, about 2.25× for a group.
+- media/real photos are only 900×1350, so a full-size check there tops at that size.
