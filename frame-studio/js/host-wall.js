@@ -9,9 +9,12 @@
   if (!/[?&]host=1/.test(location.search)) return;
   var L = window.FL, esc = L.esc, EV = L.e || '_', hasFeed = !!(L.e && L.v);
   var KS = 'fs-hostwall', KT = 'fs-hostwall-title-' + EV;
-  var cfg = Object.assign({ sec: 7, order: 'seq', strip: 26, speed: 'mid', dir: 'right', names: true, studio: false, qr: true, title: true, layout: 'strip', popOld: true }, read(KS));
+  var cfg = Object.assign({ sec: 7, order: 'seq', strip: 26, speed: 'mid', dir: 'right', names: true, studio: false, qr: true, title: true, layout: 'strip', popOld: true,
+    popSize: 45, popEvery: 4, popStay: 8, popMax: 3, popWhere: 'sides', popBeat: true, popGlow: true, popVary: true,
+    mainZoom: 100, mainX: 0, mainY: 0, mainFit: 'contain', mainBg: 'blur', mainFrame: 'none', mainFx: 'mix', mainKb: true, orient: 'auto' }, read(KS));
   var title = read(KT).t || '';
-  var LAYOUTS = ['strip', 'sides', 'pop'];
+  var LAYOUTS = ['strip', 'sides', 'pop'], PREVIEW = /[?&]preview=1/.test(location.search);
+  if (PREVIEW) document.documentElement.classList.add('hw-preview');
   var SPEED = { slow: 0.16, mid: 0.28, fast: 0.42 };   /* strip heights per second */
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function keep() { try { localStorage.setItem(KS, JSON.stringify(cfg)); localStorage.setItem(KT, JSON.stringify({ t: title })); } catch (e) { /* private mode */ } }
@@ -80,7 +83,22 @@
   function toast(t, ms) { if (L.toast) L.toast(t, ms); else if (toastEl) toastEl.textContent = t; }
   function applyCfg() {
     var lay = LAYOUTS.indexOf(cfg.layout) >= 0 ? cfg.layout : 'strip', noStrip = cfg.strip === 0 || lay !== 'strip';
-    root.style.setProperty('--strip', noStrip ? '0vh' : Math.max(14, Math.min(40, cfg.strip)) + 'vh');
+    root.style.setProperty('--strip', noStrip ? '0px' : 'calc(' + Math.max(14, Math.min(40, cfg.strip)) + ' * var(--vh, 1vh))');
+    /* the screen's direction: turned by the app (the TV's picture stays landscape), or as the device reports it */
+    var o = cfg.orient || 'auto';
+    if (PREVIEW && (o === 'portR' || o === 'portL')) o = 'auto';   /* the preview in Optimus is already a portrait frame */
+    var rot = o === 'portR' || o === 'portL';
+    root.classList.toggle('rot', rot); root.classList.toggle('rot-r', o === 'portR'); root.classList.toggle('rot-l', o === 'portL');
+    root.classList.toggle('portrait', rot || (o === 'auto' && window.innerHeight > window.innerWidth));
+    /* the couple's photos: zoom, position, fit, motion, background, frame */
+    root.style.setProperty('--mz', (cfg.mainZoom || 100) / 100);
+    root.style.setProperty('--mx', (cfg.mainX || 0) + '%'); root.style.setProperty('--my', (cfg.mainY || 0) + '%');
+    root.classList.toggle('fit-cover', cfg.mainFit === 'cover');
+    root.classList.toggle('no-kb', cfg.mainKb === false);
+    ['dark', 'gold'].forEach(function (b) { root.classList.toggle('bg-' + b, cfg.mainBg === b); });
+    ['gold', 'white'].forEach(function (f) { root.classList.toggle('frame-' + f, cfg.mainFrame === f); });
+    root.classList.toggle('no-beat', cfg.popBeat === false); root.classList.toggle('no-glow', cfg.popGlow === false);
+    Array.prototype.forEach.call(main.querySelectorAll('.hw-img'), fitImg);
     root.classList.toggle('no-strip', noStrip);
     LAYOUTS.forEach(function (x) { root.classList.toggle('lay-' + x, x === lay); });
     if (lay !== curLay) { curLay = lay; layoutStart(); }
@@ -94,6 +112,17 @@
 
   /* ---------- the owners' slideshow ---------- */
   var slides = [], si = -1, sTimer = 0, cur = null, paused = false, urls = [], remote = [];   /* remote: the owners' photos the studio put on the server */
+  /* a frame has to hug the photo itself, not the screen-wide box around it: with a frame (and 'contain'), the photo's box is
+     sized to the photo as it shows */
+  function fitImg(im) {
+    if (!im || !im.naturalWidth) return;
+    var framed = cfg.mainFrame && cfg.mainFrame !== 'none' && cfg.mainFit !== 'cover';
+    im.classList.toggle('framed', !!framed);
+    if (!framed) { im.style.width = im.style.height = im.style.left = im.style.top = ''; return; }
+    var box = im.parentNode, W = box.clientWidth, H = box.clientHeight, pad = 0.06, k = Math.min(W * (1 - pad * 2) / im.naturalWidth, H * (1 - pad * 2) / im.naturalHeight);
+    var w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+    im.style.width = w + 'px'; im.style.height = h + 'px'; im.style.left = Math.round((W - w) / 2) + 'px'; im.style.top = Math.round((H - h) / 2) + 'px';
+  }
   var FX = ['fx-fade', 'fx-zoom', 'fx-slide', 'fx-rise'];   /* no blur: a filter on a big moving layer goes blank on weak graphics */
   function loadMain() {
     return listPhotos().then(function (a) {
@@ -119,10 +148,11 @@
   function nextSlide(step) {
     if (!slides.length) return;
     si = (si + step + slides.length) % slides.length;
-    var s = slides[si], fx = FX[Math.floor(Math.random() * FX.length)], el = document.createElement('div');
+    var s = slides[si], fx = cfg.mainFx && cfg.mainFx !== 'mix' ? 'fx-' + cfg.mainFx : FX[Math.floor(Math.random() * FX.length)], el = document.createElement('div');
     el.className = 'hw-slide ' + fx;
-    el.innerHTML = '<div class="hw-bg" style="background-image:url(\'' + s.src + '\')"></div><img class="hw-img kb' + (Math.random() < 0.5 ? ' kb2' : '') + '" src="' + s.src + '" alt="">';
-    el.querySelector('.hw-img').style.animationDuration = (Math.max(3, cfg.sec) + 2) + 's';
+    el.innerHTML = '<div class="hw-bg" style="background-image:url(\'' + s.src + '\')"></div><div class="hw-pic"><img class="hw-img kb' + (Math.random() < 0.5 ? ' kb2' : '') + '" src="' + s.src + '" alt=""></div>';
+    var pim = el.querySelector('.hw-img'); pim.style.animationDuration = (Math.max(3, cfg.sec) + 2) + 's';
+    if (pim.complete) setTimeout(function () { fitImg(pim); }, 0); else pim.onload = function () { fitImg(pim); };
     var none = main.querySelector('.hw-none'); if (none) none.remove();
     main.appendChild(el);
     requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('in'); }); });
@@ -302,7 +332,7 @@
   /* the screen does not go to sleep during the event */
   var lock = null; function wakeLock() { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {}); }
   document.addEventListener('visibilitychange', wakeLock); wakeLock();
-  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(relayout, 200); });
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { applyCfg(); relayout(); }, 200); });
 
   /* ---------- 🖼️ how the guests' photos show: the strip at the bottom (default), on both sides with the owners in the
      middle ('sides': four cards that change one at a time, new photos first), or popping up at the sides over the owners'
@@ -349,25 +379,58 @@
     return C.cut(it.src).then(function (u) { return u || C.soft(it.src).then(function (s) { it.soft = true; return s; }); })
       .then(function (u) { it.fig = u || it.src; return it.fig; }, function () { it.fig = it.src; return it.fig; });
   }
+  /* where a figure pops: its height (the chosen size, ±25% when 'popVary'), its distance from the side and its top, all in
+     screen percents; 'sides' keeps the middle (the couple) clear, 'corners' the four corners, 'all' anywhere. In portrait
+     the bands are above and below the middle instead. */
+  /* a few candidate spots; the one that covers the figures already on screen the least wins */
+  function freeSpot(side) {
+    var on = Array.prototype.map.call(pops.querySelectorAll('.hw-fig:not(.out)'), function (f) { return f._spot; }).filter(Boolean), best = null, bestO = Infinity;
+    for (var t = 0; t < 8; t++) {
+      var c = spot(side), w = c.h * 0.7, o = 0;
+      on.forEach(function (q) { if (q.side !== side && (cfg.popWhere || 'sides') === 'sides') return; var qw = q.h * 0.7;
+        var dx = Math.max(0, Math.min(c.x + w, q.x + qw) - Math.max(c.x, q.x)), dy = Math.max(0, Math.min(c.y + c.h, q.y + q.h) - Math.max(c.y, q.y)); o += dx * dy; });
+      if (o < bestO) { bestO = o; best = c; } if (!o) break;
+    }
+    best.side = side; return best;
+  }
+  function spot(side) {
+    var size = cfg.popSize || 45, h = size * (cfg.popVary === false ? 1 : 0.75 + Math.random() * 0.5), port = root.classList.contains('portrait');
+    h = Math.min(h, 88); var where = cfg.popWhere || 'sides', R = Math.random, x, y, room = Math.max(0, 96 - h);
+    if (port) h = Math.min(h, 40), room = Math.max(0, 96 - h);
+    if (where === 'corners') { x = 1 + R() * 6; y = R() < 0.5 ? 2 + R() * 6 : Math.max(2, 96 - h - R() * 6); }
+    else if (where === 'all') { x = 1 + R() * 40; y = 2 + R() * room; }
+    else if (port) { x = 2 + R() * 30; y = R() < 0.5 ? 2 + R() * 8 : Math.max(2, 96 - h - R() * 8); }
+    else { x = 1.5 + R() * 14; y = 2 + R() * Math.min(room, 44); }
+    return { h: h, x: x, y: y };
+  }
   function popStep() {
     if (paused || popBusy) return;
     var now = Date.now(), live = pops.querySelectorAll('.hw-fig:not(.out)').length;
-    if (live >= 3) return;
+    if (live >= (cfg.popMax || 3)) return;
+    var every = Math.max(1, cfg.popEvery || 4) * 1000;
+    if (now - lastPop < (popQ.length ? Math.min(every, 1500) : every)) return;    /* new photos come sooner */
     var it = popQ.shift(), isNew = !!it;
-    if (!it) { if (cfg.popOld === false || now - lastPop < 7000) return; var all = pool(); if (!all.length) return; it = all[Math.floor(Math.random() * all.length)]; }
+    if (!it) {
+      if (cfg.popOld === false) return;
+      var shownIds = Array.prototype.map.call(pops.querySelectorAll('.hw-fig:not(.out)'), function (f) { return f.dataset.id; });
+      var all = pool().filter(function (x) { return shownIds.indexOf(x.p.id) < 0; });   /* never the same photo twice at once */
+      if (!all.length) return; it = all[Math.floor(Math.random() * all.length)];
+    }
     popBusy = true;
     figOf(it).then(function (url) {
       popBusy = false; lastPop = Date.now();
       if (curLay !== 'pop') return;
-      var side = (popSide++) % 2 ? 'r' : 'l', f = document.createElement('figure');
+      var side = (popSide++) % 2 ? 'r' : 'l', f = document.createElement('figure'), P = freeSpot(side);
+      f._spot = P; f.dataset.id = it.p.id;
       f.className = 'hw-fig ' + side + (isNew ? ' new' : '') + (it.soft ? ' soft' : '');
-      f.style.setProperty('--h', (34 + Math.random() * 22).toFixed(1) + 'vh');
-      f.style.setProperty('--x', (1.5 + Math.random() * 16).toFixed(1) + 'vw');
-      f.style.top = (4 + Math.random() * 38).toFixed(1) + 'vh';
+      f.style.setProperty('--h', 'calc(' + P.h.toFixed(1) + ' * var(--vh, 1vh))');
+      f.style.setProperty('--x', 'calc(' + P.x.toFixed(1) + ' * var(--vw, 1vw))');
+      f.style.top = 'calc(' + P.y.toFixed(1) + ' * var(--vh, 1vh))';
       f.innerHTML = '<span class="hw-glow"></span><img src="' + url + '" alt="">' + (cfg.names && it.p.name ? '<figcaption>' + esc(it.p.name) + (isNew ? ' ✨' : '') + '</figcaption>' : '');
       pops.appendChild(f);
       requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('in'); }); });
-      setTimeout(function () { f.classList.add('out'); setTimeout(function () { f.remove(); }, 1000); }, isNew ? 10000 : 7500);
+      var stay = Math.max(3, cfg.popStay || 8) * 1000; if (isNew) stay += 2000;
+      setTimeout(function () { f.classList.add('out'); setTimeout(function () { f.remove(); }, 1000); }, stay);
     }, function () { popBusy = false; });
   }
   /* while 'pop' runs, cut the next photos ahead of time, one every few seconds, so a pop never waits */
@@ -400,7 +463,7 @@
   if (window.FLTV) window.FLTV.on(function (r, cmd, only) {
     if (only) return runCmd(cmd);
     var S = r.set || {}, old = JSON.stringify([cfg.sec, cfg.order, cfg.local]), oldStudio = cfg.studio;
-    ['sec', 'order', 'strip', 'speed', 'dir', 'names', 'qr', 'studio', 'title', 'local', 'layout', 'popOld'].forEach(function (k) { if (k in S) cfg[k] = S[k]; });
+    ['sec', 'order', 'strip', 'speed', 'dir', 'names', 'qr', 'studio', 'title', 'local', 'layout', 'popOld', 'popSize', 'popEvery', 'popStay', 'popMax', 'popWhere', 'popBeat', 'popGlow', 'popVary', 'mainZoom', 'mainX', 'mainY', 'mainFit', 'mainBg', 'mainFrame', 'mainFx', 'mainKb', 'orient'].forEach(function (k) { if (k in S) cfg[k] = S[k]; });
     remoteTitle = S.text || '';
     if (remoteTitle) { $('#hw-t').textContent = remoteTitle; } else if (!title) $('#hw-t').textContent = $('#hw-t').dataset.ev || '';
     keep(); applyCfg(); relayout();
