@@ -262,5 +262,8 @@
     return Promise.race([sharpQ, new Promise(function (ok) { setTimeout(ok, 15000); })]).then(function () { FS.busy(); return doPrint0.apply(self, a); });
   };
   var applyAI0 = FS.applyAI;
-  if (applyAI0 && FS.prefs && FS.prefs.aiSharp !== false) FS.applyAI = function (p, im) { var r = applyAI0.apply(this, arguments); setTimeout(function () { sharpen(p); }, 50); return r; };
+  /* v235: off unless turned on (FS.prefs.aiSharp === true). On the owner's computer (the desktop program, a graphics card) it froze the
+     program for about 5 minutes after a batch of two, twice: Real-ESRGAN at 4000 px on a laptop's graphics card holds the page.
+     Since v234 a group is drawn at 1536 by the AI itself, sharp enough for a magnet; "🔍 הגדלה מקצועית ×4" stays by hand. */
+  if (applyAI0 && FS.prefs && FS.prefs.aiSharp === true) FS.applyAI = function (p, im) { var r = applyAI0.apply(this, arguments); setTimeout(function () { sharpen(p); }, 50); return r; };
 })();

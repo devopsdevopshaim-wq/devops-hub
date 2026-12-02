@@ -3249,3 +3249,8 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - The owner: AI designs of group photos come out "zוועה", not sharp, not the real people. At 1024 px each face of a six-person photo had about 100 px; FLUX drew them smudged and alike (a dark-haired woman came out blonde, premium-paint, company-3).
 - restyleOnce asks for a bigger picture when there are more people: 3 and more 1536, two 1280, one 1024 (the local engine keeps 1024), and sends the photo at that size too (photoB64(p, L)). The hubs server (n8n/build-hubs-workflow.py, FLUX on Cloudflare) takes `b.hd` (1024–1536) for the longest side, never more. The cost and time grow with the pixels, about 2.25× for a group.
 - media/real photos are only 900×1350, so a full-size check there tops at that size.
+
+## The print sharpening off (v235)
+- The owner's screenshot (the desktop program 1.0.206 with the site v234): after an AI batch of two pencil drawings the program was stuck for about 5 minutes, twice. The only work left after a batch is v226's Real-ESRGAN at 4000 px. On his laptop's graphics card it holds the page.
+- Now it runs only with `FS.prefs.aiSharp === true` (was: unless false). This is the second regression from it (v233: 3.6× slower batches on the processor). Since v234 the AI draws groups at 1536 and pairs at 1280, and "🔍 הגדלה מקצועית ×4" stays by hand for one photo.
+- Lesson: no heavy model may run by itself in the background of an event program. A tool the owner starts, with a progress bar, is fine.
