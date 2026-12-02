@@ -3235,3 +3235,12 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - **Tests:**
   - `live-screen.test.mjs`: the clamping, and a preview not counted as the TV.
   - Browser: the elegant look (gold frame hugging the photo); zoom 140 % and X 20 %; party with popSize 70 / every 1 s / 5 together (5 figures, no repeats); portrait portR with sides (rotated, cards above and below); the preview iframe 900×1600; back to landscape and strip.
+
+## AI fast again: the print sharpening only with a graphics card and after the batch (v233)
+- The owner: "העריכות AI נורא איטיות". The batch test, now with timing (each server call logs "AI timing: server Ns, model, try n"; batch-test prints the average per model and try), anime on 19 photos:
+  - with v226's sharpening running: 585 s;
+  - without it: 163 s.
+  - The server was not the slow part (klein-4b about 7 s, klein-9b 8 s, dev 16 s). Real-ESRGAN on the processor (about 80 s a design, on the page's own thread) starved the batch's people checks.
+- **The fix (ai-restore.js):** the print sharpening runs only where WebGPU has a real adapter (gpuHere, once), and waits while an AI batch runs (FS.aiBatchOn, counted by FS.runAI; at most 20 minutes). Printing waits for it at most 15 s (was 60). Without a graphics card a design keeps the auto look's own sharpening, as before v226.
+- After the fix the same batch took 101 s (18 of 19; only brit-3 turned down), with 32 server calls.
+- `batch:<id>:nosharp` in people-test.yml runs the batch with the sharpening off, for a comparison.
