@@ -367,8 +367,9 @@
         });
       }, Promise.resolve());
     }
-    var t0 = Date.now();
+    var t0 = Date.now(); FS.aiBatchOn = (FS.aiBatchOn || 0) + 1;   /* v232: the print sharpening waits for the batch (ai-restore.js) */
     return Promise.all(lanesP).then(secondRound).then(function () {
+      FS.aiBatchOn = Math.max(0, (FS.aiBatchOn || 1) - 1);
       var why = {}; list.forEach(function (p) { if (p.aiBad) { var k = /פנים שונות/.test(p.aiBad) ? 'פנים שונות' : /חסרים או נוספים/.test(p.aiBad) ? 'אנשים חסרים/נוספים' : (String(p.aiBad).match(/\[([^\]]+)\]$/) || [0, 'שגיאה'])[1]; why[k] = (why[k] || 0) + 1; } });
       FS.aiLogAdd({ at: Date.now(), label: label, n: list.length, done: list.filter(function (p) { return !p.aiBad && p.origSrc; }).length, kept: list.filter(function (p) { return p.aiBad; }).length,
         sec: Math.round((Date.now() - t0) / 1000), why: why, stop: stop, fail: failed ? String(failed.message || failed).slice(0, 60) : '', net: navigator.onLine, eng: FS.aiEngine() || (local ? 'מקומי' : both ? 'שרת + מחשב' : 'שרת') });

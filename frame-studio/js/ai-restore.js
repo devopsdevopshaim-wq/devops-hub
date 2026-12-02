@@ -208,11 +208,23 @@
      15×20 (owner: "התמונות בהדפסה יוצאים לא ברורים"). Now each design shows at once and, in the background, one at a time,
      Real-ESRGAN draws it again at about 4000 px from its own 1000 px of detail; the sharper copy takes its place in the same
      spot on the page (photo.s scaled by the size change). A design changed or undone meanwhile is left alone. */
+  /* v232: only on a computer with a graphics card (WebGPU), and never while an AI batch runs. On the processor it took about 80 s a
+     design on the same thread as the batch's people checks: a batch of 19 took 585 s instead of 163 s (owner: "העריכות AI נורא
+     איטיות"). Without a graphics card the design keeps its own sharpening (the auto look's), as before v226. */
+  var gpuReal = null;
+  function gpuHere() {
+    if (!gpuReal) gpuReal = navigator.gpu && navigator.gpu.requestAdapter && !/[?&]nogpu\b/.test(location.search) ? navigator.gpu.requestAdapter().then(function (a) { return !!a; }, function () { return false; }) : Promise.resolve(false);
+    return gpuReal;
+  }
+  function batchDone() { var t0 = Date.now(); return new Promise(function (ok) { (function wait() { if (!FS.aiBatchOn || Date.now() - t0 > 20 * 60000) return ok(); setTimeout(wait, 2000); })(); }); }
   var sharpQ = Promise.resolve(), sharpN = 0;
   function sharpen(p) {
     var src = p.src; if (!src || p.aiSharp === src) return;
+    gpuHere().then(function (gpu) { if (gpu) queue(p, src); });
+  }
+  function queue(p, src) {
     sharpN++; FS.emit('ai-sharp', sharpN);
-    sharpQ = sharpQ.then(function () {
+    sharpQ = sharpQ.then(batchDone).then(function () {
       if (p.src !== src) return;
       var img0 = FS.img(src);
       return (img0 && img0.naturalWidth ? Promise.resolve(img0) : FS.loadImg(src)).then(function (img) {
@@ -246,8 +258,8 @@
     var a = arguments, self = this;
     if (!sharpN) return doPrint0.apply(self, a);
     FS.busy('✨ משפר את חדות העיצובים להדפסה… (' + sharpN + ')');
-    /* at most a minute: a long batch on a slow computer prints with what is ready */
-    return Promise.race([sharpQ, new Promise(function (ok) { setTimeout(ok, 60000); })]).then(function () { FS.busy(); return doPrint0.apply(self, a); });
+    /* at most 15 seconds (a graphics card does a design in a few): then it prints with what is ready */
+    return Promise.race([sharpQ, new Promise(function (ok) { setTimeout(ok, 15000); })]).then(function () { FS.busy(); return doPrint0.apply(self, a); });
   };
   var applyAI0 = FS.applyAI;
   if (applyAI0 && FS.prefs && FS.prefs.aiSharp !== false) FS.applyAI = function (p, im) { var r = applyAI0.apply(this, arguments); setTimeout(function () { sharpen(p); }, 50); return r; };

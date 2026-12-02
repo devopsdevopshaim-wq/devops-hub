@@ -18,6 +18,7 @@ const PHOTOS = fs.readdirSync('frame-studio/media/real').filter((f) => /\.(webp|
       await r.fulfill({ response: res, headers: { ...res.headers(), 'access-control-allow-origin': '*' } });
     } catch (e) { drops++; try { await r.abort('connectionreset'); } catch (x) { /* page gone */ } }
   });
+  if (process.env.SHARP === '0') await p.addInitScript(() => { try { const k = 'frame-studio-prefs', v = JSON.parse(localStorage.getItem(k) || '{}'); v.aiSharp = false; localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} });
   await p.goto('http://localhost:8099/frame-studio/studio.html'); await p.waitForTimeout(4000);
   const r = await p.evaluate(async ({ PHOTOS, STYLE }) => {
     const st = (FS.AI_WOW || []).concat(FS.AI_STYLES || []).find((x) => x[0] === STYLE); if (!st) return { err: 'no style ' + STYLE };
@@ -47,7 +48,11 @@ const PHOTOS = fs.readdirSync('frame-studio/media/real').filter((f) => /\.(webp|
   console.log('STYLE ' + STYLE + ': ' + ok + ' of ' + r.out.length + ' came out, ' + Math.round(r.ms / 1000) + 's, server calls ' + calls + ', dropped ' + drops);
   r.out.filter((x) => !x.ok).forEach((x) => console.log('  NOT: ' + x.name + ' | ' + (x.bad || 'not changed')));
   console.log('TOAST: ' + r.toast);
-  const counts = {}; logs.forEach((l) => { const k = l.replace(/photo \S+|on \S+\.webp|\(score \d+\)|\d+ faces → \d+|\d+ of \d+|\d+ added/g, '#').slice(0, 120); counts[k] = (counts[k] || 0) + 1; });
+  const tm = logs.filter((l) => /AI timing/.test(l)).map((l) => { const m = /server ([\d.]+)s, (\S+), try (\d)/.exec(l); return m ? { s: Number(m[1]), model: m[2], tr: m[3] } : null; }).filter(Boolean);
+  const by = {}; tm.forEach((x) => { const k = x.model + ' (try ' + x.tr + ')'; (by[k] = by[k] || []).push(x.s); });
+  Object.entries(by).forEach(([k, v]) => console.log('  TIMING ' + k + ': ' + v.length + ' calls, avg ' + (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) + 's, max ' + Math.max(...v).toFixed(1) + 's'));
+  console.log('  SHARP ' + (process.env.SHARP === '0' ? 'off' : 'on'));
+  const counts = {}; logs.forEach((l) => { if (/AI timing/.test(l)) return; const k = l.replace(/photo \S+|on \S+\.webp|\(score \d+\)|\d+ faces → \d+|\d+ of \d+|\d+ added/g, '#').slice(0, 120); counts[k] = (counts[k] || 0) + 1; });
   Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 25).forEach(([k, n]) => console.log('  LOG x' + n + ': ' + k));
   await b.close();
 })();
