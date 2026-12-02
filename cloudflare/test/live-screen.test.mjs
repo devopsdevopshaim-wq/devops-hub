@@ -20,12 +20,15 @@ r = await call(null, { action: 'tv', e: ev.id, v: ev.v, seq: -1, name: 'טלוו
 check('the TV reads the screen state', r.body.ok && r.body.seq === 0 && Array.isArray(r.body.owners));
 r = await call(null, { action: 'tv', e: ev.id, v: 'f'.repeat(24) });
 check('a wrong viewing key reads nothing', r.code === 404);
+r = await call(null, { action: 'tv', e: ev.id, v: ev.v, seq: -1, name: 'תצוגה מקדימה', preview: 1 });
 r = await call(OWNER, { action: 'screen', e: ev.id, op: 'state' });
 check('the studio sees the TV is on', r.body.tvAt > 0 && r.body.tv === 'טלוויזיה באולם', r.body);
 r = await call(OWNER, { action: 'screen', e: ev.id, op: 'set', set: { mode: 'host', sec: 99, dir: 'left', strip: 30, text: 'מזל טוב איתי', evil: 1 } });
 check('settings are cleaned and kept', r.body.set.sec === 30 && r.body.set.dir === 'left' && r.body.set.text === 'מזל טוב איתי' && !('evil' in r.body.set) && r.body.seq === 1, r.body.set);
 r = await call(OWNER, { action: 'screen', e: ev.id, op: 'set', set: { layout: 'sides', popOld: false } });
 check('the layout of the guests\' photos is kept', r.body.set.layout === 'sides' && r.body.set.popOld === false && r.body.set.sec === 30, r.body.set);
+r = await call(OWNER, { action: 'screen', e: ev.id, op: 'set', set: { popSize: 999, popEvery: 2.5, popMax: 0, popWhere: 'all', mainZoom: 130, mainX: -80, mainFit: 'cover', mainFrame: 'gold', orient: 'portR', mainFx: 'explode', popBeat: 0 } });
+check('the pop-up and the couple\'s settings are clamped and kept', r.body.set.popSize === 85 && r.body.set.popEvery === 2.5 && r.body.set.popMax === 1 && r.body.set.popWhere === 'all' && r.body.set.mainZoom === 130 && r.body.set.mainX === -50 && r.body.set.mainFit === 'cover' && r.body.set.mainFrame === 'gold' && r.body.set.orient === 'portR' && !('mainFx' in r.body.set) && r.body.set.popBeat === false, r.body.set);
 r = await call(OWNER, { action: 'screen', e: ev.id, op: 'set', set: { layout: 'grid-of-evil' } });
 check('an unknown layout is ignored', r.body.set.layout === 'sides');
 r = await call(null, { action: 'tv', e: ev.id, v: ev.v, seq: r.body.seq });

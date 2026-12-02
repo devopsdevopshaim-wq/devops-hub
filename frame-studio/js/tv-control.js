@@ -38,6 +38,22 @@
     });
   }
 
+  /* a slider: its value shows next to the label and goes to the screen as you drag */
+  var UNIT = { popSize: '%', popEvery: ' שנ׳', popStay: ' שנ׳', popMax: '', mainZoom: '%', mainX: '%', mainY: '%' };
+  var DEF = { popSize: 45, popEvery: 4, popStay: 8, popMax: 3, mainZoom: 100, mainX: 0, mainY: 0 };
+  function rng(S, k, label, min, max, step) {
+    var v = k in S ? S[k] : DEF[k];
+    return '<label class="tvc-f">' + label + ': <b data-rv="' + k + '">' + v + UNIT[k] + '</b><input type="range" data-rng="' + k + '" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" value="' + v + '"></label>';
+  }
+  function ck(S, k, label, d) { var v = k in S ? S[k] : d; return '<label class="tvc-ck"><input type="checkbox" data-ck="' + k + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
+  /* ready-made looks: one click sets the couple's photos and the pop-ups together */
+  var LOOKS = {
+    elegant: ['✨ אלגנטי', { layout: 'pop', mainFit: 'contain', mainFrame: 'gold', mainBg: 'blur', mainKb: true, mainFx: 'fade', mainZoom: 100, mainX: 0, mainY: 0, popSize: 40, popEvery: 6, popStay: 9, popMax: 2, popWhere: 'sides', popBeat: true, popGlow: true, popVary: false }],
+    party: ['🎉 מסיבה', { layout: 'pop', mainFit: 'cover', mainFrame: 'none', mainBg: 'blur', mainKb: true, mainFx: 'mix', popSize: 55, popEvery: 2, popStay: 6, popMax: 5, popWhere: 'all', popBeat: true, popGlow: true, popVary: true }],
+    calm: ['🤍 מינימלי', { layout: 'pop', mainFit: 'contain', mainFrame: 'none', mainBg: 'dark', mainKb: false, mainFx: 'fade', popSize: 35, popEvery: 9, popStay: 8, popMax: 1, popWhere: 'corners', popBeat: false, popGlow: false, popVary: false }],
+    album: ['📷 אלבום', { layout: 'sides', mainFit: 'contain', mainFrame: 'white', mainBg: 'gold', mainKb: true, mainFx: 'slide' }],
+    reset: ['↺ ברירת מחדל', { mainFit: 'contain', mainFrame: 'none', mainBg: 'blur', mainKb: true, mainFx: 'mix', mainZoom: 100, mainX: 0, mainY: 0, popSize: 45, popEvery: 4, popStay: 8, popMax: 3, popWhere: 'sides', popBeat: true, popGlow: true, popVary: true, orient: 'auto' }]
+  };
   function seg(name, cur, opts) { return '<div class="seg tvc-seg" data-set="' + name + '">' + opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '"' + (String(cur) === String(o[0]) ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o[1] + '</button>'; }).join('') + '</div>'; }
   function draw(body) {
     var e = ev(), S = (st && st.set) || {}, on = st && st.tvAt && Date.now() - st.tvAt < 30000, marked = FS.marked().filter(function (p) { return !p.craft && !p.strip; });
@@ -52,6 +68,22 @@
       '<section><h4>🎬 מה רץ על המסך</h4>' + seg('mode', mode, [['host', '🎬 בעלי השמחה + פס אורחים'], ['wall', '📸 מצגת האורחים'], ['mosaic', '🧩 פסיפס חי']]) +
         '<div class="tvc-f">בעלי השמחה: איפה מופיעות תמונות האורחים ' + seg('layout', S.layout || 'strip', [['strip', '⬇️ פס בתחתית'], ['sides', '◧◨ בשני הצדדים'], ['pop', '✨ קופצות בצדדים']]) + '</div>' +
         '<div class="tvc-play"><button type="button" class="btn" data-cmd="prev" title="הקודמת">⏮</button><button type="button" class="btn primary" data-cmd="' + (S.paused ? 'play' : 'pause') + '">' + (S.paused ? '▶ המשך' : '⏸ עצירה') + '</button><button type="button" class="btn" data-cmd="next" title="הבאה">⏭</button><button type="button" class="btn" data-cmd="reload" title="טעינה מחדש של המסך">🔄</button></div></section>' +
+      '<section><h4>👁 תצוגה חיה <small>(מה שרואים עכשיו על המסך)</small></h4><div class="tvc-row"><button type="button" class="btn small" id="tvc-pv">' + (pvOn ? '✕ לסגור את התצוגה' : '👁 להציג כאן את המסך') + '</button></div><div class="tvc-pvbox" id="tvc-pvbox"></div></section>' +
+      '<section><h4>🎨 סגנון מוכן</h4><div class="tvc-row">' + Object.keys(LOOKS).map(function (k) { return '<button type="button" class="btn small" data-look="' + k + '">' + LOOKS[k][0] + '</button>'; }).join('') + '</div></section>' +
+      '<section><h4>📐 כיוון המסך</h4>' + seg('orient', S.orient || 'auto', [['auto', 'אוטומטי'], ['land', '▭ לרוחב'], ['portR', '▯ לאורך (מסובב ימינה)'], ['portL', '▯ לאורך (מסובב שמאלה)']]) +
+        '<p class="hint">טלוויזיה שתלויה לאורך: בוחרים את הכיוון שבו התמונה עומדת ישר. המסך מסתובב בלי לגעת בהגדרות של הטלוויזיה.</p></section>' +
+      '<section><h4>💞 התמונות המרכזיות (בעלי השמחה)</h4>' +
+        rng(S, 'mainZoom', 'גודל', 40, 200, 5) + rng(S, 'mainX', 'הזזה לצדדים', -50, 50) + rng(S, 'mainY', 'הזזה למעלה / למטה', -50, 50) +
+        '<div class="tvc-row"><button type="button" class="btn small" id="tvc-center">⊙ למרכז ולגודל המקורי</button></div>' +
+        '<div class="tvc-f">התאמה ' + seg('mainFit', S.mainFit || 'contain', [['contain', 'כל התמונה'], ['cover', 'ממלאת את המסך']]) + '</div>' +
+        '<div class="tvc-f">מסגרת ' + seg('mainFrame', S.mainFrame || 'none', [['none', 'בלי'], ['gold', 'קו זהב'], ['white', 'לבנה (פולארויד)']]) + '</div>' +
+        '<div class="tvc-f">רקע ' + seg('mainBg', S.mainBg || 'blur', [['blur', 'התמונה מטושטשת'], ['dark', 'כהה'], ['gold', 'זהב']]) + '</div>' +
+        '<div class="tvc-f">מעבר בין תמונות ' + seg('mainFx', S.mainFx || 'mix', [['mix', 'מתחלף'], ['fade', 'עמעום'], ['zoom', 'זום'], ['slide', 'החלקה']]) + '</div>' +
+        ck(S, 'mainKb', 'תנועה איטית על התמונה (זום עדין)', true) + '</section>' +
+      '<section><h4>✨ התמונות הקופצות</h4><p class="hint">במצב "קופצות בצדדים".</p>' +
+        rng(S, 'popSize', 'גודל', 15, 85) + rng(S, 'popEvery', 'זמן בין תמונה לתמונה', 1, 30) + rng(S, 'popStay', 'כמה זמן כל תמונה נשארת', 3, 30) + rng(S, 'popMax', 'כמה תמונות יחד על המסך', 1, 8) +
+        '<div class="tvc-f">איפה ' + seg('popWhere', S.popWhere || 'sides', [['sides', 'בצדדים'], ['corners', 'בפינות'], ['all', 'בכל המסך']]) + '</div>' +
+        ck(S, 'popVary', 'גדלים מגוונים (קצת גדול, קצת קטן)', true) + ck(S, 'popBeat', 'פעימה', true) + ck(S, 'popGlow', 'אור זהב מאחורי הדמות', true) + '</section>' +
       '<section><h4>📣 הודעה על המסך</h4><div class="lv-row"><input id="tvc-say" maxlength="160" placeholder="למשל: כולם לרחבה! 💃"><select id="tvc-sec"><option value="10">10 שנ׳</option><option value="20" selected>20 שנ׳</option><option value="60">דקה</option><option value="300">5 דק׳</option></select></div>' +
         '<div class="tvc-row"><button type="button" class="btn primary" id="tvc-say-go">📣 להציג</button><button type="button" class="btn" data-cmd="unsay">✕ להסתיר</button>' +
         ['🎉 מזל טוב!', '💃 כולם לרחבה!', '📸 סורקים את ה־QR ומצטלמים', '🍰 עוגה בעוד 5 דקות'].map(function (t) { return '<button type="button" class="btn small" data-quick="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div></section>' +
@@ -78,6 +110,18 @@
     clearTimeout(sendT); sendT = setTimeout(function () { var p = pend; pend = {}; api('set', { set: p }).then(function (r) { if (r.ok) { st = r; st.set = Object.assign({}, r.set, pend); } else { pend = Object.assign(p, pend); FS.toast(err(r)); } }); }, 350);
   }
   function cmd(c, extra) { return api('cmd', Object.assign({ cmd: c }, extra || {})).then(function (r) { if (!r.ok) { FS.toast(err(r)); return r; } st = r; return r; }); }
+  /* the live preview: the screen itself in a small frame (it reads the same settings, so it shows what the TV shows);
+     ?preview=1 so it never counts as the connected TV */
+  var pvOn = false;
+  function preview(box, S) {
+    var e = ev(); if (!box || !e) return;
+    var port = S.orient === 'portR' || S.orient === 'portL', W = port ? 900 : 1600, H = port ? 1600 : 900, f = document.createElement('iframe');
+    f.src = site() + 'wall.html?e=' + e.id + '&v=' + e.v + '&host=1&preview=1';
+    f.title = 'תצוגה חיה של המסך'; f.width = W; f.height = H;
+    box.innerHTML = ''; box.appendChild(f);
+    var fit = function () { var k = Math.min(1, (box.clientWidth || 600) / W, port ? 520 / H : 1); f.style.transform = 'scale(' + k + ')'; box.style.height = Math.round(H * k) + 'px'; box.style.width = Math.round(W * k) + 'px'; };
+    fit(); setTimeout(fit, 50);
+  }
   function bind(body) {
     var $ = function (s) { return body.querySelector(s); }, all = function (s) { return Array.prototype.slice.call(body.querySelectorAll(s)); };
     $('#tvc-copy').onclick = function () { var u = site() + 'tv.html'; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { FS.toast('📋 הכתובת הועתקה'); }, function () { window.prompt('הכתובת:', u); }); };
@@ -87,7 +131,7 @@
     };
     $('#tvc-code').onkeydown = function (e) { if (e.key === 'Enter') $('#tvc-pair').click(); };
     $('#tvc-here').onclick = function () { var e = ev(); window.open(site() + 'wall.html?e=' + e.id + '&v=' + e.v + '&host=1', '_blank'); };
-    all('.tvc-seg').forEach(function (g) { g.querySelectorAll('button').forEach(function (b) { b.onclick = function () { var o = {}; o[g.dataset.set] = b.dataset.v; set(o); g.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }; }); });
+    all('.tvc-seg').forEach(function (g) { g.querySelectorAll('button').forEach(function (b) { b.onclick = function () { var o = {}; o[g.dataset.set] = b.dataset.v; set(o); if (g.dataset.set === 'orient' && pvOn) preview(body.querySelector('#tvc-pvbox'), st.set); g.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }; }); });
     all('[data-cmd]').forEach(function (b) { b.onclick = function () { cmd(b.dataset.cmd).then(function (r) { if (r.ok && /pause|play/.test(b.dataset.cmd)) draw(body); if (r.ok) FS.toast('📺 נשלח למסך', 1500); }); }; });
     var say = function (t) { t = String(t || '').trim(); if (!t) return FS.toast('כותבים את ההודעה'); cmd('say', { text: t, sec: +$('#tvc-sec').value }).then(function (r) { if (r.ok) FS.toast('📣 ההודעה על המסך', 2000); }); };
     $('#tvc-say-go').onclick = function () { say($('#tvc-say').value); };
@@ -97,6 +141,11 @@
     $('#tvc-isec').oninput = function () { $('#tvc-secv').textContent = this.value; set({ sec: +this.value }); };
     $('#tvc-strip').oninput = function () { $('#tvc-stv').textContent = +this.value ? this.value + '%' : 'בלי פס'; set({ strip: +this.value }); };
     all('[data-ck]').forEach(function (c) { c.onchange = function () { var o = {}; o[c.dataset.ck] = c.checked; set(o); }; });
+    all('[data-rng]').forEach(function (r) { r.oninput = function () { var k = r.dataset.rng, o = {}; o[k] = +r.value; var b = body.querySelector('[data-rv="' + k + '"]'); if (b) b.textContent = r.value + UNIT[k]; set(o); }; });
+    $('#tvc-center').onclick = function () { set({ mainZoom: 100, mainX: 0, mainY: 0 }); draw(body); FS.toast('⊙ התמונה במרכז ובגודל המקורי', 1500); };
+    all('[data-look]').forEach(function (b) { b.onclick = function () { var L = LOOKS[b.dataset.look]; set(L[1]); draw(body); FS.toast(L[0] + ' על המסך', 1800); }; });
+    $('#tvc-pv').onclick = function () { pvOn = !pvOn; draw(body); };
+    if (pvOn) preview($('#tvc-pvbox'), (st && st.set) || {});
     var clr = $('#tvc-clear'); if (clr) clr.onclick = function () { if (!confirm('להוריד מהמסך את כל התמונות של בעלי השמחה?')) return; api('owner-del', { id: '*' }).then(function (r) { if (!r.ok) return FS.toast(err(r)); st = r; draw(body); }); };
     $('#tvc-up').onclick = function () {
       if (busy) return; var list = FS.marked().filter(function (p) { return !p.craft && !p.strip; }); if (!list.length) return;

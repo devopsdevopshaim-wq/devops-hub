@@ -3206,3 +3206,32 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - **Times on this machine:** 50 ms to add a photo, 3 ms for the auto look, 100 ms a preview, 0.85 s for the sheet.
 - **Guests' QR photos** (live-guest.js take) now go at 2400 px on the long side (300 dpi on 20 cm), at JPEG 0.88, 0.82 or 0.76, whichever first fits under 1.65M characters. Then 2000 px, then 1600 px, which was the earlier size (200 dpi at 20 cm). The server takes 1.7M (MAX_IMG), and the route 2.6M with a voice message.
 - What still limits a print: the photo's own pixels (under about 1200 px is soft on a 7.5×10), AI designs drawn at 1024 (sharpened since v226, slow without a graphics card), and the printer's own settings (paper type, quality).
+
+## Editing the hall screen from Optimus: the pop-ups, the couple's photos, the screen's direction, a live preview (v232)
+- **Server** (`cleanScreenSet`, clamped):
+  - numbers: popSize 15–85 (% of screen height), popEvery 1–60 s, popStay 3–60 s, popMax 1–8, mainZoom 40–200 %, mainX / mainY −50…50 %;
+  - choices: popWhere sides / all / corners, mainFit contain / cover, mainBg blur / dark / gold, mainFrame none / gold / white, mainFx mix / fade / zoom / slide, orient auto / land / portR / portL;
+  - switches: popBeat, popGlow, popVary, mainKb.
+  - `tv` with `preview` never counts as the connected TV.
+- **host-wall.js**:
+  - `applyCfg` sets classes (fit-cover, no-kb, bg-dark / gold, frame-gold / white, no-beat, no-glow, rot, rot-r / rot-l, portrait) and `--mz / --mx / --my`.
+  - The couple's photo sits in `.hw-pic` (zoom and position there; the Ken Burns stays on the img).
+  - `fitImg` sizes a framed photo to its shown size, so the frame hugs the photo (contain only).
+  - The pop-ups follow popEvery, popStay and popMax. New photos come sooner (min(every, 1.5 s)) and stay 2 s longer.
+  - `spot()` places them by popWhere, ±25 % size when popVary. In portrait they go to bands above and below.
+  - `freeSpot()` tries 8 spots and keeps the least covered one, and a photo already on screen is never popped again.
+- **Portrait without touching the TV:**
+  - host-wall.css sizes use `calc(N * var(--vw, 1vw))` / `var(--vh)` (converted from vw / vh).
+  - `.hw.rot` swaps the two units, takes 100vh × 100vw, and rotates (portR: rotate(90deg) translateY(−100%); portL: rotate(−90deg) translateX(−100%)).
+  - In portrait, 'sides' puts the guests' cards above and below the couple. JS sets `--strip` and the pop-up positions with the same vars.
+  - Write new CSS for this page with the vars, not raw vw / vh.
+- **Optimus' panel** (tv-control.js):
+  - "👁 תצוגה חיה": an iframe of `wall.html?…&host=1&preview=1`, 1600×900 (900×1600 for portrait), scaled into the panel. In preview, portR / portL show unrotated in the portrait frame, and the buttons are hidden.
+  - "🎨 סגנון מוכן": LOOKS elegant / party / calm / album / reset set several values at once.
+  - "📐 כיוון המסך".
+  - "💞 התמונות המרכזיות": size, X, Y, "⊙ למרכז", fit, frame, background, transition, slow zoom.
+  - "✨ התמונות הקופצות": size, time between, time on screen, how many together, where, varied sizes, beat, glow.
+  - Sliders are `rng()` with `data-rng`, sent with `set()` as they move.
+- **Tests:**
+  - `live-screen.test.mjs`: the clamping, and a preview not counted as the TV.
+  - Browser: the elegant look (gold frame hugging the photo); zoom 140 % and X 20 %; party with popSize 70 / every 1 s / 5 together (5 figures, no repeats); portrait portR with sides (rotated, cards above and below); the preview iframe 900×1600; back to landscape and strip.

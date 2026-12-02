@@ -44,6 +44,13 @@ function cleanScreenSet(o, cur) {
   if ('layout' in x && ['strip', 'sides', 'pop'].includes(x.layout)) r.layout = x.layout;
   for (const k of ['names', 'qr', 'studio', 'title', 'local', 'popOld']) if (k in x) r[k] = !!x[k];
   if ('text' in x) r.text = clean(x.text, 80).trim();
+  // v230: the pop-ups (size, timing, how many, where), the couple's photos (zoom, position, fit, frame, background,
+  // motion, transition) and the screen's direction
+  const NUMS = { popSize: [15, 85, 45], popEvery: [1, 60, 4], popStay: [3, 60, 8], popMax: [1, 8, 3], mainZoom: [40, 200, 100], mainX: [-50, 50, 0], mainY: [-50, 50, 0] };
+  for (const k of Object.keys(NUMS)) if (k in x) r[k] = num(x[k], NUMS[k][0], NUMS[k][1], NUMS[k][2]);
+  const ENUMS = { popWhere: ['sides', 'all', 'corners'], mainFit: ['contain', 'cover'], mainBg: ['blur', 'dark', 'gold'], mainFrame: ['none', 'gold', 'white'], mainFx: ['mix', 'fade', 'zoom', 'slide'], orient: ['auto', 'land', 'portR', 'portL'] };
+  for (const k of Object.keys(ENUMS)) if (k in x && ENUMS[k].includes(x[k])) r[k] = x[k];
+  for (const k of ['popBeat', 'popGlow', 'popVary', 'mainKb']) if (k in x) r[k] = !!x[k];
   return r;
 }
 const screenOut = (ev) => { const S = ev.screen || {}; return { seq: S.seq || 0, set: S.set || {}, cmd: S.cmd || null, cmds: S.cmds || [], owners: S.owners || [], tvAt: S.tvAt || 0, tv: S.tvName || '', tvUa: S.tvUa || '' }; };
@@ -271,7 +278,8 @@ export async function frameLive(storage, who, b, site) {
     const ev = await getEv(storage, b.e);
     if (!ev || !KEY.test(String(b.v || '')) || b.v !== ev.v) return out({ ok: false, error: 'not-found' }, 404);
     const S = ev.screen = ev.screen || {}, now = Date.now();
-    if (now - (S.tvAt || 0) > 20000) { S.tvAt = now; S.tvName = clean(b.name, 40); S.tvUa = clean(b.ua, 12).replace(/[^\w. ]/g, ''); await storage.put('lv:' + ev.id, ev); }
+    /* the preview inside Optimus' panel reads like a TV but is not one: it never counts as the connected screen */
+    if (!b.preview && now - (S.tvAt || 0) > 20000) { S.tvAt = now; S.tvName = clean(b.name, 40); S.tvUa = clean(b.ua, 12).replace(/[^\w. ]/g, ''); await storage.put('lv:' + ev.id, ev); }
     return out(Object.assign({ ok: true }, (b.seq != null && Number(b.seq) >= 0 ? Number(b.seq) : -1) === (S.seq || 0) ? { same: true, seq: S.seq || 0 } : screenOut(ev)));
   }
   // pairing a TV: it shows a 6-digit code (with a secret only it knows); the studio types the code and picks the event
