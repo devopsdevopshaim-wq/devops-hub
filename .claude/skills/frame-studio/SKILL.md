@@ -3181,3 +3181,32 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - **No white strips at all.** blurFill in FS.draw: a photo that does not fill its window gets the same photo behind it, enlarged to fill and blurred (64 px copy, `filter: blur`, brightness 0.92), clipped to the window. Off with `FS.prefs.blurFill = false`.
 - **Faces in the window** (FS.centerFaces in ai.js): after the quick workspace's face check, a photo cut to fill (p.fit 'cover') is moved, without zooming, so the faces sit in the window (42% down). When the people are wider or taller than the window (94%), it becomes the whole photo ('contain') with the blurred fill, so nobody is cut out. Once per photo (p._centered). Off with `FS.prefs.autoCenter = false`. Checked: a wide photo of three people in a 7.5×10 magnet used to be turned on its side; then cut to one woman; now all three, with soft blurred bands.
 - **The quick editor's full set** (mate.js SLG): ☀️ אור (exposure, contrast, highlights, shadows, whites, blacks, brightness), 🎨 צבע (temperature, tint, vibrance, saturation, hue, black and white), 🔍 נוכחות (texture, clarity, dehaze, sharpen), ✨ אפקטים (vignette, grain, fade), and 🌈 ערוצי צבע. Folding groups, each a FS.ADJ0 key, so copy/paste, "כמו הקודמת", saved edit states ("מצבי עריכה שמורים") and the buttons carry all of them. A new "✓ החל על המסומנות" sits beside "החל על כל התמונות". The studio's full editor (curve, mixer, grading) is unchanged.
+
+## Editing the hall screen from Optimus: the pop-ups, the couple's photos, the screen's direction, a live preview (v230)
+- **Server** (`cleanScreenSet`, clamped):
+  - numbers: popSize 15–85 (% of screen height), popEvery 1–60 s, popStay 3–60 s, popMax 1–8, mainZoom 40–200 %, mainX / mainY −50…50 %;
+  - choices: popWhere sides / all / corners, mainFit contain / cover, mainBg blur / dark / gold, mainFrame none / gold / white, mainFx mix / fade / zoom / slide, orient auto / land / portR / portL;
+  - switches: popBeat, popGlow, popVary, mainKb.
+  - `tv` with `preview` never counts as the connected TV.
+- **host-wall.js**:
+  - `applyCfg` sets classes (fit-cover, no-kb, bg-dark / gold, frame-gold / white, no-beat, no-glow, rot, rot-r / rot-l, portrait) and `--mz / --mx / --my`.
+  - The couple's photo sits in `.hw-pic` (zoom and position there; the Ken Burns stays on the img).
+  - `fitImg` sizes a framed photo to its shown size, so the frame hugs the photo (contain only).
+  - The pop-ups follow popEvery, popStay and popMax. New photos come sooner (min(every, 1.5 s)) and stay 2 s longer.
+  - `spot()` places them by popWhere, ±25 % size when popVary. In portrait they go to bands above and below.
+  - `freeSpot()` tries 8 spots and keeps the least covered one, and a photo already on screen is never popped again.
+- **Portrait without touching the TV:**
+  - host-wall.css sizes use `calc(N * var(--vw, 1vw))` / `var(--vh)` (converted from vw / vh).
+  - `.hw.rot` swaps the two units, takes 100vh × 100vw, and rotates (portR: rotate(90deg) translateY(−100%); portL: rotate(−90deg) translateX(−100%)).
+  - In portrait, 'sides' puts the guests' cards above and below the couple. JS sets `--strip` and the pop-up positions with the same vars.
+  - Write new CSS for this page with the vars, not raw vw / vh.
+- **Optimus' panel** (tv-control.js):
+  - "👁 תצוגה חיה": an iframe of `wall.html?…&host=1&preview=1`, 1600×900 (900×1600 for portrait), scaled into the panel. In preview, portR / portL show unrotated in the portrait frame, and the buttons are hidden.
+  - "🎨 סגנון מוכן": LOOKS elegant / party / calm / album / reset set several values at once.
+  - "📐 כיוון המסך".
+  - "💞 התמונות המרכזיות": size, X, Y, "⊙ למרכז", fit, frame, background, transition, slow zoom.
+  - "✨ התמונות הקופצות": size, time between, time on screen, how many together, where, varied sizes, beat, glow.
+  - Sliders are `rng()` with `data-rng`, sent with `set()` as they move.
+- **Tests:**
+  - `live-screen.test.mjs`: the clamping, and a preview not counted as the TV.
+  - Browser: the elegant look (gold frame hugging the photo); zoom 140 % and X 20 %; party with popSize 70 / every 1 s / 5 together (5 figures, no repeats); portrait portR with sides (rotated, cards above and below); the preview iframe 900×1600; back to landscape and strip.

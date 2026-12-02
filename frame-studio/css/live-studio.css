@@ -170,3 +170,7 @@ body.staff-mode .sb-more, body.staff-mode .lv-owner, body.staff-mode .lv-staff, 
 .tvc-guests span { position: absolute; inset: auto 0 0; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tvc-guests button:hover, .tvc-guests button:focus-visible { outline: 3px solid var(--gold, #D6B77E); }
 .tvc .lv-row select { flex: 0 0 auto; width: auto; }
+/* 📺 the live preview of the TV, inside the panel */
+.tvc-pvbox { position: relative; overflow: hidden; border-radius: 10px; background: #0b0910; margin-top: 8px; direction: ltr; max-width: 100%; }
+.tvc-pvbox:empty { display: none; }
+.tvc-pvbox iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
