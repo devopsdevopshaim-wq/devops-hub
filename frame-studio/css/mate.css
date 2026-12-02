@@ -625,3 +625,11 @@ body.gated #wa-fab, body.printing #wa-fab { display: none; }
 .mt-del { position: absolute; top: 6px; inset-inline-end: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; font: 700 14px/1 system-ui, sans-serif; cursor: pointer; z-index: 3; opacity: .85; }
 .mt-del:hover, .mt-del:focus-visible { background: #c62828; opacity: 1; }
 #mt .mt-zoomb, .mt-zoomb { top: 40px; }
+
+/* v228: the quick editor's slider groups */
+.mt-slg { border-bottom: 1px solid rgba(127,127,127,.25); padding: 4px 0; }
+.mt-slg > summary { cursor: pointer; font-weight: 700; padding: 6px 2px; list-style: none; }
+.mt-slg > summary::-webkit-details-marker { display: none; }
+.mt-slg > summary::after { content: '▾'; float: inline-end; opacity: .6; }
+.mt-slg:not([open]) > summary::after { content: '◂'; }
+.mt-sli:empty { display: none; }

@@ -228,6 +228,27 @@
       return faces.length;
     });
   };
+  /* v228: a photo cut to fill its window (cover) is moved so the faces sit in the window, without zooming: a wide photo in a tall
+     frame was cut in the middle and could leave a person half out. Done once, when the photo comes in (FS.centerFaces). */
+  FS.centerFaces = function (p) {
+    if (!p || p._centered) return Promise.resolve(0); p._centered = true;
+    return FS.findFaces(p, true).then(function (faces) {
+      faces = (faces || []).filter(function (f) { return f.w > 0; }); if (!faces.length) return 0;
+      var d = p.doc, im = FS.img(p.src); if (!im) return 0;
+      var H = FS.hole(d), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      faces.forEach(function (f) { [[f.x, f.y], [f.x + f.w, f.y + f.h]].forEach(function (q) { var t = FS.imgToDoc(d, im, q[0], q[1]); x0 = Math.min(x0, t.x); y0 = Math.min(y0, t.y); x1 = Math.max(x1, t.x); y1 = Math.max(y1, t.y); }); });
+      /* the people wider than the window: cut to fill, someone would be left out; the whole photo instead, with the blurred fill
+         behind it (FS.draw), so no white strips either */
+      if (x1 - x0 > H.w * 0.94 || y1 - y0 > H.h * 0.94) { FS.fitPhoto(d, im, 'contain'); p.fit = 'contain'; p.cache = {}; if (FS.snap) FS.snap(p); return faces.length; }
+      var hx = H.x + H.w / 2, ty = H.y + H.h * 0.42, dx = hx - (x0 + x1) / 2, dy = ty - (y0 + y1) / 2;
+      var rot = Math.abs(Math.round(d.photo.r / 90)) % 2, hw = (rot ? im.naturalHeight : im.naturalWidth) * d.photo.s / 2, hh = (rot ? im.naturalWidth : im.naturalHeight) * d.photo.s / 2;
+      if (hw * 2 < H.w - 1 || hh * 2 < H.h - 1) return 0;   /* not filling the window: left as it is */
+      var nx = FS.clamp(d.photo.x + dx, H.x + H.w - hw, H.x + hw), ny = FS.clamp(d.photo.y + dy, H.y + H.h - hh, H.y + hh);
+      if (Math.abs(nx - d.photo.x) < 1 && Math.abs(ny - d.photo.y) < 1) return 0;
+      d.photo.x = nx; d.photo.y = ny; p.cache = {}; if (FS.snap) FS.snap(p);
+      return faces.length;
+    }).catch(function () { return 0; });
+  };
   $('#smart-fit').addEventListener('click', function () {
     var p = FS.cur(); if (!p) return;
     FS.smartFit(p).then(function (n) { if (n) { FS.changed(); FS.toast('🎯 ' + n + ' פנים במרכז החלון'); } });
