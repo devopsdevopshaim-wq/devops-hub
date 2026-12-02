@@ -1,0 +1,60 @@
+12-02 12:03:31.252  2504  2504 I chromium: [2504:2504:INFO:lycra_gcm.cc(207)] Registered GCM handler
+12-02 12:03:31.252  2504  2551 I chromium: [2504:2551:INFO:structure_storage.cc(35)] Writing state to file: /data/user/0/com.google.android.apps.mediashell/cache/usonia_fetch_in_progress
+12-02 12:03:31.252  2504  2551 I chromium: [2504:2551:INFO:crl_downloader.cc(155)] CRL processed.
+12-02 12:03:31.252  2504  2583 I chromium: [2504:2583:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-02 12:03:31.252  2504  2504 W chromium: [2504:2504:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-02 12:03:31.252  2504  2504 I chromium: [2504:2504:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-02 12:03:31.252  2504  2504 E chromium: [2504:2504:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-02 12:03:31.252  2504  2504 E chromium: [2504:2504:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-02 12:03:31.252  2504  2504 I chromium: [2504:2504:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-02 12:03:31.253  2504  2551 I chromium: [2504:2551:INFO:metrics_recorder.cc(188)] cast event: Cast.CRL.DownloadSuccess
+12-02 12:03:31.253  2504  2551 E chromium: [2504:2551:ERROR:cert_util.cc(174)] Certs missing,
+12-02 12:03:31.253  2504  2551 E chromium: [2504:2551:ERROR:client_auth_signer.cc(205)] Cast certificate verification: CastCertError::ERR_CERTS_MISSING
+12-02 12:03:31.253  2504  2551 I chromium: [2504:2551:INFO:metrics_recorder.cc(188)] cast event: Cast.Auth.Error.CertMissing
+12-02 12:03:31.253  2504  2551 I chromium: [2504:2551:INFO:structure_storage.cc(35)] Writing state to file: /data/user/0/com.google.android.apps.mediashell/cache/usonia_trusted_devices_fcm_connected_time
+12-02 12:03:31.317  2504  2504 E chromium: [2504:2504:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = 39486ce5-0f19-413e-962f-854c5dccf634 - 
+12-02 12:03:31.317  2504  2504 I chromium: [2504:2504:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-02 12:03:31.317  2504  2583 E chromium: [2504:2583:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-02 12:03:31.996  2504  2504 I chromium: [2504:2504:INFO:ccs_transport_gcm.cc(244)] Registered GCM handler
+12-02 12:03:31.996  2504  2504 W chromium: [2504:2504:WARNING:ccs_manager_impl.cc(1522)] Device does not have a weave device id
+12-02 12:03:31.996  2504  2504 I chromium: [2504:2504:INFO:ccs_transport_https.cc(1242)] No cloud settings for register request
+12-02 12:03:31.996  2504  2504 I chromium: [2504:2504:INFO:ccs_manager_impl.cc(1452)] Registering device with CCS: message_id = 8834a68a-039b-4daa-8b6f-add010c59441
+12-02 12:03:31.996  2504  2504 I chromium: [2504:2504:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-02 12:03:31.996  2504  2504 I chromium: [2504:2504:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-02 12:03:31.996  2504  2504 E chromium: [2504:2504:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-02 12:03:31.997  2504  2504 E chromium: [2504:2504:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-02 12:03:31.997  2504  2504 I chromium: [2504:2504:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out
+12-02 12:03:32.021  2504  2504 E chromium: [2504:2504:ERROR:ccs_transport_https.cc(1846)] Received response code 403 for message_id = 8834a68a-039b-4daa-8b6f-add010c59441 - 
+12-02 12:03:32.021  2504  2504 I chromium: [2504:2504:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out.Error
+12-02 12:03:32.021  2504  2504 I chromium: [2504:2504:INFO:ccs_manager_impl.cc(2465)] Scheduling next register for device in time: 55.782 s
+12-02 12:03:33.646  2504  2504 I chromium: [2504:2504:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-02 12:03:34.056   469   607 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-02 12:03:34.056   469   507 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.android.vending/com.google.android.finsky.packagemanager.impl.PackageMonitorReceiverImpl$RegisteredReceiver
+12-02 12:03:34.056   469   507 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-02 12:03:34.056   469   507 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-02 12:03:34.056   469   507 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-02 12:03:34.056   469   507 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.tv/com.android.tv.receiver.PackageIntentsReceiver
+12-02 12:03:38.610  2504  2583 I chromium: [2504:2583:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-02 12:03:38.610  2504  2504 W chromium: [2504:2504:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-02 12:03:38.610  2504  2504 I chromium: [2504:2504:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-02 12:03:38.610  2504  2504 I chromium: [2504:2504:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-02 12:03:38.610  2504  2504 E chromium: [2504:2504:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-02 12:03:38.610  2504  2504 E chromium: [2504:2504:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-02 12:03:38.610  2504  2504 I chromium: [2504:2504:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-02 12:03:38.638  2504  2504 E chromium: [2504:2504:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = 9bf33d4c-666f-48ff-9017-1b62e3c1f582 - 
+12-02 12:03:38.638  2504  2504 I chromium: [2504:2504:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-02 12:03:38.639  2504  2583 E chromium: [2504:2583:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-02 12:03:40.979  2504  2504 I chromium: [2504:2504:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-02 12:03:51.855  2504  2504 I chromium: [2504:2504:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-02 12:03:52.482  2504  2583 I chromium: [2504:2583:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-02 12:03:52.482  2504  2504 W chromium: [2504:2504:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-02 12:03:52.482  2504  2504 I chromium: [2504:2504:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-02 12:03:52.482  2504  2504 I chromium: [2504:2504:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-02 12:03:52.482  2504  2504 E chromium: [2504:2504:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-02 12:03:52.482  2504  2504 E chromium: [2504:2504:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-02 12:03:52.482  2504  2504 I chromium: [2504:2504:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-02 12:03:52.509  2504  2504 E chromium: [2504:2504:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = eb61ae42-0e22-43cc-86bd-e7ab796e029f - 
+12-02 12:03:52.509  2504  2504 I chromium: [2504:2504:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-02 12:03:52.510  2504  2583 E chromium: [2504:2583:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-02 12:03:55.515  2504  2504 W chromium: [2504:2504:WARNING:debug_endpoint_manager_grpc_client.cc(393)] Giving up queueing debug endpoint manager gRPC client RPC requests, discarding 4 RPC calls.
+12-02 12:04:05.475  2504  2504 I chromium: [2504:2504:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
