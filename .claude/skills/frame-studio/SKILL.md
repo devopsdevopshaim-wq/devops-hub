@@ -3272,3 +3272,9 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - **"המקור" as a page** (fmt 'orig') of such a photo is its full size, up to 6000 px (was 2400).
 - **Test:** a 6000×4000 JPEG of fine lines. The work copy is 2400×1600; the saved file is 6000×4000 at Laplacian variance 23274, against 2064 for the work copy enlarged. A 7.5×10 magnet is unchanged (1181×886).
 - An AI design still has the AI's size (1024–1536, at most 3000 after matchShape). The original's pixels are not used under a design.
+
+## Desktop prints as one 300 dpi picture per sheet (v238)
+- The owner's printed magnets ("Michal & Asaf") came out blocky, with stair-step edges. The studio's sheet itself is right: printed to PDF through Chromium, each 7.5×10 magnet holds 886×1181 px (300 ppi). The loss is after it: the desktop program printed the sheet as a web page (#print-root + webContents.print), and on Windows photo printer drivers Chromium's page→EMF path scaled the photos with no smoothing. Inference, not seen on a Windows machine here.
+- Now `FS.doPrint(plan, true)` in the desktop program, when `FSDesktop.print.sheet` exists, sends each sheet as one 300 dpi JPEG (`FS.pageCanvas`, the same sheet the print helper sends), and `print:sheet` in desktop/main.js draws it with System.Drawing (HighQualityBicubic, edge to edge, the printer's paper closest to the sheet or the driver's own with "לפי הדרייבר"; rotated when the page and the sheet differ). Printer and file go to PowerShell in environment variables.
+- If the way itself fails on the first sheet (PowerShell blocked, older program: no `sheet`), it prints the old way once. A printer error goes to the print doctor as before.
+- The fix needs the new desktop program (⬆️ עדכון גרסה), not only the site.
