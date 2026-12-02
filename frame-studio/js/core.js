@@ -274,7 +274,7 @@
     });
   };
   FS.addPhotoFile = function (file) {
-    var url;
+    var url, fullOf = null;
     return readFile(file).catch(function (e) { throw why(e, 'הקובץ לא נקרא מהמחשב (אולי הוא בענן, OneDrive או Google Drive, ולא הורד)'); }).then(function (buf) {
       if (!buf || !buf.byteLength) throw why('empty', 'הקובץ ריק');
       var h = new Uint8Array(buf, 0, Math.min(32, buf.byteLength)), tag = String.fromCharCode.apply(null, Array.prototype.slice.call(h, 4, 12));
@@ -298,6 +298,9 @@
       return FS.loadImg(url).catch(function (e) { throw why(e, 'הקובץ פגום או בפורמט שלא נתמך'); });
     }).then(function (im) {
       var max = FS.PHOTO_MAX;
+      /* v237: the photo's own full size is kept for saving and printing (the file itself, read again only when needed); the work copy
+         stays 2400 px so a whole event edits fast. A RAW file keeps its developed copy only. */
+      if (Math.max(im.naturalWidth, im.naturalHeight) > max && file && typeof Blob !== 'undefined' && file instanceof Blob && !FS.RAW_EXT.test(file.name || '') && /jpe?g|png|webp/i.test(file.type || file.name || '')) fullOf = { file: file, w: im.naturalWidth, h: im.naturalHeight };
       if (Math.max(im.naturalWidth, im.naturalHeight) > max || (file.size > 4000000 && !/png|webp/.test(file.type))) {
         var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = FS.canvas(im.naturalWidth * k, im.naturalHeight * k), cx = c.getContext('2d');
         cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, c.width, c.height);
@@ -307,8 +310,11 @@
     }).then(function (im) {
       var fmt = FS.prefs.fmt || 'magnet';
       var p = { id: FS.uid(), name: (file.name || 'תמונה').replace(/\.[^.]+$/, ''), src: im.src, doc: null, undo: [], redo: [], cache: {}, copies: 1 };
+      if (fullOf) p.full = fullOf;
       var my = /^my:/.test(fmt) && FS.sizeOf ? FS.sizeOf(fmt) : null;   /* one of the owner's saved sizes */
       p.doc = FS.newDoc(im, my ? 'magnet' : fmt);
+      /* v237: "המקור" as a page is the photo's own full size (up to 6000 px), not the work copy's 2400 */
+      if (p.full && p.doc.fmt === 'orig') { var kf = Math.min(1, 6000 / Math.max(p.full.w, p.full.h)); p.doc.w = Math.round(p.full.w * kf); p.doc.h = Math.round(p.full.h * kf); FS.fitPhoto(p.doc, im); }
       if (my) FS.applyFormat(p.doc, 'cm', im, my.w, my.h);
       if (FS.prefs.keepOrient !== false) FS.matchOrient(p.doc, im);   /* a wide photo stays wide, a tall one stays tall */
       if (file) p.srcName = file.name; if (file && file._dir) p.srcDir = file._dir;
@@ -507,9 +513,9 @@
 
   /* the edited photo (in its own pixels, before moving/turning it on the page) at most `max` px long */
   FS.processed = function (p, max, fast) {
-    var d = p.doc, a = d.photo.adj, bg = d.photo.bg, im = FS.img(p.src);
+    var d = p.doc, a = d.photo.adj, bg = d.photo.bg, im0 = FS.img(p.src), full = p._fullIm && !p.origSrc && im0 ? p._fullIm : null, im = full || im0;
     if (!im) return null;
-    var key = max + '|' + p.src + '|' + JSON.stringify(a) + '|' + JSON.stringify(bg) + '|' + JSON.stringify(d.photo.blurs || 0) + '|' + JSON.stringify(d.photo.skin || 0) + '|' + JSON.stringify(d.photo.style || 0) + '|' + (p.maskV || 0) + '|' + (fast ? 1 : 0);
+    var key = max + '|' + (full ? 'full:' : '') + p.src + '|' + JSON.stringify(a) + '|' + JSON.stringify(bg) + '|' + JSON.stringify(d.photo.blurs || 0) + '|' + JSON.stringify(d.photo.skin || 0) + '|' + JSON.stringify(d.photo.style || 0) + '|' + (p.maskV || 0) + '|' + (fast ? 1 : 0);
     if (p.cache.key === key) return p.cache.canvas;
     var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
     var w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
@@ -520,8 +526,9 @@
     if (plain) { p.cache = { key: key, canvas: c }; return c; }
     var id = x.getImageData(0, 0, w, h);
     FS.adjustPixels(id.data, w, h, a, fast);
-    (d.photo.blurs || []).forEach(function (b) { FS.pixelate(id.data, w, h, b.x * k, b.y * k, b.w * k, b.h * k); });
-    if (d.photo.skin && d.photo.skin.amt && d.photo.skin.faces) FS.smoothSkin(id.data, w, h, d.photo.skin, k, fast);
+    var kp = full ? w / im0.naturalWidth : k;   /* the places of hand edits are in the work copy's pixels */
+    (d.photo.blurs || []).forEach(function (b) { FS.pixelate(id.data, w, h, b.x * kp, b.y * kp, b.w * kp, b.h * kp); });
+    if (d.photo.skin && d.photo.skin.amt && d.photo.skin.faces) FS.smoothSkin(id.data, w, h, d.photo.skin, kp, fast);
     if (d.photo.style && d.photo.style.id && FS.applyStyle) FS.applyStyle(id.data, w, h, d.photo.style, fast);
     if (bg && bg.mode !== 'none' && p.mask) FS.replaceBackground(id.data, w, h, p, bg, a);
     x.putImageData(id, 0, 0);

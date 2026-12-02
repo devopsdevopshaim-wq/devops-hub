@@ -14,9 +14,23 @@
   /* the finished page at `scale` × its print size */
   FS.renderFull = function (p, scale, transparent) {
     var d = p.doc, im = FS.img(p.src), c = FS.canvas(d.w * scale, d.h * scale);
-    var need = im ? Math.min(Math.max(im.naturalWidth, im.naturalHeight), Math.max(800, Math.max(im.naturalWidth, im.naturalHeight) * d.photo.s * scale * 1.05)) : 1000;
+    /* v237: with the full-size photo loaded (FS.withFull), as many of its pixels as the page at this size can show */
+    var top = im ? Math.max(im.naturalWidth, im.naturalHeight) : 0, fullTop = p._fullIm && !p.origSrc ? Math.max(p._fullIm.naturalWidth, p._fullIm.naturalHeight) : top;
+    var need = im ? Math.min(fullTop, Math.max(800, top * d.photo.s * scale * 1.05)) : 1000;
     FS.draw(c.getContext('2d'), p, { scale: scale, max: Math.min(6000, Math.round(need)), export: true, transparent: transparent });
     return c;
+  };
+  /* v237: the full-size photos, loaded only for a save or a print that needs more than the 2400 px work copy, one job at a time,
+     and let go right after (a whole event of 6000 px photos never sits in memory) */
+  FS.withFull = function (list, fn) {
+    var need = (list || []).filter(function (p) { return p && p.full && p.full.file && !p.origSrc && !p._fullIm; });
+    if (!need.length) return Promise.resolve().then(fn);
+    var urls = [];
+    return Promise.all(need.map(function (p) {
+      var u = URL.createObjectURL(p.full.file); urls.push(u);
+      return new Promise(function (ok) { var im = new Image(); im.decoding = 'async'; im.onload = function () { p._fullIm = im; p.cache = {}; ok(); }; im.onerror = function () { ok(); }; im.src = u; });
+    })).then(fn).then(function (r) { drop(); return r; }, function (e) { drop(); throw e; });
+    function drop() { need.forEach(function (p) { p._fullIm = null; p.cache = {}; }); urls.forEach(function (u) { URL.revokeObjectURL(u); }); }
   };
   function ready() { return document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(); }
   function toBlob(c, type, q) { return new Promise(function (res) { c.toBlob(res, 'image/' + type, q); }); }
@@ -27,8 +41,10 @@
   function safe(n) { return String(n || 'תמונה').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60); }
   function opts() { return { scale: Number($('#out-scale').value), q: Number($('#out-q').value) / 100, transparent: outType === 'png' && $('#out-transparent').checked }; }
   function fileOf(p, o) {
-    var c = FS.renderFull(p, o.scale, o.transparent);
-    return toBlob(c, outType === 'pdf' ? 'jpeg' : outType, o.q).then(function (b) { return { blob: b, name: safe(p.name) + '.' + (outType === 'jpeg' ? 'jpg' : outType), canvas: c }; });
+    return FS.withFull([p], function () {
+      var c = FS.renderFull(p, o.scale, o.transparent);
+      return toBlob(c, outType === 'pdf' ? 'jpeg' : outType, o.q).then(function (b) { return { blob: b, name: safe(p.name) + '.' + (outType === 'jpeg' ? 'jpg' : outType), canvas: c }; });
+    });
   }
 
   /* ---------- PDF: one JPEG per page at the page's true size, written directly (no library, works offline) ---------- */
@@ -53,10 +69,10 @@
   };
   function makePdf(list, o) {
     var pages = [], chain = Promise.resolve();
-    list.forEach(function (p) { chain = chain.then(function () {
+    list.forEach(function (p) { chain = chain.then(function () { return FS.withFull([p], function () {
       var c = FS.renderFull(p, o.scale, false);
       return toBlob(c, 'jpeg', o.q).then(function (b) { return b.arrayBuffer(); }).then(function (ab) { pages.push({ jpeg: new Uint8Array(ab), w: c.width, h: c.height, mm: mmOf(p.doc) }); });
-    }); });
+    }); }); });
     return chain.then(function () { return FS.pdf(pages); });
   }
 
@@ -308,6 +324,8 @@
   };
   FS.drawPlanPage = drawPage;
   FS.doPrint = function (plan, viaDesktop) {
+    var big = []; (plan.pages || []).forEach(function (pg) { pg.forEach(function (it) { var im = FS.img(it.p.src); if (it.p.full && im && Math.max(it.w, it.h) / 25.4 * 300 > Math.max(im.naturalWidth, im.naturalHeight) * 0.98 && big.indexOf(it.p) < 0) big.push(it.p); }); });
+    if (big.length && !plan._full) { var self = this, a = arguments; FS.busy('מכין את התמונות בגודל המלא…'); return FS.withFull(big, function () { FS.busy(); plan._full = true; return FS.doPrint.apply(self, a); }).then(function (r) { delete plan._full; return r; }); }
     if (!viaDesktop && FS.directPrint && FS.directPrint.on()) return ready().then(function () { return FS.directPrint(plan); });
     FS.busy('מכין להדפסה…');
     return ready().then(function () {
