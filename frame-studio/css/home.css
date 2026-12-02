@@ -123,3 +123,18 @@ body.has-modebar:not(.hm-on):not(.bo-on):not(.gated) #mt { top: 44px; }
 body.has-modebar:not(.hm-on):not(.bo-on):not(.gated):not(.mt-on) { padding-top: 44px; }
 body.has-modebar #fs-home-btn { display: none !important; }
 @media (max-width: 760px) { #fs-modebar button span { display: none; } #fs-modebar button { padding: 0 10px; font-size: 18px; } #fs-modebar .mb-home { font-size: 14px; } }
+
+/* v230: the photographer's settings in the booth, the mirror on the screen only */
+.bo-gear { left: auto; right: 12px; }
+.bo-gear.holding { background: conic-gradient(#d6b77e 0deg, rgba(255,255,255,.06) 0deg); animation: bo-hold 1s linear forwards; }
+#bo-v.bo-mir { transform: scaleX(-1); }
+.bo-set { position: absolute; inset: 0; z-index: 20; background: rgba(10,8,16,.72); display: grid; place-items: center; padding: 16px; }
+.bo-setin { width: min(620px, 100%); max-height: 92vh; overflow: auto; background: #17151f; color: #f3f1ec; border: 1px solid rgba(214,183,126,.5); border-radius: 20px; padding: 20px; display: grid; gap: 12px; }
+.bo-setin h2 { margin: 0; }
+.bo-setf { display: grid; gap: 6px; font-weight: 700; }
+.bo-setf select { font: 16px inherit; padding: 10px; border-radius: 12px; }
+.bo-setc { display: flex; gap: 8px; align-items: center; }
+.bo-sethint { margin: 0; color: #bdb6cc; font-size: 14px; line-height: 1.5; }
+.bo-setrow { display: flex; gap: 10px; flex-wrap: wrap; }
+.bo-setrow .bo-big { flex: 1; min-width: 200px; }
+.bo-set[hidden] { display: none; }

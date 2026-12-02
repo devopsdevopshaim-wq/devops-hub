@@ -3182,7 +3182,32 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - **Faces in the window** (FS.centerFaces in ai.js): after the quick workspace's face check, a photo cut to fill (p.fit 'cover') is moved, without zooming, so the faces sit in the window (42% down). When the people are wider or taller than the window (94%), it becomes the whole photo ('contain') with the blurred fill, so nobody is cut out. Once per photo (p._centered). Off with `FS.prefs.autoCenter = false`. Checked: a wide photo of three people in a 7.5×10 magnet used to be turned on its side; then cut to one woman; now all three, with soft blurred bands.
 - **The quick editor's full set** (mate.js SLG): ☀️ אור (exposure, contrast, highlights, shadows, whites, blacks, brightness), 🎨 צבע (temperature, tint, vibrance, saturation, hue, black and white), 🔍 נוכחות (texture, clarity, dehaze, sharpen), ✨ אפקטים (vignette, grain, fade), and 🌈 ערוצי צבע. Folding groups, each a FS.ADJ0 key, so copy/paste, "כמו הקודמת", saved edit states ("מצבי עריכה שמורים") and the buttons carry all of them. A new "✓ החל על המסומנות" sits beside "החל על כל התמונות". The studio's full editor (curve, mixer, grading) is unchanged.
 
-## Editing the hall screen from Optimus: the pop-ups, the couple's photos, the screen's direction, a live preview (v230)
+## The photo booth: an external camera, the guests' screen, the photographer's monitor (v230)
+- The owner wants an external camera instead of the computer's, the booth on a separate screen, and a monitor beside the computer showing live what is shot and which photos were taken.
+- **⚙️ מצלמה ומסכים** in the booth (js/booth.js). The gear is at the top corner, held for a second so a guest's tap does not open it. It has:
+  - the camera chooser (enumerateDevices), kept in 'fs-booth-cam'. External: a USB webcam, or a DSLR / mirrorless through a capture card or the maker's webcam program; asked at up to 3840×2160, the default camera if the chosen one is gone;
+  - 🪞 a mirror on the screen only ('fs-booth-mirror'). The photo itself is now taken straight: it was mirrored, writing came out backwards;
+  - 📺 "העמדה למסך השני": the booth full screen on the other screen (Window Management API: getScreenDetails, then requestFullscreen({screen})). Electron grants it (no permission handler). Without the API: drag the window there and press F11;
+  - 🖥️ "מוניטור לצלם": opens booth-monitor.html in its own window.
+- **booth-monitor.html + js/booth-monitor.js + css/booth-monitor.css.** It shows:
+  - the same camera live;
+  - the booth's step, the countdown and the design;
+  - counters (shot, printed, copies);
+  - every photo taken (a green edge once printed) and a log.
+  - Buttons: "📸 צילום מכאן" (starts the booth's 3-2-1) and "↺ העמדה להתחלה".
+  - Messages go through BroadcastChannel('fs-booth'): the booth tells opened / closed / step / count / cam / shot (360 px thumb) / design / print. The monitor sends hello, shoot and restart.
+  - Test: Chromium with a fake camera. A photo started from the monitor is taken by the booth and shows on the monitor.
+- Two CSS traps fixed on the way: `.bo-set` and `.bm-nocam` have display set, so `[hidden]` needs its own rule.
+
+## The print checked, guests' photos sharp enough for 15×20 (v231)
+- The owner asked if what goes to print is clear. I measured a 15×20 sheet of four 7.5×10 magnets built by FS.pageCanvas at 300 dpi, using photos of media/real and the HDR auto look.
+  - **The sheet:** 1795×2398 px, each magnet 898×1199 px.
+  - **Sharpness:** the variance of the Laplacian on the printed patch was at least that of the photo drawn straight at that size (209/191, 99/86, 214/139, 10/5). The pipeline adds no blur, and the auto look's sharpening shows.
+  - **Times on this machine:** 50 ms to add a photo, 3 ms for the auto look, 100 ms a preview, 0.85 s for the sheet.
+- **Guests' QR photos** (live-guest.js take) now go at 2400 px on the long side (300 dpi on 20 cm), at JPEG 0.88, 0.82 or 0.76, whichever first fits under 1.65M characters. Then 2000 px, then 1600 px, which was the earlier size (200 dpi at 20 cm). The server takes 1.7M (MAX_IMG), and the route 2.6M with a voice message.
+- What still limits a print: the photo's own pixels (under about 1200 px is soft on a 7.5×10), AI designs drawn at 1024 (sharpened since v226, slow without a graphics card), and the printer's own settings (paper type, quality).
+
+## Editing the hall screen from Optimus: the pop-ups, the couple's photos, the screen's direction, a live preview (v232)
 - **Server** (`cleanScreenSet`, clamped):
   - numbers: popSize 15–85 (% of screen height), popEvery 1–60 s, popStay 3–60 s, popMax 1–8, mainZoom 40–200 %, mainX / mainY −50…50 %;
   - choices: popWhere sides / all / corners, mainFit contain / cover, mainBg blur / dark / gold, mainFrame none / gold / white, mainFx mix / fade / zoom / slide, orient auto / land / portR / portL;

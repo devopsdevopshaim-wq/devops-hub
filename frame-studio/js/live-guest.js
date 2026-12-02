@@ -119,14 +119,21 @@
     showVoice();
   }
 
-  /* the photo, made smaller: long side 1600px, JPEG */
+  /* the photo, made smaller for the venue's network, but sharp enough for a 15×20 print (v231): long side 2400px (300 dpi on
+     20 cm), the quality lowered step by step until it fits the server's limit (1.65M characters); a photo that still does not fit
+     goes at 2000, then 1600 (the earlier size, 200 dpi at 20 cm) */
   function take(file) {
     var url = URL.createObjectURL(file), im = new Image();
     im.onload = function () {
-      var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
-      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-      var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      var data = c.toDataURL('image/jpeg', 0.86); photo = { b64: data.split(',')[1], url: data, ar: c.width / c.height }; draw();
+      var data = '', c = null;
+      [2400, 2000, 1600].some(function (L) {
+        var k = Math.min(1, L / Math.max(im.naturalWidth, im.naturalHeight)); c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+        return [0.88, 0.82, 0.76].some(function (q) { data = c.toDataURL('image/jpeg', q); return data.length < 1650000; });
+      });
+      URL.revokeObjectURL(url);
+      photo = { b64: data.split(',')[1], url: data, ar: c.width / c.height }; draw();
     };
     im.onerror = function () { URL.revokeObjectURL(url); L.toast('התמונה לא נפתחה. מנסים תמונה אחרת (JPG או PNG).', 4500); };
     im.src = url;
