@@ -18,6 +18,8 @@ const PHOTOS = fs.readdirSync('frame-studio/media/real').filter((f) => /\.(webp|
       await r.fulfill({ response: res, headers: { ...res.headers(), 'access-control-allow-origin': '*' } });
     } catch (e) { drops++; try { await r.abort('connectionreset'); } catch (x) { /* page gone */ } }
   });
+  if (process.env.FULL === '1') await p.addInitScript(() => { window.__keepFull = true; });
+  if (process.env.PHOTOS) PHOTOS.splice(0, PHOTOS.length, ...process.env.PHOTOS.split(','));
   if (process.env.SHARP === '0') await p.addInitScript(() => { try { const k = 'frame-studio-prefs', v = JSON.parse(localStorage.getItem(k) || '{}'); v.aiSharp = false; localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} });
   await p.goto('http://localhost:8099/frame-studio/studio.html'); await p.waitForTimeout(4000);
   const r = await p.evaluate(async ({ PHOTOS, STYLE }) => {
@@ -40,10 +42,13 @@ const PHOTOS = fs.readdirSync('frame-studio/media/real').filter((f) => /\.(webp|
       }
       return c.toDataURL('image/jpeg', 0.85);
     })();
-    return { ms: Date.now() - t0, out, toast: window.__toast || '', sheet };
+    const full = {};
+    if (window.__keepFull) for (const ph of list) { if (!ph.origSrc || ph.aiBad) continue; const im = await FS.loadImg(ph.src), c = FS.canvas(im.naturalWidth, im.naturalHeight); c.getContext('2d').drawImage(im, 0, 0); full[ph.name] = c.toDataURL('image/jpeg', 0.9); }
+    return { ms: Date.now() - t0, out, toast: window.__toast || '', sheet, full };
   }, { PHOTOS, STYLE });
   if (r.err) { console.log(r.err); process.exit(1); }
   fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/batch-' + STYLE + '.jpg', Buffer.from(r.sheet.split(',')[1], 'base64'));
+  Object.entries(r.full || {}).forEach(([n, d]) => fs.writeFileSync('out/full-' + n.replace(/\.\w+$/, '') + '.jpg', Buffer.from(d.split(',')[1], 'base64')));
   const ok = r.out.filter((x) => x.ok).length;
   console.log('STYLE ' + STYLE + ': ' + ok + ' of ' + r.out.length + ' came out, ' + Math.round(r.ms / 1000) + 's, server calls ' + calls + ', dropped ' + drops);
   r.out.filter((x) => !x.ok).forEach((x) => console.log('  NOT: ' + x.name + ' | ' + (x.bad || 'not changed')));
