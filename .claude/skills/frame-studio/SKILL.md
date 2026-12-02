@@ -3181,3 +3181,20 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - **No white strips at all.** blurFill in FS.draw: a photo that does not fill its window gets the same photo behind it, enlarged to fill and blurred (64 px copy, `filter: blur`, brightness 0.92), clipped to the window. Off with `FS.prefs.blurFill = false`.
 - **Faces in the window** (FS.centerFaces in ai.js): after the quick workspace's face check, a photo cut to fill (p.fit 'cover') is moved, without zooming, so the faces sit in the window (42% down). When the people are wider or taller than the window (94%), it becomes the whole photo ('contain') with the blurred fill, so nobody is cut out. Once per photo (p._centered). Off with `FS.prefs.autoCenter = false`. Checked: a wide photo of three people in a 7.5×10 magnet used to be turned on its side; then cut to one woman; now all three, with soft blurred bands.
 - **The quick editor's full set** (mate.js SLG): ☀️ אור (exposure, contrast, highlights, shadows, whites, blacks, brightness), 🎨 צבע (temperature, tint, vibrance, saturation, hue, black and white), 🔍 נוכחות (texture, clarity, dehaze, sharpen), ✨ אפקטים (vignette, grain, fade), and 🌈 ערוצי צבע. Folding groups, each a FS.ADJ0 key, so copy/paste, "כמו הקודמת", saved edit states ("מצבי עריכה שמורים") and the buttons carry all of them. A new "✓ החל על המסומנות" sits beside "החל על כל התמונות". The studio's full editor (curve, mixer, grading) is unchanged.
+
+## The photo booth: an external camera, the guests' screen, the photographer's monitor (v230)
+- The owner wants an external camera instead of the computer's, the booth on a separate screen, and a monitor beside the computer showing live what is shot and which photos were taken.
+- **⚙️ מצלמה ומסכים** in the booth (js/booth.js). The gear is at the top corner, held for a second so a guest's tap does not open it. It has:
+  - the camera chooser (enumerateDevices), kept in 'fs-booth-cam'. External: a USB webcam, or a DSLR / mirrorless through a capture card or the maker's webcam program; asked at up to 3840×2160, the default camera if the chosen one is gone;
+  - 🪞 a mirror on the screen only ('fs-booth-mirror'). The photo itself is now taken straight: it was mirrored, writing came out backwards;
+  - 📺 "העמדה למסך השני": the booth full screen on the other screen (Window Management API: getScreenDetails, then requestFullscreen({screen})). Electron grants it (no permission handler). Without the API: drag the window there and press F11;
+  - 🖥️ "מוניטור לצלם": opens booth-monitor.html in its own window.
+- **booth-monitor.html + js/booth-monitor.js + css/booth-monitor.css.** It shows:
+  - the same camera live;
+  - the booth's step, the countdown and the design;
+  - counters (shot, printed, copies);
+  - every photo taken (a green edge once printed) and a log.
+  - Buttons: "📸 צילום מכאן" (starts the booth's 3-2-1) and "↺ העמדה להתחלה".
+  - Messages go through BroadcastChannel('fs-booth'): the booth tells opened / closed / step / count / cam / shot (360 px thumb) / design / print. The monitor sends hello, shoot and restart.
+  - Test: Chromium with a fake camera. A photo started from the monitor is taken by the booth and shows on the monitor.
+- Two CSS traps fixed on the way: `.bo-set` and `.bm-nocam` have display set, so `[hidden]` needs its own rule.
