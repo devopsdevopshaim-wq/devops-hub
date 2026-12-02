@@ -74,7 +74,7 @@
           '<div class="mt-row"><button class="mt-btn" id="mt-lprev">⤺ כמו התמונה הקודמת</button></div><p class="mt-hint" id="mt-lclip"></p>' +
           '<h4>מצבי עריכה שמורים</h4><p class="mt-hint">שומרים את התיקון, האפקט, הסגנון, הרקע, המסגרת, הכותרת והקליפארט, ומחילים בלחיצה גם בפעמים הבאות.</p>' +
           '<div class="mt-row"><input id="mt-lname" placeholder="שם, למשל: חתונה חמימה"><button class="mt-btn primary" id="mt-lsave">💾 שמירה</button></div><div class="mt-looks" id="mt-looks"></div></div>' +
-        '<div class="mt-pfoot"><p class="mt-hint" id="mt-target"></p><button class="mt-btn" id="mt-apply-all">החל את התיקון על כל התמונות</button></div>' +
+        '<div class="mt-pfoot"><p class="mt-hint" id="mt-target"></p><div class="mt-row"><button class="mt-btn" id="mt-apply-marked">✓ החל על המסומנות</button><button class="mt-btn" id="mt-apply-all">החל על כל התמונות</button></div></div>' +
       '</aside><div class="mt-ework"><div class="mt-ebar"><label>תמונות במסך:</label><div class="mt-seg" id="mt-en"><button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button><button data-n="6">6</button><button data-n="9">9</button></div>' +
         '<div class="mt-seg mt-ori"><button data-ori="all">הכל <i></i></button><button data-ori="tall">↕ לאורך <i></i></button><button data-ori="wide">↔ לרוחב <i></i></button></div>' +
         '<label class="mt-chk-l" title="כל שינוי חל על כל התמונות שבמסך (כשאין תמונות מסומנות ✓)"><input type="checkbox" id="mt-etog"> 🔗 כל המסך יחד</label><button class="mt-btn mt-cmpb" id="mt-cmp" title="התמונה המקורית ליד העריכה">◧ לפני|אחרי</button><span class="mt-sp"></span>' +
@@ -402,6 +402,7 @@
     /* a photo the face model does not answer in 25 s is left for later, so one photo never holds back all the others */
     Promise.race([FS.loadImg(p.src).then(function (im) { return FaceSig.detect(im, (p._fcErr || 0) >= 2 ? 960 : 1280); }), new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 25000); })]).then(function (faces) {
       p.cadv = FS.judgeFaces(faces); p.cadv.auto = true;
+      if (p.cadv.faces && p.fit === 'cover' && FS.centerFaces && FS.prefs.autoCenter !== false) FS.centerFaces(p).then(function (n) { if (n) refreshTile(p); });   /* v229: the faces in the window */
       /* the copies follow the people (one for every adult looking at the camera; none for closed eyes), unless set by hand */
       if (!p.copiesHand && FS.prefs.autoCopies !== false) { if (p.cadv.verdict === 'ok' && p.cadv.copies > 0) p.copies = p.cadv.copies; else if (p.cadv.verdict === 'closed') p.copies = 0; stat(); foot(); }
     }, function () {})
@@ -582,11 +583,21 @@
   $('#mt-biz-edit', root).addEventListener('click', function () { var b = $('#biz-btn'); if (b) b.click(); });
 
   /* ---------- ערוך תמונה ---------- */
-  var SL = [['brightness', 'בהירות', '☀️'], ['contrast', 'ניגודיות', '◐'], ['exposure', 'חשיפה', '🔆'], ['saturation', 'רוויה', '🎨'], ['temp', 'חום', '🌡️'],
-    ['cr', 'אדום', 'R'], ['cg', 'ירוק', 'G'], ['cb', 'כחול', 'B'], ['sharpen', 'חדות', '🔍']];
-  $('#mt-sliders', root).innerHTML = SL.map(function (s) {
-    var lo = s[0] === 'sharpen' ? 0 : -100;
-    return '<div class="mt-sl" data-k="' + s[0] + '"><span class="mt-sli ' + (/^c[rgb]$/.test(s[0]) ? s[0] : '') + '">' + s[2] + '</span><label>' + s[1] + '</label><input type="range" min="' + lo + '" max="100" value="0"><input type="number" min="' + lo + '" max="100" value="0"><button class="mt-ic" title="איפוס">↺</button></div>';
+  /* v229: the quick editor with the full set of a photo editor, in Lightroom's groups (the owner: "עריכה יותר מגוונת … כמו של
+     לייטרום"): light, colour, presence, effects and the colour channels. Every one is the photo's own adjustment (FS.ADJ0), so
+     the copy / paste, "כמו הקודמת", the saved edit states and "החל על…" carry all of them. */
+  var SLG = [
+    ['☀️ אור', [['exposure', 'חשיפה', -100, 100], ['contrast', 'ניגודיות', -100, 100], ['highlights', 'אזורים בהירים', -100, 100], ['shadows', 'צללים', -100, 100], ['whites', 'לבנים', -100, 100], ['blacks', 'שחורים', -100, 100], ['brightness', 'בהירות', -100, 100]], true],
+    ['🎨 צבע', [['temp', 'טמפרטורה', -100, 100], ['tint', 'גוון', -100, 100], ['vibrance', 'חיות', -100, 100], ['saturation', 'רוויה', -100, 100], ['hue', 'סיבוב גוון', -180, 180], ['mono', 'שחור־לבן', 0, 100]], true],
+    ['🔍 נוכחות', [['texture', 'מרקם', -100, 100], ['clarity', 'בהירות פרטים', -100, 100], ['dehaze', 'הסרת אובך', -100, 100], ['sharpen', 'חדות', 0, 100]], false],
+    ['✨ אפקטים', [['vignette', 'וינייט', -100, 100], ['grain', 'גרעיניות', 0, 100], ['fade', 'דהייה (מט)', 0, 100]], false],
+    ['🌈 ערוצי צבע', [['cr', 'אדום', -100, 100, 'cr'], ['cg', 'ירוק', -100, 100, 'cg'], ['cb', 'כחול', -100, 100, 'cb']], false]
+  ];
+  var SL = []; SLG.forEach(function (g) { g[1].forEach(function (x) { SL.push(x); }); });
+  $('#mt-sliders', root).innerHTML = SLG.map(function (g) {
+    return '<details class="mt-slg"' + (g[2] ? ' open' : '') + '><summary>' + g[0] + '</summary>' + g[1].map(function (s) {
+      return '<div class="mt-sl" data-k="' + s[0] + '"><span class="mt-sli ' + (s[4] || '') + '"></span><label>' + s[1] + '</label><input type="range" min="' + s[2] + '" max="' + s[3] + '" value="0"><input type="number" min="' + s[2] + '" max="' + s[3] + '" value="0"><button class="mt-ic" title="איפוס">↺</button></div>';
+    }).join('') + '</details>';
   }).join('');
   function focus() { var p = focusId && byId(focusId); return p || FS.cur() || S.photos[0] || null; }
   /* the photos of the edit screen: the marked ones when it opened (or all), and they stay while ✓ marks change what a change reaches */
@@ -721,13 +732,18 @@
     var k = r.dataset.k, rg = $('input[type=range]', r), nb = $('input[type=number]', r);
     rg.addEventListener('input', function () { nb.value = rg.value; setAdj(k, Number(rg.value)); });
     rg.addEventListener('change', function () { setAdj(k, Number(rg.value), true); });
-    nb.addEventListener('change', function () { var v = FS.clamp(Number(nb.value) || 0, Number(nb.min), 100); nb.value = rg.value = v; setAdj(k, v, true); });
+    nb.addEventListener('change', function () { var v = FS.clamp(Number(nb.value) || 0, Number(nb.min), Number(nb.max) || 100); nb.value = rg.value = v; setAdj(k, v, true); });
     $('button', r).addEventListener('click', function () { nb.value = rg.value = 0; setAdj(k, 0, true); });
     rg.addEventListener('dblclick', function () { nb.value = rg.value = 0; setAdj(k, 0, true); });
   });
   function redraw(list) { list.forEach(function (p) { p.cache = {}; FS.snap(p); refreshTile(p); }); FS.emit('doc'); }
   $('#mt-auto', root).addEventListener('click', function () { var l = targets(); Promise.all(l.map(function (p) { return FS.loadImg(p.src); })).then(function () { l.forEach(function (p) { p.doc.photo.adj = Object.assign({}, p.doc.photo.adj, FS.autoAdjust(p)); }); redraw(l); syncSliders(); FS.toast('✨ תיקון אוטומטי · ' + l.length + ' תמונות'); }); });
   $('#mt-reset', root).addEventListener('click', function () { var l = targets(); l.forEach(function (p) { p.doc.photo.adj = Object.assign({}, FS.ADJ0); p.doc.photo.preset = null; }); redraw(l); syncSliders(); });
+  $('#mt-apply-marked', root).addEventListener('click', function () {
+    var f = focus(), m = marked(); if (!f) return; if (!m.length) return FS.toast('מסמנים ✓ את התמונות שיקבלו את התיקון');
+    var a = JSON.stringify(f.doc.photo.adj), l = m.filter(function (p) { return p !== f; });
+    l.forEach(function (p) { p.doc.photo.adj = JSON.parse(a); p.doc.photo.preset = f.doc.photo.preset || null; }); redraw(l); FS.toast('התיקון הוחל על ' + m.length + ' המסומנות');
+  });
   $('#mt-apply-all', root).addEventListener('click', function () {
     var f = focus(); if (!f) return; var a = JSON.stringify(f.doc.photo.adj);
     S.photos.forEach(function (p) { if (p !== f) { p.doc.photo.adj = JSON.parse(a); p.doc.photo.preset = f.doc.photo.preset || null; } }); redraw(S.photos.slice()); FS.toast('התיקון הוחל על ' + S.photos.length + ' התמונות');

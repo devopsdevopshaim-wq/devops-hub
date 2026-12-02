@@ -127,7 +127,8 @@
       if ((wideP && tallH) || (tallP && wideH)) { d.photo.r = FS.turnSign() * 90; d.photo.autoTurn = true; }
       else if (d.photo.autoTurn) { d.photo.r = 0; delete d.photo.autoTurn; }
     }
-    if (d.photo.autoTurn && mode !== 'cover') mode = 'contain';   /* turned to fit: the whole photo, nothing cut */
+    /* v229: a turned photo fills its window too, like every photo: 'contain' left white strips at the sides (owner). The whole
+       photo with strips only when asked for ('contain'). */
     var rot = Math.abs(Math.round(d.photo.r / 90)) % 2 === 1;
     if (rot) { var t = iw; iw = ih; ih = t; }
     var s = mode === 'contain' ? Math.min(h.w / iw, h.h / ih) : Math.max(h.w / iw, h.h / ih);
@@ -336,6 +337,9 @@
   };
   FS.prefs = (function () { try { return JSON.parse(localStorage.getItem('frame-studio-prefs') || '{}'); } catch (e) { return {}; } })();
   /* v204: the new default automatic edit is 📸 HDR מקצועי; once, 'natural' (the old default) becomes HDR, and a choice made after that stays */
+  /* v229: no turning a photo on its side to fit by default (people lying sideways in the frame, and white strips): the photo fills the
+     window, the faces centred. The option stays (מסתובבת לבד) for whoever wants it. */
+  if (!FS.prefs.turnV228) { FS.prefs.autoTurn = false; FS.prefs.turnV228 = 1; try { localStorage.setItem('frame-studio-prefs', JSON.stringify(FS.prefs)); } catch (e) { /* storage blocked */ } }
   if (!FS.prefs.lookV204) { if (!FS.prefs.autoLook || FS.prefs.autoLook === 'natural') FS.prefs.autoLook = 'hdr'; FS.prefs.lookV204 = 1; try { localStorage.setItem('frame-studio-prefs', JSON.stringify(FS.prefs)); } catch (e) { /* private mode */ } }
   FS.savePrefs = function () { try { localStorage.setItem('frame-studio-prefs', JSON.stringify(FS.prefs)); } catch (e) { /* private mode */ } };
 
@@ -701,14 +705,17 @@
          on test photos (v204): the strong first version darkened and oranged the faces. */
       var skinMid = -1;
       if (skinN > tot * 0.004) { var st = skinN * 0.5, sa = 0; for (var sv = 0; sv < 256; sv++) { sa += skin[sv]; if (sa >= st) { skinMid = sv; break; } } }
-      var eh = skinMid > 0 ? (150 - skinMid) / 3 : (124 - mid) / 3.4;
+      /* v229: brighter for print (owner: the photos came out dark even after editing). A print is darker than the screen it was
+         seen on, and event photos are dark halls: the faces now aim at ~162 of 255 (was 150), the exposure may rise to 32 (was
+         capped at 18, which 15 of 19 test photos hit), and the shadows open a little more. Burnt faces are still held back. */
+      var eh = skinMid > 0 ? (162 - skinMid) / 2.6 : (134 - mid) / 3;
       if (skinMid > 0) { if (skinMid > 168) eh = Math.min(eh, -(skinMid - 158) / 2.6); }   /* faces too bright (flash): down */
       else if (hi > 236 || clipF > 0.006) eh = Math.min(eh, 2);                              /* no faces, already bright: hold */
       if (clipF > 0.02) eh = Math.min(eh, 4 - clipF * 100);                                  /* burnt people: never brighter */
-      a.exposure = clamp(Math.round(eh), -24, 18);
+      a.exposure = clamp(Math.round(eh), -24, 32);
       a.highlights = clamp(Math.round(-26 - clipF * 300 - (hi > 242 ? 10 : 0)), -55, -24);
       a.whites = hi > 246 ? -14 : hi > 234 ? -6 : clamp(Math.round((222 - hi) / 2.5), 0, 8);
-      a.shadows = clamp(Math.round(20 + (mid < 110 ? (110 - mid) * 0.3 : 0) + (lo < 14 ? 6 : 0)), 18, 42);
+      a.shadows = clamp(Math.round(24 + (mid < 115 ? (115 - mid) * 0.35 : 0) + (lo < 14 ? 6 : 0)), 20, 50);
       a.blacks = lo > 26 ? -10 : -4;
       a.contrast = 2;
       a.clarity = 16; a.texture = 8; a.dehaze = lo > 30 ? 8 : 3; a.sharpen = 16;
@@ -771,6 +778,25 @@
   };
 
   /* opts: { scale, max (photo pixels), transparent, noPhoto, noLayers, sel, fast } */
+  /* v229: never white strips. A photo that does not fill its window (the whole photo kept, "כל התמונה") gets the same photo behind
+     it, enlarged to fill and softly blurred, as photographers do: no white bands at the sides (owner). Off: FS.prefs.blurFill = false. */
+  function blurFill(ctx, d, m, src) {
+    var H = FS.hole(d), rot = Math.abs(Math.round(m.r / (Math.PI / 2))) % 2 === 1, w = (rot ? m.ih : m.iw) * m.s, h = (rot ? m.iw : m.ih) * m.s;
+    if (m.x - w / 2 <= H.x + 0.5 && m.x + w / 2 >= H.x + H.w - 0.5 && m.y - h / 2 <= H.y + 0.5 && m.y + h / 2 >= H.y + H.h - 0.5) return;
+    var bw = src.naturalWidth || src.width, bh = src.naturalHeight || src.height; if (!bw || !bh) return;
+    var key = bw + 'x' + bh, t = src._blurFill;
+    if (!t || t.key !== key) {
+      var k = 64 / Math.max(bw, bh), c = FS.canvas(Math.max(2, Math.round(bw * k)), Math.max(2, Math.round(bh * k))), x = c.getContext('2d');
+      x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+      t = src._blurFill = { key: key, c: c };
+    }
+    var cw = rot ? t.c.height : t.c.width, ch = rot ? t.c.width : t.c.height, sc = Math.max(H.w / cw, H.h / ch) * 1.08;
+    ctx.save(); ctx.beginPath(); ctx.rect(H.x, H.y, H.w, H.h); ctx.clip();
+    if ('filter' in ctx) ctx.filter = 'blur(' + Math.round(Math.max(H.w, H.h) / 60) + 'px) brightness(0.92)';
+    ctx.imageSmoothingQuality = 'high'; ctx.translate(H.x + H.w / 2, H.y + H.h / 2); ctx.rotate(rot ? m.r : 0);
+    ctx.drawImage(t.c, -t.c.width * sc / 2, -t.c.height * sc / 2, t.c.width * sc, t.c.height * sc);
+    ctx.restore();
+  }
   FS.draw = function (ctx, p, opts) {
     var d = p.doc, sc = opts.scale || 1, im = FS.img(p.src);
     ctx.save();
@@ -783,6 +809,7 @@
         var m = FS.photoMatrix(d, im);
         ctx.save();
         var fo = d.frame && FS.frameOf(d.frame, d); if (fo && fo.clip) { fo.clip(ctx, FS.hole(d)); ctx.clip(); }
+        if (!opts.transparent && FS.prefs.blurFill !== false) blurFill(ctx, d, m, src);
         ctx.translate(m.x, m.y); ctx.rotate(m.r); ctx.scale(m.s * m.fh, m.s * m.fv);
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(src, -m.iw / 2, -m.ih / 2, m.iw, m.ih);
