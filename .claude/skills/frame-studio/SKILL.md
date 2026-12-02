@@ -3254,3 +3254,12 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - The owner's screenshot (the desktop program 1.0.206 with the site v234): after an AI batch of two pencil drawings the program was stuck for about 5 minutes, twice. The only work left after a batch is v226's Real-ESRGAN at 4000 px. On his laptop's graphics card it holds the page.
 - Now it runs only with `FS.prefs.aiSharp === true` (was: unless false). This is the second regression from it (v233: 3.6× slower batches on the processor). Since v234 the AI draws groups at 1536 and pairs at 1280, and "🔍 הגדלה מקצועית ×4" stays by hand for one photo.
 - Lesson: no heavy model may run by itself in the background of an event program. A tool the owner starts, with a progress bar, is fine.
+
+## With internet the local engine never holds a photo (v236)
+- The owner: "ה־AI המקומי לוקח מלא זמן לערוך… גרוע באירועים". With internet the cloud comes first (v198), but any cloud answer that failed was handed to the local engine (FS.askServer, the cloud-first branch). On a laptop that takes minutes a photo, and the batch waited on it.
+- Now, online:
+  - a failed cloud answer goes back to the batch, which asks the cloud again itself (three tries on bigger models, then the second round and the retry bar);
+  - in the old order ('fs-ai-cloud-first' = '0'), only a shut cloud (quota, no-free-tier, rate-limited, engine-off) sends pictures to the computer.
+  - The computer draws only with no internet (navigator.onLine === false).
+  - A chosen local engine with internet gives up after 40 s (was 100) and the picture goes to the cloud.
+- Without internet the local FLUX stays slow on a laptop (minutes, or about 10–40 s on a strong NVIDIA with CUDA). The built-in styles ("🖥️ מובנה בתוכנה") take seconds.
