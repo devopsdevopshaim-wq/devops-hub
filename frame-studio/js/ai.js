@@ -308,7 +308,8 @@
   /* v193: speed first at an event. A local run that is not done in 100 s while there is internet is stopped and the picture goes
      to the cloud (seconds), and for the next hour (or until the connection drops) pictures go to the cloud first; the computer
      takes them only when the cloud cannot. A 6 GB laptop card took 15 minutes (the weights stream in from RAM at each step). */
-  var LOCAL_FAST = (function () { try { return Number(localStorage.getItem('fs-ai-local-fast')) || 100000; } catch (e) { return 100000; } })(), slowUntil = 0;
+  /* v236: 40 s (was 100): longer than that, with internet, is too slow for an event */
+  var LOCAL_FAST = (function () { try { return Number(localStorage.getItem('fs-ai-local-fast')) || 40000; } catch (e) { return 40000; } })(), slowUntil = 0;
   function localSlow() { return slowUntil > Date.now() && navigator.onLine !== false; }
   function askLocalFast(body) {
     if (navigator.onLine === false) return askLocal(body);
@@ -342,7 +343,11 @@
       var bc = Object.assign({}, body); if (bc.engine === 'local') delete bc.engine;
       return askCloud(bc).then(function (r) {
         if ((r && r.ok && r.image) || (r && r.error === 'cancelled') || !(L && L.isReady && L.isReady())) return r;
-        if (window.console) console.warn('AI: the cloud failed (' + (r && r.error) + '), this picture on the computer');
+        /* v236: online, a cloud answer that failed is NOT handed to this computer any more: the local engine takes minutes a photo
+           on a laptop (owner: "ה־AI המקומי לוקח מלא זמן… גרוע באירועים"), while the batch asks the cloud again by itself (three
+           tries, the bigger models, then a second round). The computer draws only with no internet at all. */
+        if (navigator.onLine !== false) return r;
+        if (window.console) console.warn('AI: the cloud failed (' + (r && r.error) + '), offline: this picture on the computer');
         var bl = Object.assign({}, body); delete bl.engine; return askLocal(bl);
       });
     }
@@ -375,6 +380,9 @@
            computer, and for a while the next ones go straight there without waiting on the cloud (30 minutes after a quota,
            10 after a lost connection) */
         var er = String((r && r.error) || '');
+        /* v236: online, only a cloud that is shut for this studio (its allowance used up) sends the pictures to the computer; a
+           passing failure is tried again on the cloud by the batch, not left for minutes on the local engine */
+        if (navigator.onLine !== false && !/quota|no-free-tier|rate-limited|engine-off/.test(er)) return r;
         cloudOff = Date.now() + (/quota|no-free-tier|rate-limited|engine-off/.test(er) ? 30 : 10) * 60000;
         if (window.console) console.warn('AI: cloud failed (' + (r && r.error) + '), using the local engine');
         return askLocal(body);
