@@ -127,7 +127,7 @@
       if ((wideP && tallH) || (tallP && wideH)) { d.photo.r = FS.turnSign() * 90; d.photo.autoTurn = true; }
       else if (d.photo.autoTurn) { d.photo.r = 0; delete d.photo.autoTurn; }
     }
-    /* v228: a turned photo fills its window too, like every photo: 'contain' left white strips at the sides (owner). The whole
+    /* v229: a turned photo fills its window too, like every photo: 'contain' left white strips at the sides (owner). The whole
        photo with strips only when asked for ('contain'). */
     var rot = Math.abs(Math.round(d.photo.r / 90)) % 2 === 1;
     if (rot) { var t = iw; iw = ih; ih = t; }
@@ -337,7 +337,7 @@
   };
   FS.prefs = (function () { try { return JSON.parse(localStorage.getItem('frame-studio-prefs') || '{}'); } catch (e) { return {}; } })();
   /* v204: the new default automatic edit is 📸 HDR מקצועי; once, 'natural' (the old default) becomes HDR, and a choice made after that stays */
-  /* v228: no turning a photo on its side to fit by default (people lying sideways in the frame, and white strips): the photo fills the
+  /* v229: no turning a photo on its side to fit by default (people lying sideways in the frame, and white strips): the photo fills the
      window, the faces centred. The option stays (מסתובבת לבד) for whoever wants it. */
   if (!FS.prefs.turnV228) { FS.prefs.autoTurn = false; FS.prefs.turnV228 = 1; try { localStorage.setItem('frame-studio-prefs', JSON.stringify(FS.prefs)); } catch (e) { /* storage blocked */ } }
   if (!FS.prefs.lookV204) { if (!FS.prefs.autoLook || FS.prefs.autoLook === 'natural') FS.prefs.autoLook = 'hdr'; FS.prefs.lookV204 = 1; try { localStorage.setItem('frame-studio-prefs', JSON.stringify(FS.prefs)); } catch (e) { /* private mode */ } }
@@ -705,7 +705,7 @@
          on test photos (v204): the strong first version darkened and oranged the faces. */
       var skinMid = -1;
       if (skinN > tot * 0.004) { var st = skinN * 0.5, sa = 0; for (var sv = 0; sv < 256; sv++) { sa += skin[sv]; if (sa >= st) { skinMid = sv; break; } } }
-      /* v228: brighter for print (owner: the photos came out dark even after editing). A print is darker than the screen it was
+      /* v229: brighter for print (owner: the photos came out dark even after editing). A print is darker than the screen it was
          seen on, and event photos are dark halls: the faces now aim at ~162 of 255 (was 150), the exposure may rise to 32 (was
          capped at 18, which 15 of 19 test photos hit), and the shadows open a little more. Burnt faces are still held back. */
       var eh = skinMid > 0 ? (162 - skinMid) / 2.6 : (134 - mid) / 3;
@@ -778,7 +778,7 @@
   };
 
   /* opts: { scale, max (photo pixels), transparent, noPhoto, noLayers, sel, fast } */
-  /* v228: never white strips. A photo that does not fill its window (the whole photo kept, "כל התמונה") gets the same photo behind
+  /* v229: never white strips. A photo that does not fill its window (the whole photo kept, "כל התמונה") gets the same photo behind
      it, enlarged to fill and softly blurred, as photographers do: no white bands at the sides (owner). Off: FS.prefs.blurFill = false. */
   function blurFill(ctx, d, m, src) {
     var H = FS.hole(d), rot = Math.abs(Math.round(m.r / (Math.PI / 2))) % 2 === 1, w = (rot ? m.ih : m.iw) * m.s, h = (rot ? m.iw : m.ih) * m.s;

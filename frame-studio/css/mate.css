@@ -626,7 +626,7 @@ body.gated #wa-fab, body.printing #wa-fab { display: none; }
 .mt-del:hover, .mt-del:focus-visible { background: #c62828; opacity: 1; }
 #mt .mt-zoomb, .mt-zoomb { top: 40px; }
 
-/* v228: the quick editor's slider groups */
+/* v229: the quick editor's slider groups */
 .mt-slg { border-bottom: 1px solid rgba(127,127,127,.25); padding: 4px 0; }
 .mt-slg > summary { cursor: pointer; font-weight: 700; padding: 6px 2px; list-style: none; }
 .mt-slg > summary::-webkit-details-marker { display: none; }

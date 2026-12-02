@@ -228,7 +228,7 @@
       return faces.length;
     });
   };
-  /* v228: a photo cut to fill its window (cover) is moved so the faces sit in the window, without zooming: a wide photo in a tall
+  /* v229: a photo cut to fill its window (cover) is moved so the faces sit in the window, without zooming: a wide photo in a tall
      frame was cut in the middle and could leave a person half out. Done once, when the photo comes in (FS.centerFaces). */
   FS.centerFaces = function (p) {
     if (!p || p._centered) return Promise.resolve(0); p._centered = true;

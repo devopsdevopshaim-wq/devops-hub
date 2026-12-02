@@ -402,7 +402,7 @@
     /* a photo the face model does not answer in 25 s is left for later, so one photo never holds back all the others */
     Promise.race([FS.loadImg(p.src).then(function (im) { return FaceSig.detect(im, (p._fcErr || 0) >= 2 ? 960 : 1280); }), new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 25000); })]).then(function (faces) {
       p.cadv = FS.judgeFaces(faces); p.cadv.auto = true;
-      if (p.cadv.faces && p.fit === 'cover' && FS.centerFaces && FS.prefs.autoCenter !== false) FS.centerFaces(p).then(function (n) { if (n) refreshTile(p); });   /* v228: the faces in the window */
+      if (p.cadv.faces && p.fit === 'cover' && FS.centerFaces && FS.prefs.autoCenter !== false) FS.centerFaces(p).then(function (n) { if (n) refreshTile(p); });   /* v229: the faces in the window */
       /* the copies follow the people (one for every adult looking at the camera; none for closed eyes), unless set by hand */
       if (!p.copiesHand && FS.prefs.autoCopies !== false) { if (p.cadv.verdict === 'ok' && p.cadv.copies > 0) p.copies = p.cadv.copies; else if (p.cadv.verdict === 'closed') p.copies = 0; stat(); foot(); }
     }, function () {})
@@ -583,7 +583,7 @@
   $('#mt-biz-edit', root).addEventListener('click', function () { var b = $('#biz-btn'); if (b) b.click(); });
 
   /* ---------- ערוך תמונה ---------- */
-  /* v228: the quick editor with the full set of a photo editor, in Lightroom's groups (the owner: "עריכה יותר מגוונת … כמו של
+  /* v229: the quick editor with the full set of a photo editor, in Lightroom's groups (the owner: "עריכה יותר מגוונת … כמו של
      לייטרום"): light, colour, presence, effects and the colour channels. Every one is the photo's own adjustment (FS.ADJ0), so
      the copy / paste, "כמו הקודמת", the saved edit states and "החל על…" carry all of them. */
   var SLG = [
