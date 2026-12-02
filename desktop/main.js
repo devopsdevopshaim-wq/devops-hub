@@ -427,6 +427,70 @@ app.whenReady().then(() => {
     if (o && o.driverSize) delete opts.pageSize;
     return new Promise((ok) => { event.sender.print(opts, (success, reason) => ok({ ok: !!success, reason: success ? '' : String(reason || 'failed') })); });
   });
+  // v238: one laid-out sheet as a 300 dpi JPEG, printed by Windows' own drawing (System.Drawing) with high-quality scaling, edge
+  // to edge. Printing the sheet as a web page went through the browser's print engine, which on some photo printer drivers
+  // scaled the photos with no smoothing (stair-step, blocky edges on the print). The file and the printer's name reach
+  // PowerShell in environment variables, never inside the command.
+  const SHEET_PS = [
+    "$ErrorActionPreference = 'Stop'",
+    'Add-Type -AssemblyName System.Drawing',
+    '$script:img = [System.Drawing.Image]::FromFile($env:FS_IMG)',
+    'try {',
+    '  $doc = New-Object System.Drawing.Printing.PrintDocument',
+    '  $doc.PrinterSettings.PrinterName = $env:FS_PRN',
+    "  if (-not $doc.PrinterSettings.IsValid) { throw 'printer-not-found' }",
+    "  $doc.DocumentName = 'Frame Studio'",
+    '  $doc.PrinterSettings.Copies = [int16]$env:FS_COPIES',
+    '  $doc.OriginAtMargins = $false',
+    '  $doc.DefaultPageSettings.Margins = New-Object System.Drawing.Printing.Margins(0, 0, 0, 0)',
+    '  $wmm = [double]$env:FS_W; $hmm = [double]$env:FS_H; $paper = $null',
+    "  if ($env:FS_DRV -ne '1') {",
+    '    $best = $null; $bestD = 1e9; $turn = $false',
+    '    foreach ($ps in $doc.PrinterSettings.PaperSizes) {',
+    '      $pw = $ps.Width * 0.254; $ph = $ps.Height * 0.254',
+    '      $d1 = [Math]::Abs($pw - $wmm) + [Math]::Abs($ph - $hmm); $d2 = [Math]::Abs($pw - $hmm) + [Math]::Abs($ph - $wmm)',
+    '      if ($d1 -lt $bestD) { $bestD = $d1; $best = $ps; $turn = $false }',
+    '      if ($d2 -lt $bestD) { $bestD = $d2; $best = $ps; $turn = $true }',
+    '    }',
+    '    if ($best -and $bestD -lt 14) { $doc.DefaultPageSettings.PaperSize = $best; $doc.DefaultPageSettings.Landscape = $turn; $paper = $best.PaperName }',
+    "    else { $doc.DefaultPageSettings.PaperSize = New-Object System.Drawing.Printing.PaperSize('Custom', [int]($wmm / 0.254), [int]($hmm / 0.254)); $paper = 'Custom' }",
+    '  }',
+    '  $doc.add_PrintPage({',
+    '    param($s, $e)',
+    '    $g = $e.Graphics',
+    '    $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic',
+    '    $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality',
+    '    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality',
+    '    $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality',
+    '    $b = $e.PageBounds',
+    '    if (($b.Width -gt $b.Height) -ne ($script:img.Width -gt $script:img.Height)) { $script:img.RotateFlip([System.Drawing.RotateFlipType]::Rotate90FlipNone) }',
+    '    $hx = $e.PageSettings.HardMarginX; $hy = $e.PageSettings.HardMarginY',
+    '    $g.DrawImage($script:img, (New-Object System.Drawing.RectangleF((-$hx), (-$hy), $b.Width, $b.Height)))',
+    '    $e.HasMorePages = $false',
+    '  })',
+    '  $doc.Print(); $doc.Dispose()',
+    '  ConvertTo-Json -Compress -InputObject @{ ok = $true; paper = $paper }',
+    "} catch { ConvertTo-Json -Compress -InputObject @{ ok = $false; reason = [string]$_.Exception.Message } } finally { $script:img.Dispose() }",
+  ].join('\n');
+  ipcMain.handle('print:sheet', async (event, o) => {
+    fromApp(event);
+    if (process.platform !== 'win32') return { ok: false, reason: 'not-windows' };
+    const n = await knownPrinter(event, o && o.deviceName); if (!n) return { ok: false, reason: 'unknown-printer' };
+    const buf = o && o.jpeg ? Buffer.from(o.jpeg) : null;
+    if (!buf || buf.length < 1000 || buf.length > 60 * 1048576 || buf[0] !== 0xff || buf[1] !== 0xd8) return { ok: false, reason: 'bad-image' };
+    const mm = (v) => Math.max(20, Math.min(1200, Number(v) || 0));
+    const file = path.join(app.getPath('temp'), 'fs-sheet-' + crypto.randomBytes(6).toString('hex') + '.jpg');
+    fs.writeFileSync(file, buf);
+    return new Promise((resolve) => {
+      execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', SHEET_PS],
+        { windowsHide: true, timeout: 120000, env: Object.assign({}, process.env, { FS_IMG: file, FS_PRN: n, FS_W: String(mm(o.wMm)), FS_H: String(mm(o.hMm)), FS_COPIES: String(Math.max(1, Math.min(99, Number(o.copies) || 1))), FS_DRV: o.driverSize ? '1' : '0' }) },
+        (err, stdout) => {
+          fs.unlink(file, () => {});
+          let r = null; try { r = JSON.parse(String(stdout || '').trim().split('\n').pop() || 'null'); } catch { r = null; }
+          resolve(r && typeof r.ok === 'boolean' ? { ok: r.ok, reason: r.ok ? '' : String(r.reason || 'failed').slice(0, 200), paper: r.paper || '' } : { ok: false, reason: err ? 'powershell-failed' : 'no-answer' });
+        });
+    });
+  });
   // the printer's own settings window (Windows "Printing preferences": paper size, ribbon, quality), for the printer named;
   // the name must be one of the installed printers, and it goes to Windows as one argument (no shell)
   async function knownPrinter(event, name) {

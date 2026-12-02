@@ -323,10 +323,39 @@
     return c;
   };
   FS.drawPlanPage = drawPage;
+  /* v238: the desktop program prints each sheet as one 300 dpi picture built here (FS.pageCanvas, the same sheet the print
+     helper sends), drawn onto the paper by Windows with high-quality scaling. The sheet as a web page went through the
+     browser's print engine, which on photo printer drivers scaled the photos with no smoothing: blocky, stair-stepped
+     edges on the magnets. A desktop program that cannot (older version, PowerShell blocked) prints the old way. */
+  function sheetPrint(plan) {
+    var dev = FS.printerChoice(), PD = FS.printDoctor, drv = !!(PD && PD.driverSize(dev)), n = plan.pages.length, i = 0, pl = Object.assign({}, plan, { printer: dev });
+    function retry() { FS.doPrint(plan, true); }
+    function next() {
+      if (i >= n) return Promise.resolve({ ok: true });
+      FS.busy('🖨️ שולח ל־' + dev + ' · דף ' + (i + 1) + ' מתוך ' + n);
+      var c = FS.pageCanvas(pl, plan.pages[i], 300);
+      return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.95); }).then(function (b) { return b.arrayBuffer(); }).then(function (ab) {
+        c.width = c.height = 1;
+        return FSDesktop.print.sheet({ deviceName: dev, wMm: plan.paper[2], hMm: plan.paper[3], driverSize: drv, copies: 1, jpeg: new Uint8Array(ab) });
+      }).then(function (r) { if (!r || !r.ok) return Object.assign({ first: i === 0 }, r || { ok: false, reason: 'failed' }); i++; return next(); });
+    }
+    return (PD && PD.precheck ? PD.precheck(dev, retry) : Promise.resolve(true)).then(function (go) {
+      if (!go) return;
+      return next().then(function (r) {
+        FS.busy();
+        /* nothing printed and the way itself failed (not the printer): the old way, once */
+        if (!r.ok && r.first && /^(powershell-failed|no-answer|not-windows|bad-image)$/.test(r.reason || '')) { console.warn('sheet print:', r.reason); plan._html = true; return FS.doPrint(plan, true).then(function (x) { delete plan._html; return x; }); }
+        if (r.ok) { FS.emit('printed', plan.total); FS.emit('print-job', plan); }
+        FS.toast(r.ok ? '🖨️ נשלח ל' + dev + ' · ' + n + ' דפים ' + plan.paper[1] + ' (באיכות מלאה, 300dpi)' : '⚠️ ההדפסה לא יצאה (' + (r.reason || '') + ').', r.ok ? 4000 : 9000);
+        if (PD) PD.watch(dev, r, retry);
+      });
+    }).catch(function (e) { FS.busy(); FS.toast('⚠️ ההדפסה לא יצאה (' + ((e && e.message) || '') + ')'); });
+  }
   FS.doPrint = function (plan, viaDesktop) {
     var big = []; (plan.pages || []).forEach(function (pg) { pg.forEach(function (it) { var im = FS.img(it.p.src); if (it.p.full && im && Math.max(it.w, it.h) / 25.4 * 300 > Math.max(im.naturalWidth, im.naturalHeight) * 0.98 && big.indexOf(it.p) < 0) big.push(it.p); }); });
     if (big.length && !plan._full) { var self = this, a = arguments; FS.busy('מכין את התמונות בגודל המלא…'); return FS.withFull(big, function () { FS.busy(); plan._full = true; return FS.doPrint.apply(self, a); }).then(function (r) { delete plan._full; return r; }); }
     if (!viaDesktop && FS.directPrint && FS.directPrint.on()) return ready().then(function () { return FS.directPrint(plan); });
+    if (viaDesktop && !plan._html && window.FSDesktop && FSDesktop.print && FSDesktop.print.sheet && FS.printerChoice()) return ready().then(function () { return sheetPrint(plan); });
     FS.busy('מכין להדפסה…');
     return ready().then(function () {
       var cache = {}, root = $('#print-root'), html = '', pw = plan.paper[2], ph = plan.paper[3];
