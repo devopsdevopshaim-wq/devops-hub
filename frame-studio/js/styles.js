@@ -616,7 +616,9 @@
     /* v210: a design turned down (a person missing, added or changed) is drawn again by a bigger FLUX on the server: the 9B,
        then dev, which hold every person better (a man at the edge of a bar mitzvah photo was dropped three times by the 4B) */
     if (tryN >= 1 && engine !== 'local') body.fluxModel = tryN === 1 ? 'klein-9b' : 'dev';
+    var tAsk = Date.now();
     return FS.askServer(body).then(function (r) {
+      if (window.console) console.warn('AI timing: server ' + ((Date.now() - tAsk) / 1000).toFixed(1) + 's, ' + (r && r.model || '?') + ', try ' + tryN);
       if (!r || !r.ok || !r.image) throw new Error(r && r.error || 'ai-failed');
       src = r.source || (engine === 'local' ? 'מקומי' : '');
       var bin = atob(r.image), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
