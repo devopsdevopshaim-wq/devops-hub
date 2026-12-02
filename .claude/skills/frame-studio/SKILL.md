@@ -3198,3 +3198,11 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - Messages go through BroadcastChannel('fs-booth'): the booth tells opened / closed / step / count / cam / shot (360 px thumb) / design / print. The monitor sends hello, shoot and restart.
   - Test: Chromium with a fake camera. A photo started from the monitor is taken by the booth and shows on the monitor.
 - Two CSS traps fixed on the way: `.bo-set` and `.bm-nocam` have display set, so `[hidden]` needs its own rule.
+
+## The print checked, guests' photos sharp enough for 15×20 (v231)
+- The owner asked if what goes to print is clear. I measured a 15×20 sheet of four 7.5×10 magnets built by FS.pageCanvas at 300 dpi, using photos of media/real and the HDR auto look.
+  - **The sheet:** 1795×2398 px, each magnet 898×1199 px.
+  - **Sharpness:** the variance of the Laplacian on the printed patch was at least that of the photo drawn straight at that size (209/191, 99/86, 214/139, 10/5). The pipeline adds no blur, and the auto look's sharpening shows.
+  - **Times on this machine:** 50 ms to add a photo, 3 ms for the auto look, 100 ms a preview, 0.85 s for the sheet.
+- **Guests' QR photos** (live-guest.js take) now go at 2400 px on the long side (300 dpi on 20 cm), at JPEG 0.88, 0.82 or 0.76, whichever first fits under 1.65M characters. Then 2000 px, then 1600 px, which was the earlier size (200 dpi at 20 cm). The server takes 1.7M (MAX_IMG), and the route 2.6M with a voice message.
+- What still limits a print: the photo's own pixels (under about 1200 px is soft on a 7.5×10), AI designs drawn at 1024 (sharpened since v226, slow without a graphics card), and the printer's own settings (paper type, quality).
