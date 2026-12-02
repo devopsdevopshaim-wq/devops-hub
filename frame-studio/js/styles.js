@@ -608,10 +608,15 @@
        laid back over it, cut out on this computer. Models redraw faces, and in a group they swap people; this way every face
        and every person stays the one in the photo. */
     var keepPpl = false;   /* v177: the real people go into a clean scene only as the fallback (plate below), never over the AI's own figures */
-    var L = 1024, w = ar >= 1 ? L : Math.round(L * ar / 16) * 16, h = ar >= 1 ? Math.round(L / ar / 16) * 16 : L;
+    /* v234: a group gets a bigger picture from the AI (owner: "עריכה בקבוצה יוצא זוועה… לא חד"): at 1024 px every face of six
+       people had about 100 px and came out smudged and a little someone else. 3 people and more: 1536; two: 1280; one: 1024.
+       The local engine keeps its own size. The photo sent goes at the same size, so the AI sees the faces at that detail too. */
+    var L = engine === 'local' ? 1024 : faces >= 3 ? 1536 : faces === 2 ? 1280 : 1024;
+    var w = ar >= 1 ? L : Math.round(L * ar / 16) * 16, h = ar >= 1 ? Math.round(L / ar / 16) * 16 : L;
     /* FLUX gets the same 1024px photo (compared Oct 26, frame-ai-compare.yml: from a 496px copy it drew new faces; from 1024 it keeps the people) */
     if (prompt.length > 3900) prompt = prompt.replace(/ High-end professional result:[^.]*\./, '').slice(0, 3900);   /* the server takes 4000 */
-    var b64 = photoB64(p, 1024), body = { action: 'restyle', prompt: prompt, image: b64, small: b64, mime: 'image/jpeg', w: w, h: h };
+    var b64 = photoB64(p, L), body = { action: 'restyle', prompt: prompt, image: b64, small: b64, mime: 'image/jpeg', w: w, h: h };
+    if (L > 1024) body.hd = L;
     if (engine) body.engine = engine;
     /* v210: a design turned down (a person missing, added or changed) is drawn again by a bigger FLUX on the server: the 9B,
        then dev, which hold every person better (a man at the edge of a bar mitzvah photo was dropped three times by the 4B) */
