@@ -633,3 +633,4 @@ body.gated #wa-fab, body.printing #wa-fab { display: none; }
 .mt-slg > summary::after { content: '▾'; float: inline-end; opacity: .6; }
 .mt-slg:not([open]) > summary::after { content: '◂'; }
 .mt-sli:empty { display: none; }
+.mp-pre .mt-btn:nth-child(-n+3) { font-size: 14px; padding: 10px 14px; font-weight: 700; } /* v240: 1 / 2 / 4 on 15×20 */

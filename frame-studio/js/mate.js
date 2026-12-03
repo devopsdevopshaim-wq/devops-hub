@@ -1256,9 +1256,10 @@
   } } catch (e) { /* private mode */ }
   try { if (!localStorage.getItem('fs-paper-15x20')) { localStorage.setItem('fs-paper-15x20', '1'); if (PS.paper === '10x15') { PS.paper = '15x20'; ls('fs-mate-print', JSON.stringify(PS)); } } } catch (e) { /* private mode */ }
   /* the magnet's printed size (mm), whatever the photo's own size; '' = the photo's size */
-  var MSIZES = [['', 'לפי גודל התמונה'], ['75x100', '7.5×10 ס״מ'], ['50x75', '5×7.5 ס״מ'], ['60x90', '6×9 ס״מ'], ['100x150', '10×15 ס״מ'], ['100x100', '10×10 ס״מ']];
+  var MSIZES = [['', 'לפי גודל התמונה'], ['150x200', '15×20 ס״מ · דף שלם'], ['75x100', '7.5×10 ס״מ'], ['50x75', '5×7.5 ס״מ'], ['60x90', '6×9 ס״מ'], ['100x150', '10×15 ס״מ'], ['100x100', '10×10 ס״מ']];
   /* ready layouts: [paper, magnet size, label] */
-  var MPRESETS = [['15x20', '75x100', '🧲 4 × 7.5×10 בדף 15×20'], ['10x15', '75x100', '🧲 2 × 7.5×10 בדף 10×15'], ['A4', '75x100', '🧲 4 × 7.5×10 בדף A4'], ['10x15', '50x75', '🧲 4 × 5×7.5 בדף 10×15']];
+  /* v240: the three the owner prints most, first, on 15×20: one photo on the whole sheet, two of 10×15, four magnets of 7.5×10 */
+  var MPRESETS = [['15x20', '150x200', '🖼️ 1 בדף · 15×20'], ['15x20', '100x150', '🖼️🖼️ 2 בדף · 10×15'], ['15x20', '75x100', '🧲 4 בדף · 7.5×10'], ['10x15', '75x100', '🧲 2 × 7.5×10 בדף 10×15'], ['A4', '75x100', '🧲 4 × 7.5×10 בדף A4'], ['10x15', '50x75', '🧲 4 × 5×7.5 בדף 10×15']];
   function printList(which, only) {
     if (only) return only;
     var l = which === 'all' ? S.photos.slice() : which === 'todo' ? S.photos.filter(function (p) { return !p.printed; }) : which === 'sel' ? marked() : (marked().length ? marked() : S.photos.slice());
@@ -1413,7 +1414,7 @@
       '<div class="mp-myrow"><span class="mp-k">⭐ ההגדרות שלי</span><div class="mp-my" id="mp-my"></div></div>' +
       (only ? '' : '<section class="mp-step"><h4><i>1</i> מה מדפיסים</h4><select id="mp-which"><option value="auto">המסומנות (ואם אין, כולן)</option><option value="all">כל התמונות</option><option value="todo">רק מה שעוד לא הודפס</option><option value="sel">רק המסומנות</option></select></section>') +
       '<section class="mp-step"><h4><i>' + (only ? 1 : 2) + '</i> מדפסת</h4><select id="mp-printer">' + printers + '</select>' + (pr.up ? '' : '<p class="mt-hint">המדפסות מופיעות בתוכנה למחשב. בדפדפן ייפתח חלון ההדפסה של המחשב.</p>') + '</section>' +
-      '<section class="mp-step"><h4><i>' + (only ? 2 : 3) + '</i> גודל ופריסה</h4><div class="mp-pre">' + MPRESETS.map(function (m, i) { return '<button type="button" class="mt-btn" data-mpre="' + i + '">' + m[2] + '</button>'; }).join('') + '</div>' +
+      '<section class="mp-step"><h4><i>' + (only ? 2 : 3) + '</i> כמה תמונות בדף</h4><div class="mp-pre">' + MPRESETS.map(function (m, i) { return '<button type="button" class="mt-btn" data-mpre="' + i + '">' + m[2] + '</button>'; }).join('') + '</div>' +
         '<div class="mp-turn" role="group" aria-label="סיבוב התמונות"><span class="mp-k">סיבוב התמונות</span><button type="button" class="mt-btn" data-turn="1" title="תמונה לרוחב במסגרת או בדף לאורך (או להפך) מסתובבת ונכנסת שלמה, בלי חיתוך">🔄 אוטומטי</button><button type="button" class="mt-btn" data-turn="0" title="התמונות נשארות ישרות, כמו שעוצבו">רגיל</button></div>' +
         '<div class="mp-two"><label>נייר<select id="mp-paper">' + papers + '</select></label><label>מגנט<select id="mp-msize">' + MSIZES.map(function (z) { return '<option value="' + z[0] + '">' + z[1] + '</option>'; }).join('') + '</select></label></div></section>' +
       '<details class="mp-adv"><summary>⚙️ הגדרות מתקדמות <small>שוליים, קווי חיתוך, התאמה לעמוד, איכות</small></summary>' +
