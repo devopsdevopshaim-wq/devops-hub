@@ -242,7 +242,7 @@
             return FS.loadImg(u).then(function (nim) {
               if (p.src !== src) return;
               p.doc.photo.s *= W / nim.naturalWidth;
-              p.src = u; p.aiSharp = u; p.cache = {}; p.mask = null; p.maskV = (p.maskV || 0) + 1; p._gt = null; p._pt = null;
+              p.src = u; p.aiSharp = u; p.aiPx = null; p.cache = {}; p.mask = null; p.maskV = (p.maskV || 0) + 1; p._gt = null; p._pt = null;
               if (FS.snap) FS.snap(p); if (FS.cur && FS.cur() === p && FS.render) FS.render(); FS.emit('doc');
             });
           });

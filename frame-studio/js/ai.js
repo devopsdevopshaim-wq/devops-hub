@@ -341,8 +341,21 @@
     var picture = body && (body.action === 'restyle' || body.action === 'image');
     if (picture && FS.cloudFirst()) {
       var bc = Object.assign({}, body); if (bc.engine === 'local') delete bc.engine;
+      var ready = !!(L && L.isReady && L.isReady());
+      /* v239: the venue's internet did not answer a moment ago: the next photos go straight to this computer, without waiting
+         two minutes each for the cloud (owner: "בזמן אירוע אני מחכה הרבה זמן לכמה תמונות") */
+      if (ready && cloudOff > Date.now()) { if (window.console) console.warn('AI: the internet failed a moment ago, this picture on the computer'); var bn = Object.assign({}, body); delete bn.engine; return askLocal(bn); }
       return askCloud(bc).then(function (r) {
         if ((r && r.ok && r.image) || (r && r.error === 'cancelled') || !(L && L.isReady && L.isReady())) return r;
+        /* v239: no answer at all from the cloud (the connection failed, or nothing came back in time): the network is the problem,
+           not the design, so this picture is made on the computer and for 5 minutes the next ones too. A design the cloud did
+           answer but got wrong is still asked again in the cloud (v236). */
+        if (/^(offline|timeout)$/.test(String(r && r.error || ''))) {
+          cloudOff = Date.now() + 5 * 60000;
+          if (window.console) console.warn('AI: no answer from the cloud (' + r.error + '), this picture and the next 5 minutes on the computer');
+          if (FS.toast) FS.toast('📶 האינטרנט במקום לא עונה, אז המחשב מעצב לבד ל־5 דקות (ואז מנסה שוב את הענן).', 6000);
+          var bt = Object.assign({}, body); delete bt.engine; return askLocal(bt);
+        }
         /* v236: online, a cloud answer that failed is NOT handed to this computer any more: the local engine takes minutes a photo
            on a laptop (owner: "ה־AI המקומי לוקח מלא זמן… גרוע באירועים"), while the batch asks the cloud again by itself (three
            tries, the bigger models, then a second round). The computer draws only with no internet at all. */

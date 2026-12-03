@@ -621,14 +621,14 @@
     /* v210: a design turned down (a person missing, added or changed) is drawn again by a bigger FLUX on the server: the 9B,
        then dev, which hold every person better (a man at the edge of a bar mitzvah photo was dropped three times by the 4B) */
     if (tryN >= 1 && engine !== 'local') body.fluxModel = tryN === 1 ? 'klein-9b' : 'dev';
-    var tAsk = Date.now();
+    var tAsk = Date.now(), aiPx = 0;   /* v239: the AI's own picture size, before it is enlarged to the photo (how sharp it can print) */
     return FS.askServer(body).then(function (r) {
       if (window.console) console.warn('AI timing: server ' + ((Date.now() - tAsk) / 1000).toFixed(1) + 's, ' + (r && r.model || '?') + ', try ' + tryN);
       if (!r || !r.ok || !r.image) throw new Error(r && r.error || 'ai-failed');
       src = r.source || (engine === 'local' ? 'מקומי' : '');
       var bin = atob(r.image), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       return FS.loadImg(URL.createObjectURL(new Blob([u8], { type: r.mime || 'image/png' })));
-    }).then(function (res) { return matchShape(res, orig, /pollinations/i.test(src) ? 0.06 : 0); }).then(function (im) {
+    }).then(function (res) { aiPx = Math.max(res.naturalWidth, res.naturalHeight); return matchShape(res, orig, /pollinations/i.test(src) ? 0.06 : 0); }).then(function (im) {
       /* v181: the AI's own figures, before any real face or head is laid in: the people check reads these (a real face pasted
          on one invented figure made 2 → 2 look right) */
       return (FS.detectFaces ? FS.detectFaces(im).catch(function () { return null; }) : Promise.resolve(null)).then(function (f) { raw = f; return im; });
@@ -640,7 +640,7 @@
       return keepHeads(orig, im).then(function (h) { return h || faceKeep(); });
     }).then(function (im) { return keepPpl ? keepPeople(orig, im) : FS.aiOnlyPerson() ? onlyPerson(orig, im) : im; })
       .then(function (im) { return crisp(im, orig, /very same people|Keep everything else exactly as it is/.test(prompt)).catch(function () { return im; }); })
-      .then(function (im) { im.aiSource = src; im.aiRaw = raw; return im; });
+      .then(function (im) { im.aiSource = src; im.aiRaw = raw; if (aiPx) im.aiPx = aiPx; return im; });
   };
   /* sharp enough to print (v163): the engines answer at about 1024px and the picture is enlarged to the photo's size (up to
      3000px), which looked soft on a 15×20 print. Two steps on the enlarged picture:
@@ -921,11 +921,11 @@
     var prevIm = FS.img(p.src);
     if (!p.origSrc) p.origSrc = p.src; else { p.aiPrev = (p.aiPrev || []).concat(p.src).slice(-5); }
     p.src = im.src; p.cache = {}; p.mask = null; p.faces = null; p.maskV = (p.maskV || 0) + 1; p.quality = null; p._gt = null; p._pt = null;
-    delete p.aiBad; p.aiHeads = !!im.headsKept; if (im.aiPhoto !== undefined) { p.aiPhoto = im.aiPhoto; p.aiScene = im.aiScene; p.aiLoose = !!im.aiLoose; } if (im.aiCheck) p.aiScore = im.aiCheck.score;
+    delete p.aiBad; p.aiPx = im.aiPx || null; p.aiHeads = !!im.headsKept; if (im.aiPhoto !== undefined) { p.aiPhoto = im.aiPhoto; p.aiScene = im.aiScene; p.aiLoose = !!im.aiLoose; } if (im.aiCheck) p.aiScore = im.aiCheck.score;
     keepPlace(p, prevIm, im); FS.snap(p); return p;
   };
   FS.unstyle = function (p) {
-    if (!p.origSrc) return false; var prevIm = FS.img(p.src); p.src = p.origSrc; delete p.origSrc; delete p.aiPrev; delete p.aiBad; delete p.aiScore; p.cache = {}; p.mask = null; p.faces = null; p.maskV = (p.maskV || 0) + 1;
+    if (!p.origSrc) return false; var prevIm = FS.img(p.src); p.src = p.origSrc; delete p.origSrc; delete p.aiPx; delete p.aiPrev; delete p.aiBad; delete p.aiScore; p.cache = {}; p.mask = null; p.faces = null; p.maskV = (p.maskV || 0) + 1;
     keepPlace(p, prevIm, FS.img(p.src)); p.doc.photo.style = null; FS.snap(p); return true;
   };
   /* one AI design back: the previous AI result, or the original photo when there was only one */
