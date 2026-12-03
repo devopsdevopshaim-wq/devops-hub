@@ -309,12 +309,22 @@
     return c;
   }
   /* one sheet as a canvas at print resolution (300dpi), for printing straight to a printer through the helper */
+  /* v240: the scale a photo is drawn at for its place on the sheet: the printed size in pixels (at 300 dpi), not the size it was
+     designed at. A photo designed as a 7.5×10 magnet (886×1181) printed alone on 15×20 was drawn at 886 px and stretched twice:
+     soft and blocky (owner: "גם התמונות ללא AI יוצאות ככה"), 7 times less sharp in the test. Now it is drawn from the
+     photo's own pixels at 1795 px. Capped at 5200 px on the long side. */
+  FS.printScale = function (it, dpi) {
+    var d = it.p.doc, k = (dpi || 300) / 25.4, dw = it.rot ? d.h : d.w, dh = it.rot ? d.w : d.h, L = Math.max(d.w, d.h);
+    var need = Math.max(it.w * k / dw, it.h * k / dh);
+    if (Math.abs(need - 1) < 0.03) need = 1;   /* the designed size itself: no resampling a hair off 1 (it blurs fine detail) */
+    return Math.min(5200 / L, Math.max(need, Math.min(1, 3600 / L)));
+  };
   FS.pageCanvas = function (plan, page, dpi) {
     var k = (dpi || 300) / 25.4, c = FS.canvas(Math.round(plan.paper[2] * k), Math.round(plan.paper[3] * k)), x = c.getContext('2d'), cache = {};
     x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high';
     page.forEach(function (it) {
-      var key = it.p.id + (it.rot ? 'r' : '');
-      if (!cache[key]) { var s = Math.min(1, 3600 / Math.max(it.p.doc.w, it.p.doc.h)), r = FS.renderFull(it.p, s, false); cache[key] = it.rot ? rotated(r) : r; if (FS.printCorrect) cache[key] = FS.printCorrect(cache[key], plan.printer); }
+      var s = FS.printScale(it, Math.max(300, dpi || 300)), key = it.p.id + (it.rot ? 'r' : '') + s.toFixed(3);
+      if (!cache[key]) { var r = FS.renderFull(it.p, s, false); cache[key] = it.rot ? rotated(r) : r; if (FS.printCorrect) cache[key] = FS.printCorrect(cache[key], plan.printer); }
       var im = cache[key], dx = it.x * k, dy = it.y * k, dw = it.w * k, dh = it.h * k;
       if (it.cover) { var ar = im.width / im.height, sw = im.width, sh = im.height, sx = 0, sy = 0; if (ar > dw / dh) { sw = im.height * dw / dh; sx = (im.width - sw) / 2; } else { sh = im.width * dh / dw; sy = (im.height - sh) * FS.CROP_Y; } x.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh); }
       else x.drawImage(im, dx, dy, dw, dh);
@@ -415,8 +425,8 @@
       plan.pages.forEach(function (page) {
         html += '<div class="pp" style="width:' + pw + 'mm;height:' + ph + 'mm">';
         page.forEach(function (it) {
-          var key = it.p.id + (it.rot ? 'r' : '');
-          if (!cache[key]) { var k = Math.min(1, 3600 / Math.max(it.p.doc.w, it.p.doc.h)), c = FS.renderFull(it.p, k, false); if (it.rot) c = rotated(c); if (FS.printCorrect) c = FS.printCorrect(c, viaDesktop ? FS.printerChoice() : plan.printer); cache[key] = URL.createObjectURL(dataBlob(c.toDataURL('image/jpeg', 0.95))); }
+          var k = FS.printScale(it, 300), key = it.p.id + (it.rot ? 'r' : '') + k.toFixed(3);
+          if (!cache[key]) { var c = FS.renderFull(it.p, k, false); if (it.rot) c = rotated(c); if (FS.printCorrect) c = FS.printCorrect(c, viaDesktop ? FS.printerChoice() : plan.printer); cache[key] = URL.createObjectURL(dataBlob(c.toDataURL('image/jpeg', 0.95))); }
           html += '<img src="' + cache[key] + '" style="left:' + it.x + 'mm;top:' + it.y + 'mm;width:' + it.w + 'mm;height:' + it.h + 'mm;' + (it.cover ? 'object-fit:cover;object-position:50% ' + Math.round(FS.CROP_Y * 100) + '%;' : '') + (plan.marks ? 'outline:0.2mm dashed #999;' : '') + '">';
         });
         html += '</div>';
