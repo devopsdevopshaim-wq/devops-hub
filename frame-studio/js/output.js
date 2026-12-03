@@ -284,7 +284,7 @@
         pages.push(page);
       }
     });
-    return { paper: paper, pages: pages, total: total, marks: job.marks };
+    return { paper: paper, pages: pages, total: total, marks: job.marks, job: job };
   };
   /* draw a plan page on a canvas (the preview) */
   function drawPage(plan, page, pxPerMm) {
@@ -351,7 +351,60 @@
       });
     }).catch(function (e) { FS.busy(); FS.toast('⚠️ ההדפסה לא יצאה (' + ((e && e.message) || '') + ')'); });
   }
+  /* v239: how sharp a photo comes out on its print, in dots per inch of real detail: the photo's own pixels (the full-size
+     original when kept, else the work copy; for an AI design the size the AI drew before it was enlarged) over the printed size
+     of the photo. 300 = full; under ~180 the print looks soft and blocky (owner: magnets "לא ברור ומטושטש, עם פיקסלים",
+     150 magnets to the bin). */
+  FS.printDpi = function (p, it) {
+    var im = FS.img(p.src); if (!im || !im.naturalWidth || !it) return 300;
+    var d = p.doc, top = Math.max(im.naturalWidth, im.naturalHeight);
+    var real = p.origSrc ? Math.min(top, p.aiPx || top) : p.full ? Math.max(p.full.w, p.full.h) : top;
+    var mmPerDoc = Math.max(it.w, it.h) / Math.max(d.w, d.h), drawnMm = top * (d.photo.s || 1) * mmPerDoc;
+    return drawnMm > 0 ? Math.round(real / (drawnMm / 25.4)) : 300;
+  };
+  FS.PRINT_DPI_LOW = 180;
+  function weakOf(plan) {
+    var seen = {}, out = [];
+    (plan.pages || []).forEach(function (pg) { pg.forEach(function (it) { if (seen[it.p.id]) return; seen[it.p.id] = 1; var dpi = FS.printDpi(it.p, it); if (dpi < FS.PRINT_DPI_LOW) out.push({ p: it.p, dpi: dpi }); }); });
+    return out;
+  }
+  function weakAsk(plan, weak) {
+    return new Promise(function (ok) {
+      var rows = weak.slice(0, 12).map(function (w) {
+        var t = FS.thumbOf ? FS.thumbOf(w.p, 120) : null, src = t && t.toDataURL ? t.toDataURL('image/jpeg', 0.7) : '';
+        var why = w.p.origSrc ? (w.p.aiSource === 'מקומי' ? 'עיצוב AI מהמחשב (' + (w.p.aiPx || '?') + ' פיקסלים)' : 'עיצוב AI (' + (w.p.aiPx || '?') + ' פיקסלים)') : 'התמונה עצמה קטנה (' + Math.max(FS.img(w.p.src).naturalWidth, FS.img(w.p.src).naturalHeight) + ' פיקסלים)';
+        return '<div class="pq-row">' + (src ? '<img alt="" src="' + src + '">' : '') + '<div><b>' + FS.esc(w.p.name || 'תמונה') + '</b><small>' + w.dpi + ' DPI מתוך 300 · ' + why + '</small></div></div>';
+      }).join('');
+      var body = FS.dialog('⚠️ ' + weak.length + ' תמונות ייצאו לא חדות', '<p>הן קטנות מדי לגודל ההדפסה, ולכן ייראו מטושטשות ועם פיקסלים. כדאי לא להדפיס אותן כך.</p>' +
+        '<div class="pq-list">' + rows + '</div>' +
+        '<p class="hint">מה עושים: עיצוב AI מהמחשב → מעצבים שוב כשיש אינטרנט (הענן מצייר גדול יותר), או ↩ חוזרים למקור. תמונה קטנה (וואטסאפ, צילום מסך) → מבקשים את הקובץ המקורי.</p>' +
+        '<div class="row2"><button class="btn" id="pq-skip">🖨️ להדפיס בלי ' + (weak.length === 1 ? 'התמונה הזו' : 'התמונות האלה') + '</button><button class="btn ghost" id="pq-all">להדפיס הכול בכל זאת</button><button class="btn ghost" id="pq-no">ביטול</button></div>');
+      var done = function (v) { FS.closeDialog(); ok(v); };
+      body.querySelector('#pq-skip').addEventListener('click', function () { done('skip'); });
+      body.querySelector('#pq-all').addEventListener('click', function () { done('all'); });
+      body.querySelector('#pq-no').addEventListener('click', function () { done('no'); });
+    });
+  }
   FS.doPrint = function (plan, viaDesktop) {
+    /* v239: photos that would print soft are shown before anything goes to the printer (once per job) */
+    if (!plan._dpiOk) {
+      var weak = weakOf(plan), self0 = this, a0 = arguments;
+      if (weak.length) {
+        if (window.console) console.warn('print: soft photos', weak.map(function (w) { return (w.p.name || '') + ' ' + w.dpi + 'dpi'; }).join(', '));
+        return weakAsk(plan, weak).then(function (v) {
+          if (v === 'no') return;
+          var pl = plan;
+          if (v === 'skip') {
+            var bad = weak.map(function (w) { return w.p; }), keep = [];
+            plan.pages.forEach(function (pg) { pg.forEach(function (it) { if (bad.indexOf(it.p) < 0) keep.push(it); }); });
+            if (!keep.length) return FS.toast('לא נשאר מה להדפיס');
+            pl = plan.job && plan.job.list ? Object.assign(FS.planPrint(Object.assign({}, plan.job, { list: plan.job.list.filter(function (p) { return bad.indexOf(p) < 0; }) })), { dpi: plan.dpi, printer: plan.printer, labels: plan.labels }) : null;
+            if (!pl || !pl.total) pl = Object.assign({}, plan, { pages: plan.pages.map(function (pg) { return pg.filter(function (it) { return bad.indexOf(it.p) < 0; }); }).filter(function (pg) { return pg.length; }), total: keep.length });
+          }
+          pl._dpiOk = true; return FS.doPrint.call(self0, pl, viaDesktop);
+        });
+      }
+    }
     var big = []; (plan.pages || []).forEach(function (pg) { pg.forEach(function (it) { var im = FS.img(it.p.src); if (it.p.full && im && Math.max(it.w, it.h) / 25.4 * 300 > Math.max(im.naturalWidth, im.naturalHeight) * 0.98 && big.indexOf(it.p) < 0) big.push(it.p); }); });
     if (big.length && !plan._full) { var self = this, a = arguments; FS.busy('מכין את התמונות בגודל המלא…'); return FS.withFull(big, function () { FS.busy(); plan._full = true; return FS.doPrint.apply(self, a); }).then(function (r) { delete plan._full; return r; }); }
     if (!viaDesktop && FS.directPrint && FS.directPrint.on()) return ready().then(function () { return FS.directPrint(plan); });

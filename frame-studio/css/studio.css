@@ -832,3 +832,9 @@ body.clean-shell .app { grid-template-rows: 1fr; grid-template-areas: "tools pan
 .ax-log li.bad { color: #c62828; }
 .fs-retry { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 .fs-retry .x { background: none; color: #cfc8de; padding: 6px; }
+/* v239: photos that would print soft, before printing */
+.pq-list { display: grid; gap: 8px; margin: 10px 0; max-height: 46vh; overflow: auto; }
+.pq-row { display: flex; gap: 10px; align-items: center; background: #ffffff0d; border-radius: 10px; padding: 6px; }
+.pq-row img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; flex: none; }
+.pq-row b { display: block; }
+.pq-row small { color: #ffb3a7; }
