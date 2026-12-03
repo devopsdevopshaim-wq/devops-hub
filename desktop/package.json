@@ -67,7 +67,8 @@
       "artifactName": "FrameStudio-Setup-${version}.${ext}",
       "include": "build/installer.nsh",
       "uninstallDisplayName": "אופטימוס (Optimus)",
-      "runAfterFinish": true
+      "runAfterFinish": true,
+      "license": "app/devops-hub/frame-studio/legal/eula-he.txt"
     },
     "linux": {
       "target": [
