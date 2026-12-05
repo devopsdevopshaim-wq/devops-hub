@@ -1,9 +1,63 @@
 {
- "updatedAt": "2026-12-05T12:00:26.348Z",
+ "updatedAt": "2026-12-05T13:24:40.724Z",
  "feeds": {
   "main": [
    {
-    "title": "כוחות צה\"ל סורקים לאיתור גופות ששת המחבלים שחוסלו בסוריה",
+    "title": "מנהיג חיזבאללה הכריז על \"מערכה להגנת קיומנו\"",
+    "link": "https://www.ynet.co.il/news/article/sj4ecy11gqx",
+    "source": "ynet",
+    "at": "2026-12-05T13:23:16.000Z"
+   },
+   {
+    "title": "זכתה במיליונים בלוטו - אבל הכרטיס כבר היה בפח",
+    "link": "https://www.maariv.co.il/news/viral/article-1395526",
+    "source": "מעריב",
+    "at": "2026-12-05T13:19:12.000Z"
+   },
+   {
+    "title": "תשמור על הפסגה? מכבי ת\"א מארחת את נועלת הטבלה",
+    "link": "https://sports.walla.co.il/item/3878538",
+    "source": "וואלה",
+    "at": "2026-12-05T13:00:00.000Z"
+   },
+   {
+    "title": "הודו: תיירת צרפתייה נהרגה וישראלית נפצעה בהסתערות פיל על מבקרים במקדש",
+    "link": "https://www.ynet.co.il/news/article/rjyvkkwxmx",
+    "source": "ynet",
+    "at": "2026-12-05T12:42:26.000Z"
+   },
+   {
+    "title": "בין עריפת ראשים לגז חנקן: כך מוציאים להורג בעולם - ומה צפוי בישראל",
+    "link": "https://www.ynet.co.il/news/article/byigi8xexe",
+    "source": "ynet",
+    "at": "2026-12-05T12:39:02.000Z"
+   },
+   {
+    "title": "האפיפיור כרך בין הנוצרים לפלסטינים - אבל התעלם מהמציאות בשטח",
+    "link": "https://www.walla.co.il/news/opinions/383964619",
+    "source": "וואלה",
+    "at": "2026-12-05T12:03:44.000Z"
+   },
+   {
+    "title": "הצלם שהגיע לכל מסך מחשב בעולם הלך לעולמו בגיל 84",
+    "link": "https://www.maariv.co.il/news/world/article-1395521",
+    "source": "מעריב",
+    "at": "2026-12-05T12:03:28.000Z"
+   },
+   {
+    "title": "כשח\"כ בוחר למרוד: משישיית \"ביחד\" שהדהימה את נפתלי בנט - ועד משה דיין",
+    "link": "https://www.ynet.co.il/news/article/byihcygxxg",
+    "source": "ynet",
+    "at": "2026-12-05T12:00:07.000Z"
+   },
+   {
+    "title": "תמורת 500 ש\"ח: כך מבריחים שב\"חים",
+    "link": "https://www.walla.co.il/news/military/383964444",
+    "source": "וואלה",
+    "at": "2026-12-05T11:59:32.000Z"
+   },
+   {
+    "title": "כוחות צה\"ל פועלים בדרום סוריה - לאיתור גופות המחבלים שחוסלו",
     "link": "https://www.walla.co.il/news/military/383964608",
     "source": "וואלה",
     "at": "2026-12-05T11:39:00.000Z"
@@ -21,16 +75,10 @@
     "at": "2026-12-05T11:30:00.000Z"
    },
    {
-    "title": "טס לשחרר את קובה - ולקח איתו את הכלב",
+    "title": "חמק מהמכ\"ם: טייס קנדי חדר לקובה - עם מחית תפוחי אדמה וכרוזים",
     "link": "https://www.maariv.co.il/news/world/article-1395513",
     "source": "מעריב",
     "at": "2026-12-05T11:17:14.000Z"
-   },
-   {
-    "title": "מבול של גשם: מאות מילימטרים הצטברו ברחבי הארץ - וזה לא הסוף",
-    "link": "https://www.walla.co.il/news/israel/383964623",
-    "source": "וואלה",
-    "at": "2026-12-05T11:02:16.000Z"
    },
    {
     "title": "עם ירי ארטילרי וסיוע ממסוקים: צה\"ל פועל בשטח סוריה לזיהוי המחבלים שחוסלו",
@@ -39,22 +87,10 @@
     "at": "2026-12-05T11:00:30.000Z"
    },
    {
-    "title": "נעצר ביום הראשון במשטרה - ואז פשוט נרדם בניידת",
+    "title": "היום הראשון בעבודה הסתיים באזיקים: הסיפור המוזר של סגן השריף",
     "link": "https://www.maariv.co.il/news/viral/article-1395512",
     "source": "מעריב",
     "at": "2026-12-05T10:53:33.000Z"
-   },
-   {
-    "title": "צה\"ל פועל לזיהוי המחבלים שחוסלו בסוריה, בליווי מסוקים ובסיוע ירי ארטילרי",
-    "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE43ak5YaXVoTVdDclJJQXV6TkNIQkdicnllQmlTQ0E2ZmlpbXN1akJRc0g0Q0NWVC1acXo2Rnl4N3FVWjk3LV9OQnJ1Y2lYVnJYVE1za21FSGFiU3M?oc=5",
-    "source": "YNET",
-    "at": "2026-12-05T10:48:24.000Z"
-   },
-   {
-    "title": "להגיד \"בא לי לצנוח ממטוס\" בלי להוציא מילה: הצצה מרתקת",
-    "link": "https://www.walla.co.il/news/israel/383964547",
-    "source": "וואלה",
-    "at": "2026-12-05T10:17:04.000Z"
    },
    {
     "title": "לא רק איראן: המדינה הבאה שטראמפ רוצה לשנות בה את השלטון",
@@ -141,49 +177,19 @@
     "at": "2026-12-05T08:35:12.000Z"
    },
    {
-    "title": "המטוס האמריקני התרסק בהורמוז - באיראן עוד לא החליטו מדוע",
-    "link": "https://www.walla.co.il/news/world/383964610",
-    "source": "וואלה",
-    "at": "2026-12-05T08:32:57.000Z"
-   },
-   {
     "title": "בנט ניסה לפרק את גוש השינוי - אבל אז הגיע האינסטלטור מפליי דובאי",
     "link": "https://www.maariv.co.il/news/politics/article-1395493",
     "source": "מעריב",
     "at": "2026-12-05T08:12:23.000Z"
-   },
-   {
-    "title": "העתירה האחרונה נדחתה: המחבל ממוצא פלסטיני יועמד מול כיתת יורים",
-    "link": "https://www.ynet.co.il/news/article/bjofvb11e7e",
-    "source": "ynet",
-    "at": "2026-12-05T08:06:12.000Z"
-   },
-   {
-    "title": "מנע טבח וחי עם אקדחים וסכינים: פרידה מהגיבור של גולני",
-    "link": "https://www.walla.co.il/news/israel/383964534",
-    "source": "וואלה",
-    "at": "2026-12-05T07:58:46.000Z"
-   },
-   {
-    "title": "נדחתה עתירת המחבל שרצח 13 אנשים בטקסס, שהוצאתו להורג מתוכננת לערב",
-    "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBPUkVMQm9yNW1MdEZYZ3ZnWjdSX0lhVlIzLXhGSHVEU2p5U0YzNjZUZnhkUlhvdzZNVzAzdXl0RkxxbjUzVEVjaXJxZFUzOUFrNkRpVHVqUTZ0UmM?oc=5",
-    "source": "YNET",
-    "at": "2026-12-05T07:54:40.000Z"
-   },
-   {
-    "title": "מזג אוויר: לפני מערכת הגשם הגדולה - בירת המשקעים של ישראל מגיעה מיישוב קטן על המפה",
-    "link": "https://www.maariv.co.il/news/weather/article-1395491",
-    "source": "מעריב",
-    "at": "2026-12-05T07:44:45.000Z"
-   },
-   {
-    "title": "החוליה שסוכלה בסוריה הגיעה מחוץ למרחב החיץ - ותכננה אירוע נרחב וקשה",
-    "link": "https://www.maariv.co.il/news/military/article-1395487",
-    "source": "מעריב",
-    "at": "2026-12-05T07:21:02.000Z"
    }
   ],
   "tech": [
+   {
+    "title": "אולי די כבר עם ה-LeetCode?!",
+    "link": "https://www.geektime.co.il/coding-interviews-ai-era-guide/",
+    "source": "גיקטיים",
+    "at": "2026-12-05T12:41:35.000Z"
+   },
    {
     "title": "\"היתרון הגדול הפך לחולשה\": איום מסוג חדש מטלטל את ענף הקריפטו",
     "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOYnV4dS1CdjNhMlB6VjVaZkR0elUzaUNhcUljcVVPQ0pKWmh2bXZJSXZySHVENEpBdHpsY3RPZ0Fsck5fbnNGT1ZFdVl1a0pOWWZsLU5OQjljMHU3elFBZUYzbC1aVFg4S3Y4OG9IQ2ZGU3BiVVFZR0tMMDV5S1RKcDdiVG5RZFNMQ1pVeWduS2pzNEhaVmNWVGp4TzFMRkZsdWFKVGE0TQ?oc=5",
@@ -213,6 +219,12 @@
     "link": "https://www.geektime.co.il/israel-space-law-regulation-startups/",
     "source": "גיקטיים",
     "at": "2026-12-04T15:06:32.000Z"
+   },
+   {
+    "title": "חברת טילי השיוט גייסה 500 מיליון דולר, והגיעה לשווי של 4 מיליארד דולר",
+    "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOY2NSaVFCaWRXbTJuaGFPV3ZFX25hUk1oOXM0N1JjOV96eHNjeDhNUUhGOE03bHlWZGZNZmowbDVWWElzOXc4Y19OMG14S0c0MG8xUGQzbHgwZ3B3Q0h3LWRkczhLUlBreVVVTU9CMndkRlpYMlJBS2gyU2NnZmMzZ0puYmhWeEVkdG1jaS1CeFBNVEF4bWdqQmZPZDAzUm8xNjcySjEzWmVydw?oc=5",
+    "source": "TheMarker",
+    "at": "2026-12-04T14:34:00.000Z"
    },
    {
     "title": "דמי חנוכה: הסטארטאפ Covenant גייס 500 מיליון דולר ושווה 4 מיליארד דולר",
@@ -263,12 +275,6 @@
     "at": "2026-12-04T07:17:52.000Z"
    },
    {
-    "title": "״העובד האנושי הופך לסוג של חותמת גומי״: מקצועות ההייטק של 2027",
-    "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5Zd081SUtmR3UyTW5oWFV5SWg3V3BDblZLTlV2aE5aTUpSeFFOSzF3c3l6QmxDTXg3Q2RHOTUtZE9yQU44YXNvVkJ3OFk2ZmNLLVZWb0U3M0hIRnd1dVoxS3RuR19odmw4X2VN?oc=5",
-    "source": "כלכליסט",
-    "at": "2026-12-04T05:00:00.000Z"
-   },
-   {
     "title": "100 מיליון דולר, 19 שנות פיתוח וקופה ריקה: קריסת החברה שראתה את העתיד",
     "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPVVRDUTlqc1ltWHUzUDQ0c2dwMGRsTUxJaEh5QVR1eHNhNU1qYUZqeV9Tbks1LXlYTURPZl9XV3hTZ1JEbVhrdTg0UkNiRHU1Z2JSYlctZktXRjRrTXVxX0VDNHllTWFVUzJKNi1iakR3TEFYTkRjZ0Z1dHphLWFaTnFieURjVWgzd0tWakRnT2lLd09iLUhRdkpvWi0tSVE0c2lpMXBOVktlMDVZcGxFY1h3?oc=5",
     "source": "TheMarker",
@@ -317,12 +323,6 @@
     "at": "2026-12-03T14:57:18.000Z"
    },
    {
-    "title": "הגדיל בשקל תשעים: אסף רפפורט ומייסדי Wiz רכשו את מקדונלדס ישראל",
-    "link": "https://www.geektime.co.il/assaf-rappaport-wiz-founders-now-own-mcdonalds-israel-franchise/",
-    "source": "גיקטיים",
-    "at": "2026-12-03T14:19:53.000Z"
-   },
-   {
     "title": "לא הכל זה GTA 6: המשחקים שהפתיעו, ריגשו ואכזבו אותנו ב-2026",
     "link": "https://www.ynet.co.il/digital/gaming/article/bkvj7cryme",
     "source": "ynet מחשבים",
@@ -357,12 +357,6 @@
     "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5jaE13Um1XVTAzVXg5RkhaQlpXQUpaWDN2ZFgyMTN2eGNHS0NHWVdrVi1DLUM1ZWR1TWpQNi1IWVNaX0xoYU9iTDNQT01pc3FINHhEdkMzSkxDNDk0UVdibzlHZVMzcnRzeHBN?oc=5",
     "source": "כלכליסט",
     "at": "2026-12-02T21:12:00.000Z"
-   },
-   {
-    "title": "בזמן שכולם מסתכלים על OpenAI ואנבידיה, אמזון בונה אימפריית AI משלה",
-    "link": "https://www.ynet.co.il/digital/technews/article/bkf9sktkxg",
-    "source": "ynet מחשבים",
-    "at": "2026-12-02T13:02:18.000Z"
    }
   ]
  }
