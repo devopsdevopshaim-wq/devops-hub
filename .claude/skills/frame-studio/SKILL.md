@@ -3368,3 +3368,8 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Request limit: a picture request to the cloud (`askCloud`) is cut after 60 s instead of 115 s (horde keeps 115 s). An answer that late is stuck, and the batch asks again.
 - `FS.runAI` starts loading the people check's face model (`FS.getLandmarker`) when a run starts, in parallel with the first cloud request.
   - This happens only when the guard is on and a run was started. Nothing loads in the background on its own.
+
+## v250: messages show inside an open window; Google links are not "card numbers"
+- `FS.toast` (core.js) moves `#toast` into the open `dialog[open]`, or back to body when none is open.
+- A modal dialog sits in the top layer and hid every message behind it. The owner reported "לא נותן לי לפתוח אירוע" without ever seeing the reason.
+- In live.mjs ev-save, the card-number check (`hasCard`) now runs after URLs are stripped from the event. A Google reviews or maps link carries long numbers that can pass the Luhn check.
