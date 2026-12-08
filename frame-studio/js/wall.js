@@ -43,12 +43,20 @@
       im.src = src;
     });
   }
+  /* a tiny copy of the photo, stretched behind it: a soft blur with no CSS filter */
+  function tiny(src, el) {
+    var im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = function () { try { var c = document.createElement('canvas'); c.width = 32; c.height = Math.max(8, Math.round(32 * im.naturalHeight / im.naturalWidth));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); el.style.backgroundImage = 'url(' + c.toDataURL('image/jpeg', 0.8) + ')'; } catch (e) { /* no canvas: the plain colour stays */ } };
+    im.src = src;
+  }
   function place(p, src, isNew) {
     var fx = FX[Math.floor(Math.random() * FX.length)], el = document.createElement('div');
     el.className = 'w-slide ' + fx;
-    el.innerHTML = '<div class="w-bg" style="background-image:url(\'' + src + '\')"></div><img class="w-img kb' + (Math.random() < 0.5 ? ' kb2' : '') + '" src="' + src + '" alt="">' +
+    el.innerHTML = '<div class="w-bg"></div><img class="w-img kb' + (Math.random() < 0.5 ? ' kb2' : '') + '" src="' + src + '" alt="">' +
       (isNew && p.src === 'guest' ? '<span class="w-new">✨ חדש</span>' : '') +
       (p.text || p.name ? '<div class="w-cap">' + (p.text ? '<p>“' + esc(p.text) + '”</p>' : '') + (p.name ? '<b>' + esc(p.name) + '</b>' : '') + (p.audio ? ' <span title="ברכה קולית באלבום">🎙️</span>' : '') + '</div>' : '');
+    tiny(src, el.querySelector('.w-bg'));
     stage.appendChild(el);
     requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('in'); }); });
     var old = cur && cur.el; cur = { el: el, at: Date.now() };

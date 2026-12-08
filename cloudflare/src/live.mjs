@@ -31,7 +31,7 @@ const addDays = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5)
 const out = (body, code) => ({ code: code || 200, body });
 // v222: the hall's TV run from the studio (Optimus): the screen's settings, one command at a time, the owners' photos kept on
 // the server (so a TV in the hall shows what the studio's computer sent), and pairing a TV by a 6-digit code on its screen
-const MAX_OWNERS = 150, TV_CODE = /^\d{6}$/, TV_SECRET = /^[a-f0-9]{32}$/, TV_PAIR_MS = 20 * 60000;
+const MAX_BGS = 40, MAX_OWNERS = 150, TV_CODE = /^\d{6}$/, TV_SECRET = /^[a-f0-9]{32}$/, TV_PAIR_MS = 20 * 60000;
 const SCREEN_MODES = ['host', 'wall', 'mosaic'];
 function cleanScreenSet(o, cur) {
   const r = Object.assign({}, cur || {}), x = o || {};
@@ -48,12 +48,12 @@ function cleanScreenSet(o, cur) {
   // motion, transition) and the screen's direction
   const NUMS = { popSize: [15, 85, 45], popEvery: [1, 60, 4], popStay: [3, 60, 8], popMax: [1, 8, 3], mainZoom: [40, 200, 100], mainX: [-50, 50, 0], mainY: [-50, 50, 0] };
   for (const k of Object.keys(NUMS)) if (k in x) r[k] = num(x[k], NUMS[k][0], NUMS[k][1], NUMS[k][2]);
-  const ENUMS = { popWhere: ['sides', 'all', 'corners'], mainFit: ['contain', 'cover'], mainBg: ['blur', 'dark', 'gold'], mainFrame: ['none', 'gold', 'white'], mainFx: ['mix', 'fade', 'zoom', 'slide'], orient: ['auto', 'land', 'portR', 'portL'] };
+  const ENUMS = { popWhere: ['sides', 'all', 'corners'], mainFit: ['contain', 'cover'], mainBg: ['blur', 'dark', 'gold', 'ai', 'live'], mainFrame: ['none', 'gold', 'white'], mainFx: ['mix', 'fade', 'zoom', 'slide'], orient: ['auto', 'land', 'portR', 'portL'] };
   for (const k of Object.keys(ENUMS)) if (k in x && ENUMS[k].includes(x[k])) r[k] = x[k];
-  for (const k of ['popBeat', 'popGlow', 'popVary', 'mainKb']) if (k in x) r[k] = !!x[k];
+  for (const k of ['popBeat', 'popGlow', 'popVary', 'mainKb', 'mainCut']) if (k in x) r[k] = !!x[k];
   return r;
 }
-const screenOut = (ev) => { const S = ev.screen || {}; return { seq: S.seq || 0, set: S.set || {}, cmd: S.cmd || null, cmds: S.cmds || [], owners: S.owners || [], tvAt: S.tvAt || 0, tv: S.tvName || '', tvUa: S.tvUa || '' }; };
+const screenOut = (ev) => { const S = ev.screen || {}; return { seq: S.seq || 0, set: S.set || {}, cmd: S.cmd || null, cmds: S.cmds || [], owners: S.owners || [], bgs: S.bgs || [], tvAt: S.tvAt || 0, tv: S.tvName || '', tvUa: S.tvUa || '' }; };
 
 // what the owner sees of an event (with the keys) and what the public sees (without)
 function ownerView(ev) {
@@ -125,6 +125,7 @@ export async function liveFile(storage, e, p, v, kind, c, k) {
   }
   if (!KEY.test(String(v || '')) || v !== ev.v) return null;
   if (kind === 'hero') { const b64 = await st.getBig('lh:' + e); return b64 ? { u: bytes(b64), mime: 'image/jpeg' } : null; }
+  if (kind === 'bg') { if (!PID.test(String(p || '')) || !((ev.screen && ev.screen.bgs) || []).includes(p)) return null; const b64 = await st.getBig('lbg:' + e + ':' + p); return b64 ? { u: bytes(b64), mime: 'image/jpeg' } : null; }
   if (kind === 'owner') { if (!PID.test(String(p || '')) || !((ev.screen && ev.screen.owners) || []).includes(p)) return null; const b64 = await st.getBig('lo:' + e + ':' + p); return b64 ? { u: bytes(b64), mime: 'image/jpeg' } : null; }
   if (!PID.test(String(p || ''))) return null;
   if (kind === 'cap') {
@@ -164,7 +165,7 @@ async function dropPhotos(storage, e, all) {
     if (m && m.code) await storage.delete('lcode:' + e + ':' + m.code);
   }
   await st.delBig('lf:' + e);
-  if (all) { await st.delBig('lh:' + e); await dropCapsules(storage, e); for (const [k] of await storage.list({ prefix: 'lo:' + e + ':' })) { if (!k.includes('#')) await st.delBig(k); } }
+  if (all) { await st.delBig('lh:' + e); await dropCapsules(storage, e); for (const pre of ['lo:', 'lbg:']) for (const [k] of await storage.list({ prefix: pre + e + ':' })) { if (!k.includes('#')) await st.delBig(k); } }
 }
 async function dropCapsules(storage, e) {
   const st = new FrameStore(storage);
@@ -482,7 +483,7 @@ export async function frameLive(storage, who, b, site) {
   // 📺 the TV: settings, a command, the owners' photos, pairing
   if (a === 'screen') {
     const S = ev.screen = ev.screen || {}, op = String(b.op || ''), st = new FrameStore(storage);
-    S.owners = S.owners || [];
+    S.owners = S.owners || []; S.bgs = S.bgs || [];
     if (op === 'set') S.set = cleanScreenSet(b.set, S.set);
     else if (op === 'cmd') {
       const c = String(b.cmd || '');
@@ -496,6 +497,14 @@ export async function frameLive(storage, who, b, site) {
       if (S.owners.length >= MAX_OWNERS) return out({ ok: false, error: 'full' }, 400);
       const img = checkImg(b.img, MAX_IMG); if (!img) return out({ ok: false, error: 'bad-image' }, 400);
       const id = sid(); await st.putBig('lo:' + ev.id + ':' + id, img); S.owners.push(id);
+    } else if (op === 'bg-put') {
+      // v242: the backgrounds behind the couple's photos (made with AI in Optimus, or the owner's own pictures), up to 40
+      if (S.bgs.length >= MAX_BGS) return out({ ok: false, error: 'full' }, 400);
+      const img = checkImg(b.img, MAX_IMG); if (!img) return out({ ok: false, error: 'bad-image' }, 400);
+      const id = sid(); await st.putBig('lbg:' + ev.id + ':' + id, img); S.bgs.push(id);
+    } else if (op === 'bg-del') {
+      const ids = b.id === '*' ? S.bgs.slice() : [String(b.id || '')];
+      for (const id of ids) { if (!S.bgs.includes(id)) continue; await st.delBig('lbg:' + ev.id + ':' + id); S.bgs = S.bgs.filter((x) => x !== id); }
     } else if (op === 'owner-del') {
       const ids = b.id === '*' ? S.owners.slice() : [String(b.id || '')];
       for (const id of ids) { if (!S.owners.includes(id)) continue; await st.delBig('lo:' + ev.id + ':' + id); S.owners = S.owners.filter((x) => x !== id); }

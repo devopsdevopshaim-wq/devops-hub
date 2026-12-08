@@ -14,7 +14,9 @@ body.idle .w-full { opacity: 0; }
 .fx-rise { transform: translateY(8%); }
 .fx-turn { transform: perspective(1400px) rotateY(18deg) scale(.92); }
 .fx-blur { filter: blur(24px); }
-.w-bg { position: absolute; top: -40px; right: -40px; bottom: -40px; left: -40px; background: center / cover no-repeat; filter: blur(38px) brightness(.45) saturate(1.2); }
+.w-bg { position: absolute; top: -40px; right: -40px; bottom: -40px; left: -40px; background: center / cover no-repeat; background-color: #2a1d24; overflow: hidden; }
+/* the blur is a tiny copy of the photo stretched (wall.js): no CSS filter, which draws black on weak TV browsers */
+.w-bg::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(11,9,16,.5); }
 .w-img { position: absolute; top: 9vh; right: 6vw; bottom: 17vh; left: 6vw; width: 88vw; height: 74vh; object-fit: contain; filter: drop-shadow(0 30px 60px rgba(0,0,0,.7)); }
 .kb { animation: kb 9s ease-out both; }
 .kb2 { animation-name: kb2; }

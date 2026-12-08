@@ -3302,3 +3302,26 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Server: public `booth-info` / `booth-up` (key `bk`); photos land in the event queue as `{src:'guest', booth:true, name:'📸 עמדת צילום'}` so the station prints them like guest photos. `guest-status` accepts `bk` for the ⏳/🖨️/✅ strip. The frame file is served for `v === ev.bk`.
 - Capture: real background at the camera's native size; sent at up to 2400 px. Tests: `cloudflare/test/live-booth.test.mjs`.
 - Limits: the computer must have the event open with auto-print running; the tablet needs internet.
+
+## The couple on AI backgrounds, cut out; never a black background (v243)
+- **Black behind the couple (the owner's TV):**
+  - The blurred background was a CSS `filter: blur()`, which draws black on weak TV graphics.
+  - Now `.hw-bg`, `.w-bg` (wall.js) and the large guest photo (`showBig`) get a 32 px copy of the photo, stretched (`tinyOf` in host-wall.js, `tiny()` in wall.js; crossOrigin, the worker sends ACAO), with a veil `::after` and a warm gradient underneath while it loads.
+  - No filter on any background now.
+- **`mainBg`** (server enum): blur / dark / gold, plus:
+  - `ai`: the event's AI backgrounds, a new one with every photo of the couple, with a slow drift (`.hw-aiimg`). With none uploaded yet it falls back to `live`.
+  - `live`: five built-in moving backgrounds in CSS, one per photo (`LIVE` = aurora, bokeh, royal, stars, blush). Only transforms and opacity move.
+- **`mainCut`**: the couple cut out of their own photo (`FLCut.cut(src, 1400)`; cutout.js now takes a size and caches by src and size) stands on the background with a soft shadow at their feet (`.hw-pic.cut::after`).
+  - `precut()` cuts the slides one after another ahead of time; until a photo is cut, it shows as it is.
+  - Only with a background other than blur. A framed photo is never cut.
+- **Server** (`screen` op): `bg-put` {img} / `bg-del` {id | '*'}, `lbg:<e>:<id>`, at most 40 (`MAX_BGS`), `screenOut.bgs`; the TV loads them with `frame-live-img?…&b=1` (viewing key only). Deleting the event deletes them.
+- **Optimus' panel** (tv-control.js):
+  - "רקע מאחורי הזוג": 🤖 AI / ✨ live / blurred / gold / dark, and "הזוג חתוך ועומד על הרקע".
+  - "🤖 רקעים ב־AI" section: 12 style chips (`AIBG`; the choice kept in `fs-tv-aibg`).
+    - "🤖 ליצור N רקעים" asks `FS.askServer({action: 'image', prompt, w: 1600, h: 896})` once per style (896 × 1600 in portrait). That is one AI design per style from the quota. Each is shrunk to a JPEG ≤ 1920 px and sent with `bg-put`.
+    - "📁 רקע משלי" uploads the owner's own pictures; thumbnails with ✕; "🗑 למחוק את כל הרקעים".
+    - The first upload switches the screen to `ai`.
+  - The look "🤖 קסם AI" = AI backgrounds + the couple cut out + pop-ups.
+- **Tests:**
+  - `live-screen.test.mjs`: bg-put, the TV's key, the guests' key refused, `mainBg ai` with `mainCut`, bg-del.
+  - Browser with a stand-in for the AI: 4 backgrounds made and shown in the panel; the magic look puts the cut couple on an AI background; live shows `live-aurora`; the blurred background has no filter.
