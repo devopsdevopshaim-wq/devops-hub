@@ -19,15 +19,12 @@ const B = 'Redraw this photo as a page from a professionally published children\
 const C = 'Redraw this photo as a cute children\'s coloring book page in a sweet cartoon style with slightly bigger heads and big friendly eyes, thick clean uniform black outlines, simple rounded shapes and large closed areas to color. The same people in the same pose: the same hairstyle, glasses, beard and clothes, so they recognize themselves. Around them, a few big simple party shapes (balloons, stars, hearts, confetti). Pure white background. Absent: no grey, no shading, no hatching, no small details, no filled black areas, no color, no text, no frame.';
 // D: B without naming glasses or a beard (every engine drew glasses on people without them), and the studio's people line
 const D = 'Redraw this photo as a page from a professionally published children\'s coloring book. Thick, clean, perfectly uniform black ink outlines, like a vector illustration, with simplified cartoon shapes and big closed areas that a child can color with crayons. The same people in the same pose, cute and friendly, still clearly the same people: the same hairstyle, face shape and clothes. Draw on each face only what the photo shows: nothing added to a face or head that is not in the photo. Replace the background with a few big, simple decorative shapes (balloons, stars, hearts, flowers, bunting). Pure white paper. Absent: no grey, no shading, no hatching, no texture, no tiny details, no filled black areas, no color, no text, no frame.';
-const LOOKS = { T: 'Redraw this photo as a still from a modern 3D animated family movie: soft cinematic light, expressive eyes, smooth stylized characters, rich colours. Keep every person of the photo with the same faces, hair and clothes.' };
-// v249 timing: how long each FLUX model and picture size takes on the server, for event speed
+const LOOKS = { D };
 const VARIANTS = {
-  'k4-1024-port': { image: port, w: 688, h: 1024, land: false, n: 2, engine: 'flux', fluxModel: 'klein-4b' },
-  'k4-1024-land': { image: land, w: 1024, h: 688, land: true, n: 3, engine: 'flux', fluxModel: 'klein-4b' },
-  'k4-1536-land': { image: land, w: 1536, h: 1024, land: true, n: 3, engine: 'flux', fluxModel: 'klein-4b', hd: 1536 },
-  'k9-1536-land': { image: land, w: 1536, h: 1024, land: true, n: 3, engine: 'flux', fluxModel: 'klein-9b', hd: 1536 },
-  'dev-1024-land': { image: land, w: 1024, h: 688, land: true, n: 3, engine: 'flux', fluxModel: 'dev' },
-  'dev-1536-land': { image: land, w: 1536, h: 1024, land: true, n: 3, engine: 'flux', fluxModel: 'dev', hd: 1536 },
+  'auto-port': { image: port, w: 683, h: 1024, land: false, n: 2 },
+  'auto-land': { image: land, w: 1024, h: 683, land: true, n: 2 },
+  'dev-port': { image: port, w: 683, h: 1024, land: false, n: 2, engine: 'flux', fluxModel: 'dev' },
+  'dev-land': { image: land, w: 1024, h: 683, land: true, n: 2, engine: 'flux', fluxModel: 'dev' },
 };
 const report = [];
 for (const [look, prompt] of Object.entries(LOOKS)) {

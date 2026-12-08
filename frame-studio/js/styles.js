@@ -640,7 +640,9 @@
     if (engine) body.engine = engine;
     /* v210: a design turned down (a person missing, added or changed) is drawn again by a bigger FLUX on the server: the 9B,
        then dev, which hold every person better (a man at the edge of a bar mitzvah photo was dropped three times by the 4B) */
-    if (tryN >= 1 && engine !== 'local') body.fluxModel = tryN === 1 ? 'klein-9b' : 'dev';
+    /* v249: the third try is the 9B again (a new seed, about 9 s) and not dev (15-20 s): at an event speed first. 'fs-ai-dev-retry' = '1' gives dev back */
+    var devRetry = false; try { devRetry = localStorage.getItem('fs-ai-dev-retry') === '1'; } catch (e) { /* off */ }
+    if (tryN >= 1 && engine !== 'local') body.fluxModel = tryN === 1 || !devRetry ? 'klein-9b' : 'dev';
     /* v247: a coloring page in the simple book look is drawn by FLUX dev (compared on the sample photos, frame-ai-compare.yml: clean
        bold outlines and big shapes like a bought coloring book, about 15 s); "detailed" stays on the quick 4B (closer faces, more lines) */
     if (inkP && engine !== 'local' && !(FS.colorStyle && FS.colorStyle() === 'detail')) body.fluxModel = 'dev';

@@ -3355,3 +3355,16 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - An engine 'flux:<model>' in `restyleOnce` sends engine flux with that fluxModel.
 - Coloring path skips the client work that does nothing for line art: the face finder waits at most 4 s (`restyleTry`), with no landmarker recount. There is no face detection on the answer, no keepPeople, no crisp. `inkShape()` enlarges to the photo's shape (≤2400 px, white margins) and makes the result pure black and white (the same threshold as coloring.js inkInto), saved as PNG.
 - Batches keep one version per photo (dev, or klein for "מפורט").
+
+## v249: faster AI at events
+- Measured on the server (frame-ai-compare.yml, 3D look). Time per request:
+  - klein-4b: 5.8 s at 1024, 7.3 s at 1536
+  - klein-9b: 8.8 s at 1536
+  - dev: 14.4 s at 1024, 19.8 s at 1536
+- The slow part was the retries and waits around the request, not the first answer.
+- Retry change: the third cloud try (`restyleOnce` tryN 2) is klein-9b again, with a new seed. It used to be dev.
+  - Worst case drops from about 36 s to about 25 s a photo.
+  - Set `'fs-ai-dev-retry' = '1'` to get dev back.
+- Request limit: a picture request to the cloud (`askCloud`) is cut after 60 s instead of 115 s (horde keeps 115 s). An answer that late is stuck, and the batch asks again.
+- `FS.runAI` starts loading the people check's face model (`FS.getLandmarker`) when a run starts, in parallel with the first cloud request.
+  - This happens only when the guard is on and a run was started. Nothing loads in the background on its own.

@@ -413,7 +413,7 @@
   FS.aiLeft = function () { var t = FS.aiToken(); return askCloud({ action: 'ai-left', token: t }).then(function (r) { if (r && r.ok) aiNews(r.ai); return r && r.ai; }); };
   function askCloud(body) {
     if (body && (body.action === 'restyle' || body.action === 'image') && !body.token) { var tk = FS.aiToken(); if (tk) body = Object.assign({}, body, { token: tk }); }
-    var ctl = window.AbortController ? new AbortController() : null, me = { ctl: ctl, stopped: false }, to = setTimeout(function () { if (ctl) ctl.abort(); }, body.action === 'ai' && !body.image ? 45000 : 115000);
+    var ctl = window.AbortController ? new AbortController() : null, me = { ctl: ctl, stopped: false }, to = setTimeout(function () { if (ctl) ctl.abort(); }, body.action === 'ai' && !body.image ? 45000 : (body.action === 'restyle' || body.action === 'image') && body.engine !== 'horde' ? 60000 : 115000);   /* v249: a picture answers in 6-20 s (measured); one that took a minute is stuck, and the batch asks again */
     live.push(me);
     return fetch(HUB, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'http-' + r.status }; }); })

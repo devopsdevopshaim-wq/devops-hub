@@ -324,6 +324,9 @@
     var computer = navigator.onLine === false || (FS.cloudOff && FS.cloudOff()) || (FS.localSlow && FS.localSlow()) || FS.aiEngine() === 'local' || (FS.localAI && FS.localAI.mode && FS.localAI.mode() === 'local');
     var twinOn = false; try { twinOn = localStorage.getItem('fs-ai-twin') === '1'; } catch (e) { /* off */ }   /* v196: off by default (the owner found the built-in anime ugly on event photos); 'fs-ai-twin' = '1' turns it on */
     if (twin && computer && twinOn) { FS.toast('⚡ ' + label + ' מהירה על המחשב: כמה שניות לתמונה, וכל האנשים נשמרים', 4000); return runOffline(twin, label, list); }
+    /* v249: the people check's face model starts loading now, beside the first answer from the cloud, not after it (its first load
+       took seconds and held every photo of the batch) */
+    if (FS.getLandmarker && FS.aiGuardOn && FS.aiGuardOn()) { try { Promise.resolve(FS.getLandmarker()).catch(function () {}); } catch (e) { /* later */ } }
     var done = 0, stop = false, failed = null, next = 0, kept = 0, lastErr = '', retryLater = [];   /* kept: answers the guard turned down, the photo stays as shot */
     function onStop() { stop = true; FS.aiStop && FS.aiStop(); }
     /* several photos at once (the server answers each on its own), so an event's batch takes the time of a few photos, not of all;
