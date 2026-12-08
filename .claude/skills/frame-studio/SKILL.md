@@ -3341,3 +3341,10 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - `restyleOnce`: no "Israeli spring" and no "High-end professional result… magazine cover" ending (it asked for detail and colour); a coloring-book ending instead, and 1024 px (line art needs no group HD).
   - `FS.runAI` (ai-studio.js): online, coloring pages never take a lane on this computer's engine (minutes a photo).
 - The owner rejected a non-AI line filter ("ממש לא מקצועי"): coloring pages are AI only. After the AI run from the book dialog, the book dialog opens again by itself.
+
+## A professional coloring book and games from the photos (v247)
+- Compared on the sample photos with `.github/scripts/frame-ai-compare.mjs` (now coloring prompts; results on branch ci-ai-compare). The server answers in about 5 s (FLUX klein 4B) or 15 s (FLUX dev).
+  - Naming "glasses" or "beard" in the prompt made every engine draw glasses on people without them: never name them.
+  - `FS.COLOR_PROMPT` is the "published coloring book" prompt (thick uniform outlines, big closed shapes, a background of balloons, stars, hearts and flowers).
+  - `FS.colorStyle()` ('fs-color-style'): 'simple' (default) sends `fluxModel: 'dev'` (looks like a bought coloring book); 'detail' stays on the quick 4B (closer faces, more lines). Chosen in the book dialog.
+- Games (`FS.COLOR_GAMES`, drawn on this computer from the coloring page, no AI): trace (the lines thinned with Zhang-Suen and dashed grey), copy by squares (lettered grid + empty grid), complete the half, find 5 differences (3 erased in busy cells, 2 shapes added in empty ones), a jigsaw to color and cut. In the book each photo gets its coloring page and then one game in turn, or every game with "כל המשחקים לכל תמונה".

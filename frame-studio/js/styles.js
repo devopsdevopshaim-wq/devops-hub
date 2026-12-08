@@ -627,6 +627,9 @@
     /* v210: a design turned down (a person missing, added or changed) is drawn again by a bigger FLUX on the server: the 9B,
        then dev, which hold every person better (a man at the edge of a bar mitzvah photo was dropped three times by the 4B) */
     if (tryN >= 1 && engine !== 'local') body.fluxModel = tryN === 1 ? 'klein-9b' : 'dev';
+    /* v247: a coloring page in the simple book look is drawn by FLUX dev (compared on the sample photos, frame-ai-compare.yml: clean
+       bold outlines and big shapes like a bought coloring book, about 15 s); "detailed" stays on the quick 4B (closer faces, more lines) */
+    if (inkP && engine !== 'local' && !(FS.colorStyle && FS.colorStyle() === 'detail')) body.fluxModel = 'dev';
     var tAsk = Date.now(), aiPx = 0;   /* v239: the AI's own picture size, before it is enlarged to the photo (how sharp it can print) */
     return FS.askServer(body).then(function (r) {
       if (window.console) console.warn('AI timing: server ' + ((Date.now() - tAsk) / 1000).toFixed(1) + 's, ' + (r && r.model || '?') + ', try ' + tryN);
