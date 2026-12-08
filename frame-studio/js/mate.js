@@ -125,6 +125,7 @@
       '<div class="mt-card"><h3>🔥 טרנדים ויראליים</h3><div class="mt-ai-g" id="mt-ai-viral"></div></div>' +
       '<div class="mt-card mt-wowc"><h3>✨ אפקטים מהממים <small>עובד גם בלי אינטרנט, במנוע המקומי</small></h3><div class="mt-ai-g" id="mt-ai-wow"></div></div>' +
       '<div class="mt-card"><h3>🎨 סגנונות</h3><div class="mt-ai-g" id="mt-ai-styles"></div></div>' +
+      '<div class="mt-card"><h3>📖 חוברת צביעה <small>מתנה לילדים: התמונות מהאירוע כדפי צביעה, בחוברת PDF להדפסה</small></h3><div class="mt-row"><button class="mt-btn" id="mt-color">🖍️ להפוך לדף צביעה (AI)</button><button class="mt-btn primary" id="mt-cbook">📖 חוברת PDF</button></div></div>' +
       '<div class="mt-card"><h3>✍️ לתאר במילים</h3><div class="mt-row"><input id="mt-ai-text" placeholder="למשל: להלביש את כולם בתחפושות פיראטים על ספינה"><button class="mt-btn primary" id="mt-ai-go">✨ לעשות</button></div>' +
         '<div class="mt-row"><button class="mt-btn" id="mt-ai-back">↶ ביטול ה־AI האחרון</button><button class="mt-btn" id="mt-ai-orig">↩ החזרת המקור</button></div></div>' +
     '</div></section>';
@@ -1180,6 +1181,9 @@
     else if (k[0] === 'st') runAI(FS.AI_STYLES[i][3] + (FS.AI_KEEP || ''), FS.AI_STYLES[i][1]);
     else if (k[0] === 'wo') runAI(FS.AI_WOW[i][3] + (FS.AI_KEEP || ''), FS.AI_WOW[i][1]);
   });
+  /* v245: 📖 coloring pages and the coloring book (js/coloring.js) */
+  $('#mt-color', root).addEventListener('click', function () { if (FS.COLOR_PROMPT) runAI(FS.COLOR_PROMPT, FS.COLOR_LABEL); });
+  $('#mt-cbook', root).addEventListener('click', function () { if (FS.coloringBook) FS.coloringBook(aiList()); });
   $('#mt-ai-go', root).addEventListener('click', function () { var t = $('#mt-ai-text', root).value.trim(); if (!t) return FS.toast('כותבים מה לעשות'); runAI('Edit this photo: ' + t + '.' + (FS.AI_KEEP || ''), 'עריכת AI'); });
   $('#mt-ai-back', root).addEventListener('click', function () { var l = aiList(), n = 0; l.forEach(function (p) { if (FS.unstyleStep(p)) n++; }); after(l); FS.toast(n ? '↶ בוטל ב־' + n + ' תמונות' : 'אין עיצוב AI לבטל'); });
   $('#mt-ai-orig', root).addEventListener('click', function () { var l = aiList(), n = 0; l.forEach(function (p) { if (FS.unstyle(p)) n++; }); after(l); FS.toast(n ? '↩ המקור הוחזר ל־' + n + ' תמונות' : 'אין מה להחזיר'); });
