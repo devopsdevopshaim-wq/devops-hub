@@ -521,7 +521,7 @@
     /* not sure: the owner sees the answer and decides (in a batch, it is skipped as before) */
     function ask(im, lost, chk) {
       var code = chk ? 'not-same' : lost ? 'lost-people' : 'extra-people';
-      if (batch || !FS.dialog || (n0 > 0 && FS.aiKeepPeople && FS.aiKeepPeople())) return Promise.reject(new Error(code));
+      if (batch || FS._aiQuiet || !FS.dialog || (n0 > 0 && FS.aiKeepPeople && FS.aiKeepPeople())) return Promise.reject(new Error(code));
       return new Promise(function (ok, no) {
         var body = FS.dialog(chk ? '🛡️ העריכה לא נראית כמו המקור' : '🤔 לא בטוח שהאנשים נשמרו', '<p>' + (chk ? 'בדיקת ה־AI מצאה: <b>' + FS.esc(chk.why) + '</b> (התאמה ' + chk.score + '%). ניסיתי את כל המנועים. מומלץ לא להחיל ולהשאיר את המקור.' : lost ? 'לא זיהיתי בבירור את האנשים בתוצאה (קורה בסגנונות מצוירים ובתמונות שבהן האנשים קטנים).' : 'נראה שה־AI הוסיף אנשים לתמונה.') + ' הנה התוצאה. מחליטים בעצמכם:</p>' +
           '<img src="' + im.src + '" alt="" style="display:block;max-width:100%;max-height:58vh;margin:8px auto;border-radius:10px">' +

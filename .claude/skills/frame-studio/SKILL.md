@@ -3325,3 +3325,7 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - **Tests:**
   - `live-screen.test.mjs`: bg-put, the TV's key, the guests' key refused, `mainBg ai` with `mainCut`, bg-del.
   - Browser with a stand-in for the AI: 4 backgrounds made and shown in the panel; the magic look puts the cut couple on an AI background; live shows `live-aurora`; the blurred background has no filter.
+
+## The AI never stands still (v244)
+- "🎯 3 גרסאות" (`runVariants`, ai-studio.js) waited on `Promise.all` of three engines with no time limit, and each engine's "not sure" dialog (`ask` in styles.js) opened over the others. Now `FS._aiQuiet` keeps those dialogs out during the run, the run ends after 3 minutes at most (40 s more once one version is ready), ⏹ ends it at once, whatever is ready is offered, and the engines still running are stopped.
+- `FS.aiCheck` (ai-guard.js) waits at most 25 s for the face model; without it the check is skipped instead of hanging.

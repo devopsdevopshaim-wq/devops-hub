@@ -252,14 +252,20 @@
     return FS.aiEngines().then(function (av) {
       var order = ['gemini', 'flux', 'free', 'openai', 'horde'].filter(function (k) { return av[k]; }).slice(0, 3);
       if (order.length < 2) return FS.restyle(p, prompt).then(function () { FS.emit('doc'); FS.refreshStrip && FS.refreshStrip(); FS.toast('✨ ' + label + ' (רק מנוע אחד פעיל בשרת, אז גרסה אחת)'); });
-      var stop = false, got = 0;
-      function msg() { FS.busy('🎯 ' + label + ' · ' + order.length + ' גרסאות ממנועים שונים · ' + got + ' מוכנות (עד דקה)', function () { stop = true; FS.aiStop && FS.aiStop(); }); }
-      msg();
+      /* v244: the run stood still (owner report): one engine that never answered held all three, and each engine's "not sure"
+         dialog opened over the others. Now no dialogs inside the run, 3 minutes at most (40 s more for the rest once one is
+         ready), and ⏹ ends it at once; whatever is ready is shown. */
+      var stop = false, got = 0, fin = false, end = null, rs = order.map(function (k) { return { k: k, err: new Error('timeout') }; });
+      var over = new Promise(function (ok) { end = ok; }), tAll = setTimeout(function () { end(); }, 180000), tRest = 0;
+      function msg() { FS.busy('🎯 ' + label + ' · ' + order.length + ' גרסאות ממנועים שונים · ' + got + ' מוכנות (עד 3 דקות)', function () { stop = true; FS.aiStop && FS.aiStop(); end(); }); }
+      msg(); FS._aiQuiet = true;
       return FS.findFaces(p, true).catch(function () {}).then(function () {
-        return Promise.all(order.map(function (k) { return FS.restyleTry(p, prompt, k).then(function (im) { got++; if (!stop) msg(); return { k: k, im: im }; }, function (e) { return { k: k, err: e }; }); }));
-      }).then(function (rs) {
+        return Promise.race([over, Promise.all(order.map(function (k, j) { return FS.restyleTry(p, prompt, k).then(function (im) { if (fin) return; got++; rs[j] = { k: k, im: im }; if (!stop) msg(); if (!tRest) tRest = setTimeout(function () { end(); }, 40000); }, function (e) { if (!fin) rs[j] = { k: k, err: e }; }); }))]);
+      }).then(function () {
+        fin = true; clearTimeout(tAll); clearTimeout(tRest); FS._aiQuiet = false;
         FS.busy(); if (stop) return FS.toast('⏹ נעצר. התמונה לא השתנתה.');
         var ok = rs.filter(function (r) { return r.im; });
+        if (got < order.length && rs.some(function (r) { return r.err && r.err.message === 'timeout'; }) && FS.aiStop) FS.aiStop();
         if (!ok.length) { var e = rs[0] && rs[0].err; return FS.toast(FS.aiError(String(e && e.message || 'ai-failed')), 8000); }
         var body = FS.dialog('🎯 ' + FS.esc(label) + ' · בוחרים גרסה', '<p class="hint">כל גרסה נוצרה במנוע AI אחר. לוחצים על היפה ביותר והיא נכנסת לתמונה.</p><div class="ai-vars" id="ai-vars"></div>' +
           (ok.length < rs.length ? '<p class="hint">' + rs.filter(function (r) { return !r.im; }).map(function (r) { return FS.ENGINE_NAMES[r.k] + ': ' + FS.aiError(String(r.err && r.err.message || '')); }).join('<br>') + '</p>' : ''), true);
