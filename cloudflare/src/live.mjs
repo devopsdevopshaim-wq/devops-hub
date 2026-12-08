@@ -59,7 +59,7 @@ const screenOut = (ev) => { const S = ev.screen || {}; return { seq: S.seq || 0,
 function ownerView(ev) {
   return { id: ev.id, title: ev.title, date: ev.date, dealId: ev.dealId || '', couple: ev.couple || {}, open: ev.open !== false, copies: ev.copies || 1,
     cost: ev.cost || 0, price: ev.price || 0, album: ev.album !== false, design: ev.design || null, k: ev.k, v: ev.v, n: ev.n || {}, stations: ev.stations || {}, created: ev.created,
-    reviewAt: ev.reviewAt || null, purged: !!ev.purged, products: ev.products || [], offer: ev.offer || null, closeAt: ev.closeAt === '' ? '' : ev.closeAt || '23:00', frame: !!ev.frame, frameAt: ev.frame || 0, shop: !!ev.shop };
+    reviewAt: ev.reviewAt || null, purged: !!ev.purged, products: ev.products || [], offer: ev.offer || null, closeAt: ev.closeAt === '' ? '' : ev.closeAt || '23:00', frame: !!ev.frame, frameAt: ev.frame || 0, shop: !!ev.shop, bk: ev.bk || '' };
 }
 const isOwner = (who, ev) => who && ev && (ev.owner === who.email);
 async function getEv(storage, e) { return ID.test(String(e || '')) ? storage.get('lv:' + e) : null; }
@@ -114,7 +114,7 @@ export async function liveFile(storage, e, p, v, kind, c, k) {
     return { u: bytes(b64), mime: k === 'audio' ? (m.amime || 'audio/webm') : k === 'mask' ? (m.mmime || 'image/jpeg') : 'image/jpeg' };
   }
   if (kind === 'frame') {
-    if (!KEY.test(String(v || '')) || (v !== ev.v && v !== ev.k) || !ev.frame) return null;
+    if (!KEY.test(String(v || '')) || (v !== ev.v && v !== ev.k && v !== ev.bk) || !ev.frame) return null;
     const b64 = await st.getBig('lfr:' + e); return b64 ? { u: bytes(b64), mime: 'image/png' } : null;
   }
   // v220: a guest's own photo, by its own key (given only to the phone that sent it, kept there): the photo only.
@@ -209,7 +209,7 @@ export async function frameLive(storage, who, b, site) {
   // v221: where the guest's own photos are (sent / taken by a station / printed), by each photo's own key
   if (a === 'guest-status') {
     const ev = await getEv(storage, b.e);
-    if (!ev || ev.purged || !KEY.test(String(b.k || '')) || b.k !== ev.k) return out({ ok: false, error: 'not-found' }, 404);
+    if (!ev || ev.purged || !KEY.test(String(b.k || '')) || (b.k !== ev.k && !(ev.bk && b.k === ev.bk))) return out({ ok: false, error: 'not-found' }, 404);   /* the booth tablet asks with its own key */
     const list = [];
     for (const it of (Array.isArray(b.items) ? b.items : []).slice(0, 80)) {
       if (!PID.test(String(it && it.id || '')) || !KEY.test(String(it && it.gk || ''))) continue;
@@ -217,6 +217,23 @@ export async function frameLive(storage, who, b, site) {
       if (m && m.src === 'guest' && m.gk === it.gk) list.push({ id: m.id, st: m.st === 'printed' ? 'printed' : m.st === 'claimed' ? 'claimed' : m.st === 'hidden' ? 'hidden' : 'new', product: m.product ? m.product.name : '' });
     }
     return out({ ok: true, items: list });
+  }
+  /* v242: the photo booth on a tablet (booth.html). Its own key (ev.bk, made and replaced by the owner with 'ev-booth'), so the
+     tablet's link is not the guests' QR and can be cancelled alone. A booth photo goes into the same print queue as a guest's;
+     the evening closing hour is for guests' phones only, the booth works as long as the event is open. */
+  if (a === 'booth-info' || a === 'booth-up') {
+    const ev = await getEv(storage, b.e);
+    if (!ev || ev.purged || !ev.bk || !KEY.test(String(b.bk || '')) || b.bk !== ev.bk) return out({ ok: false, error: 'not-found' }, 404);
+    if (a === 'booth-info') return out({ ok: true, title: ev.title, date: ev.date, open: ev.open !== false, frame: !!ev.frame, frameAt: ev.frame || 0, products: ev.products || [], biz: { name: ev.bizName || biz.name } });
+    if (ev.open === false) return out({ ok: false, error: 'closed' }, 403);
+    if ((ev.n && ev.n.in || 0) >= MAX_PHOTOS) return out({ ok: false, error: 'full' }, 413);
+    const img = checkImg(b.img, MAX_IMG); if (!img) return out({ ok: false, error: 'bad-image' }, 400);
+    const prods = ev.products || [], prod = prods.filter((x) => x.id === String(b.product || ''))[0] || prods[0] || null;
+    const m = { id: sid(), gk: rid(12), at: Date.now(), name: '📸 עמדת צילום', text: '', product: prod ? { id: prod.id, name: prod.name, w: prod.w, h: prod.h } : null, audio: false, src: 'guest', booth: true, st: 'new' };
+    await savePhoto(storage, ev, m, img, null);
+    ev.n = ev.n || {}; ev.n.in = (ev.n.in || 0) + 1; ev.n.booth = (ev.n.booth || 0) + 1;
+    await storage.put('lv:' + ev.id, ev);
+    return out({ ok: true, id: m.id, gk: m.gk });
   }
   if (a === 'guest-info' || a === 'guest-up') {
     const ev = await getEv(storage, b.e);
@@ -448,6 +465,10 @@ export async function frameLive(storage, who, b, site) {
     return out({ ok: true, id: m.id });
   }
   // the couple's photo, for the live mosaic on the big screen
+  if (a === 'ev-booth') {
+    if (!ev.bk || b.reset === true) { ev.bk = rid(12); await storage.put('lv:' + ev.id, ev); }
+    return out({ ok: true, bk: ev.bk });
+  }
   if (a === 'ev-frame') {
     const img = b.img ? checkImg(b.img, MAX_IMG) : null; if (b.img && !img) return out({ ok: false, error: 'bad-image' }, 400);
     if (img && !/^iVBORw0KGg/.test(img)) return out({ ok: false, error: 'not-png' }, 400);

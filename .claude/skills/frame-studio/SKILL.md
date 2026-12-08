@@ -3296,7 +3296,14 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - A new agreement text: change VER in js/license.js and the version line in the text, so everyone accepts it again.
 - Legal notes given to the owner: an idea alone is not protected in Israel (copyright protects expression; section 5 of the Copyright Law); the agreement protects by contract, trade secrets and copyright. Liquidated damages can be reduced by a court (section 15 of the Remedies law) if far from the expected damage. The non-compete is limited to the use period plus 24 months. A lawyer should review it; the acceptance is kept only on the user's computer (no server record yet).
 
-## The couple on AI backgrounds, cut out; never a black background (v242)
+## Photo booth on a tablet (v242)
+- Studio → live event → "📸 עמדת צילום בטאבלט" calls owner action `ev-booth` (creates `ev.bk`, `reset:true` makes a new one and cuts off the old tablet) and shows a QR to `mirror.html?e=…&bk=…`.
+- `mirror.js` booth mode: the pair is kept in localStorage `fs-booth-pair`; the home-screen app (`booth.webmanifest`, start `mirror.html?booth=1`) reopens it. Settings in `fs-booth-tab` (camera, countdown, mirror, product), opened by long-pressing ⚙️ for 1.5 s.
+- Server: public `booth-info` / `booth-up` (key `bk`); photos land in the event queue as `{src:'guest', booth:true, name:'📸 עמדת צילום'}` so the station prints them like guest photos. `guest-status` accepts `bk` for the ⏳/🖨️/✅ strip. The frame file is served for `v === ev.bk`.
+- Capture: real background at the camera's native size; sent at up to 2400 px. Tests: `cloudflare/test/live-booth.test.mjs`.
+- Limits: the computer must have the event open with auto-print running; the tablet needs internet.
+
+## The couple on AI backgrounds, cut out; never a black background (v243)
 - **Black behind the couple (the owner's TV):**
   - The blurred background was a CSS `filter: blur()`, which draws black on weak TV graphics.
   - Now `.hw-bg`, `.w-bg` (wall.js) and the large guest photo (`showBig`) get a 32 px copy of the photo, stretched (`tinyOf` in host-wall.js, `tiny()` in wall.js; crossOrigin, the worker sends ACAO), with a veil `::after` and a warm gradient underneath while it loads.
