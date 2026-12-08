@@ -21,3 +21,17 @@ html, body { margin: 0; height: 100%; background: #07060b; color: #f3ecdc; font:
 .mr-looks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 980px; }
 .mr-looks button { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; border-radius: 999px; padding: 10px 16px; font: 600 16px 'Heebo', sans-serif; cursor: pointer; }
 .mr-looks button.on { background: #EDB6BE; color: #17130E; border-color: transparent; }
+
+/* v242: the photo booth on a tablet (mirror.html with the booth's key) */
+.mr-stat { position: absolute; top: 12px; right: 14px; margin: 0; background: rgba(0,0,0,.5); padding: 6px 12px; border-radius: 999px; font-size: 14px; }
+.mr-stat.bad { background: rgba(160,40,40,.85); }
+.mr-bq { position: absolute; top: 12px; left: 64px; display: flex; gap: 4px; background: rgba(0,0,0,.5); padding: 5px 10px; border-radius: 999px; font-size: 18px; }
+.mr .mr-gear { position: absolute; top: 8px; left: 10px; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 20px; opacity: .35; }
+.mr-panel { position: absolute; inset: 0; margin: auto; width: min(520px, calc(100% - 24px)); height: max-content; max-height: calc(100% - 24px); overflow: auto; background: #17131f; border: 1px solid rgba(243,221,166,.4); border-radius: 18px; padding: 18px; z-index: 5; display: grid; gap: 12px; }
+.mr-panel h3 { margin: 0; }
+.mr-panel label { display: grid; gap: 6px; font-weight: 600; }
+.mr-panel label.chk { display: flex; gap: 8px; align-items: center; }
+.mr-panel select { font: inherit; padding: 10px; border-radius: 10px; background: #0d0b12; color: #f3ecdc; border: 1px solid rgba(255,255,255,.2); }
+.mr-panel .mr-stat { position: static; }
+.mr-panel .row { display: flex; gap: 8px; flex-wrap: wrap; }
+body.booth .mr .mr-shoot { font-size: 30px; padding: 20px 46px; }

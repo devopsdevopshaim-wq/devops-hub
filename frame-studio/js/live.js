@@ -67,7 +67,7 @@
         '<div class="lv-links"><button class="btn primary" id="lv-sign">🖨️ שלט QR לשולחנות</button><button class="btn" id="lv-wall">📺 מסך ענק לאולם</button><button class="btn primary" id="lv-host" title="מחברים טלוויזיה באולם ושולטים בה מכאן: תמונות בעלי השמחה, פס תמונות האורחים, הודעות על המסך">📺 שליטה במסך</button>' +
         '<button class="btn" id="lv-guest">🔗 קישור לאורחים</button><button class="btn lv-owner" id="lv-album">💞 האלבום של הזוג</button>' +
         '<button class="btn lv-owner" id="lv-photos">🗂️ ניהול התמונות</button><button class="btn lv-owner" id="lv-send">💬 אלבום + המלצה לזוג</button></div>' +
-        '<div class="lv-links lv-wow"><button class="btn" id="lv-mirror" title="מצלמה באירוע: האורחים רואים את עצמם בתוך המגנט, עם רקע לבחירה, ומצלמים להדפסה">🪞 מראה קסם</button>' +
+        '<div class="lv-links lv-wow"><button class="btn" id="lv-booth" title="טאבלט שמצלם את האורחים ושולח ישר להדפסה במחשב הזה">📸 עמדת צילום בטאבלט</button><button class="btn" id="lv-mirror" title="מצלמה באירוע: האורחים רואים את עצמם בתוך המגנט, עם רקע לבחירה, ומצלמים להדפסה">🪞 מראה קסם</button>' +
         '<button class="btn" id="lv-mosaic" title="על המסך הגדול נבנית תמונת הזוג מכל התמונות של האורחים">🧩 פסיפס חי</button>' +
         '<button class="btn lv-owner" id="lv-hero" title="התמונה שעל המסך עכשיו תהיה תמונת הפסיפס">💞 תמונת הזוג לפסיפס' + (ev.hero ? ' ✓' : '') + '</button>' +
         '<button class="btn lv-owner" id="lv-faces" title="מכין את &quot;מצא אותי&quot; באלבום: מאתר פנים בכל תמונות האירוע">🔍 מצא אותי' + (ev.n && ev.n.faces ? ' (' + ev.n.faces + ')' : '') + '</button>' +
@@ -134,6 +134,29 @@
       setQr({ at: 'own', x: L.x / p.doc.w, y: L.y / p.doc.h, mm: Math.round(w) });
     });
     on('#lv-albqr-off', function () { var l = FS.marked().length ? FS.marked() : S.photos.slice(); l.forEach(function (p) { FS.albumUntag(p); }); FS.emit('doc'); FS.render && FS.render(); FS.toast('ה־QR הוסר מ־' + l.length + ' תמונות'); });
+    /* v242: 📸 the photo booth on a tablet: a QR the tablet scans once (the event's own booth key, not the guests' QR); the tablet
+       shoots and sends, this computer's station prints. "קוד חדש" cancels the old link (a lost tablet). */
+    on('#lv-booth', function () {
+      function draw(reset) {
+        api('ev-booth', { e: ev.id, reset: !!reset }).then(function (r) {
+          if (!r || !r.ok || !r.bk) return FS.toast(err(r));
+          ev.bk = r.bk; var url = link('mirror.html', 'bk', r.bk);
+          FS.qrCanvas(url, 640).then(function (c) {
+            var body = FS.dialog('📸 עמדת צילום בטאבלט',
+              '<div style="text-align:center"><img alt="QR לטאבלט" style="width:min(320px,80vw);background:#fff;border-radius:12px;padding:8px" src="' + c.toDataURL('image/png') + '"></div>' +
+              '<ol><li>בטאבלט סורקים את ה־QR במצלמה ופותחים את הקישור (Chrome באנדרואיד, Safari באייפד).</li>' +
+              '<li>מאשרים גישה למצלמה. מומלץ: "הוספה למסך הבית", ומאז האפליקציה נפתחת ישר לאירוע, במסך מלא.</li>' +
+              '<li>המחשב הזה הוא התחנה: האירוע פתוח כאן, "🖨️ הדפסה אוטומטית" פועלת והמדפסת מחוברת. כל תמונה מהטאבלט מודפסת כאן לבד.</li>' +
+              '<li>הגדרות בטאבלט (מצלמה, ספירה לאחור, מה מדפיסים): לחיצה ארוכה על ⚙️ בפינה.</li></ol>' +
+              '<p class="hint">הקישור שונה מה־QR של האורחים, ושעת הסגירה של הערב לא חלה עליו. טאבלט שאבד: "קוד חדש" מבטל את הקישור הישן.</p>' +
+              '<div class="row2"><button class="btn" id="lvb-copy">📋 העתקת הקישור</button><button class="btn ghost" id="lvb-new">🔄 קוד חדש</button></div>');
+            body.querySelector('#lvb-copy').addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { FS.toast('הקישור הועתק'); }, function () { prompt('הקישור לטאבלט:', url); }); });
+            body.querySelector('#lvb-new').addEventListener('click', function () { if (confirm('לבטל את הקישור הקודם? טאבלט שכבר מחובר יצטרך לסרוק את ה־QR החדש.')) draw(true); });
+          });
+        });
+      }
+      draw(false);
+    });
     on('#lv-mirror', function () {
       var p = FS.cur(), F = null;
       if (p) { var k = Math.min(1, 1400 / Math.max(p.doc.w, p.doc.h)), c = FS.canvas(p.doc.w * k, p.doc.h * k), H = FS.hole(p.doc);
