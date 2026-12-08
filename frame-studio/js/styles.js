@@ -431,6 +431,9 @@
        so 3 tries on the good engine instead of 1 and then the free engine (which ignores the photo) or the slow computer.
        2 of 5 photos had stayed as shot. */
     if (FS.cloudFirst && FS.cloudFirst() && engine !== 'local') plan = [engine, engine, engine];
+    /* v246: a coloring page is line art: the face finder does not see its faces, so every good page was turned down and asked
+       for again (3 tries, then the slow engines). One try, no people check: the owner sees the page and keeps it or not. */
+    var ink = /coloring book/i.test(prompt); if (ink) plan = [engine];
     else if (engine !== 'local') { plan.push(engine || 'free'); if (local) plan.push('local'); }
     p._n0 = n0;
     var orig = FS.img(p.origSrc || p.src), cover0 = null;
@@ -482,6 +485,7 @@
     }
     function go(i) {
       return restyleOnce(p, prompt, plan[i], i).then(function (im) {
+        if (ink) return im;
         if (!n0 || !FS.countFaces) return same(im, i);
         /* v214: a caricature (big drawn heads) is counted twice (the face finder misses drawn faces; the landmarker sees more) and
            its heads may sit a little off where the people stood: the count decides, not the exact place */
@@ -589,6 +593,7 @@
   function restyleOnce(p, prompt, engine, tryN) {
     var orig = FS.img(p.origSrc || p.src), ar = orig.naturalWidth / orig.naturalHeight, src = '', raw = null;
     if (engine === undefined) engine = FS.aiEngine();
+    var inkP = /coloring book/i.test(prompt);   /* v246: a coloring page gets none of the photo-look endings below (detail, colour grading, a spring background) */
     prompt += ' The output image must have the same ' + (ar > 1.05 ? 'landscape' : ar < 0.95 ? 'portrait' : 'square') + ' aspect ratio (' + orig.naturalWidth + 'x' + orig.naturalHeight + ').';
     var faces = p._n0 != null ? p._n0 : (p.faces ? p.faces.length : 0);
     /* the people in the photo, by count: one person stays one person (the models like to add a partner or a figure) */
@@ -602,8 +607,9 @@
     if (faces) prompt += ' Copy every person from the photo itself: the same gender, age, face shape, skin tone, hair colour, hair length, hairstyle and clothes as in the photo, and nothing on a face or head that the photo does not show. A man stays a man, a woman stays a woman, dark hair stays dark, curly hair stays curly.';
     /* v217: said as what to draw, not what to leave out: FLUX does not read "no …" and naming Christmas trees drew them (a brit came
        back with a Christmas tree and snow) */
-    if (!/snow|winter|frost|ice\b|christmas|hanukkah/i.test(prompt)) prompt += ' The season is a warm, sunny Israeli spring.';
-    prompt += ' High-end professional result: the face sharp, well lit and fully visible (never covered by a mask, hood or shadow), rich true-to-life detail, clean cinematic colour grading, like a magazine cover or a big-budget film still.';
+    if (!inkP && !/snow|winter|frost|ice\b|christmas|hanukkah/i.test(prompt)) prompt += ' The season is a warm, sunny Israeli spring.';
+    if (inkP) prompt += ' Professional coloring book quality: clean, confident, uniform black outlines like a printed coloring book, simplified details, plenty of white space, only black and white.';
+    else prompt += ' High-end professional result: the face sharp, well lit and fully visible (never covered by a mask, hood or shadow), rich true-to-life detail, clean cinematic colour grading, like a magazine cover or a big-budget film still.';
     /* 🧍 the real people kept (v173, on by default): the AI makes only the world around them, and the people of the photo are
        laid back over it, cut out on this computer. Models redraw faces, and in a group they swap people; this way every face
        and every person stays the one in the photo. */
@@ -611,7 +617,7 @@
     /* v234: a group gets a bigger picture from the AI (owner: "עריכה בקבוצה יוצא זוועה… לא חד"): at 1024 px every face of six
        people had about 100 px and came out smudged and a little someone else. 3 people and more: 1536; two: 1280; one: 1024.
        The local engine keeps its own size. The photo sent goes at the same size, so the AI sees the faces at that detail too. */
-    var L = engine === 'local' ? 1024 : faces >= 3 ? 1536 : faces === 2 ? 1280 : 1024;
+    var L = engine === 'local' || inkP ? 1024 : faces >= 3 ? 1536 : faces === 2 ? 1280 : 1024;
     var w = ar >= 1 ? L : Math.round(L * ar / 16) * 16, h = ar >= 1 ? Math.round(L / ar / 16) * 16 : L;
     /* FLUX gets the same 1024px photo (compared Oct 26, frame-ai-compare.yml: from a 496px copy it drew new faces; from 1024 it keeps the people) */
     if (prompt.length > 3900) prompt = prompt.replace(/ High-end professional result:[^.]*\./, '').slice(0, 3900);   /* the server takes 4000 */

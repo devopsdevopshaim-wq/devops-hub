@@ -95,14 +95,14 @@
     var last = {}; try { last = JSON.parse(localStorage.getItem('fs-cbook') || '{}') || {}; } catch (e) { /* none */ }
     var body = FS.dialog('📖 חוברת צביעה', '<p class="hint">מתנה לילדים: התמונות מהאירוע כדפי צביעה, בחוברת PDF מוכנה להדפסה. כריכה עם שם האירוע באותיות לצביעה ושורה לשם הילד, דף לכל ציור, ודף ציור חופשי בסוף.</p>' +
       '<p><b>' + ink.length + '</b> מתוך ' + list.length + ' התמונות שבחרת הן כבר דפי צביעה.</p>' +
-      (rest.length ? '<p class="hint">' + rest.length + ' עוד לא. לוחצים "🖍️ להפוך לדף צביעה" (AI), ואחרי שזה מסתיים פותחים שוב את החוברת.</p><div class="row2"><button class="btn" id="cb-ai">🖍️ להפוך ' + rest.length + ' לדפי צביעה (AI)</button></div>' : '') +
+      (rest.length ? '<p class="hint">' + rest.length + ' עוד לא דפי צביעה. ה־AI הופך אותן (כמה תמונות במקביל), ואז החוברת נפתחת שוב.</p><div class="row2"><button class="btn primary" id="cb-ai">🖍️ להפוך ' + rest.length + ' לדפי צביעה (AI)</button></div>' : '') +
       '<label style="display:block;margin:10px 0 4px">שם האירוע על הכריכה</label><input id="cb-title" style="width:100%" placeholder="למשל: החתונה של מיכל ואסף" value="' + FS.esc(last.title || '') + '">' +
       '<label style="display:block;margin:10px 0 4px">שורה קטנה מתחת (תאריך, מקום)</label><input id="cb-sub" style="width:100%" placeholder="למשל: 12.3.2027 · אולמי הגן" value="' + FS.esc(last.sub || '') + '">' +
       '<div style="margin:10px 0;display:flex;gap:14px;flex-wrap:wrap"><label><input type="radio" name="cb-size" value="a4"' + (last.size !== 'a5' ? ' checked' : '') + '> A4</label><label><input type="radio" name="cb-size" value="a5"' + (last.size === 'a5' ? ' checked' : '') + '> A5 (חצי דף)</label>' +
       '<label><input type="checkbox" id="cb-free"' + (last.free === false ? '' : ' checked') + '> ✏️ דף ציור חופשי בסוף</label></div>' +
       '<div class="row2"><button class="btn primary" id="cb-go"' + (ink.length ? '' : ' disabled') + '>📖 יצירת החוברת (' + (ink.length + 1 + (last.free === false ? 0 : 1)) + ' עמודים)</button></div>');
     var ai = body.querySelector('#cb-ai');
-    if (ai) ai.addEventListener('click', function () { FS.closeDialog(); Promise.resolve(FS.runAI(FS.COLOR_PROMPT, FS.COLOR_LABEL, rest)).then(function () { FS.emit('doc'); if (FS.refreshStrip) FS.refreshStrip(); FS.toast('🖍️ מוכן. פותחים שוב "📖 חוברת צביעה" כדי ליצור את החוברת.', 7000); }); });
+    if (ai) ai.addEventListener('click', function () { FS.closeDialog(); Promise.resolve(FS.runAI(FS.COLOR_PROMPT, FS.COLOR_LABEL, rest)).then(function () { FS.emit('doc'); if (FS.refreshStrip) FS.refreshStrip(); FS.coloringBook(list); }); });
     body.querySelector('#cb-go').addEventListener('click', function () {
       var o = { title: body.querySelector('#cb-title').value.trim(), sub: body.querySelector('#cb-sub').value.trim(), size: (body.querySelector('[name=cb-size]:checked') || {}).value || 'a4', free: body.querySelector('#cb-free').checked };
       try { localStorage.setItem('fs-cbook', JSON.stringify(o)); } catch (e) { /* full */ }
