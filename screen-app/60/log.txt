@@ -1,0 +1,60 @@
+12-08 05:33:02.069  2432  2432 I chromium: [2432:2432:INFO:playback_disruption_service.cc(348)] Playback disruption service enabled and running
+12-08 05:33:02.069  2432  2432 I chromium: [2432:2432:INFO:cast_cloud_settings.cc(137)] Presence radar settings is: 0
+12-08 05:33:02.069  2432  2496 I chromium: [2432:2496:INFO:grpc_auth_manager_in_process.cc(208)] Initializing Auth.
+12-08 05:33:02.069  2432  2496 W chromium: [2432:2496:WARNING:grpc_auth_manager_in_process.cc(213)] Device key not available yet.
+12-08 05:33:02.069  2432  2432 I chromium: [2432:2432:INFO:chromecast_service.cc(2100)] Usonia GRPC feature is: 0
+12-08 05:33:02.069  2432  2496 I chromium: [2432:2496:INFO:usonia_main_process.cc(219)] Ignoring stop when not started.
+12-08 05:33:02.070  2432  2432 E chromium: [2432:2432:ERROR:apk_audio_service_impl.cc(88)] kEnableAndroidTVC2NMultizone is not enabled.
+12-08 05:33:02.070  2432  2432 I chromium: [2432:2432:INFO:idle_screen_application.cc(55)] IdleScreenApplication falling back to websocket IPC
+12-08 05:33:02.070  2432  2432 I chromium: [2432:2432:INFO:application_message_handler.cc(691)] Cast V2 IPC connected: app_id=E8C28D3C
+12-08 05:33:02.070  2432  2432 I chromium: [2432:2432:INFO:application_message_handler.cc(872)] Received READY message from app
+12-08 05:33:02.070  2432  2432 I chromium: [2432:2432:INFO:application_message_handler.cc(1701)] Application doesn't support playback device status
+12-08 05:33:02.073  2432  2432 I chromium: [2432:2432:INFO:application_manager_impl.cc(1942)] Focusing foreground application: session=a96a27a6-b63e-4018-beef-dd053eb08ac7
+12-08 05:33:02.073  2432  2432 I chromium: [2432:2432:INFO:media_classifier_manager.cc(137)] app_id: E8C28D3C, is_spoken_word_app: 0
+12-08 05:33:02.073  2432  2432 I chromium: [2432:2432:INFO:media_classifier_manager.cc(147)] app_id: E8C28D3C, is_movie_app: 0
+12-08 05:33:02.073  2432  2432 I chromium: [2432:2432:INFO:application_manager_impl.cc(1646)] App running: E8C28D3C (Backdrop), session_id=a96a27a6-b63e-4018-beef-dd053eb08ac7
+12-08 05:33:02.073  2432  2432 I chromium: [2432:2432:INFO:application_message_handler.cc(854)] Cast V2 IPC closed: app_id=E8C28D3C
+12-08 05:33:02.074  2432  2512 I chromium: [2432:2512:INFO:metrics_recorder.cc(188)] Cast v2 action(socket_id=local-client.1): CastV2.Connection.Connect.In
+12-08 05:33:02.074  2432  2512 I chromium: [2432:2512:INFO:metrics_recorder.cc(188)] Cast v2 action(socket_id=local-client.2): CastV2.Connection.Connect.In
+12-08 05:33:02.277  2432  2511 I chromium: [2432:2511:INFO:mdns_app_filter.cc(1760)] MdnsAppFilter: Done announcing.
+12-08 05:33:03.557  2432  2432 I chromium: [2432:2432:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-08 05:33:03.703  2432  2475 I chromium: [2432:2475:INFO:crl_downloader.cc(155)] CRL processed.
+12-08 05:33:03.703  2432  2432 I chromium: [2432:2432:INFO:ccs_transport_gcm.cc(244)] Registered GCM handler
+12-08 05:33:03.703  2432  2432 W chromium: [2432:2432:WARNING:ccs_manager_impl.cc(1522)] Device does not have a weave device id
+12-08 05:33:03.703  2432  2432 I chromium: [2432:2432:INFO:ccs_transport_https.cc(1242)] No cloud settings for register request
+12-08 05:33:03.704  2432  2432 W chromium: [2432:2432:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-08 05:33:03.704  2432  2432 I chromium: [2432:2432:INFO:ccs_manager_impl.cc(1452)] Registering device with CCS: message_id = a5a849a2-a0b1-4d66-aab0-c696f7ab04fe
+12-08 05:33:03.704  2432  2432 I chromium: [2432:2432:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-08 05:33:03.704  2432  2432 E chromium: [2432:2432:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-08 05:33:03.704  2432  2432 E chromium: [2432:2432:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-08 05:33:03.704  2432  2432 I chromium: [2432:2432:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out
+12-08 05:33:03.709  2432  2475 I chromium: [2432:2475:INFO:metrics_recorder.cc(188)] cast event: Cast.CRL.DownloadSuccess
+12-08 05:33:03.709  2432  2475 E chromium: [2432:2475:ERROR:cert_util.cc(174)] Certs missing,
+12-08 05:33:03.709  2432  2475 E chromium: [2432:2475:ERROR:client_auth_signer.cc(205)] Cast certificate verification: CastCertError::ERR_CERTS_MISSING
+12-08 05:33:03.709  2432  2475 I chromium: [2432:2475:INFO:metrics_recorder.cc(188)] cast event: Cast.Auth.Error.CertMissing
+12-08 05:33:03.736  2432  2432 E chromium: [2432:2432:ERROR:ccs_transport_https.cc(1846)] Received response code 403 for message_id = a5a849a2-a0b1-4d66-aab0-c696f7ab04fe - 
+12-08 05:33:03.736  2432  2432 I chromium: [2432:2432:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out.Error
+12-08 05:33:03.736  2432  2432 I chromium: [2432:2432:INFO:ccs_manager_impl.cc(2465)] Scheduling next register for device in time: 56.007 s
+12-08 05:33:04.048  2432  2432 I chromium: [2432:2432:INFO:lycra_gcm.cc(207)] Registered GCM handler
+12-08 05:33:04.048  2432  2476 I chromium: [2432:2476:INFO:structure_storage.cc(35)] Writing state to file: /data/user/0/com.google.android.apps.mediashell/cache/usonia_trusted_devices_fcm_connected_time
+12-08 05:33:07.321  2432  2432 I chromium: [2432:2432:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-08 05:33:07.764   467   755 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-08 05:33:07.764   467   504 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.android.vending/com.google.android.finsky.packagemanager.impl.PackageMonitorReceiverImpl$RegisteredReceiver
+12-08 05:33:07.764   467   504 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-08 05:33:07.764   467   504 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-08 05:33:07.764   467   504 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-08 05:33:07.764   467   504 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.tv/com.android.tv.receiver.PackageIntentsReceiver
+12-08 05:33:14.897  2432  2432 I chromium: [2432:2432:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-08 05:33:16.737  2432  2496 I chromium: [2432:2496:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-08 05:33:16.737  2432  2432 W chromium: [2432:2432:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-08 05:33:16.737  2432  2432 I chromium: [2432:2432:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-08 05:33:16.737  2432  2432 I chromium: [2432:2432:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-08 05:33:16.737  2432  2432 E chromium: [2432:2432:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-08 05:33:16.737  2432  2432 E chromium: [2432:2432:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-08 05:33:16.737  2432  2432 I chromium: [2432:2432:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-08 05:33:16.860  2432  2432 E chromium: [2432:2432:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = b983ad28-b3af-480a-8e4d-856f5cbb01e1 - 
+12-08 05:33:16.860  2432  2432 I chromium: [2432:2432:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-08 05:33:16.860  2432  2496 E chromium: [2432:2496:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-08 05:33:23.326  2432  2432 I chromium: [2432:2432:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-08 05:33:28.227  2432  2432 W chromium: [2432:2432:WARNING:debug_endpoint_manager_grpc_client.cc(393)] Giving up queueing debug endpoint manager gRPC client RPC requests, discarding 4 RPC calls.
+12-08 05:33:40.709  2432  2432 I chromium: [2432:2432:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE

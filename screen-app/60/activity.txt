@@ -1,0 +1,1 @@
+    mResumedActivity: ActivityRecord{a20d9c u0 il.framemagnets.screen/.MainActivity t5}
