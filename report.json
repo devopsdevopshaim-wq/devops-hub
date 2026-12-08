@@ -1,0 +1,42 @@
+[
+  {
+    "look": "D",
+    "variant": "auto-port",
+    "ok": true,
+    "seconds": 6.9,
+    "model": "flux-2-klein-4b",
+    "source": "Cloudflare",
+    "error": "",
+    "detail": "gemini-2.5-flash-image: 429 Request failed with status code 429: {\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this e | gemini-3.1-flash-image-preview: 429 Request failed with status code 429: {\"error\":{\"code\":429"
+  },
+  {
+    "look": "D",
+    "variant": "auto-land",
+    "ok": true,
+    "seconds": 6.8,
+    "model": "flux-2-klein-4b",
+    "source": "Cloudflare",
+    "error": "",
+    "detail": ""
+  },
+  {
+    "look": "D",
+    "variant": "dev-port",
+    "ok": true,
+    "seconds": 17.7,
+    "model": "flux-2-dev",
+    "source": "Cloudflare",
+    "error": "",
+    "detail": ""
+  },
+  {
+    "look": "D",
+    "variant": "dev-land",
+    "ok": true,
+    "seconds": 18.1,
+    "model": "flux-2-dev",
+    "source": "Cloudflare",
+    "error": "",
+    "detail": ""
+  }
+]
