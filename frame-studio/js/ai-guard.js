@@ -64,7 +64,9 @@
     o = o || {};
     if (!FS.getLandmarker) return Promise.resolve({ ok: true, score: 100, faces: 0, bad: 0, why: '', skipped: true });
     var photo = o.photo !== false, sceneOn = !!o.scene, lim = limits(photo);   /* scene: only for edits that keep the place (a look may change it) */
-    return FS.getLandmarker().then(function (lm) {
+    /* v244: the face model gets 25 s; without it the check is skipped (a run stood still for ever after the check, owner report) */
+    var wait = new Promise(function (ok, no) { setTimeout(function () { no(new Error('landmarker-timeout')); }, 25000); });
+    return Promise.race([FS.getLandmarker(), wait]).then(function (lm) {
       var od = dims(orig), k = Math.min(1, MAX / Math.max(od[0], od[1])), W = Math.round(od[0] * k), H = Math.round(od[1] * k);
       var oc = canvasOf(orig, W, H), rc = canvasOf(res, W, H);
       var OF = faces(lm, oc), RF = faces(lm, rc), used = {}, bad = 0, n = 0, worst = 1, why = [], detail = [];
