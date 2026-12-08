@@ -116,7 +116,7 @@
      sized to the photo as it shows */
   function fitImg(im) {
     if (!im || !im.naturalWidth) return;
-    var framed = cfg.mainFrame && cfg.mainFrame !== 'none' && cfg.mainFit !== 'cover';
+    var framed = cfg.mainFrame && cfg.mainFrame !== 'none' && cfg.mainFit !== 'cover' && !im.classList.contains('cutfig');
     im.classList.toggle('framed', !!framed);
     if (!framed) { im.style.width = im.style.height = im.style.left = im.style.top = ''; return; }
     var box = im.parentNode, W = box.clientWidth, H = box.clientHeight, pad = 0.06, k = Math.min(W * (1 - pad * 2) / im.naturalWidth, H * (1 - pad * 2) / im.naturalHeight);
@@ -131,7 +131,7 @@
       return L.base.then(function (b) { remote.forEach(function (id) { slides.push({ id: 'o:' + id, src: b + '/frame-live-img?e=' + L.e + '&p=' + id + '&v=' + L.v + '&o=1' }); }); });
     }).then(function () {
       if (cfg.order === 'mix') for (var i = slides.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = slides[i]; slides[i] = slides[j]; slides[j] = t; }
-      si = -1; restart();
+      si = -1; restart(); precut();
     });
   }
   function restart() {
@@ -145,12 +145,44 @@
       '<p class="hw-none-s">או מאופטימוס: מסמנים את התמונות ← ״🎉 אירוע חי״ ← ״📺 שליטה במסך״ ← ״⬆️ שליחת המסומנות למסך״. כך הן מגיעות לכל מסך שמחובר לאירוע.</p></div>';
     cur = null;
   }
+  /* a tiny copy of a photo (32 px wide): stretched over the screen it is a soft blur with no filter at all */
+  var tiny = {};
+  function tinyOf(src) {
+    if (tiny[src]) return tiny[src];
+    tiny[src] = new Promise(function (ok) {
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = function () {
+        try { var w = 32, h = Math.max(8, Math.round(32 * im.naturalHeight / im.naturalWidth)), c = document.createElement('canvas'); c.width = w; c.height = h;
+          var x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h); ok(c.toDataURL('image/jpeg', 0.8)); } catch (e) { ok(src); }
+      };
+      im.onerror = function () { ok(''); }; im.src = src;
+    });
+    return tiny[src];
+  }
+  /* the couple cut out of their own background (cutout.js, large), one photo after another, ahead of time */
+  var cuts = {}, cutting = false, bgUrls = [], bgI = 0, LIVE = ['aurora', 'bokeh', 'royal', 'stars', 'blush'], liveI = 0;
+  function precut() {
+    if (cutting || !cfg.mainCut || !window.FLCut) return;
+    var s0 = slides.filter(function (x) { return !(x.id in cuts); })[0]; if (!s0) return;
+    cutting = true;
+    window.FLCut.cut(s0.src, 1400).then(function (u) { cuts[s0.id] = u || ''; }, function () { cuts[s0.id] = ''; })
+      .then(function () { cutting = false; setTimeout(precut, 300); });
+  }
   function nextSlide(step) {
     if (!slides.length) return;
     si = (si + step + slides.length) % slides.length;
     var s = slides[si], fx = cfg.mainFx && cfg.mainFx !== 'mix' ? 'fx-' + cfg.mainFx : FX[Math.floor(Math.random() * FX.length)], el = document.createElement('div');
     el.className = 'hw-slide ' + fx;
-    el.innerHTML = '<div class="hw-bg" style="background-image:url(\'' + s.src + '\')"></div><div class="hw-pic"><img class="hw-img kb' + (Math.random() < 0.5 ? ' kb2' : '') + '" src="' + s.src + '" alt=""></div>';
+    /* behind the couple: the photo itself blurred (a tiny copy stretched: no CSS blur, which draws black on weak TVs), an AI
+       background (they change with every photo), a built-in moving one, dark or gold. With 'mainCut' the couple is cut out of
+       their own background and stands on it. */
+    var mode = cfg.mainBg || 'blur'; if (mode === 'ai' && !bgUrls.length) mode = 'live';
+    var cut = cfg.mainCut && mode !== 'blur' && cuts[s.id], bg;
+    if (mode === 'ai') bg = '<div class="hw-bg hw-aibg"><div class="hw-aiimg kb' + (Math.random() < 0.5 ? ' kb2' : '') + '" style="background-image:url(\'' + bgUrls[(bgI++) % bgUrls.length] + '\')"></div></div>';
+    else if (mode === 'live') bg = '<div class="hw-bg hw-live live-' + LIVE[(liveI++) % LIVE.length] + '"><i></i><i></i><i></i></div>';
+    else bg = '<div class="hw-bg"></div>';
+    el.innerHTML = bg + '<div class="hw-pic' + (cut ? ' cut' : '') + '"><img class="hw-img kb' + (Math.random() < 0.5 ? ' kb2' : '') + (cut ? ' cutfig' : '') + '" src="' + (cut || s.src) + '" alt=""></div>';
+    if (mode === 'blur') tinyOf(s.src).then(function (u) { var b = el.querySelector('.hw-bg'); if (b && u) b.style.backgroundImage = 'url(' + u + ')'; });
     var pim = el.querySelector('.hw-img'); pim.style.animationDuration = (Math.max(3, cfg.sec) + 2) + 's';
     if (pim.complete) setTimeout(function () { fitImg(pim); }, 0); else pim.onload = function () { fitImg(pim); };
     var none = main.querySelector('.hw-none'); if (none) none.remove();
@@ -451,19 +483,20 @@
   /* ---------- 📺 run from the studio (tv-remote.js) ---------- */
   var say = document.createElement('div'); say.className = 'hw-say'; say.hidden = true; root.appendChild(say);
   var big = document.createElement('div'); big.className = 'hw-big'; big.hidden = true; root.appendChild(big);
-  var sayT = 0, bigT = 0, remoteTitle = '';
+  var sayT = 0, bigT = 0, remoteTitle = '', bgKey = '';
   function showSay(text, sec) { clearTimeout(sayT); say.innerHTML = '<p>' + esc(text) + '</p>'; say.hidden = false; requestAnimationFrame(function () { say.classList.add('on'); }); sayT = setTimeout(hideSay, sec * 1000); }
   function hideSay() { clearTimeout(sayT); say.classList.remove('on'); setTimeout(function () { if (!say.classList.contains('on')) say.hidden = true; }, 700); }
   function showBig(p, sec) {
     var it = items[p]; if (!it || !it.src) return;
-    clearTimeout(bigT); big.innerHTML = '<div class="hw-bg" style="background-image:url(\'' + it.src + '\')"></div><img src="' + it.src + '" alt="">' + (it.p.name || it.p.text ? '<p>' + (it.p.text ? '“' + esc(it.p.text) + '” ' : '') + (it.p.name ? '<b>' + esc(it.p.name) + '</b>' : '') + '</p>' : '');
+    clearTimeout(bigT); big.innerHTML = '<div class="hw-bg"></div><img src="' + it.src + '" alt="">' + (it.p.name || it.p.text ? '<p>' + (it.p.text ? '“' + esc(it.p.text) + '” ' : '') + (it.p.name ? '<b>' + esc(it.p.name) + '</b>' : '') + '</p>' : '');
+    tinyOf(it.src).then(function (u) { var b = big.querySelector('.hw-bg'); if (b && u) b.style.backgroundImage = 'url(' + u + ')'; });
     big.hidden = false; requestAnimationFrame(function () { big.classList.add('on'); });
     bigT = setTimeout(function () { big.classList.remove('on'); setTimeout(function () { big.hidden = true; }, 800); }, sec * 1000);
   }
   if (window.FLTV) window.FLTV.on(function (r, cmd, only) {
     if (only) return runCmd(cmd);
     var S = r.set || {}, old = JSON.stringify([cfg.sec, cfg.order, cfg.local]), oldStudio = cfg.studio;
-    ['sec', 'order', 'strip', 'speed', 'dir', 'names', 'qr', 'studio', 'title', 'local', 'layout', 'popOld', 'popSize', 'popEvery', 'popStay', 'popMax', 'popWhere', 'popBeat', 'popGlow', 'popVary', 'mainZoom', 'mainX', 'mainY', 'mainFit', 'mainBg', 'mainFrame', 'mainFx', 'mainKb', 'orient'].forEach(function (k) { if (k in S) cfg[k] = S[k]; });
+    ['sec', 'order', 'strip', 'speed', 'dir', 'names', 'qr', 'studio', 'title', 'local', 'layout', 'popOld', 'popSize', 'popEvery', 'popStay', 'popMax', 'popWhere', 'popBeat', 'popGlow', 'popVary', 'mainZoom', 'mainX', 'mainY', 'mainFit', 'mainBg', 'mainFrame', 'mainFx', 'mainKb', 'orient', 'mainCut'].forEach(function (k) { if (k in S) cfg[k] = S[k]; });
     remoteTitle = S.text || '';
     if (remoteTitle) { $('#hw-t').textContent = remoteTitle; } else if (!title) $('#hw-t').textContent = $('#hw-t').dataset.ev || '';
     keep(); applyCfg(); relayout();
@@ -471,6 +504,9 @@
     if ('paused' in S && !!S.paused !== paused) setPaused(!!S.paused);
     var ids = (r.owners || []).join(','), changed = ids !== remote.join(',');
     remote = r.owners || [];
+    var bgIds = (r.bgs || []).join(',');
+    if (bgIds !== bgKey) { bgKey = bgIds; L.base.then(function (b) { bgUrls = (r.bgs || []).map(function (id) { return b + '/frame-live-img?e=' + L.e + '&p=' + id + '&v=' + L.v + '&b=1'; }); bgUrls.forEach(function (u) { var im = new Image(); im.src = u; }); }); }
+    if (cfg.mainCut) precut();
     if (changed || old !== JSON.stringify([cfg.sec, cfg.order, cfg.local])) loadMain();
   });
   function runCmd(cmd) {

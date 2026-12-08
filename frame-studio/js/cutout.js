@@ -24,8 +24,8 @@
     return new Promise(function (ok, no) { var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { ok(im); }; im.onerror = no; im.src = src; });
   }
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  function scaled(im) {
-    var k = Math.min(1, MAX / Math.max(im.naturalWidth, im.naturalHeight)), c = canvas(Math.round(im.naturalWidth * k), Math.round(im.naturalHeight * k));
+  function scaled(im, max) {
+    var k = Math.min(1, (max || MAX) / Math.max(im.naturalWidth, im.naturalHeight)), c = canvas(Math.round(im.naturalWidth * k), Math.round(im.naturalHeight * k));
     c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c;
   }
   /* the person mask → alpha, a little firmer than the model's probabilities, softened at the edge */
@@ -103,13 +103,15 @@
       return c.toDataURL('image/png');
     });
   }
-  function cut(src) {
-    if (done[src]) return done[src];
+  /* max: the long side of the cut (720 for the guests' pop-ups; the couple on the big screen is cut larger) */
+  function cut(src, max) {
+    var key = src + '|' + (max || MAX);
+    if (done[key]) return done[key];
     var p = line.then(function () {
-      return Promise.all([segmenter(), load(src)]).then(function (a) { return cutWith(a[0], scaled(a[1])); });
+      return Promise.all([segmenter(), load(src)]).then(function (a) { return cutWith(a[0], scaled(a[1], max)); });
     }).catch(function () { return null; });
     line = p.then(function () {}, function () {});
-    done[src] = p;
+    done[key] = p;
     return p;
   }
   window.FLCut = { cut: cut, soft: soft, warm: function () { return segmenter().then(function () { return true; }, function () { return false; }); } };

@@ -50,6 +50,16 @@ f = await liveFile(S, ev.id, oid, ev.k, 'owner');
 check('the guests\' key cannot', !f);
 r = await call(null, { action: 'tv', e: ev.id, v: ev.v, seq: 0 });
 check('the TV gets the list of the owners\' photos', r.body.owners[0] === oid && r.body.set.mode === 'host');
+r = await call(OWNER, { action: 'screen', e: ev.id, op: 'bg-put', img: JPG });
+const bid = r.body.bgs && r.body.bgs[0];
+check('an AI background goes up', r.body.ok && r.body.bgs.length === 1);
+f = await liveFile(S, ev.id, bid, ev.v, 'bg');
+check('the TV loads the background with the viewing key', f && f.mime === 'image/jpeg');
+check('the guests\' key cannot', !(await liveFile(S, ev.id, bid, ev.k, 'bg')));
+r = await call(OWNER, { action: 'screen', e: ev.id, op: 'set', set: { mainBg: 'ai', mainCut: true } });
+check('AI backgrounds and the cut couple are kept', r.body.set.mainBg === 'ai' && r.body.set.mainCut === true);
+r = await call(OWNER, { action: 'screen', e: ev.id, op: 'bg-del', id: bid });
+check('a background removed', r.body.bgs.length === 0 && !(await liveFile(S, ev.id, bid, ev.v, 'bg')));
 r = await call(OWNER, { action: 'screen', e: ev.id, op: 'owner-del', id: '*' });
 check('all the owners\' photos removed', r.body.owners.length === 0 && !(await liveFile(S, ev.id, oid, ev.v, 'owner')));
 // pairing

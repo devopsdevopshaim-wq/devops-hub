@@ -48,6 +48,7 @@
   function ck(S, k, label, d) { var v = k in S ? S[k] : d; return '<label class="tvc-ck"><input type="checkbox" data-ck="' + k + '"' + (v ? ' checked' : '') + '> ' + label + '</label>'; }
   /* ready-made looks: one click sets the couple's photos and the pop-ups together */
   var LOOKS = {
+    magic: ['🤖 קסם AI', { layout: 'pop', mainBg: 'ai', mainCut: true, mainFit: 'contain', mainFrame: 'none', mainKb: true, mainFx: 'fade', mainZoom: 100, mainX: 0, mainY: 0, popSize: 38, popEvery: 6, popStay: 8, popMax: 2, popWhere: 'sides', popBeat: true, popGlow: true }],
     elegant: ['✨ אלגנטי', { layout: 'pop', mainFit: 'contain', mainFrame: 'gold', mainBg: 'blur', mainKb: true, mainFx: 'fade', mainZoom: 100, mainX: 0, mainY: 0, popSize: 40, popEvery: 6, popStay: 9, popMax: 2, popWhere: 'sides', popBeat: true, popGlow: true, popVary: false }],
     party: ['🎉 מסיבה', { layout: 'pop', mainFit: 'cover', mainFrame: 'none', mainBg: 'blur', mainKb: true, mainFx: 'mix', popSize: 55, popEvery: 2, popStay: 6, popMax: 5, popWhere: 'all', popBeat: true, popGlow: true, popVary: true }],
     calm: ['🤍 מינימלי', { layout: 'pop', mainFit: 'contain', mainFrame: 'none', mainBg: 'dark', mainKb: false, mainFx: 'fade', popSize: 35, popEvery: 9, popStay: 8, popMax: 1, popWhere: 'corners', popBeat: false, popGlow: false, popVary: false }],
@@ -77,9 +78,17 @@
         '<div class="tvc-row"><button type="button" class="btn small" id="tvc-center">⊙ למרכז ולגודל המקורי</button></div>' +
         '<div class="tvc-f">התאמה ' + seg('mainFit', S.mainFit || 'contain', [['contain', 'כל התמונה'], ['cover', 'ממלאת את המסך']]) + '</div>' +
         '<div class="tvc-f">מסגרת ' + seg('mainFrame', S.mainFrame || 'none', [['none', 'בלי'], ['gold', 'קו זהב'], ['white', 'לבנה (פולארויד)']]) + '</div>' +
-        '<div class="tvc-f">רקע ' + seg('mainBg', S.mainBg || 'blur', [['blur', 'התמונה מטושטשת'], ['dark', 'כהה'], ['gold', 'זהב']]) + '</div>' +
+        '<div class="tvc-f">רקע מאחורי הזוג ' + seg('mainBg', S.mainBg || 'blur', [['ai', '🤖 רקעי AI מתחלפים'], ['live', '✨ רקע חי'], ['blur', 'התמונה מטושטשת'], ['gold', 'זהב'], ['dark', 'כהה']]) + '</div>' +
+        ck(S, 'mainCut', 'הזוג חתוך ועומד על הרקע (בלי הרקע המקורי של התמונה)', false) +
         '<div class="tvc-f">מעבר בין תמונות ' + seg('mainFx', S.mainFx || 'mix', [['mix', 'מתחלף'], ['fade', 'עמעום'], ['zoom', 'זום'], ['slide', 'החלקה']]) + '</div>' +
         ck(S, 'mainKb', 'תנועה איטית על התמונה (זום עדין)', true) + '</section>' +
+      '<section><h4>🤖 רקעים ב־AI מאחורי הזוג <small>(' + ((st && st.bgs) || []).length + ' על המסך)</small></h4>' +
+        '<p class="hint">בוחרים סגנונות, וה־AI יוצר רקע לכל אחד. על המסך הם מתחלפים עם כל תמונה של הזוג. כל רקע הוא עיצוב AI אחד מהמכסה.</p>' +
+        '<div class="tvc-chips">' + AIBG.map(function (b) { return '<button type="button" class="tvc-chip' + (bgPick[b[0]] ? ' on' : '') + '" data-bgs="' + b[0] + '" aria-pressed="' + !!bgPick[b[0]] + '">' + b[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="tvc-row"><button type="button" class="btn primary" id="tvc-bgmake">🤖 ליצור ' + Object.keys(bgPick).filter(function (k) { return bgPick[k]; }).length + ' רקעים</button>' +
+        '<label class="btn small tvc-file">📁 רקע משלי<input type="file" accept="image/*" multiple id="tvc-bgfile" hidden></label>' +
+        (((st && st.bgs) || []).length ? '<button type="button" class="btn small" id="tvc-bgclear">🗑 למחוק את כל הרקעים</button>' : '') + '</div>' +
+        '<p class="hint" id="tvc-bgst"></p><div class="tvc-bgs" id="tvc-bgs"></div></section>' +
       '<section><h4>✨ התמונות הקופצות</h4><p class="hint">במצב "קופצות בצדדים".</p>' +
         rng(S, 'popSize', 'גודל', 15, 85) + rng(S, 'popEvery', 'זמן בין תמונה לתמונה', 1, 30) + rng(S, 'popStay', 'כמה זמן כל תמונה נשארת', 3, 30) + rng(S, 'popMax', 'כמה תמונות יחד על המסך', 1, 8) +
         '<div class="tvc-f">איפה ' + seg('popWhere', S.popWhere || 'sides', [['sides', 'בצדדים'], ['corners', 'בפינות'], ['all', 'בכל המסך']]) + '</div>' +
@@ -110,6 +119,57 @@
     clearTimeout(sendT); sendT = setTimeout(function () { var p = pend; pend = {}; api('set', { set: p }).then(function (r) { if (r.ok) { st = r; st.set = Object.assign({}, r.set, pend); } else { pend = Object.assign(p, pend); FS.toast(err(r)); } }); }, 350);
   }
   function cmd(c, extra) { return api('cmd', Object.assign({ cmd: c }, extra || {})).then(function (r) { if (!r.ok) { FS.toast(err(r)); return r; } st = r; return r; }); }
+  /* 🤖 AI backgrounds for behind the couple: one per chosen style, made with the studio's own AI (each counts once), resized
+     to a JPEG and kept on the server for this event; the screen changes them with every photo */
+  var AIBG = [
+    ['ballroom', '🏰 אולם נשפים', 'a luxurious wedding ballroom with crystal chandeliers, warm golden lights and soft bokeh'],
+    ['gold', '✨ אורות זהב', 'abstract soft golden bokeh lights and glitter sparkles on a deep warm background, elegant'],
+    ['flowers', '💐 קשת פרחים', 'a romantic arch of white and blush roses with greenery, soft dreamy light, wedding decor'],
+    ['stars', '🌌 שמי כוכבים', 'a magical starry night sky with the milky way and soft glowing clouds'],
+    ['paris', '🗼 פריז בלילה', 'Paris at night with the Eiffel tower lit up, romantic, soft city bokeh'],
+    ['beach', '🏝️ שקיעה בים', 'a tropical beach at golden sunset, calm sea, palm trees, warm light'],
+    ['jerusalem', '🕍 ירושלים', 'the old city walls of Jerusalem at golden hour, warm stone, soft sky'],
+    ['garden', '🏮 גן קסום', 'an enchanted garden at dusk with fairy lights and paper lanterns'],
+    ['neon', '🎉 מסיבת ניאון', 'a vibrant festive party background with neon lights, confetti and colorful bokeh'],
+    ['clouds', '☁️ עננים', 'heavenly pastel clouds with golden sun rays, dreamy and soft'],
+    ['watercolor', '🎨 צבעי מים', 'an elegant abstract watercolor background in blush pink, gold and ivory'],
+    ['fireworks', '🎆 זיקוקים', 'colorful fireworks in the night sky over a glowing city, a celebration']
+  ];
+  var bgPick = (function () { try { return JSON.parse(localStorage.getItem('fs-tv-aibg') || 'null') || { ballroom: 1, gold: 1, flowers: 1, stars: 1 }; } catch (e) { return { ballroom: 1, gold: 1, flowers: 1, stars: 1 }; } })();
+  var bgBusy = false;
+  function toJpeg(src) {
+    return new Promise(function (ok, no) {
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = function () {
+        var k = Math.min(1, 1920 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        var q = 0.86, d = c.toDataURL('image/jpeg', q); while (d.length > 1650000 && q > 0.45) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+        ok(d.split(',')[1]);
+      };
+      im.onerror = no; im.src = src;
+    });
+  }
+  function bgThumbs(body) {
+    var box = body.querySelector('#tvc-bgs'), e = ev(), ids = (st && st.bgs) || []; if (!box || !e) return;
+    FS.account.apiBase().then(function (base) {
+      box.innerHTML = ids.map(function (id) { return '<figure><img loading="lazy" alt="" src="' + base + '/frame-live-img?e=' + e.id + '&p=' + id + '&v=' + e.v + '&b=1"><button type="button" data-bgdel="' + id + '" aria-label="מחיקת הרקע">✕</button></figure>'; }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-bgdel]'), function (b) { b.onclick = function () { api('bg-del', { id: b.dataset.bgdel }).then(function (r) { if (!r.ok) return FS.toast(err(r)); st = r; draw(body); }); }; });
+    });
+  }
+  function bgUpload(body, list, label) {
+    var out = body.querySelector('#tvc-bgst'), done = 0, bad = 0, i = 0;
+    bgBusy = true;
+    return list.reduce(function (pr, make) {
+      return pr.then(function () { i++; out.textContent = '⏳ ' + label + ' ' + i + ' מתוך ' + list.length + '…'; return make(); })
+        .then(function (b64) { return api('bg-put', { img: b64 }); })
+        .then(function (r) { if (r && r.ok) { done++; st = r; } else { bad++; if (r && r.error === 'full') throw r; } }, function (e) { bad++; if (window.console) console.warn('background', e); });
+    }, Promise.resolve()).catch(function () { FS.toast('הגעתם ל־40 רקעים'); }).then(function () {
+      bgBusy = false;
+      if (done && (!st.set || st.set.mainBg !== 'ai')) set({ mainBg: 'ai' });
+      FS.toast('🤖 ' + done + ' רקעים על המסך' + (bad ? ' · ' + bad + ' לא הצליחו' : ''), 4000);
+      if (open) draw(body);
+    });
+  }
   /* the live preview: the screen itself in a small frame (it reads the same settings, so it shows what the TV shows);
      ?preview=1 so it never counts as the connected TV */
   var pvOn = false;
@@ -145,6 +205,26 @@
     $('#tvc-center').onclick = function () { set({ mainZoom: 100, mainX: 0, mainY: 0 }); draw(body); FS.toast('⊙ התמונה במרכז ובגודל המקורי', 1500); };
     all('[data-look]').forEach(function (b) { b.onclick = function () { var L = LOOKS[b.dataset.look]; set(L[1]); draw(body); FS.toast(L[0] + ' על המסך', 1800); }; });
     $('#tvc-pv').onclick = function () { pvOn = !pvOn; draw(body); };
+    all('[data-bgs]').forEach(function (b) { b.onclick = function () { bgPick[b.dataset.bgs] = !bgPick[b.dataset.bgs]; try { localStorage.setItem('fs-tv-aibg', JSON.stringify(bgPick)); } catch (e) { /* private */ } draw(body); }; });
+    $('#tvc-bgmake').onclick = function () {
+      if (bgBusy) return;
+      var picks = AIBG.filter(function (b) { return bgPick[b[0]]; }); if (!picks.length) return FS.toast('בוחרים קודם סגנון אחד לפחות');
+      var port = st && st.set && (st.set.orient === 'portR' || st.set.orient === 'portL'), w = port ? 896 : 1600, h = port ? 1600 : 896;
+      bgUpload(body, picks.map(function (b) {
+        return function () {
+          return FS.askServer({ action: 'image', prompt: 'A background only, with absolutely no people, no person, no text and no watermark: ' + b[2] + '. Cinematic, rich detail, beautiful light, the middle calm and open.', w: w, h: h }).then(function (r) {
+            if (!r || !r.ok || !r.image) throw new Error((r && r.error) || 'ai-failed');
+            return toJpeg('data:' + (r.mime || 'image/png') + ';base64,' + r.image);
+          });
+        };
+      }), 'יוצרים רקע');
+    };
+    $('#tvc-bgfile').onchange = function () {
+      var fs = Array.prototype.slice.call(this.files || []); this.value = ''; if (!fs.length) return;
+      bgUpload(body, fs.map(function (f) { return function () { var u = URL.createObjectURL(f); return toJpeg(u).then(function (b) { URL.revokeObjectURL(u); return b; }); }; }), 'שולחים רקע');
+    };
+    var bgc = $('#tvc-bgclear'); if (bgc) bgc.onclick = function () { if (!confirm('למחוק את כל הרקעים מהמסך?')) return; api('bg-del', { id: '*' }).then(function (r) { if (!r.ok) return FS.toast(err(r)); st = r; draw(body); }); };
+    bgThumbs(body);
     if (pvOn) preview($('#tvc-pvbox'), (st && st.set) || {});
     var clr = $('#tvc-clear'); if (clr) clr.onclick = function () { if (!confirm('להוריד מהמסך את כל התמונות של בעלי השמחה?')) return; api('owner-del', { id: '*' }).then(function (r) { if (!r.ok) return FS.toast(err(r)); st = r; draw(body); }); };
     $('#tvc-up').onclick = function () {
