@@ -248,31 +248,36 @@
   };
   function variantsOn() { try { return localStorage.getItem('fs-ai-variants') === '1'; } catch (e) { return false; } }
   /* "3 versions": the same design from up to three engines at once; the person picks the one they like */
-  function runVariants(p, prompt, label) {
-    return FS.aiEngines().then(function (av) {
-      var order = ['gemini', 'flux', 'free', 'openai', 'horde'].filter(function (k) { return av[k]; }).slice(0, 3);
+  /* v248: a coloring page of one photo: two free versions at once, FLUX dev (bold, simple) and FLUX 4B (closer faces) */
+  var INK_NAMES = { 'flux:dev': '🖍️ פשוט, קווים עבים', 'flux:klein-4b': '✏️ מפורט, דומה יותר' };
+  function vName(k) { return INK_NAMES[k] || FS.ENGINE_NAMES[k] || k; }
+  function runVariants(p, prompt, label, fixed) {
+    return (fixed ? Promise.resolve({}) : FS.aiEngines()).then(function (av) {
+      var order = fixed || ['gemini', 'flux', 'free', 'openai', 'horde'].filter(function (k) { return av[k]; }).slice(0, 3);
       if (order.length < 2) return FS.restyle(p, prompt).then(function () { FS.emit('doc'); FS.refreshStrip && FS.refreshStrip(); FS.toast('✨ ' + label + ' (רק מנוע אחד פעיל בשרת, אז גרסה אחת)'); });
       /* v244: the run stood still (owner report): one engine that never answered held all three, and each engine's "not sure"
          dialog opened over the others. Now no dialogs inside the run, 3 minutes at most (40 s more for the rest once one is
          ready), and ⏹ ends it at once; whatever is ready is shown. */
       var stop = false, got = 0, fin = false, end = null, rs = order.map(function (k) { return { k: k, err: new Error('timeout') }; });
       var over = new Promise(function (ok) { end = ok; }), tAll = setTimeout(function () { end(); }, 180000), tRest = 0;
-      function msg() { FS.busy('🎯 ' + label + ' · ' + order.length + ' גרסאות ממנועים שונים · ' + got + ' מוכנות (עד 3 דקות)', function () { stop = true; FS.aiStop && FS.aiStop(); end(); }); }
+      function msg() { FS.busy('🎯 ' + label + ' · ' + order.length + (fixed ? ' גרסאות · ' : ' גרסאות ממנועים שונים · ') + got + ' מוכנות (עד 3 דקות)', function () { stop = true; FS.aiStop && FS.aiStop(); end(); }); }
       msg(); FS._aiQuiet = true;
-      return FS.findFaces(p, true).catch(function () {}).then(function () {
+      var t0 = Date.now();
+      return (fixed ? Promise.resolve() : FS.findFaces(p, true).catch(function () {})).then(function () {
         return Promise.race([over, Promise.all(order.map(function (k, j) { return FS.restyleTry(p, prompt, k).then(function (im) { if (fin) return; got++; rs[j] = { k: k, im: im }; if (!stop) msg(); if (!tRest) tRest = setTimeout(function () { end(); }, 40000); }, function (e) { if (!fin) rs[j] = { k: k, err: e }; }); }))]);
       }).then(function () {
         fin = true; clearTimeout(tAll); clearTimeout(tRest); FS._aiQuiet = false;
         FS.busy(); if (stop) return FS.toast('⏹ נעצר. התמונה לא השתנתה.');
         var ok = rs.filter(function (r) { return r.im; });
+        if (fixed && FS.aiLogAdd) FS.aiLogAdd({ at: Date.now(), label: label + ' (2 גרסאות)', n: 1, done: ok.length ? 1 : 0, sec: Math.round((Date.now() - t0) / 1000), eng: 'FLUX' });
         if (got < order.length && rs.some(function (r) { return r.err && r.err.message === 'timeout'; }) && FS.aiStop) FS.aiStop();
         if (!ok.length) { var e = rs[0] && rs[0].err; return FS.toast(FS.aiError(String(e && e.message || 'ai-failed')), 8000); }
-        var body = FS.dialog('🎯 ' + FS.esc(label) + ' · בוחרים גרסה', '<p class="hint">כל גרסה נוצרה במנוע AI אחר. לוחצים על היפה ביותר והיא נכנסת לתמונה.</p><div class="ai-vars" id="ai-vars"></div>' +
-          (ok.length < rs.length ? '<p class="hint">' + rs.filter(function (r) { return !r.im; }).map(function (r) { return FS.ENGINE_NAMES[r.k] + ': ' + FS.aiError(String(r.err && r.err.message || '')); }).join('<br>') + '</p>' : ''), true);
+        var body = FS.dialog('🎯 ' + FS.esc(label) + ' · בוחרים גרסה', '<p class="hint">' + (fixed ? 'שתי גרסאות של דף הצביעה.' : 'כל גרסה נוצרה במנוע AI אחר.') + ' לוחצים על היפה ביותר והיא נכנסת לתמונה.</p><div class="ai-vars" id="ai-vars"></div>' +
+          (ok.length < rs.length ? '<p class="hint">' + rs.filter(function (r) { return !r.im; }).map(function (r) { return vName(r.k) + ': ' + FS.aiError(String(r.err && r.err.message || '')); }).join('<br>') + '</p>' : ''), true);
         ok.forEach(function (r) {
           var b = document.createElement('button'); b.className = 'ai-var'; b.type = 'button';
-          b.innerHTML = '<img alt="" src="' + r.im.src + '"><b>' + FS.esc(FS.ENGINE_NAMES[r.k] || r.k) + '</b>';
-          b.addEventListener('click', function () { FS.closeDialog(); FS.applyAI(p, r.im); FS.emit('doc'); FS.refreshStrip && FS.refreshStrip(); FS.toast('✨ ' + label + ' · ' + (FS.ENGINE_NAMES[r.k] || r.k) + '. "↶ ביטול העיצוב האחרון" מחזיר.', 4500); });
+          b.innerHTML = '<img alt="" src="' + r.im.src + '"><b>' + FS.esc(vName(r.k)) + '</b>';
+          b.addEventListener('click', function () { FS.closeDialog(); FS.applyAI(p, r.im); FS.emit('doc'); FS.refreshStrip && FS.refreshStrip(); FS.toast('✨ ' + label + ' · ' + vName(r.k) + '. "↶ ביטול העיצוב האחרון" מחזיר.', 4500); });
           $('#ai-vars', body).appendChild(b);
         });
       });
@@ -310,6 +315,7 @@
     if (FS.aiBatch) FS.aiBatch(list.length > 1);
     if ((navigator.onLine === false || noNet) && !localReady()) return FS.offlineChooser(label);
     if (variantsOn() && list.length === 1 && navigator.onLine !== false) return runVariants(list[0], prompt, label);
+    if (/coloring book/i.test(prompt) && list.length === 1 && navigator.onLine !== false && !noNet) return runVariants(list[0], prompt, label, ['flux:dev', 'flux:klein-4b']);
     /* v194: an anime look when the computer would draw it (no internet, the cloud's free allowance used up, the local engine
        chosen or slow): the built-in anime of this computer (AnimeGANv2, offline-ai.js) instead, a few seconds a photo and every
        person kept by construction. The local image model took minutes a photo on a 6 GB laptop card, so a batch of 5 at an event
