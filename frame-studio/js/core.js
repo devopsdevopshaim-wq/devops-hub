@@ -12,6 +12,9 @@
   FS.canvas = function (w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   FS.toast = function (msg, ms) {
     var t = $('#toast'); if (!t) return;
+    /* v250: a message while a window is open is shown inside that window: an open dialog (showModal) covers the whole page, so
+       the message stayed hidden behind it ("לא נותן לי לפתוח אירוע": the reason was never seen) */
+    var dl = document.querySelector('dialog[open]'), home = dl || document.body; if (t.parentNode !== home) home.appendChild(t);
     t.textContent = msg; t.hidden = false; t.classList.add('on');
     clearTimeout(FS._toastT); FS._toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 2600);
   };
