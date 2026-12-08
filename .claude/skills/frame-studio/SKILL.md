@@ -3329,3 +3329,8 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 ## The AI never stands still (v244)
 - "🎯 3 גרסאות" (`runVariants`, ai-studio.js) waited on `Promise.all` of three engines with no time limit, and each engine's "not sure" dialog (`ask` in styles.js) opened over the others. Now `FS._aiQuiet` keeps those dialogs out during the run, the run ends after 3 minutes at most (40 s more once one version is ready), ⏹ ends it at once, whatever is ready is offered, and the engines still running are stopped.
 - `FS.aiCheck` (ai-guard.js) waits at most 25 s for the face model; without it the check is skipped instead of hanging.
+
+## Coloring pages and a coloring book (v245)
+- `js/coloring.js` (loaded before mate.js, listed in sw.js). The AI view's card "📖 חוברת צביעה": "🖍️ להפוך לדף צביעה (AI)" runs `FS.COLOR_PROMPT` on the chosen photos (no `FS.AI_KEEP`: its "highly detailed" adds lines); "📖 חוברת PDF" opens `FS.coloringBook(list)`.
+- `FS.isInk(p)` tells a coloring page (almost no colour, mostly white). Only those go into the book; the dialog offers to turn the rest first.
+- `FS.makeColoringBook(list, {title, sub, size:'a4'|'a5', free})`: 300 dpi pages through `FS.pdf`: a cover with the event's name in hollow letters, balloons and stars to color and a line for the child's name, one page per drawing (cleaned to pure black and white so the printer gives no grey), and a free drawing page. The last choices are kept in `fs-cbook`.
