@@ -3334,3 +3334,10 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `js/coloring.js` (loaded before mate.js, listed in sw.js). The AI view's card "📖 חוברת צביעה": "🖍️ להפוך לדף צביעה (AI)" runs `FS.COLOR_PROMPT` on the chosen photos (no `FS.AI_KEEP`: its "highly detailed" adds lines); "📖 חוברת PDF" opens `FS.coloringBook(list)`.
 - `FS.isInk(p)` tells a coloring page (almost no colour, mostly white). Only those go into the book; the dialog offers to turn the rest first.
 - `FS.makeColoringBook(list, {title, sub, size:'a4'|'a5', free})`: 300 dpi pages through `FS.pdf`: a cover with the event's name in hollow letters, balloons and stars to color and a line for the child's name, one page per drawing (cleaned to pure black and white so the printer gives no grey), and a free drawing page. The last choices are kept in `fs-cbook`.
+
+## Coloring pages by AI, fast (v246)
+- Owner: "לוקח לו המון זמן". Three causes, all keyed on /coloring book/ in the prompt (`inkP` / `ink`):
+  - `guarded` (styles.js): the face finder does not see faces in line art, so every good page was turned down and asked again (3 tries, then slower engines). Now one try, no people check.
+  - `restyleOnce`: no "Israeli spring" and no "High-end professional result… magazine cover" ending (it asked for detail and colour); a coloring-book ending instead, and 1024 px (line art needs no group HD).
+  - `FS.runAI` (ai-studio.js): online, coloring pages never take a lane on this computer's engine (minutes a photo).
+- The owner rejected a non-AI line filter ("ממש לא מקצועי"): coloring pages are AI only. After the AI run from the book dialog, the book dialog opens again by itself.
