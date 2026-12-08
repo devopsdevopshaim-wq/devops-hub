@@ -360,6 +360,16 @@
     x.drawImage(res, 0, 0, rw, rh, (W - rw * s) / 2, (H - rh * s) / 2, rw * s, rh * s);
     return new Promise(function (ok) { c.toBlob(function (b) { ok(FS.loadImg(URL.createObjectURL(b))); }, 'image/jpeg', 0.94); });
   }
+  /* v248: a coloring page at the photo's shape (up to 2400 px), white margins where the shapes differ, then pure black and white */
+  function inkShape(res, orig) {
+    var W = orig.naturalWidth, H = orig.naturalHeight, k = Math.min(1, 2400 / Math.max(W, H)); W = Math.round(W * k); H = Math.round(H * k);
+    var c = FS.canvas(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    var s = Math.max(W / res.naturalWidth, H / res.naturalHeight); x.drawImage(res, (W - res.naturalWidth * s) / 2, (H - res.naturalHeight * s) / 2, res.naturalWidth * s, res.naturalHeight * s);
+    var id = x.getImageData(0, 0, W, H), d = id.data;
+    for (var i = 0; i < d.length; i += 4) { var v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; v = v < 120 ? 0 : v > 205 ? 255 : (v - 120) * 3; d[i] = d[i + 1] = d[i + 2] = v; }
+    x.putImageData(id, 0, 0);
+    return new Promise(function (ok) { c.toBlob(function (b) { ok(FS.loadImg(URL.createObjectURL(b))); }, 'image/png'); });
+  }
   /* the engine the AI tab chose ('' = each in turn); FS.restyle uses it unless an engine is passed */
   FS.aiEngine = function (v) { try { if (v !== undefined) localStorage.setItem('fs-ai-engine', v); return localStorage.getItem('fs-ai-engine') || ''; } catch (e) { return v || ''; } };
   FS.restyle = function (p, prompt, engine) { return FS.restyleTry(p, prompt, engine).then(function (im) { return FS.applyAI(p, im); }); };
@@ -379,12 +389,15 @@
     if (engine === undefined) engine = FS.aiEngine();
     var orig = FS.img(p.origSrc || p.src);
     var det = FS.detectFaces ? FS.detectFaces(orig).catch(function () { return []; }) : Promise.resolve([]);
+    /* v248: a coloring page waits at most 4 s for the face finder (only the people count for the prompt comes from it) */
+    var inkT = /coloring book/i.test(prompt);
+    if (inkT) det = Promise.race([det, new Promise(function (ok) { setTimeout(function () { ok(p._all || []); }, 4000); })]);
     return det.then(function (all) {
       var main = FS.mainFaces ? FS.mainFaces(all) : all;
       p._nAll = main.length; p._all = main.slice();
       /* v210: everyone in the photo is kept, not only the people posing in front (the owner: nobody added, nobody left out;
          a man at the edge of a bar mitzvah photo had disappeared). Only faces under a third of the largest (a far crowd) may go. */
-      if (main.length || !FS.countFacesLm) return main;
+      if (main.length || !FS.countFacesLm || inkT) return main;
       /* the face finder saw nobody: the landmarker counts again, so the people are still counted and checked (v174) */
       return FS.countFacesLm(orig).then(function (n) { var a = []; for (var i = 0; i < n; i++) a.push({ x: 0, y: 0, w: 1, h: 1, score: 1, fake: 1 }); return a; });
     }).then(function (main) {
@@ -593,6 +606,7 @@
   function restyleOnce(p, prompt, engine, tryN) {
     var orig = FS.img(p.origSrc || p.src), ar = orig.naturalWidth / orig.naturalHeight, src = '', raw = null;
     if (engine === undefined) engine = FS.aiEngine();
+    var fm = /^flux:(.+)$/.exec(engine || ''); if (fm) engine = 'flux';   /* v248: 'flux:dev' / 'flux:klein-4b', one FLUX model */
     var inkP = /coloring book/i.test(prompt);   /* v246: a coloring page gets none of the photo-look endings below (detail, colour grading, a spring background) */
     prompt += ' The output image must have the same ' + (ar > 1.05 ? 'landscape' : ar < 0.95 ? 'portrait' : 'square') + ' aspect ratio (' + orig.naturalWidth + 'x' + orig.naturalHeight + ').';
     var faces = p._n0 != null ? p._n0 : (p.faces ? p.faces.length : 0);
@@ -630,6 +644,7 @@
     /* v247: a coloring page in the simple book look is drawn by FLUX dev (compared on the sample photos, frame-ai-compare.yml: clean
        bold outlines and big shapes like a bought coloring book, about 15 s); "detailed" stays on the quick 4B (closer faces, more lines) */
     if (inkP && engine !== 'local' && !(FS.colorStyle && FS.colorStyle() === 'detail')) body.fluxModel = 'dev';
+    if (fm) body.fluxModel = fm[1];
     var tAsk = Date.now(), aiPx = 0;   /* v239: the AI's own picture size, before it is enlarged to the photo (how sharp it can print) */
     return FS.askServer(body).then(function (r) {
       if (window.console) console.warn('AI timing: server ' + ((Date.now() - tAsk) / 1000).toFixed(1) + 's, ' + (r && r.model || '?') + ', try ' + tryN);
@@ -637,7 +652,14 @@
       src = r.source || (engine === 'local' ? 'מקומי' : '');
       var bin = atob(r.image), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       return FS.loadImg(URL.createObjectURL(new Blob([u8], { type: r.mime || 'image/png' })));
-    }).then(function (res) { aiPx = Math.max(res.naturalWidth, res.naturalHeight); return matchShape(res, orig, /pollinations/i.test(src) ? 0.06 : 0); }).then(function (im) {
+    }).then(function (res) {
+      aiPx = Math.max(res.naturalWidth, res.naturalHeight);
+      /* v248: a coloring page: enlarged once to the photo's shape and made pure black and white (crisp lines in print, no grey
+         haze), with no face finding or sharpening after it (those took seconds a page and do nothing for line art) */
+      if (inkP) return inkShape(res, orig).then(function (im) { im.aiSource = src; im.aiPx = aiPx; im.aiInk = true; return im; });
+      return matchShape(res, orig, /pollinations/i.test(src) ? 0.06 : 0);
+    }).then(function (im) {
+      if (im.aiInk) return im;
       /* v181: the AI's own figures, before any real face or head is laid in: the people check reads these (a real face pasted
          on one invented figure made 2 → 2 look right) */
       return (FS.detectFaces ? FS.detectFaces(im).catch(function () { return null; }) : Promise.resolve(null)).then(function (f) { raw = f; return im; });
@@ -647,8 +669,8 @@
       var faceKeep = function () { return FS.keepFaces ? FS.keepFaces(orig, im).then(function (k) { return k || im; }, function () { return im; }) : im; };
       if (!(faces > 0) || /Keep everything else exactly as it is/.test(prompt)) return faceKeep();
       return keepHeads(orig, im).then(function (h) { return h || faceKeep(); });
-    }).then(function (im) { return keepPpl ? keepPeople(orig, im) : FS.aiOnlyPerson() ? onlyPerson(orig, im) : im; })
-      .then(function (im) { return crisp(im, orig, /very same people|Keep everything else exactly as it is/.test(prompt)).catch(function () { return im; }); })
+    }).then(function (im) { return im.aiInk ? im : keepPpl ? keepPeople(orig, im) : FS.aiOnlyPerson() ? onlyPerson(orig, im) : im; })
+      .then(function (im) { return im.aiInk ? im : crisp(im, orig, /very same people|Keep everything else exactly as it is/.test(prompt)).catch(function () { return im; }); })
       .then(function (im) { im.aiSource = src; im.aiRaw = raw; if (aiPx) im.aiPx = aiPx; return im; });
   };
   /* sharp enough to print (v163): the engines answer at about 1024px and the picture is enlarged to the photo's size (up to

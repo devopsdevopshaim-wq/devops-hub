@@ -3348,3 +3348,10 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - `FS.COLOR_PROMPT` is the "published coloring book" prompt (thick uniform outlines, big closed shapes, a background of balloons, stars, hearts and flowers).
   - `FS.colorStyle()` ('fs-color-style'): 'simple' (default) sends `fluxModel: 'dev'` (looks like a bought coloring book); 'detail' stays on the quick 4B (closer faces, more lines). Chosen in the book dialog.
 - Games (`FS.COLOR_GAMES`, drawn on this computer from the coloring page, no AI): trace (the lines thinned with Zhang-Suen and dashed grey), copy by squares (lettered grid + empty grid), complete the half, find 5 differences (3 erased in busy cells, 2 shapes added in empty ones), a jigsaw to color and cut. In the book each photo gets its coloring page and then one game in turn, or every game with "כל המשחקים לכל תמונה".
+
+## v248: faster coloring pages, two free versions to pick from
+- Tested on the server (frame-ai-compare.yml): Gemini's key is on the free tier (no image quota, 429) and OpenAI has no key, so FLUX is the only working image engine. Pollinations edits need paid credit; AI Horde is free but queued and slow. On the server a coloring page takes about 7 s (klein-4b) or 15 s (dev).
+- One photo → coloring page (`FS.runAI` with the coloring prompt): `runVariants(p, prompt, label, ['flux:dev','flux:klein-4b'])` draws both at once; the owner picks "🖍️ פשוט, קווים עבים" or "✏️ מפורט, דומה יותר". It is logged to "📋 יומן ה־AI" as "(2 גרסאות)".
+- An engine 'flux:<model>' in `restyleOnce` sends engine flux with that fluxModel.
+- Coloring path skips the client work that does nothing for line art: the face finder waits at most 4 s (`restyleTry`), with no landmarker recount. There is no face detection on the answer, no keepPeople, no crisp. `inkShape()` enlarges to the photo's shape (≤2400 px, white margins) and makes the result pure black and white (the same threshold as coloring.js inkInto), saved as PNG.
+- Batches keep one version per photo (dev, or klein for "מפורט").
