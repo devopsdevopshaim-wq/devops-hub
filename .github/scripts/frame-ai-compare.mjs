@@ -1,6 +1,6 @@
-// Compares the picture engines on one real-looking event photo with the studio's "on the real person" looks, and writes each result
-// (with its time and model) to <out>/<look>-<variant>.jpg plus report.json, for a person to look at. Nothing here is secret: it calls
-// the public hubs server like the studio does.
+// Compares coloring-page prompts and picture engines on the sample event photos, and writes each result (with its time and model)
+// to <out>/<look>-<variant>.jpg plus report.json, for a person to look at. Nothing here is secret: it calls the public hubs server
+// like the studio does. (v247: coloring pages; the earlier "on the real person" looks are in git history.)
 //   node .github/scripts/frame-ai-compare.mjs <out>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,24 +8,21 @@ const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
 const S = 'https://spider-auth.devopsdevopshaim.workers.dev/hasadna-hubs';
 const O = { Origin: 'https://devopsdevopshaim-wq.github.io', 'Content-Type': 'text/plain' };
 const img = (n) => fs.readFileSync(path.join('.github/ai-compare', n)).toString('base64');
-const big = img('wedding-1024.jpg'), small = img('wedding-496.jpg');
-const KEEP = ' This must stay a real photograph of the very same people: identical faces, features, skin tone, age, body and expression, so their family recognises them at once. Photorealistic, natural skin texture, professional camera and lighting. No cartoon, no painting, no text, no watermark.';
-// the studio's own prompts (v164 kids/fantasy, as restyleOnce sends them: look + MAGIC_KEEP + REAL_KEEP + shape + people + quality)
-const MAGIC = ' Original designs only: no existing characters, films, brands or logos. Joyful, magical and fit for children, rich detail, the faces uncovered and clearly visible.';
-const REAL = ' This must stay a real photograph of the very same people: identical faces, features, skin tone, age, body and expression, so their family recognises them at once. Photorealistic, natural skin texture, professional camera and lighting. Keep the same framing, camera angle and the people\'s size in the picture; change only the clothes, the look and the surroundings. No cartoon, no painting, no text, no watermark.';
-const tail = (land, n) => ' The output image must have the same ' + (land ? 'landscape' : 'portrait') + ' aspect ratio.' + (n ? ' There are exactly ' + n + ' people in the photo. The result must show exactly these ' + n + ' people: do not add or remove anyone, no extra figures or faces.' : '') + ' High-end professional result: the face sharp, well lit and fully visible (never covered by a mask, hood or shadow), rich true-to-life detail, clean cinematic colour grading, like a magazine cover or a big-budget film still.';
-const LOOKS = {
-  portal: 'Show the people stepping out of a glowing magic portal into a new world of floating rocks and two moons.' + MAGIC + REAL,
-  dragon: 'Show each person riding a majestic dragon above misty mountains and a castle at sunset, wind in their hair.' + MAGIC + REAL,
-  princess: 'Dress each child as a little princess or prince in a sparkling gown or royal suit with a small crown, in a pastel fairytale palace hall with chandeliers and soft magical light.' + MAGIC + REAL
-};
-const land = img('land-1024.jpg');
+const port = img('wedding-1024.jpg'), land = img('land-1024.jpg');
+const people = (n) => n ? ' There are exactly ' + n + ' people in the photo. The result must show exactly these ' + n + ' people: do not add or remove anyone, no extra figures or faces.' : '';
+// A: the studio's prompt as v246 sends it
+const A = 'Turn this photo into a page from a children\'s coloring book: a clean black line drawing of these same people in the same pose, with the same faces, hair, glasses and clothes and the same number of people, so their family recognizes them, drawn in a friendly, simple cartoon line style. Bold smooth black outlines of even thickness on a pure white background, every shape closed so it can be colored in, large open areas, and a simple background of the same place with only a few big shapes. Absent: no color, no grey, no shading, no hatching, no gradients, no solid black areas, no photo parts, no text, no letters, no frame, no border. The same aspect ratio; nobody added or removed.';
+const A_END = ' Professional coloring book quality: clean, confident, uniform black outlines like a printed coloring book, simplified details, plenty of white space, only black and white.';
+// B: a published coloring book page
+const B = 'Redraw this photo as a page from a professionally published children\'s coloring book. Thick, clean, perfectly uniform black ink outlines, like a vector illustration, with simplified cartoon shapes and big closed areas that a child can color with crayons. The same people in the same pose, cute and friendly, still clearly the same people: the same hairstyle, glasses, beard, and clothes. Replace the background with a few big, simple decorative shapes (balloons, stars, hearts, flowers, bunting). Pure white paper. Absent: no grey, no shading, no hatching, no texture, no tiny details, no filled black areas, no color, no text, no frame.';
+// C: cute big-head style
+const C = 'Redraw this photo as a cute children\'s coloring book page in a sweet cartoon style with slightly bigger heads and big friendly eyes, thick clean uniform black outlines, simple rounded shapes and large closed areas to color. The same people in the same pose: the same hairstyle, glasses, beard and clothes, so they recognize themselves. Around them, a few big simple party shapes (balloons, stars, hearts, confetti). Pure white background. Absent: no grey, no shading, no hatching, no small details, no filled black areas, no color, no text, no frame.';
+const LOOKS = { A: A + A_END, B, C };
 const VARIANTS = {
-  'auto-port': { image: big, w: 683, h: 1024, land: false, n: 2 },
+  'auto-port': { image: port, w: 683, h: 1024, land: false, n: 2 },
   'auto-land': { image: land, w: 1024, h: 683, land: true, n: 2 },
-  'k9b-land': { image: land, w: 1024, h: 683, land: true, n: 2, engine: 'flux', fluxModel: 'klein-9b' },
+  'dev-port': { image: port, w: 683, h: 1024, land: false, n: 2, engine: 'flux', fluxModel: 'dev' },
   'dev-land': { image: land, w: 1024, h: 683, land: true, n: 2, engine: 'flux', fluxModel: 'dev' },
-  'free-land': { image: land, w: 1024, h: 683, land: true, n: 2, engine: 'free' },
 };
 const report = [];
 for (const [look, prompt] of Object.entries(LOOKS)) {
@@ -34,7 +31,8 @@ for (const [look, prompt] of Object.entries(LOOKS)) {
     let r = {};
     try {
       const { land: L, n, image, ...rest } = extra;
-      const res = await fetch(S, { method: 'POST', headers: O, body: JSON.stringify({ action: 'restyle', prompt: prompt + tail(L, n), image, small: image, mime: 'image/jpeg', ...rest }) });
+      const p = prompt + ' The output image must have the same ' + (L ? 'landscape' : 'portrait') + ' aspect ratio.' + people(n);
+      const res = await fetch(S, { method: 'POST', headers: O, body: JSON.stringify({ action: 'restyle', prompt: p, image, small: image, mime: 'image/jpeg', ...rest }) });
       r = await res.json().catch(() => ({ ok: false, error: 'http-' + res.status }));
     } catch (e) { r = { ok: false, error: String(e.message || e) }; }
     const s = Math.round((Date.now() - t0) / 100) / 10;
