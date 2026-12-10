@@ -637,9 +637,10 @@ body.gated #wa-fab, body.printing #wa-fab { display: none; }
 
 /* v252: "⋯ עוד": the workspace's less used buttons in one menu (js/topbar.js) */
 #mt .mt-more { position: relative; }
-#mt .mt-more-pop { position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 60; min-width: 220px; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 14px; background: var(--g1, #fff); box-shadow: 0 18px 44px -18px rgba(0,0,0,.45), inset 0 0 0 1px var(--hair, rgba(0,0,0,.12)); }
+#mt .mt-more-pop { position: fixed; z-index: 200; overflow-y: auto; min-width: 220px; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 14px; background: var(--g1, #fff); box-shadow: 0 18px 44px -18px rgba(0,0,0,.45), inset 0 0 0 1px var(--hair, rgba(0,0,0,.12)); }
 #mt .mt-more-pop[hidden] { display: none; }
-#mt .mt-more-pop > * { width: 100%; justify-content: flex-start; text-align: start; }
+#mt .mt-more-pop > * { width: 100%; flex: none; justify-content: flex-start; text-align: start; }
+#mt .mt-more-pop #as-set-btn::after { content: ' הגדרות שמירה'; }
 #mt .mt-acts { flex-wrap: nowrap; }
 
 /* v252: the edit screen's photos as big as the screen allows */
