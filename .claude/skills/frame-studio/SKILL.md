@@ -3373,3 +3373,16 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `FS.toast` (core.js) moves `#toast` into the open `dialog[open]`, or back to body when none is open.
 - A modal dialog sits in the top layer and hid every message behind it. The owner reported "לא נותן לי לפתוח אירוע" without ever seeing the reason.
 - In live.mjs ev-save, the card-number check (`hasCard`) now runs after URLs are stripped from the event. A Google reviews or maps link carries long numbers that can pass the Luhn check.
+
+## v251: copies per photo; the 🌿 light look (opt-in)
+- Copies on a tile in the workspace (mate.js):
+  - `group(p)` now returns `[p]` only. The tile's − / +, the typed number and the 0–9 / + / − keys change only that photo, even when it is marked.
+  - Before, a marked photo changed all the marked ones (owner bug report).
+  - Setting copies for all marked photos together is the bar "🧾 הדפסים" → "הדפסים למסומנות".
+- `css/air.css`, `html.fs-air` on top of fs-ivory:
+  - Flat white surfaces, hairlines instead of shadows.
+  - Gold only for the chosen tab or switch and the primary action.
+  - Tile labels (size, copies) are small white pills.
+  - The duplicate people/looking label `.mt-ppl` is hidden; the 👥 copies advice stays.
+- Toggle: the button "🌿 מראה קליל" / "✨ מראה זהב" beside ☀️/🌙 (ivory.js `FS.air(v)`, localStorage `'fs-air'`). Off by default.
+- air.css is in the sw.js FILES list.

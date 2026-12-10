@@ -46,7 +46,7 @@
         '<div class="mt-seg mt-ori"><button data-ori="all">הכל <i></i></button><button data-ori="tall">↕ לאורך <i></i></button><button data-ori="wide">↔ לרוחב <i></i></button></div>' +
         '<select id="mt-show"><option value="all">הכל</option><option value="sel">רק המסומנות</option><option value="todo">שלא הודפסו</option><option value="done">שהודפסו</option><option value="edited">שנערכו</option></select>' +
         '<select id="mt-sort"><option value="">הסדר שנכנסו</option><option value="name">לפי שם</option></select><button class="mt-btn danger" id="mt-del">🗑 הסרה מהעבודה</button></div>' +
-      '<div class="mt-bar" data-b="copies" hidden><span class="mt-cptip">💡 עכבר על תמונה ומקלידים 0–9 · לחיצה על המספר מקלידה · − / + על תמונה מסומנת משנים את כל המסומנות · 👥 על התמונה: לפי האנשים</span><label>הדפסים למסומנות:</label><button class="mt-ic" data-cpa="-1">−</button><b id="mt-cpn">1</b><button class="mt-ic" data-cpa="1">+</button>' +
+      '<div class="mt-bar" data-b="copies" hidden><span class="mt-cptip">💡 עכבר על תמונה ומקלידים 0–9 · לחיצה על המספר מקלידה · − / + משנים רק את התמונה הזו (לכל המסומנות: כאן ←) · 👥 על התמונה: לפי האנשים</span><label>הדפסים למסומנות:</label><button class="mt-ic" data-cpa="-1">−</button><b id="mt-cpn">1</b><button class="mt-ic" data-cpa="1">+</button>' +
         '<button class="mt-btn primary" id="mt-cadv">🧮 המלצה לפי האנשים בתמונה</button><label class="mt-chk-l" title="כל תמונה חדשה מקבלת עותקים לפי המבוגרים שמסתכלים למצלמה; עיניים עצומות = 0"><input type="checkbox" id="mt-cauto"> אוטומטי לכל תמונה חדשה</label><button class="mt-btn" id="mt-cp-set">קביעה</button><button class="mt-btn" id="mt-cp-1">1 לכולן</button><button class="mt-btn" id="mt-cp-0">0 לכולן</button><span class="mt-hint">0 = לא מודפסת</span></div>' +
       '<div class="mt-bar" data-b="biz" hidden><span class="mt-hint" id="mt-biz-txt"></span><button class="mt-btn" id="mt-biz-on">➕ הוספה לתמונות</button><button class="mt-btn" id="mt-biz-off">➖ הסרה מהתמונות</button><button class="mt-btn" id="mt-biz-edit">✏️ עריכת הפרטים</button></div>' +
       '<div class="mt-grid" id="mt-grid"></div>' +
@@ -366,7 +366,7 @@
       : !a && FS.prefs.autoFaceCheck !== false ? '<span class="mt-ppl wait" title="' + ((p._fcErr || 0) >= 4 ? 'לא הצלחתי לבדוק את התמונה' : 'בודק כמה אנשים בתמונה…') + '">👥 ' + ((p._fcErr || 0) >= 4 ? '?' : '…') + '</span>' : '';
     return '<div class="mt-tile' + (S.marked[p.id] ? ' sel' : '') + (w ? ' warn' : '') + (p.id === focusId ? ' focus' : '') + '" data-id="' + p.id + '" data-px="' + px + '"' + (w ? ' title="' + esc(w) + '"' : '') + '><div class="mt-th">' + (w ? '<span class="mt-warn">' + esc(w) + '</span>' : '') + ppl +
       '<button class="mt-chk" title="סימון">✓</button><button class="mt-del" title="מחיקת התמונה" aria-label="מחיקת התמונה">✕</button><button class="mt-zoomb" title="הגדלה">🔍</button>' +
-      '<div class="mt-band"><b>' + sizeTxt(p) + '</b><span class="mt-cp"><button data-cp="-1" title="פחות (על כל המסומנות, כשהתמונה מסומנת)" aria-label="פחות הדפסים">−</button><i data-cpn title="לחיצה: להקליד מספר · או מקלידים 0–9 כשהעכבר על התמונה">' + copies(p) + ' הדפסים</i><button data-cp="1" title="עוד (על כל המסומנות, כשהתמונה מסומנת)" aria-label="עוד הדפסים">+</button></span>' +
+      '<div class="mt-band"><b>' + sizeTxt(p) + '</b><span class="mt-cp"><button data-cp="-1" title="פחות הדפסים לתמונה הזו" aria-label="פחות הדפסים">−</button><i data-cpn title="לחיצה: להקליד מספר · או מקלידים 0–9 כשהעכבר על התמונה">' + copies(p) + ' הדפסים</i><button data-cp="1" title="עוד הדפסים לתמונה הזו" aria-label="עוד הדפסים">+</button></span>' +
       (p.printed ? '<small>הודפסו ' + p.printed + '</small>' : '') + '</div>' + advTag(p) + '</div><div class="mt-name" title="' + esc(p.name || '') + '">' + esc(String(p.name || '').replace(/\.[^.]+$/, '')) + '</div></div>';
   }
   /* a rebuilt grid keeps the canvases already drawn (by photo and size); drawTile then redraws only photos that changed */
@@ -421,8 +421,9 @@
   }
   function refreshAll() { if (!on()) return; if (view === 'main') buildGrid(); else if (view === 'edit') buildEdit(); else if (view === 'design') drawDesign(); else if (view === 'ai') { aiTarget(); aiBA(); } stat(); }
   function mark(p, v) { if (v) S.marked[p.id] = true; else delete S.marked[p.id]; }
-  /* copies made quick: a marked photo speaks for all the marked ones; the number is typed in place; 0–9 on the keyboard */
-  function group(p) { var m = marked(); return S.marked[p.id] && m.length > 1 ? m : [p]; }
+  /* copies made quick: the number is typed in place; 0–9 on the keyboard. v251: − / + and the number change only that photo, also when
+     it is marked (owner: "להוריד כמות לתמונה מוריד לי את כל המסומנים"); all the marked together: the bar "הדפסים למסומנות" */
+  function group(p) { return [p]; }
   function setCopies(list, f) {
     list.forEach(function (q) { q.copies = FS.clamp(Math.round(Number(f(q)) || 0), 0, 999); q.copiesHand = true; refreshTile(q); });
     foot(); stat(); FS.emit('doc');
