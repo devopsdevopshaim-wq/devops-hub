@@ -3386,3 +3386,18 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - The duplicate people/looking label `.mt-ppl` is hidden; the 👥 copies advice stays.
 - Toggle: the button "🌿 מראה קליל" / "✨ מראה זהב" beside ☀️/🌙 (ivory.js `FS.air(v)`, localStorage `'fs-air'`). Off by default.
 - air.css is in the sw.js FILES list.
+
+## v252: one compact top row, big photos in "ערוך תמונה", edit many in "עורך מלא"
+- `js/topbar.js` (after mate.js; in sw.js FILES): the buttons other modules add to `#mt .mt-acts` go into one "⋯ עוד" menu (`.mt-more-pop`).
+  - Kept in the row: `label.mt-btn` (📂 photos), `#as-btn`, `#send-btn`, `#plan-pill`, `.upd-new`.
+  - A MutationObserver moves late buttons. It only re-appends the menu when it is not already last; an unconditional append looped forever and hung the page.
+- "ערוך תמונה" grid:
+  - `eCols()` picks the column count that gives each photo the most area, using the photos' mean aspect on the page (4 tall photos go in one row on a wide screen).
+  - `#mt .mt-egrid` padding-bottom drops from 120 to 14 px.
+  - The tile canvas uses auto size with max 100%, so it keeps the photo's shape (no white beside the photo).
+- Slider rows: `.mt-sli:empty` is display:none, which pushed the name into the 24 px dot column and broke it into letters. `.mt-sl:has(> .mt-sli:empty)` gets its own columns.
+- "עורך מלא":
+  - "✏️ לערוך את כל המסומנות ביחד (N)" (`#mt-dall`, localStorage 'fs-mate-dall', on by default, shown when 2+ are marked).
+  - `dtargets()` returns the photo on screen plus the marked ones. `dchange(fn, one)` applies fn to each of them; lock/keep run once.
+  - The DSL sliders set the value on all targets.
+- Ivory: the full editor's side panel (`.mt-dside`) is white now; it stayed dark, with text unreadable on it. Range tracks are visible.

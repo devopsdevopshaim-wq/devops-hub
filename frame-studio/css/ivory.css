@@ -115,3 +115,13 @@ html.fs-ivory .tools button[aria-selected="true"] { background: linear-gradient(
 
 #mt .mt-ppl.wait { background: rgba(36, 30, 21, .5); animation: mt-ppl-wait 1.4s ease-in-out infinite; }
 @keyframes mt-ppl-wait { 50% { opacity: .55; } }
+
+/* v252: the full editor's tools panel in the white look (it stayed dark: its tabs and slider names were dark on dark) */
+html.fs-ivory #mt .mt-dside { background: #FFFFFF; box-shadow: inset 1px 0 0 rgba(80, 60, 25, .12); color: #241E15; }
+html.fs-ivory #mt .mt-dside .mt-ptabs { background: #F6F1E7; }
+html.fs-ivory #mt .mt-dside .mt-ptabs button { color: #6F6758; }
+html.fs-ivory #mt .mt-dside .mt-dsl label span { color: #4A4130; }
+html.fs-ivory #mt .mt-dside .mt-ic { background: #FFFFFF; color: #3A3122; border-color: rgba(80, 60, 25, .18); }
+html.fs-ivory #mt .mt-dside .mt-ic.on { background: #F6EFE1; }
+/* v252: the sliders' track was white on white in the workspace */
+html.fs-ivory #mt input[type=range]::-webkit-slider-runnable-track { background: #E4D9C3; }
