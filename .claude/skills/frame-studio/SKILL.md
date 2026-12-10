@@ -3411,3 +3411,12 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Bug: the menu opened behind the size bar. The top row `.mt-top` has a blur behind it, which makes it its own layer, so the bar below covered the menu. On a phone `overflow:hidden` also cut it.
 - Fix: topbar.js moves the pop into `#mt` itself, `position: fixed`, z-index 200, placed under the button by `place()`, with max-height and scroll.
 - The gear button shows "הגדרות שמירה" in the menu (CSS ::after). The 🪶 button is now "🪶 מצב מהיר" so it is not confused with "🌿 מראה קליל".
+
+## v255: the modes bar merged into the workspace's main row
+- The owner asked: "תאחד את השורה העליונה עם השורה הראשית".
+- In the workspace (`body.mt-on`), `#fs-modebar` is hidden and `#mt` sits at top 0.
+- home.js `pill()` adds `#mb-pill` next to the logo (`.mt-mark`). The pill shows the current mode and opens `.mb-pop`, which lists 🏠 ראשי and the six modes and goes through `show()` / `go()`.
+- `lit()` updates both the pill and the menu.
+- Below 1500 px the pill shows only the icon.
+- `.mb-pop` lives inside `#mt` with `position: fixed`, the same as "⋯ עוד", so the size bar does not hide it.
+- Outside the workspace the bar stays as it was.

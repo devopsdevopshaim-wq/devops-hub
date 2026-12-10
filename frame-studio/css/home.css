@@ -138,3 +138,21 @@ body.has-modebar #fs-home-btn { display: none !important; }
 .bo-setrow { display: flex; gap: 10px; flex-wrap: wrap; }
 .bo-setrow .bo-big { flex: 1; min-width: 200px; }
 .bo-set[hidden] { display: none; }
+
+/* v255: in the workspace the modes bar becomes one button in the main row (home.js pill()) */
+body.mt-on #fs-modebar { display: none; }
+body.has-modebar.mt-on:not(.hm-on):not(.bo-on):not(.gated) #mt { top: 0; }
+#mt .mb-pillw { flex: none; }
+#mt .mb-pill { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line-strong, rgba(214,183,126,.55)); background: rgba(214,183,126,.12); color: var(--champagne, #D6B77E); font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#mt .mb-pill:hover { background: rgba(214,183,126,.22); }
+#mt .mb-pill i { font-style: normal; }
+#mt .mb-pill b { font-size: 11px; opacity: .75; }
+#mt .mb-pop { position: fixed; z-index: 200; min-width: 220px; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 14px; background: var(--g1, #1E2027); box-shadow: 0 18px 44px -18px rgba(0,0,0,.55), inset 0 0 0 1px var(--hair, rgba(128,128,128,.25)); }
+#mt .mb-pop[hidden] { display: none; }
+#mt .mb-pop button { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--ink, #ECE9E4); font: inherit; text-align: start; cursor: pointer; }
+#mt .mb-pop button:hover { background: var(--pro-hover, rgba(128,128,128,.15)); }
+#mt .mb-pop button.on { background: rgba(214,183,126,.16); border-color: var(--line-strong, rgba(214,183,126,.55)); color: var(--champagne, #D6B77E); }
+html.fs-ivory #mt .mb-pop { background: #FFFFFF; }
+html.fs-ivory #mt .mb-pop button { color: #2B2620; }
+html.fs-ivory #mt .mb-pill { color: #8A6A2F; }
+@media (max-width: 1500px) { #mt .mb-pill span { display: none; } }
