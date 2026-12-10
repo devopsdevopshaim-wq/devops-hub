@@ -612,21 +612,9 @@
   /* the edit screen shows 4, 6 or 9 photos at a time, filling the screen; "together" makes every change reach all of them */
   /* photos per screen: 6 on a computer, one at a time on a phone (until the owner chooses otherwise) */
   var eN = Number(ls('fs-mate-en2')) || (innerWidth < 700 ? 1 : 6), ePage = 0, eTog = ls('fs-mate-etog') !== '0';
-  /* v252: the columns that give each photo the most room on this screen, by the shape of the photos on the page (4 tall photos
-     side by side are bigger than 2×2 on a wide screen); the owner: "שהתמונות יהיו ברורות ולא קטנים על המסך" */
-  function eCols() {
-    if (eN === 1) return 1;
-    var g = $('#mt-egrid', root), W = (g && g.clientWidth) || innerWidth * 0.7, H = (g && g.clientHeight) || innerHeight * 0.7;
-    var l = pageList(), ar = 0; l.forEach(function (p) { ar += Math.log((p.doc && p.doc.w / p.doc.h) || 0.67); }); ar = l.length ? Math.exp(ar / l.length) : 0.67;
-    var best = eN <= 4 ? 2 : 3, bestA = 0;
-    for (var c = 1; c <= eN; c++) {
-      var r = Math.ceil(eN / c), cw = (W - (c - 1) * 10) / c, ch = (H - (r - 1) * 10) / r - 22;   /* 22: the name under the photo */
-      if (cw <= 0 || ch <= 0) continue;
-      var w = Math.min(cw, ch * ar), a = w * (w / ar);
-      if (a > bestA * 1.02) { bestA = a; best = c; }
-    }
-    return best;
-  }
+  /* v253: a fixed grid the owner asked for: 2 side by side, 4 = 2 above 2, 6 = 3 above 3, 9 = 3×3 (v252 chose the columns by the
+     photos' shape and put 4 in one row: "את ה־4 תמונות אני מעדיף 2 למעלה ו־2 למטה… ככה יראו אותם בכל הדף גדול יותר") */
+  function eCols() { return eN === 1 ? 1 : eN <= 4 ? 2 : 3; }
   function ePages() { return Math.max(1, Math.ceil(editList().length / eN)); }
   function pageList() { var l = editList(); ePage = Math.min(ePage, ePages() - 1); return l.slice(ePage * eN, ePage * eN + eN); }
   /* what a change reaches: all the photos on the edit screen (together), else the marked photos (with the focused one), or the focused one */
