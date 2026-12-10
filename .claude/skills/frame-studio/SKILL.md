@@ -3401,3 +3401,8 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - `dtargets()` returns the photo on screen plus the marked ones. `dchange(fn, one)` applies fn to each of them; lock/keep run once.
   - The DSL sliders set the value on all targets.
 - Ivory: the full editor's side panel (`.mt-dside`) is white now; it stayed dark, with text unreadable on it. Range tracks are visible.
+
+## v253: fixed edit grid as the owner wants
+- `eCols()` is back to the fixed grid: 2 side by side, 4 = 2×2, 6 = 3×2, 9 = 3×3.
+- v252 picked the column count by the photos' shape and put 4 photos in one row. The owner prefers 2 above 2, so the photos fill the page.
+- Kept from v252: the bottom padding of 14 px and the canvas keeping its shape.
