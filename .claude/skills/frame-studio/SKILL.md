@@ -3406,3 +3406,8 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `eCols()` is back to the fixed grid: 2 side by side, 4 = 2×2, 6 = 3×2, 9 = 3×3.
 - v252 picked the column count by the photos' shape and put 4 photos in one row. The owner prefers 2 above 2, so the photos fill the page.
 - Kept from v252: the bottom padding of 14 px and the canvas keeping its shape.
+
+## v254: the "⋯ עוד" menu opens on top
+- Bug: the menu opened behind the size bar. The top row `.mt-top` has a blur behind it, which makes it its own layer, so the bar below covered the menu. On a phone `overflow:hidden` also cut it.
+- Fix: topbar.js moves the pop into `#mt` itself, `position: fixed`, z-index 200, placed under the button by `place()`, with max-height and scroll.
+- The gear button shows "הגדרות שמירה" in the menu (CSS ::after). The 🪶 button is now "🪶 מצב מהיר" so it is not confused with "🌿 מראה קליל".

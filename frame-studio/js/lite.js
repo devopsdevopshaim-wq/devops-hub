@@ -18,7 +18,7 @@
   function button() {
     var host = document.querySelector('#mt .mt-acts'); if (!host) return setTimeout(button, 1500);
     if (document.getElementById('lite-btn')) return;
-    var b = document.createElement('button'); b.id = 'lite-btn'; b.type = 'button'; b.className = 'mt-btn'; b.textContent = '🪶 קליל';
+    var b = document.createElement('button'); b.id = 'lite-btn'; b.type = 'button'; b.className = 'mt-btn'; b.textContent = '🪶 מצב מהיר';
     b.title = 'מצב קליל: בלי אנימציות וטשטושים, התוכנה מהירה יותר במחשב חלש. כל הכלים נשארים.';
     b.addEventListener('click', function () { FS.lite(!on); if (FS.toast) FS.toast(on ? '🪶 מצב קליל פועל: פחות אפקטים, יותר מהירות' : 'מצב קליל כבוי', 3000); });
     host.appendChild(b); apply();
