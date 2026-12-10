@@ -89,7 +89,7 @@
       '<aside class="mt-browser"><div class="mt-row"><button class="mt-btn" id="mt-dir">📁 פתיחת תיקייה</button></div><div class="mt-tree" id="mt-tree"></div><div class="mt-files" id="mt-flist"></div><h4>בעבודה</h4><div class="mt-proj" id="mt-proj"></div></aside>' +
       '<div class="mt-dz"><div class="mt-cvw" id="mt-cvw"><figure class="mt-cv0" id="mt-cv0f"><canvas id="mt-cv0"></canvas><figcaption>לפני</figcaption></figure><figure class="mt-cv1"><canvas id="mt-cv"></canvas><figcaption>אחרי</figcaption></figure><button class="mt-nav prev" id="mt-dnavp" title="הקודמת (→)"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="mt-nav next" id="mt-dnavn" title="הבאה (←)"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
         '<div class="mt-dinfo"><span id="mt-dname"></span><span id="mt-dsize"></span><span class="mt-sp"></span><button class="mt-btn mt-cmpb" id="mt-dcmp" title="התמונה המקורית ליד העריכה">◧ לפני | אחרי</button><button class="mt-ic" id="mt-prev" title="הקודמת">▶</button><button class="mt-ic" id="mt-next" title="הבאה">◀</button></div>' +
-        '<div class="mt-dtools"><nav class="mt-ptabs"><button data-dt="gen" class="on">כללי</button><button data-dt="obj">עצמים</button><button data-dt="crop">חיתוך</button><button data-dt="ai">כלים AI</button></nav>' +
+        '<div class="mt-dtools"><label class="mt-dall" id="mt-dallw" hidden><input type="checkbox" id="mt-dall" checked> ✏️ לערוך את כל המסומנות ביחד (<b id="mt-dalln">0</b>)</label><nav class="mt-ptabs"><button data-dt="gen" class="on">כללי</button><button data-dt="obj">עצמים</button><button data-dt="crop">חיתוך</button><button data-dt="ai">כלים AI</button></nav>' +
           '<div class="mt-dp" data-dp="gen"><div class="mt-dgrid">' +
             '<select id="mt-dframe" title="מסגרת"></select><button class="mt-btn" data-d="auto">רמה אוטומטית</button><button class="mt-btn" data-d="sharp">חידוד</button><button class="mt-btn" data-d="clear">הברקה</button>' +
             '<button class="mt-btn" data-d="back">תאורה אחורית</button><select id="mt-dfilm" title="אפקט פילם"></select><select id="mt-dpre" title="מסננים"></select><select id="mt-dsz" title="שינוי גודל"></select>' +
@@ -612,7 +612,21 @@
   /* the edit screen shows 4, 6 or 9 photos at a time, filling the screen; "together" makes every change reach all of them */
   /* photos per screen: 6 on a computer, one at a time on a phone (until the owner chooses otherwise) */
   var eN = Number(ls('fs-mate-en2')) || (innerWidth < 700 ? 1 : 6), ePage = 0, eTog = ls('fs-mate-etog') !== '0';
-  function eCols() { return eN === 1 ? 1 : eN <= 4 ? 2 : 3; }
+  /* v252: the columns that give each photo the most room on this screen, by the shape of the photos on the page (4 tall photos
+     side by side are bigger than 2×2 on a wide screen); the owner: "שהתמונות יהיו ברורות ולא קטנים על המסך" */
+  function eCols() {
+    if (eN === 1) return 1;
+    var g = $('#mt-egrid', root), W = (g && g.clientWidth) || innerWidth * 0.7, H = (g && g.clientHeight) || innerHeight * 0.7;
+    var l = pageList(), ar = 0; l.forEach(function (p) { ar += Math.log((p.doc && p.doc.w / p.doc.h) || 0.67); }); ar = l.length ? Math.exp(ar / l.length) : 0.67;
+    var best = eN <= 4 ? 2 : 3, bestA = 0;
+    for (var c = 1; c <= eN; c++) {
+      var r = Math.ceil(eN / c), cw = (W - (c - 1) * 10) / c, ch = (H - (r - 1) * 10) / r - 22;   /* 22: the name under the photo */
+      if (cw <= 0 || ch <= 0) continue;
+      var w = Math.min(cw, ch * ar), a = w * (w / ar);
+      if (a > bestA * 1.02) { bestA = a; best = c; }
+    }
+    return best;
+  }
   function ePages() { return Math.max(1, Math.ceil(editList().length / eN)); }
   function pageList() { var l = editList(); ePage = Math.min(ePage, ePages() - 1); return l.slice(ePage * eN, ePage * eN + eN); }
   /* what a change reaches: all the photos on the edit screen (together), else the marked photos (with the focused one), or the focused one */
@@ -936,10 +950,11 @@
     var p = dcur(), a = p ? p.doc.photo.adj : FS.ADJ0;
     $('#mt-dsl', root).innerHTML = DSL.map(function (s) { return '<label><span>' + s[1] + '</span><input type="range" min="-100" max="100" data-dk="' + s[0] + '" value="' + (a[s[0]] || 0) + '"></label>'; }).join('');
   }
-  $('#mt-dsl', root).addEventListener('input', function (e) { var r = e.target.closest('[data-dk]'); var p = dcur(); if (!r || !p) return; p.doc.photo.adj[r.dataset.dk] = Number(r.value); drawDesign(true); });
-  $('#mt-dsl', root).addEventListener('change', function () { var p = dcur(); if (p) { FS.snap(p); drawDesign(); } });
+  $('#mt-dsl', root).addEventListener('input', function (e) { var r = e.target.closest('[data-dk]'); var p = dcur(); if (!r || !p) return; dtargets().forEach(function (q) { q.doc.photo.adj[r.dataset.dk] = Number(r.value); }); drawDesign(true); });
+  $('#mt-dsl', root).addEventListener('change', function () { var l = dtargets(); if (!l.length) return; l.forEach(function (q) { q.cache = {}; q._mc = {}; FS.snap(q); }); drawDesign(); if (l.length > 1) { proj(); FS.emit('doc'); } });
   function drawDesign(fast) {
     if (view !== 'design' || !on()) return;
+    dallSync();
     var p = dcur(), wrap = $('#mt-cvw', root), W = wrap.clientWidth || 800, H = wrap.clientHeight || 500;
     var lk = $('#mt-dlock', root), kp = $('#mt-dkeep', root); if (lk) { lk.textContent = FS.photoLocked(p) ? '🔓' : '🔒'; lk.classList.toggle('on', FS.photoLocked(p)); lk.title = FS.photoLocked(p) ? 'שחרור התמונה' : 'נעילת התמונה במקומה'; } if (kp) kp.classList.toggle('on', FS.prefs.keepIn !== false);
     $('#mt-dname', root).textContent = p ? (p.name || '') + ' · ' + (idx(p) + 1) + '/' + S.photos.length : 'אין תמונה. פותחים תיקייה או מוסיפים תמונות.';
@@ -991,7 +1006,19 @@
     else { p.doc.photo.s *= f; FS.keepIn(p.doc, FS.img(p.src)); }
     drawDesign(true); clearTimeout(endT); endT = setTimeout(function () { FS.snap(p); drawDesign(); }, 300);
   }, { passive: false });
-  function dchange(fn) { var p = dcur(); if (!p) return; return Promise.resolve(FS.loadImg(p.src)).then(function () { fn(p, p.doc.photo.adj); p.cache = {}; FS.snap(p); dsliders(); drawDesign(); }); }
+  /* v252: the full editor edits all the marked photos together when "✏️ לערוך את כל המסומנות ביחד" is on (the owner: "בערוך מלא
+     אוכל לערוך כמה תמונות ביחד"): the photo on screen and every marked one get the same change; off, only the one on screen */
+  var dAll = ls('fs-mate-dall') !== '0';
+  function dtargets() { var p = dcur(), m = marked(); if (!p) return []; if (!dAll || m.length < 2) return [p]; return m.indexOf(p) >= 0 ? m : [p].concat(m); }
+  function dallSync() { var m = marked().length, w = $('#mt-dallw', root); if (!w) return; w.hidden = m < 2; $('#mt-dall', root).checked = dAll; $('#mt-dalln', root).textContent = m; w.classList.toggle('on', dAll && m > 1); }
+  $('#mt-dall', root).addEventListener('change', function () { dAll = this.checked; ls('fs-mate-dall', dAll ? '1' : '0'); dallSync(); FS.toast(dAll ? '✏️ כל שינוי חל על ' + marked().length + ' התמונות המסומנות' : 'שינויים חלים רק על התמונה שעל המסך', 2500); });
+  function dchange(fn, one) {
+    var p = dcur(); if (!p) return; var l = one ? [p] : dtargets();
+    return Promise.all(l.map(function (q) { return Promise.resolve(FS.loadImg(q.src)).catch(function () {}); })).then(function () {
+      l.forEach(function (q) { fn(q, q.doc.photo.adj); q.cache = {}; q._mc = {}; FS.snap(q); });
+      dsliders(); drawDesign(); if (l.length > 1) { proj(); FS.emit('doc'); FS.toast('✏️ ' + l.length + ' תמונות עודכנו', 1600); }
+    });
+  }
   $$('[data-d]', root).forEach(function (b) { b.addEventListener('click', function () {
     var k = b.dataset.d;
     dchange(function (p, a) {
@@ -1005,7 +1032,7 @@
       else if (k === 'keep') { FS.prefs.keepIn = FS.prefs.keepIn === false; FS.savePrefs(); if (FS.prefs.keepIn) FS.keepIn(d, im); FS.toast(FS.prefs.keepIn ? '📐 התמונה לא תצא מגבולות הדף' : 'התמונה חופשית לצאת מהדף', 2500); }
       else if (k === 'fh') d.photo.fh = !d.photo.fh;
       else if (k === 'fv') d.photo.fv = !d.photo.fv;
-    });
+    }, k === 'lock' || k === 'keep');
   }); });
   $('#mt-dframe', root).addEventListener('change', function () { var v = this.value; dchange(function (p) { FS.setFrame(p, frameRef(v, $('#mt-fcol', root).value), { quiet: true }); if (p.fit) FS.fitPhoto(p.doc, FS.img(p.src), p.fit); }); });
   $('#mt-dfilm', root).addEventListener('change', function () { var v = this.value; if (!v) return; dchange(function (p, a) { a.tone = v; }); this.value = ''; });
