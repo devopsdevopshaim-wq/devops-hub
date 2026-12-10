@@ -59,7 +59,39 @@
   bar.innerHTML = '<button type="button" data-go="home" class="mb-home">🏠 ראשי</button>' + MODES.map(function (m) { return '<button type="button" data-go="' + m[0] + '">' + m[1] + ' <span>' + m[2] + '</span></button>'; }).join('');
   document.body.appendChild(bar); document.body.classList.add('has-modebar');
   bar.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'home') show(); else go(b.dataset.go); });
-  function lit() { Array.prototype.forEach.call(bar.querySelectorAll('[data-go]'), function (b) { b.classList.toggle('on', b.dataset.go === mode); }); }
+  /* v255: one top row in the workspace. The owner: "תאחד את השורה העליונה עם השורה הראשית". In the workspace the modes bar is
+     hidden and its buttons sit in one "mode" button in the main row, next to the logo: it shows the current mode, and opens a
+     menu with 🏠 ראשי and the six. Outside the workspace (studio) the bar stays as it was. */
+  var mpill = null, mpop = null;
+  function pill() {
+    var top = document.querySelector('#mt .mt-top'); if (!top) return setTimeout(pill, 800);
+    if (document.getElementById('mb-pill')) return;
+    var w = document.createElement('div'); w.className = 'mb-pillw';
+    w.innerHTML = '<button type="button" id="mb-pill" class="mb-pill" aria-haspopup="true" aria-expanded="false" title="מעבר בין מצבי העבודה"></button>';
+    var mark = top.querySelector('.mt-mark'); if (mark) mark.after(w); else top.prepend(w);
+    mpill = w.querySelector('#mb-pill');
+    mpop = document.createElement('div'); mpop.className = 'mb-pop'; mpop.setAttribute('role', 'menu'); mpop.hidden = true; mpop.setAttribute('dir', 'rtl');
+    mpop.innerHTML = '<button type="button" data-go="home">🏠 ראשי</button>' + MODES.map(function (m) { return '<button type="button" data-go="' + m[0] + '">' + m[1] + ' ' + m[2] + '</button>'; }).join('');
+    (document.getElementById('mt') || document.body).appendChild(mpop);
+    function close() { mpop.hidden = true; mpill.setAttribute('aria-expanded', 'false'); }
+    mpill.addEventListener('click', function (e) {
+      e.stopPropagation(); mpop.hidden = !mpop.hidden; mpill.setAttribute('aria-expanded', String(!mpop.hidden));
+      if (!mpop.hidden) { var r = mpill.getBoundingClientRect(); mpop.style.top = (r.bottom + 6) + 'px'; mpop.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; }
+    });
+    mpop.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (!b) return; close(); if (b.dataset.go === 'home') show(); else go(b.dataset.go); });
+    document.addEventListener('click', function (e) { if (mpop && !mpop.hidden && !mpop.contains(e.target) && e.target !== mpill) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mpop && !mpop.hidden) close(); });
+    lit();
+  }
+  setTimeout(pill, 300);
+  function lit() {
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-go]'), function (b) { b.classList.toggle('on', b.dataset.go === mode); });
+    if (mpill) {
+      var m = MODES.filter(function (x) { return x[0] === mode; })[0] || MODES[0];
+      mpill.innerHTML = '<i>' + m[1] + '</i><span>' + m[2] + '</span><b>▾</b>';
+      Array.prototype.forEach.call(mpop.querySelectorAll('[data-go]'), function (b) { b.classList.toggle('on', b.dataset.go === mode); });
+    }
+  }
   document.addEventListener('keydown', function (e) {
     if (document.body.classList.contains('gated') || (document.getElementById('intro') && !document.getElementById('intro').hidden && document.body.classList.contains('intro-on'))) return;
     var tag = (e.target && e.target.tagName) || '';
