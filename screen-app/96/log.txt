@@ -1,0 +1,48 @@
+12-10 11:56:44.223   473   473 E DefaultPermGrantPolicy: Permission not found: org.chromium.arc.apkcacheprovider.permission.READ_CACHE
+12-10 11:56:44.223   473   473 E DefaultPermGrantPolicy: Permission not found: org.chromium.arc.apkcacheprovider.permission.WRITE_CACHE
+12-10 11:56:58.227   473   526 V BackupManagerService: [UserID:0] restoreAtInstall pkg=il.framemagnets.screen token=1 restoreSet=0
+12-10 11:56:58.982   473  1140 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=il.framemagnets.screen/.MainActivity} from uid 2000
+12-10 11:56:59.080   473   511 I ActivityManager: Start proc 2948:il.framemagnets.screen/u0a76 for pre-top-activity {il.framemagnets.screen/il.framemagnets.screen.MainActivity}
+12-10 11:56:59.346   473   511 I ActivityManager: Start proc 2979:com.google.android.webview:webview_service/u0a62 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-10 11:56:59.361   473   511 I ActivityManager: Start proc 2987:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {il.framemagnets.screen/org.chromium.content.app.SandboxedProcessService0:0}
+12-10 11:56:59.466   473  1285 D ConnectivityService: requestNetwork for uid/pid:10076/2948 NetworkRequest [ TRACK_DEFAULT id=24, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: il.framemagnets.screen] ]
+12-10 11:57:03.320  2466  2511 I chromium: [2466:2511:INFO:crl_downloader.cc(155)] CRL processed.
+12-10 11:57:03.320  2466  2466 I chromium: [2466:2466:INFO:ccs_transport_gcm.cc(244)] Registered GCM handler
+12-10 11:57:03.320  2466  2466 W chromium: [2466:2466:WARNING:ccs_manager_impl.cc(1522)] Device does not have a weave device id
+12-10 11:57:03.320  2466  2466 I chromium: [2466:2466:INFO:ccs_transport_https.cc(1242)] No cloud settings for register request
+12-10 11:57:03.321  2466  2511 I chromium: [2466:2511:INFO:metrics_recorder.cc(188)] cast event: Cast.CRL.DownloadSuccess
+12-10 11:57:03.321  2466  2511 E chromium: [2466:2511:ERROR:cert_util.cc(174)] Certs missing,
+12-10 11:57:03.321  2466  2511 E chromium: [2466:2511:ERROR:client_auth_signer.cc(205)] Cast certificate verification: CastCertError::ERR_CERTS_MISSING
+12-10 11:57:03.321  2466  2511 I chromium: [2466:2511:INFO:metrics_recorder.cc(188)] cast event: Cast.Auth.Error.CertMissing
+12-10 11:57:03.322  2466  2466 W chromium: [2466:2466:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-10 11:57:03.322  2466  2466 I chromium: [2466:2466:INFO:ccs_manager_impl.cc(1452)] Registering device with CCS: message_id = 4b40333e-1134-4e15-b824-0a548c3ad025
+12-10 11:57:03.322  2466  2466 I chromium: [2466:2466:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-10 11:57:03.322  2466  2466 E chromium: [2466:2466:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-10 11:57:03.322  2466  2466 E chromium: [2466:2466:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-10 11:57:03.322  2466  2466 I chromium: [2466:2466:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out
+12-10 11:57:03.375  2466  2466 E chromium: [2466:2466:ERROR:ccs_transport_https.cc(1846)] Received response code 403 for message_id = 4b40333e-1134-4e15-b824-0a548c3ad025 - 
+12-10 11:57:03.375  2466  2466 I chromium: [2466:2466:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out.Error
+12-10 11:57:03.375  2466  2466 I chromium: [2466:2466:INFO:ccs_manager_impl.cc(2465)] Scheduling next register for device in time: 57.693 s
+12-10 11:57:04.096   473  1565 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-10 11:57:04.096   473   510 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.android.vending/com.google.android.finsky.packagemanager.impl.PackageMonitorReceiverImpl$RegisteredReceiver
+12-10 11:57:04.096   473   510 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-10 11:57:04.096   473   510 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-10 11:57:04.096   473   510 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-10 11:57:04.096   473   510 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:il.framemagnets.screen flg=0x4000010 (has extras) } to com.google.android.tv/com.android.tv.receiver.PackageIntentsReceiver
+12-10 11:57:04.516  2466  2466 I chromium: [2466:2466:INFO:lycra_gcm.cc(207)] Registered GCM handler
+12-10 11:57:04.516  2466  2503 I chromium: [2466:2503:INFO:structure_storage.cc(35)] Writing state to file: /data/user/0/com.google.android.apps.mediashell/cache/usonia_trusted_devices_fcm_connected_time
+12-10 11:57:04.912  2466  2466 I chromium: [2466:2466:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-10 11:57:10.316  2466  2466 I chromium: [2466:2466:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-10 11:57:15.880  2466  2536 I chromium: [2466:2536:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-10 11:57:15.880  2466  2466 W chromium: [2466:2466:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-10 11:57:15.880  2466  2466 I chromium: [2466:2466:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-10 11:57:15.880  2466  2466 I chromium: [2466:2466:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-10 11:57:15.880  2466  2466 E chromium: [2466:2466:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-10 11:57:15.880  2466  2466 E chromium: [2466:2466:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-10 11:57:15.880  2466  2466 I chromium: [2466:2466:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-10 11:57:16.015  2466  2466 E chromium: [2466:2466:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = 2fb6c2cb-8642-4b62-8e9e-70afd7b0928d - 
+12-10 11:57:16.015  2466  2466 I chromium: [2466:2466:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-10 11:57:16.015  2466  2536 E chromium: [2466:2536:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-10 11:57:19.396  2466  2466 I chromium: [2466:2466:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-10 11:57:26.346  2466  2466 W chromium: [2466:2466:WARNING:debug_endpoint_manager_grpc_client.cc(393)] Giving up queueing debug endpoint manager gRPC client RPC requests, discarding 4 RPC calls.
+12-10 11:57:37.560  2466  2466 I chromium: [2466:2466:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
