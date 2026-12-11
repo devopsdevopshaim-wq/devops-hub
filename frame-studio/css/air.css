@@ -1,0 +1,65 @@
+/* ==========================================================================
+   🌿 Air: a light, quiet look (js/ivory.js, html.fs-air, opt-in, on top of ivory). Flat white surfaces, one hairline
+   instead of shadows, gold only where something is chosen or is the main action. Loaded after ivory.css.
+   ========================================================================== */
+html.fs-air {
+  --air-bg: #F7F7F5; --air-card: #FFFFFF; --air-soft: #F3F2EF; --air-line: #E6E3DD; --air-ink: #1F2328; --air-dim: #6B6F76;
+  --air-gold: #B8904F; --air-gold-soft: #F6EFE1;
+  --bg: #F7F7F5; --bg2: #F3F2EF; --panel: #FFFFFF; --panel2: #F3F2EF; --ink: #1F2328; --dim: #6B6F76;
+  --line: #E6E3DD; --line-soft: #EFEDE9;
+}
+html.fs-air body { background: var(--air-bg); color: var(--air-ink); }
+
+/* ---------- the workspace ---------- */
+html.fs-air #mt {
+  --g0: #F7F7F5; --g1: #FFFFFF; --g2: #FFFFFF; --g3: #F3F2EF; --g4: #E6E3DD;
+  --gold-grad: #B8904F; --ink: #1F2328; --dim: #6B6F76; --hair: #E6E3DD; --hair2: #DCD8D0;
+  --shadow: none;
+  background: var(--air-bg); color: var(--air-ink);
+}
+html.fs-air #mt .mt-top { background: #FFFFFF; box-shadow: 0 1px 0 var(--air-line); backdrop-filter: none; }
+html.fs-air #mt .mt-btn, html.fs-air #mt .mt-sub button, html.fs-air #mt .mt-chips button {
+  background: #FFFFFF; color: var(--air-ink); border: 1px solid var(--air-line); box-shadow: none; border-radius: 10px; font-weight: 600;
+}
+html.fs-air #mt .mt-btn:hover, html.fs-air #mt .mt-sub button:hover, html.fs-air #mt .mt-chips button:hover { background: var(--air-soft); border-color: #D6D1C7; }
+html.fs-air #mt .mt-btn.on, html.fs-air #mt .mt-sub button.on { background: var(--air-gold-soft); color: #7A5A22; border-color: rgba(184, 144, 79, .45); box-shadow: none; }
+html.fs-air #mt .mt-btn.primary { background: var(--air-gold); color: #FFFFFF; border-color: var(--air-gold); box-shadow: none; }
+html.fs-air #mt .mt-btn.primary:hover { background: #A67F42; }
+html.fs-air #mt .mt-bar { background: #FFFFFF; border: 1px solid var(--air-line); box-shadow: none; }
+html.fs-air #mt .mt-bar label, html.fs-air #mt .mt-hint { color: var(--air-dim); }
+
+/* the photos: a white card with one hairline; the size and the copies as small quiet labels */
+html.fs-air #mt .mt-tile { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--air-line); border-radius: 14px; }
+html.fs-air #mt .mt-tile:hover { box-shadow: inset 0 0 0 1px #D6D1C7, 0 8px 22px -14px rgba(31, 35, 40, .28); }
+html.fs-air #mt .mt-tile .mt-th { background: var(--air-soft); }
+html.fs-air #mt .mt-tile .mt-th canvas { box-shadow: 0 2px 8px -4px rgba(31, 35, 40, .35); }
+html.fs-air #mt .mt-name { color: var(--air-dim); font-weight: 500; }
+html.fs-air #mt .mt-band b { background: rgba(255, 255, 255, .94); color: var(--air-ink); box-shadow: 0 1px 3px rgba(31, 35, 40, .18); font-weight: 700; }
+html.fs-air #mt .mt-cp { background: rgba(255, 255, 255, .94); box-shadow: 0 1px 3px rgba(31, 35, 40, .18); }
+html.fs-air #mt .mt-cp i { color: var(--air-ink); }
+html.fs-air #mt .mt-cp button { background: var(--air-soft); color: var(--air-ink); border: 0; }
+html.fs-air #mt .mt-cp button:hover { background: var(--air-gold); color: #FFFFFF; }
+html.fs-air #mt .mt-chk { background: rgba(255, 255, 255, .9); border-color: #C9C4BA; }
+html.fs-air #mt .mt-tile.sel { background: #F1FAF4; box-shadow: 0 0 0 2px #16A34A; }
+
+/* ---------- the studio and the dialogs ---------- */
+html.fs-air .stage { background: var(--air-soft); }
+html.fs-air .panel, html.fs-air .tools { background: #FFFFFF; border-color: var(--air-line); box-shadow: none; }
+html.fs-air .btn { background: #FFFFFF; color: var(--air-ink); border-color: var(--air-line); box-shadow: none; }
+html.fs-air .btn:hover:not(:disabled) { background: var(--air-soft); }
+html.fs-air .btn.primary { background: var(--air-gold); color: #FFFFFF; border-color: var(--air-gold); }
+html.fs-air dialog, html.fs-air .dlg, html.fs-air .modal { background: #FFFFFF; color: var(--air-ink); border-color: var(--air-line); box-shadow: 0 24px 60px -28px rgba(31, 35, 40, .4); }
+html.fs-air .seg .on, html.fs-air .seg [aria-pressed="true"], html.fs-air .seg [aria-selected="true"] { background: var(--air-gold-soft); color: #7A5A22; }
+html.fs-air .mt-card, html.fs-air .mp-step, html.fs-air .mp-sum { background: #FFFFFF; border-color: var(--air-line); box-shadow: none; }
+
+/* the screens' tabs and the switches: white, the chosen one soft gold with a thin gold line under it */
+html.fs-air #mt .mt-tabs { background: var(--air-soft); box-shadow: none; }
+html.fs-air #mt .mt-tabs button[data-v]:hover, html.fs-air #mt .mt-sub button[data-bar]:hover { background: #FFFFFF; transform: none; }
+html.fs-air #mt .mt-tabs button[data-v].on, html.fs-air #mt .mt-sub button[data-bar].on { background: #FFFFFF; color: #7A5A22; border-color: rgba(184, 144, 79, .45); box-shadow: 0 1px 3px rgba(31, 35, 40, .12); }
+html.fs-air #mt .mt-tabs button[data-v].on::after, html.fs-air #mt .mt-sub button[data-bar].on::after { background: var(--air-gold); height: 2px; }
+html.fs-air #mt .mt-sub button[data-bar] { background: #FFFFFF; box-shadow: none; border: 1px solid var(--air-line); }
+html.fs-air #mt .mt-seg { background: var(--air-soft); box-shadow: none; }
+html.fs-air #mt .mt-seg button { color: var(--air-dim); }
+html.fs-air #mt .mt-seg button.on { background: #FFFFFF; color: #7A5A22; box-shadow: 0 1px 3px rgba(31, 35, 40, .14); }
+/* one people label on a photo, not two: the copies advice (👥, a click sets the copies) stays; the people/looking count goes */
+html.fs-air #mt .mt-ppl { display: none; }
