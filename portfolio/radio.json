@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-10T18:53:22.071Z",
+ "updatedAt": "2026-12-11T20:04:19.595Z",
  "source": "radio-browser.info + SomaFM",
  "genres": [
   {
@@ -23,58 +23,12 @@
      "country": "IL"
     },
     {
-     "name": "Doubleclap Radio",
-     "url": "https://s3.radio.co/scfd7273b2/listen",
-     "home": "https://doubleclap.dance/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "FI"
-    },
-    {
-     "name": "Goanight",
-     "url": "https://goanight.stream.laut.fm/goanight",
-     "home": "http://www.goanight.net/",
-     "codec": "MP3",
-     "bitrate": 128,
-     "country": ""
-    },
-    {
      "name": "Hari Rama's Happy Eternal Mix",
      "url": "https://eternalmix.org/listen/hari_ramas_eternal_mix/radio.mp3",
      "home": "https://eternalmix.org/public/hari_ramas_eternal_mix",
      "codec": "MP3",
      "bitrate": 192,
      "country": "IN"
-    },
-    {
-     "name": "🕺 Record Goa Psy",
-     "url": "https://radiorecord.hostingradio.ru/goa96.aacp",
-     "home": "https://www.karibshebdo.info/radios-web/record-goa-psy",
-     "codec": "AAC",
-     "bitrate": 0,
-     "country": "FR"
-    }
-   ]
-  },
-  {
-   "id": "trance",
-   "style": "טראנס",
-   "stations": [
-    {
-     "name": "Bunker Klub Radio",
-     "url": "https://stream.idelta.es/listen/digitalfm_dance/radio.mp3",
-     "home": "https://bunkerklub.com/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "ES"
-    },
-    {
-     "name": "Technolovers - UPLIFTING TRANCE",
-     "url": "https://stream.technolovers.fm/uplifting-trance?ref=radiobrowser",
-     "home": "https://technolovers.fm/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "DE"
     },
     {
      "name": "ГУСЬ.Транс",
@@ -85,6 +39,36 @@
      "country": "RU"
     },
     {
+     "name": "🕺 Record Goa Psy",
+     "url": "https://radiorecord.hostingradio.ru/goa96.aacp",
+     "home": "https://www.karibshebdo.info/radios-web/record-goa-psy",
+     "codec": "AAC",
+     "bitrate": 0,
+     "country": "FR"
+    },
+    {
+     "name": "Doubleclap Radio",
+     "url": "https://s3.radio.co/scfd7273b2/listen",
+     "home": "https://doubleclap.dance/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "FI"
+    }
+   ]
+  },
+  {
+   "id": "trance",
+   "style": "טראנס",
+   "stations": [
+    {
+     "name": "Technolovers - UPLIFTING TRANCE",
+     "url": "https://stream.technolovers.fm/uplifting-trance?ref=radiobrowser",
+     "home": "https://technolovers.fm/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "DE"
+    },
+    {
      "name": "Play Trance Radio Uplifting Only Channel (High Quality)",
      "url": "https://streaming.playtrance.com/playtrance-uplifting-high",
      "home": "https://www.playtrance.com/player/radio/",
@@ -93,12 +77,28 @@
      "country": "ES"
     },
     {
+     "name": "DFM Armin van Buuren",
+     "url": "https://dfm.hostingradio.ru/avburren96.aacp",
+     "home": "https://dfm.ru/",
+     "codec": "AAC+",
+     "bitrate": 96,
+     "country": "RU"
+    },
+    {
      "name": "RaveTrax Trance Anthems",
      "url": "https://stream.ravetrax.com/trance",
      "home": "https://ravetrax.com/trance-anthems.html",
      "codec": "MP3",
      "bitrate": 192,
      "country": "US"
+    },
+    {
+     "name": "Bunker Klub Radio",
+     "url": "https://stream.idelta.es/listen/digitalfm_dance/radio.mp3",
+     "home": "https://bunkerklub.com/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "ES"
     },
     {
      "name": "GANORIUM RADIO",
@@ -123,6 +123,14 @@
      "country": "DE"
     },
     {
+     "name": "Club Hits 2000s",
+     "url": "https://radio.retrolan.party:8000/radio.mp3",
+     "home": "https://www.lan.fm/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "RU"
+    },
+    {
      "name": "WeRave Music Radio 01 - Dark and Underground",
      "url": "https://stream.zeno.fm/pjktyby8dn5tv",
      "home": "https://werave.com.br/en",
@@ -137,14 +145,6 @@
      "codec": "MP3",
      "bitrate": 192,
      "country": "DE"
-    },
-    {
-     "name": "Club Hits 2000s",
-     "url": "https://radio.retrolan.party:8000/radio.mp3",
-     "home": "https://www.lan.fm/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "RU"
     },
     {
      "name": "UZIC.CH :: TECHNO - MINIMAL :: best of electronic with techn",
@@ -169,12 +169,12 @@
    "style": "דרים",
    "stations": [
     {
-     "name": "Laut.FM Shoegaze",
-     "url": "https://shoegaze.stream.laut.fm/shoegaze",
-     "home": "https://laut.fm/shoegaze",
+     "name": "[1337 4M813N7] RADIO.MASCHINENGEIST.ORG Deep Field Transmiss",
+     "url": "https://stream.radio.maschinengeist.org:8000/13374m813n7.192k.mp3",
+     "home": "https://radio.maschinengeist.org/",
      "codec": "MP3",
-     "bitrate": 128,
-     "country": "DE"
+     "bitrate": 192,
+     "country": "CH"
     },
     {
      "name": "High Fi Dream Radio",
@@ -185,20 +185,20 @@
      "country": "US"
     },
     {
+     "name": "Sprawl FM - VAPE | Vaporwave, Synthwave, Dream Pop",
+     "url": "https://sprawlfm.com/sprawl-atmo",
+     "home": "https://sprawlfm.com/",
+     "codec": "MP3",
+     "bitrate": 128,
+     "country": "US"
+    },
+    {
      "name": "XRaydio 1 – Your Kaleidoscope Of Sounds",
      "url": "https://xraydio.ddns.net/live",
      "home": "https://xraydio.net/",
      "codec": "AAC",
      "bitrate": 160,
      "country": "BG"
-    },
-    {
-     "name": "Radio Relax - Sweet Dreams",
-     "url": "https://radio1.dixi.md/listen/sweet_dreams/radio.aac",
-     "home": "https://radiorelax.md/",
-     "codec": "AAC",
-     "bitrate": 128,
-     "country": "MD"
     },
     {
      "name": "CAMP Radio",
@@ -239,20 +239,20 @@
      "country": "DE"
     },
     {
-     "name": "0R - PIANO JAZZ LOUNGE || Jazz, Piano, Lounge, Smooth, Chill",
-     "url": "https://0nlineradio.radioho.st/lounge-piano-jazz-bar?ref=radio-browser26",
-     "home": "https://plus.rm.fm/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "DE"
-    },
-    {
      "name": "DEEP IN SPACE",
      "url": "https://stream.drugradio.ru:8020/stream128",
      "home": "https://deepinspace.ru/",
      "codec": "MP3",
      "bitrate": 128,
      "country": "RU"
+    },
+    {
+     "name": "0R - PIANO JAZZ LOUNGE || Jazz, Piano, Lounge, Smooth, Chill",
+     "url": "https://0nlineradio.radioho.st/lounge-piano-jazz-bar?ref=radio-browser26",
+     "home": "https://plus.rm.fm/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "DE"
     },
     {
      "name": "100% ACID JAZZ",
@@ -301,14 +301,6 @@
      "country": "DE"
     },
     {
-     "name": "# Aktuelle HITS - 24H NON-STOP MUSIC - DANCE & DJ MIX RADIO ",
-     "url": "https://breakz-2012-high.rautemusik.fm/?ref=radiobrowser-akthits",
-     "home": "https://rm.fm/breakz/team",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "DE"
-    },
-    {
      "name": "- NEUERSCHEINUNGEN - Radio Charts - DJ Charts - Club Charts ",
      "url": "https://breakz-high.rautemusik.fm/?ref=rb-neuerscheinungen",
      "home": "https://www.breakz.fm/",
@@ -317,12 +309,20 @@
      "country": "DE"
     },
     {
-     "name": "Chillwave Radio",
-     "url": "https://radio.rklab.co.in/stream.mp3",
-     "home": "https://radio.rklab.co.in/",
+     "name": "Chillhouse Live",
+     "url": "https://stream.chillhouse-live.com/live",
+     "home": "https://chillhouse-live.com/",
      "codec": "MP3",
      "bitrate": 320,
-     "country": "IN"
+     "country": "DE"
+    },
+    {
+     "name": "# Aktuelle HITS - 24H NON-STOP MUSIC - DANCE & DJ MIX RADIO ",
+     "url": "https://breakz-2012-high.rautemusik.fm/?ref=radiobrowser-akthits",
+     "home": "https://rm.fm/breakz/team",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "DE"
     }
    ]
   },
@@ -355,35 +355,13 @@
      "country": "DE"
     },
     {
-     "name": "Chillhouse Live",
-     "url": "https://stream.chillhouse-live.com/live",
-     "home": "https://chillhouse-live.com/",
-     "codec": "MP3",
-     "bitrate": 320,
-     "country": "DE"
-    },
-    {
-     "name": "Melodic House & Techno @ Technolovers.FM (Chillout, Beach, F",
-     "url": "https://stream.technolovers.fm/melodic-house-techno?ref=radiobrowser-2",
-     "home": "https://technolovers.fm/",
+     "name": "0R - NATURE RELAX || Nature Sounds, Sleep, Relax, Calm, Fore",
+     "url": "https://0nlineradio.radioho.st/lounge-nature-sounds?ref=radio-browser26",
+     "home": "https://plus.rm.fm/",
      "codec": "MP3",
      "bitrate": 192,
      "country": "DE"
     },
-    {
-     "name": "Sunset Chillout Lounge",
-     "url": "https://listen.radioking.com/radio/571682/stream/631712",
-     "home": "https://sunsetchilloutlounge.com/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "US"
-    }
-   ]
-  },
-  {
-   "id": "deephouse",
-   "style": "דיפ האוס",
-   "stations": [
     {
      "name": "#TOP 200 DJ CHARTS - JUST MUSIC - DJ REMIX & CHARTS RADIO @ ",
      "url": "https://breakz-high.rautemusik.fm/stream.mp3?ref=DJCHARTSRB",
@@ -393,13 +371,19 @@
      "country": "DE"
     },
     {
-     "name": "# REMIX & PARTYBREAKS - Your House - EDM - HipHop - RnB - Te",
-     "url": "https://stream.breakz.fm/?ref=radiobrowser-remix-partybreaks-radio",
-     "home": "https://rm.fm/breakz",
+     "name": "Christmas Lounge | Stupid Potato",
+     "url": "https://stupidpotato.com/christmas-lounge/live",
+     "home": "https://stupidpotato.com/christmas-lounge/",
      "codec": "MP3",
-     "bitrate": 192,
-     "country": "DE"
-    },
+     "bitrate": 128,
+     "country": "US"
+    }
+   ]
+  },
+  {
+   "id": "deephouse",
+   "style": "דיפ האוס",
+   "stations": [
     {
      "name": "Extreme Deep House Radio",
      "url": "https://whsh4u-panel.com/proxy/yfryujzw/stream",
@@ -417,17 +401,33 @@
      "country": "DE"
     },
     {
-     "name": "Ibiza X Radio",
-     "url": "https://stream.radiojar.com/p1f2vpv37reuv",
-     "home": "https://www.ibizaxradio.com/player/",
-     "codec": "AAC",
-     "bitrate": 0,
-     "country": "ES"
-    },
-    {
      "name": "# TOP 40 DEEJAY CHARTS – CLUB CHARTS NONSTOP - DANCE & DJ MI",
      "url": "https://breakz-high.rautemusik.fm/?ref=26T40",
      "home": "https://www.rm.fm/breakz/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "DE"
+    },
+    {
+     "name": "Pescobar Radio",
+     "url": "https://listen.radioking.com/radio/701141/stream/766385",
+     "home": "https://pescobar.radio/",
+     "codec": "MP3",
+     "bitrate": 128,
+     "country": "RO"
+    },
+    {
+     "name": "## CLUB CHARTS - TOP 100 CLUB CHARTS - DJ CHARTS - CLUBBING ",
+     "url": "https://breakz-2012-high.rautemusik.fm/?ref=rb-clubcharts26",
+     "home": "https://breakz.fm/trackliste/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "DE"
+    },
+    {
+     "name": "0R - SOFT HOUSE || Chill, Lounge, Dance, Deep House, Smooth,",
+     "url": "https://0nlineradio.radioho.st/lounge-soft-house-lounge?ref=radio-browser26",
+     "home": "https://plus.rm.fm/",
      "codec": "MP3",
      "bitrate": 192,
      "country": "DE"
@@ -463,12 +463,12 @@
      "country": "CA"
     },
     {
-     "name": "Flaix FM",
-     "url": "https://stream.flaixfm.cat/icecast",
-     "home": "https://flaixfm.cat/",
-     "codec": "AAC",
-     "bitrate": 125,
-     "country": "ES"
+     "name": "DnB&EDM",
+     "url": "https://edmdnb.com:448/radio/8000/radio.mp3",
+     "home": "https://edmdnb.com/",
+     "codec": "MP3",
+     "bitrate": 0,
+     "country": "US"
     },
     {
      "name": "UK Bass Radio",
@@ -479,12 +479,12 @@
      "country": "GB"
     },
     {
-     "name": "House Nation UK",
-     "url": "https://streaming.radio.co/s06bd9d805/listen",
-     "home": "https://housenationuk.com/",
+     "name": "- TOP 100 - DJ Charts - / - REMIX DEEJAY RADIO - CLUB RADIO ",
+     "url": "https://radio2.breakz.fm/?ref=rb-gpt-t100",
+     "home": "https://www.breakz.fm/",
      "codec": "MP3",
      "bitrate": 192,
-     "country": "GB"
+     "country": "DE"
     }
    ]
   },
@@ -501,12 +501,12 @@
      "country": "AL"
     },
     {
-     "name": "La Noventera",
-     "url": "https://host.gometri.com/proxy/lanoventera/stream/",
-     "home": "https://www.facebook.com/radiolanoventera/",
+     "name": "Melodic House & Techno @ Technolovers.FM (Chillout, Beach, F",
+     "url": "https://stream.technolovers.fm/melodic-house-techno?ref=radiobrowser-2",
+     "home": "https://technolovers.fm/",
      "codec": "MP3",
-     "bitrate": 128,
-     "country": "PE"
+     "bitrate": 192,
+     "country": "DE"
     },
     {
      "name": ">> *TOP 100 CHARTS* << || Pop, Rock, Dance, House, Techno, T",
@@ -517,25 +517,25 @@
      "country": "DE"
     },
     {
-     "name": "__TECHNO__ by rautemusik.fm",
-     "url": "https://streams.rautemusik.fm/techno/mp3-192/?ref=radiobrowser",
-     "home": "https://rm.fm/techno",
+     "name": "La Noventera",
+     "url": "https://host.gometri.com/proxy/lanoventera/stream/",
+     "home": "https://www.facebook.com/radiolanoventera/",
+     "codec": "MP3",
+     "bitrate": 128,
+     "country": "PE"
+    },
+    {
+     "name": "* HYPERTECHNO || Techno, Hard Techno, Hands Up, Industrial T",
+     "url": "https://0nlineradio.radioho.st/technolovers-hypertechno?ref=radio-browser26",
+     "home": "https://plus.rm.fm/",
      "codec": "MP3",
      "bitrate": 192,
      "country": "DE"
     },
     {
-     "name": "- TOP 100 - DJ Charts - / - REMIX DEEJAY RADIO - CLUB RADIO ",
-     "url": "https://radio2.breakz.fm/?ref=rb-gpt-t100",
-     "home": "https://www.breakz.fm/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "DE"
-    },
-    {
-     "name": "## CLUB CHARTS - TOP 100 CLUB CHARTS - DJ CHARTS - CLUBBING ",
-     "url": "https://breakz-2012-high.rautemusik.fm/?ref=rb-clubcharts26",
-     "home": "https://breakz.fm/trackliste/",
+     "name": "# REMIX & PARTYBREAKS - Your House - EDM - HipHop - RnB - Te",
+     "url": "https://stream.breakz.fm/?ref=radiobrowser-remix-partybreaks-radio",
+     "home": "https://rm.fm/breakz",
      "codec": "MP3",
      "bitrate": 192,
      "country": "DE"
@@ -546,14 +546,6 @@
    "id": "dnb",
    "style": "דראם אנד בייס",
    "stations": [
-    {
-     "name": "DnB&EDM",
-     "url": "https://edmdnb.com:448/radio/8000/radio.mp3",
-     "home": "https://edmdnb.com/",
-     "codec": "MP3",
-     "bitrate": 0,
-     "country": "US"
-    },
     {
      "name": "Intamixx 80s 90s Radio UK",
      "url": "https://radio.intamixx.uk:8443/radio2",
@@ -579,20 +571,28 @@
      "country": "DE"
     },
     {
+     "name": "After Hours – Melodic House & DnB",
+     "url": "https://r.bgp.rodeo/listen/after_hours/radio.mp3",
+     "home": "https://r.bgp.rodeo/public/after_hours",
+     "codec": "MP3",
+     "bitrate": 320,
+     "country": "NL"
+    },
+    {
+     "name": "Dead Moon Radio",
+     "url": "https://stream.deadmoonradio.com/listen/live/DeadMoonRadio.mp3",
+     "home": "https://deadmoonradio.com/",
+     "codec": "MP3",
+     "bitrate": 320,
+     "country": "CA"
+    },
+    {
      "name": "Old Skool Rave Tapes",
      "url": "https://azuracast.oldskoolravetapes.co.uk/listen/old_skool_rave_tapes/listen",
      "home": "https://oldskoolravetapes.co.uk/",
      "codec": "AAC",
      "bitrate": 0,
      "country": "GB"
-    },
-    {
-     "name": "Technolovers DRUM N BASS",
-     "url": "https://stream.technolovers.fm/drummnbass?ref=radiobrowser",
-     "home": "https://technolovers.fm/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "DE"
     }
    ]
   },
@@ -617,6 +617,14 @@
      "country": "KR"
     },
     {
+     "name": "4YOU.fm",
+     "url": "https://myradio24.org/2455",
+     "home": "https://4you.fm/",
+     "codec": "MP3",
+     "bitrate": 320,
+     "country": "PL"
+    },
+    {
      "name": "0R - LO-FI || LoFi, Chill, Study, Hip Hop, Relax, Background",
      "url": "https://0nlineradio.radioho.st/0r-lo-fi?ref=radio-browser26",
      "home": "https://plus.rm.fm/",
@@ -633,20 +641,12 @@
      "country": "RU"
     },
     {
-     "name": "4YOU.fm",
-     "url": "https://myradio24.org/2455",
-     "home": "https://4you.fm/",
+     "name": "ISEKOI Radio | Chill Zone",
+     "url": "https://public.isekoi-radio.com/listen/chill/radio.mp3",
+     "home": "https://isekoi-radio.com/",
      "codec": "MP3",
      "bitrate": 320,
-     "country": "PL"
-    },
-    {
-     "name": "LITT Live - Lofi - Chill & Instrumental Jazz Beats",
-     "url": "https://das-sa39.cdnstream1.com/5582_128",
-     "home": "https://littlive.com/",
-     "codec": "MP3",
-     "bitrate": 128,
-     "country": "US"
+     "country": "FR"
     }
    ]
   },
@@ -654,14 +654,6 @@
    "id": "jazz",
    "style": "ג׳אז",
    "stations": [
-    {
-     "name": "AR RADIO",
-     "url": "https://free.rcast.net/200660",
-     "home": "https://arradiokerala.blogspot.com/",
-     "codec": "MP3",
-     "bitrate": 32,
-     "country": "IN"
-    },
     {
      "name": "Smooth Jazz Lounge",
      "url": "https://radio4.vip-radios.fm:18060/stream-128kmp3-SmoothJazzLounge",
@@ -679,6 +671,14 @@
      "country": "RU"
     },
     {
+     "name": "AR RADIO",
+     "url": "https://free.rcast.net/200660",
+     "home": "https://arradiokerala.blogspot.com/",
+     "codec": "MP3",
+     "bitrate": 32,
+     "country": "IN"
+    },
+    {
      "name": "Instrumental Jazz",
      "url": "https://jfm1.hostingradio.ru:14536/ijstream.mp3",
      "home": "https://radiojazzfm.ru/",
@@ -687,20 +687,20 @@
      "country": "RU"
     },
     {
-     "name": "Radio Swiss Jazz (AAC 192)",
-     "url": "https://stream.srg-ssr.ch/srgssr/rsj/aac/192",
-     "home": "https://www.radioswissjazz.ch/de",
-     "codec": "AAC",
-     "bitrate": 192,
-     "country": "CH"
-    },
-    {
      "name": "A MISSISSIPPI BLUES",
      "url": "https://cast1.torontocast.com:4450/;?type=http&nocache=1745625391",
      "home": "https://radiosuitenetwork.torontocast.stream/amississippiblues/",
      "codec": "MP3",
      "bitrate": 320,
      "country": "CA"
+    },
+    {
+     "name": "Radio Swiss Jazz (AAC 192)",
+     "url": "https://stream.srg-ssr.ch/srgssr/rsj/aac/192",
+     "home": "https://www.radioswissjazz.ch/de",
+     "codec": "AAC",
+     "bitrate": 176,
+     "country": "CH"
     }
    ]
   },
@@ -717,28 +717,12 @@
      "country": "DE"
     },
     {
-     "name": "CHILLOUT PIANO by Epic Piano",
-     "url": "https://stream.epic-piano.com/chillout-piano?ref=radiobrowser",
-     "home": "https://epic-piano.com/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "DE"
-    },
-    {
      "name": "Beethoven Piano Sonatas",
      "url": "https://mpc1.mediacp.eu/stream/globaltopcharts",
      "home": "https://cdn.radoxo.com/images/japan/all-classical-new-releases.webp?v=1791194402",
      "codec": "MP3",
      "bitrate": 128,
      "country": "JP"
-    },
-    {
-     "name": "Clasic Radio_Mozart -București",
-     "url": "https://live.radioclasic.com/listen/radio_clasic_mozart/live.mp3",
-     "home": "https://www.clasicradio.ro/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "RO"
     },
     {
      "name": "Magic Classical",
@@ -749,9 +733,25 @@
      "country": "GB"
     },
     {
-     "name": "EPIC CLASSICAL - Classical Chillout",
-     "url": "https://stream.epic-classical.com/classical-chillout?ref=liveradio",
-     "home": "https://epic-classical.com/",
+     "name": "CHILLOUT PIANO by Epic Piano",
+     "url": "https://stream.epic-piano.com/chillout-piano?ref=radiobrowser",
+     "home": "https://epic-piano.com/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "DE"
+    },
+    {
+     "name": "Chinese Classical Music Online Radio",
+     "url": "https://radio.chinesemusicworld.com/chinesemusic.mp3",
+     "home": "https://chinesemusicworld.com/",
+     "codec": "MP3",
+     "bitrate": 128,
+     "country": "CN"
+    },
+    {
+     "name": "0nlineradio VIVALDI",
+     "url": "https://stream.0nlineradio.com/vivaldi?ref=radiobrowser",
+     "home": "https://0nlineradio.com/",
      "codec": "MP3",
      "bitrate": 192,
      "country": "DE"
@@ -779,14 +779,6 @@
      "country": "DE"
     },
     {
-     "name": "0R - PIANO CLASSICAL || Klassik, Solopiano, Elegant, Relax, ",
-     "url": "https://0nlineradio.radioho.st/classical-classical-piano?ref=radio-browser26",
-     "home": "https://plus.rm.fm/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "DE"
-    },
-    {
      "name": "0R - BACH - CLASSICAL || Classical, Baroque, Orchestra, Pian",
      "url": "https://0nlineradio.radioho.st/0r-bach?ref=radio-browser26",
      "home": "https://plus.rm.fm/",
@@ -801,6 +793,14 @@
      "codec": "MP3",
      "bitrate": 128,
      "country": "CA"
+    },
+    {
+     "name": "0R - PIANO CLASSICAL || Klassik, Solopiano, Elegant, Relax, ",
+     "url": "https://0nlineradio.radioho.st/classical-classical-piano?ref=radio-browser26",
+     "home": "https://plus.rm.fm/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "DE"
     },
     {
      "name": "0R - ROMANTIC PIANO || Piano, Romantic, Soft, Classical, Bal",
@@ -821,14 +821,6 @@
      "url": "https://liveradio.co.il/lovely_greek",
      "home": "https://liveradio.co.il/",
      "codec": "MP3",
-     "bitrate": 24,
-     "country": "IL"
-    },
-    {
-     "name": "Mediterranean Rhythm Radio",
-     "url": "https://liveradio.co.il:1040/",
-     "home": "https://liveradio.co.il/",
-     "codec": "MP3",
      "bitrate": 96,
      "country": "IL"
     },
@@ -838,6 +830,14 @@
      "home": "https://radioangelika.com/",
      "codec": "MP3",
      "bitrate": 128,
+     "country": "IL"
+    },
+    {
+     "name": "Mediterranean Rhythm Radio",
+     "url": "https://liveradio.co.il:1040/",
+     "home": "https://liveradio.co.il/",
+     "codec": "MP3",
+     "bitrate": 96,
      "country": "IL"
     },
     {
@@ -895,6 +895,14 @@
      "country": "IL"
     },
     {
+     "name": "KAN Gimel כאן גימל",
+     "url": "https://27873.live.streamtheworld.com/KAN_GIMMEL.mp3",
+     "home": "https://www.kan.org.il/content/kan/kan-gimel/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "IL"
+    },
+    {
      "name": "اذاعة الشمس - A-Shams",
      "url": "https://cdna.streamgates.net/Ashams/Live/icecast.audio",
      "home": "https://www.ashams.com/",
@@ -903,19 +911,11 @@
      "country": "IL"
     },
     {
-     "name": "Galgalatz",
-     "url": "https://glzwizzlv.bynetcdn.com/glglz_mp3?awCollectionId=misc&awEpisodeId=glglz",
-     "home": "https://glz.co.il/%D7%92%D7%9C%D7%92%D7%9C%D7%A6",
+     "name": "88 FM",
+     "url": "https://29073.live.streamtheworld.com/KAN_88.mp3",
+     "home": "https://www.kan.org.il/content/kan/kan-88/",
      "codec": "MP3",
-     "bitrate": 128,
-     "country": "IL"
-    },
-    {
-     "name": "Radios 100FM רדיוס",
-     "url": "https://cdn.cybercdn.live/Radios_100FM/Audio/icecast.audio",
-     "home": "https://www.100fm.co.il/",
-     "codec": "MP3",
-     "bitrate": 0,
+     "bitrate": 192,
      "country": "IL"
     }
    ]
@@ -941,6 +941,14 @@
      "country": "FR"
     },
     {
+     "name": "Urbano 106 - 105.9 FM - San José, Costa Rica",
+     "url": "https://usa18.fastcast4u.com/proxy/rmoohhrw?mp=/1",
+     "home": "https://www.urbano106.com/",
+     "codec": "AAC+",
+     "bitrate": 64,
+     "country": "CR"
+    },
+    {
      "name": "Radio Reggae Brasil",
      "url": "https://casthttps.suaradionanet.net/13805/stream",
      "home": "https://radioreggaebrasil.com.br/",
@@ -949,28 +957,20 @@
      "country": "BR"
     },
     {
+     "name": "Radio Moda 97.3 FM",
+     "url": "https://us-b4-p-e-zs14-audio.cdn.mdstrm.com/live-audio-aw/6839e1c82cc4c480fcd318dd",
+     "home": "https://www.moda.com.pe/",
+     "codec": "AAC",
+     "bitrate": 128,
+     "country": "PE"
+    },
+    {
      "name": "Zip FM 103 FM",
      "url": "https://stream.zeno.fm/c0ytcn43vxquv",
      "home": "https://zipfm.net/",
      "codec": "MP3",
      "bitrate": 128,
      "country": "JM"
-    },
-    {
-     "name": "Jow Radio - Jow Africa",
-     "url": "https://azuracast.dataplayapps.com/listen/jow_africa/radio.mp3",
-     "home": "",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "DZ"
-    },
-    {
-     "name": "Urbano 106 - 105.9 FM - San José, Costa Rica",
-     "url": "https://usa18.fastcast4u.com/proxy/rmoohhrw?mp=/1",
-     "home": "https://www.urbano106.com/",
-     "codec": "AAC+",
-     "bitrate": 64,
-     "country": "CR"
     }
    ]
   },
@@ -995,12 +995,12 @@
      "country": "CA"
     },
     {
-     "name": "Virgin Radio Italy",
-     "url": "https://icy.unitedradio.it/Virgin.mp3",
-     "home": "https://www.virginradio.it/web-radio/virgin-radio-on-air/",
+     "name": "FM4 | ORF | HQ",
+     "url": "https://orf-live.ors-shoutcast.at/fm4-q2a",
+     "home": "https://fm4.orf.at/",
      "codec": "MP3",
-     "bitrate": 128,
-     "country": "IT"
+     "bitrate": 192,
+     "country": "AT"
     },
     {
      "name": "Retro Rádió",
@@ -1011,20 +1011,20 @@
      "country": "HU"
     },
     {
-     "name": "FM4 | ORF | HQ",
-     "url": "https://orf-live.ors-shoutcast.at/fm4-q2a",
-     "home": "https://fm4.orf.at/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "AT"
-    },
-    {
      "name": "ROCK FM Classic Rock",
      "url": "https://audiotainment-sw.streamabc.net/atsw-classicrock-mp3-128-2538548?",
      "home": "http://www.my-radios.com/es/radio/escuchar/30420/ROCK-FM-CLASSIC-ROCK",
      "codec": "MP3",
      "bitrate": 0,
      "country": "US"
+    },
+    {
+     "name": "Virgin Radio Italy",
+     "url": "https://icy.unitedradio.it/Virgin.mp3",
+     "home": "https://www.virginradio.it/web-radio/virgin-radio-on-air/",
+     "codec": "MP3",
+     "bitrate": 128,
+     "country": "IT"
     }
    ]
   },
@@ -1041,20 +1041,20 @@
      "country": "GB"
     },
     {
-     "name": "80 Hits Brasil",
-     "url": "https://stm5.painelcast.com:7662/stream",
-     "home": "https://80hitsbrasil.weebly.com/",
-     "codec": "AAC+",
-     "bitrate": 104,
-     "country": "BR"
-    },
-    {
      "name": "OLDIE ANTENNE",
      "url": "https://s1-webradio.oldie-antenne.de/oldie-antenne?aw_0_1st.playerid=OldieAntenneWebPlayer",
      "home": "https://www.oldie-antenne.de/",
      "codec": "MP3",
      "bitrate": 128,
      "country": "DE"
+    },
+    {
+     "name": "80 Hits Brasil",
+     "url": "https://stm5.painelcast.com:7662/stream",
+     "home": "https://80hitsbrasil.weebly.com/",
+     "codec": "AAC+",
+     "bitrate": 64,
+     "country": "BR"
     },
     {
      "name": "# 100 GREATEST HEAVY METAL",
@@ -1065,20 +1065,20 @@
      "country": "CA"
     },
     {
-     "name": "ROCK EN ESPAÑOL: Rock de México, España y Argentina",
-     "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ACIR20_s01AAC.aac",
-     "home": "https://www.iheart.com/live/rock-en-espanol-8061/",
-     "codec": "AAC+",
-     "bitrate": 48,
-     "country": "MX"
-    },
-    {
      "name": "70 80 90",
      "url": "https://rblive.it:8170/radio.mp3",
      "home": "https://www.radio708090.it/",
      "codec": "MP3",
      "bitrate": 192,
      "country": "IT"
+    },
+    {
+     "name": "Only Hits Gold",
+     "url": "https://gold.onlyhit.us/play",
+     "home": "https://onlyhit.us/en/radio/gold",
+     "codec": "MP3",
+     "bitrate": 128,
+     "country": "US"
     }
    ]
   },
@@ -1086,14 +1086,6 @@
    "id": "meditation",
    "style": "מדיטציה",
    "stations": [
-    {
-     "name": "NATURE RADIO SLEEP",
-     "url": "https://az1.mediacp.eu/listen/natureradiosleep/radio.mp3",
-     "home": "https://natureradiosleep.weebly.com/",
-     "codec": "MP3",
-     "bitrate": 128,
-     "country": "IT"
-    },
     {
      "name": "0R - SPA LOUNGE || Relax, Spa, Calm, Meditation, Nature, Amb",
      "url": "https://0nlineradio.radioho.st/lounge-spa-lounge?ref=radio-browser26",
@@ -1111,6 +1103,22 @@
      "country": "US"
     },
     {
+     "name": "NATURE RADIO SLEEP",
+     "url": "https://az1.mediacp.eu/listen/natureradiosleep/radio.mp3",
+     "home": "https://natureradiosleep.weebly.com/",
+     "codec": "MP3",
+     "bitrate": 128,
+     "country": "IT"
+    },
+    {
+     "name": "Music Radio Zen",
+     "url": "https://radio.musicradio.ai/listen/music_radio_zen/radio.mp3",
+     "home": "https://musicradio.ai/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "CH"
+    },
+    {
      "name": "Epic Lounge - SLEEP & MEDITATION",
      "url": "https://stream.epic-lounge.com/sleep-meditation?ref=radiobrowser",
      "home": "https://epic-lounge.com/",
@@ -1119,20 +1127,12 @@
      "country": "DE"
     },
     {
-     "name": "Radio Nature",
-     "url": "https://stream.zeno.fm/3ac97ysh6f0uv.aac",
-     "home": "https://radionature.weebly.com/",
-     "codec": "MP3",
+     "name": "1st Greek New Age FLAC Radio (FLAC stream)",
+     "url": "https://stream.newageradio.gr/listen/hq/radio.flac",
+     "home": "https://newageradio.gr/",
+     "codec": "OGG",
      "bitrate": 128,
-     "country": "ES"
-    },
-    {
-     "name": "Spa 105",
-     "url": "https://stream.it4radio.com/listen/spa105/radio.mp3",
-     "home": "https://spa.105.rs/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "RS"
+     "country": "GR"
     }
    ]
   },
@@ -1149,49 +1149,17 @@
      "country": "IL"
     },
     {
-     "name": "Kan Bet",
-     "url": "https://25583.live.streamtheworld.com/KAN_BET.mp3?dist=bynetredirect&1737047133",
-     "home": "https://www.kan.org.il/",
+     "name": "Radios 100FM רדיוס",
+     "url": "https://cdn.cybercdn.live/Radios_100FM/Audio/icecast.audio",
+     "home": "https://www.100fm.co.il/",
      "codec": "MP3",
-     "bitrate": 128,
+     "bitrate": 0,
      "country": "IL"
     },
     {
-     "name": "גלצ",
-     "url": "https://glzwizzlv.bynetcdn.com/glz_mp3?awCollectionId=misc&awEpisodeId=glz",
-     "home": "https://glz.co.il/%D7%92%D7%9C%D7%A6",
-     "codec": "MP3",
-     "bitrate": 128,
-     "country": "IL"
-    },
-    {
-     "name": "#Joint Radio Reggae",
-     "url": "https://jointil.com/stream-reggae",
-     "home": "https://www.jointil.com/",
-     "codec": "MP3",
-     "bitrate": 320,
-     "country": "IL"
-    },
-    {
-     "name": "94fm רדיו גלי ישראל",
-     "url": "https://cdn.cybercdn.live/Galei_Israel/Live/icecast.audio",
-     "home": "https://www.gly.co.il/",
-     "codec": "MP3",
-     "bitrate": 128,
-     "country": "IL"
-    },
-    {
-     "name": "88 FM",
-     "url": "https://29073.live.streamtheworld.com/KAN_88.mp3",
-     "home": "https://www.kan.org.il/content/kan/kan-88/",
-     "codec": "MP3",
-     "bitrate": 192,
-     "country": "IL"
-    },
-    {
-     "name": "Radios Nostalgia 96.3FM (רדיוס נוסטלגי)",
-     "url": "https://cdna.streamgates.net/radios-audio/Nostalgia_963fm/icecast.audio",
-     "home": "https://www.963fm.co.il/",
+     "name": "Galgalatz",
+     "url": "https://glzwizzlv.bynetcdn.com/glglz_mp3?awCollectionId=misc&awEpisodeId=glglz",
+     "home": "https://glz.co.il/%D7%92%D7%9C%D7%92%D7%9C%D7%A6",
      "codec": "MP3",
      "bitrate": 128,
      "country": "IL"
@@ -1205,19 +1173,11 @@
      "country": "IL"
     },
     {
-     "name": "Eco 99fm",
-     "url": "https://eco01.livecdn.biz/ecolive/99fm_aac/icecast.audio?hash=1559501510715.m4a",
-     "home": "https://eco99fm.maariv.co.il/",
-     "codec": "AAC+",
-     "bitrate": 64,
-     "country": "IL"
-    },
-    {
-     "name": "Radio Haifa רדיו חיפה",
-     "url": "https://1075.livecdn.biz/radiohaifa",
-     "home": "https://1075.fm/",
-     "codec": "AAC+",
-     "bitrate": 64,
+     "name": "Kan Bet",
+     "url": "https://25583.live.streamtheworld.com/KAN_BET.mp3?dist=bynetredirect&1737047133",
+     "home": "https://www.kan.org.il/",
+     "codec": "MP3",
+     "bitrate": 128,
      "country": "IL"
     },
     {
@@ -1229,27 +1189,67 @@
      "country": "IL"
     },
     {
-     "name": "101fm radio jerusalem",
-     "url": "https://radio.streamgates.net/stream/101fm",
-     "home": "https://www.rlive.co.il/station/101fm",
+     "name": "גלצ",
+     "url": "https://glzwizzlv.bynetcdn.com/glz_mp3?awCollectionId=misc&awEpisodeId=glz",
+     "home": "https://glz.co.il/%D7%92%D7%9C%D7%A6",
+     "codec": "MP3",
+     "bitrate": 128,
+     "country": "IL"
+    },
+    {
+     "name": "94fm רדיו גלי ישראל",
+     "url": "https://cdn.cybercdn.live/Galei_Israel/Live/icecast.audio",
+     "home": "https://www.gly.co.il/",
+     "codec": "MP3",
+     "bitrate": 128,
+     "country": "IL"
+    },
+    {
+     "name": "KAN Kol HaMusica כאן קול המוזיקה",
+     "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KAN_KOL_HAMUSICA.mp3",
+     "home": "https://www.kan.org.il/",
+     "codec": "MP3",
+     "bitrate": 192,
+     "country": "IL"
+    },
+    {
+     "name": "Radios Nostalgia 96.3FM (רדיוס נוסטלגי)",
+     "url": "https://cdna.streamgates.net/radios-audio/Nostalgia_963fm/icecast.audio",
+     "home": "https://www.963fm.co.il/",
+     "codec": "MP3",
+     "bitrate": 128,
+     "country": "IL"
+    },
+    {
+     "name": "Radio Haifa רדיו חיפה",
+     "url": "https://1075.livecdn.biz/radiohaifa",
+     "home": "https://1075.fm/",
      "codec": "AAC+",
      "bitrate": 64,
      "country": "IL"
     },
     {
-     "name": "Imsostablee Radio",
-     "url": "https://c44.radioboss.fm:8178/stream",
-     "home": "https://www.imsostableeradio.com/",
-     "codec": "AAC",
+     "name": "#Joint Radio Reggae",
+     "url": "https://jointil.com/stream-reggae",
+     "home": "https://www.jointil.com/",
+     "codec": "MP3",
      "bitrate": 320,
      "country": "IL"
     },
     {
-     "name": "ברסלב פוריו: קצר וקולע",
-     "url": "https://cast.breslevforyou.co.il/listen/shorts/radio.mp3",
-     "home": "https://breslevforyou.co.il/",
-     "codec": "AAC",
-     "bitrate": 128,
+     "name": "קול פליי | kol-play",
+     "url": "https://cdn.cybercdn.live/Kol_Barama/Music/icecast.audio",
+     "home": "https://kol-play.co.il/",
+     "codec": "AAC+",
+     "bitrate": 64,
+     "country": "IL"
+    },
+    {
+     "name": "Antenna Web Tel Aviv",
+     "url": "https://tinyurl.com/Antenna-Web-Tel-Aviv",
+     "home": "https://tinyurl.com/",
+     "codec": "MP3",
+     "bitrate": 320,
      "country": "IL"
     }
    ]
@@ -1259,17 +1259,9 @@
    "style": "תפילות ופיוטים",
    "stations": [
     {
-     "name": "????? ?????? - Prayer Radio",
-     "url": "https://radio.sandrokob.online/stream",
-     "home": "https://radio.sandrokob.online/",
-     "codec": "MP3",
-     "bitrate": 128,
-     "country": "IL"
-    },
-    {
-     "name": "קול חי מיוזיק - Kol Chai Music",
-     "url": "https://media2.93fm.co.il/livemusic",
-     "home": "http://kcm.fm/",
+     "name": "ברסלב פוריו: קצר וקולע",
+     "url": "https://cast.breslevforyou.co.il/listen/shorts/radio.mp3",
+     "home": "https://breslevforyou.co.il/",
      "codec": "AAC",
      "bitrate": 128,
      "country": "IL"
@@ -1283,16 +1275,24 @@
      "country": "IL"
     },
     {
-     "name": "Music-ToraVeZimra",
-     "url": "https://cast.breslevforyou.co.il/listen/music-toravezimra/radio.mp3",
+     "name": "ברסלב פוריו: ספרי ברסלב",
+     "url": "https://cast.breslevforyou.co.il/listen/books/radio.mp3",
      "home": "https://breslevforyou.co.il/",
      "codec": "MP3",
      "bitrate": 128,
      "country": "IL"
     },
     {
-     "name": "ברסלב פוריו: ספרי ברסלב",
-     "url": "https://cast.breslevforyou.co.il/listen/books/radio.mp3",
+     "name": "קול חי מיוזיק - Kol Chai Music",
+     "url": "https://media2.93fm.co.il/livemusic",
+     "home": "http://kcm.fm/",
+     "codec": "AAC",
+     "bitrate": 128,
+     "country": "IL"
+    },
+    {
+     "name": "Music-ToraVeZimra",
+     "url": "https://cast.breslevforyou.co.il/listen/music-toravezimra/radio.mp3",
      "home": "https://breslevforyou.co.il/",
      "codec": "MP3",
      "bitrate": 128,
@@ -1307,26 +1307,10 @@
      "country": "US"
     },
     {
-     "name": "Israeli Jewish Radio Florida - 107.1 FM Miami",
-     "url": "https://w296dk.online:8443/WEBAPP",
-     "home": "https://israeliradiomiami.com/jewish-radio-usa/",
-     "codec": "MP3",
-     "bitrate": 0,
-     "country": "US"
-    },
-    {
-     "name": "קול חי מיוזיק - Kol Chai Music",
-     "url": "https://media2.93fm.co.il/livemusic",
-     "home": "http://kcm.fm/",
+     "name": "ברסלב פוריו: קצר וקולע",
+     "url": "https://cast.breslevforyou.co.il/listen/shorts/radio.mp3",
+     "home": "https://breslevforyou.co.il/",
      "codec": "AAC",
-     "bitrate": 128,
-     "country": "IL"
-    },
-    {
-     "name": "קול חי - Kol Chai",
-     "url": "https://media2.93fm.co.il/live-new",
-     "home": "https://www.93fm.co.il/",
-     "codec": "MP3",
      "bitrate": 128,
      "country": "IL"
     },
@@ -1337,6 +1321,22 @@
      "codec": "MP3",
      "bitrate": 128,
      "country": "US"
+    },
+    {
+     "name": "Israeli Jewish Radio Florida - 107.1 FM Miami",
+     "url": "https://w296dk.online:8443/WEBAPP",
+     "home": "https://israeliradiomiami.com/jewish-radio-usa/",
+     "codec": "MP3",
+     "bitrate": 0,
+     "country": "US"
+    },
+    {
+     "name": "קול חי - Kol Chai",
+     "url": "https://media2.93fm.co.il/live-new",
+     "home": "https://www.93fm.co.il/",
+     "codec": "MP3",
+     "bitrate": 128,
+     "country": "IL"
     }
    ]
   }
