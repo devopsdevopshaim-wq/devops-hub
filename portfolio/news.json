@@ -1,194 +1,236 @@
 {
- "updatedAt": "2026-12-11T23:37:00.103Z",
+ "updatedAt": "2026-12-12T14:52:03.527Z",
  "feeds": {
   "main": [
    {
-    "title": "הרוג ב\"מתקפה מכוונת\" במסגד בארה\"ב: היורה ענד צלב קרס, ו\"חוסל על ידי גיבור\"",
-    "link": "https://www.ynet.co.il/news/article/ryxoprtl7l",
+    "title": "היא צעקה \"אל תרצחו\" - והם ירו בבעלה: חשוד מרכזי נעצר ביום שאחרי, לצד עוד 23",
+    "link": "https://www.ynet.co.il/news/article/r15kta9lml",
     "source": "ynet",
-    "at": "2026-12-11T23:07:16.000Z"
+    "at": "2026-12-12T14:47:29.000Z"
    },
    {
-    "title": "חיסולים בקייב, 20 נרצחים במתקפה על אוטובוס - ומבוכת פוטין: \"שכח את ההמנון\"",
-    "link": "https://www.ynet.co.il/news/article/b1sqwjfe7l",
-    "source": "ynet",
-    "at": "2026-12-11T22:41:47.000Z"
-   },
-   {
-    "title": "המהלך הראשון של ליברמן: החזרת צווי המעצר המנהליים",
-    "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1lWnc0aGxvSlB0Ql8zdTlLS1F4VFp4X293YkMtVkw2bDhPaDNZYmw2SkE4eWZQUWNZcG1NTnNOTWE4WE44c2NzMUthZF9xVlhRRURQMlo0OUVDeGN1cU5nN2NQZFFNNF9r?oc=5",
-    "source": "גלובס",
-    "at": "2026-12-11T22:26:32.000Z"
-   },
-   {
-    "title": "\"שמח לשמוע שרה\"מ מרוקאי\": ברכת מלך מרוקו לאיזנקוט, וההתלהבות מה\"דיאלנא\" בקמפיין",
-    "link": "https://www.ynet.co.il/news/article/sy7c6cygxl",
-    "source": "ynet",
-    "at": "2026-12-11T22:21:39.000Z"
-   },
-   {
-    "title": "\"גיבור אוקראינה\" נהרג בפיצוץ מכונית: החשד - רוסיה מעורבת",
-    "link": "https://www.walla.co.il/news/world/383965632",
+    "title": "אין לך עשרה ימי חסד: המשימה שלך רק מתחילה",
+    "link": "https://www.walla.co.il/news/opinions/383965663",
     "source": "וואלה",
-    "at": "2026-12-11T21:44:15.000Z"
+    "at": "2026-12-12T14:35:53.000Z"
    },
    {
-    "title": "עסקת המיליארדים של סעודיה עמדה להיכנס לתוקף - ואז טראמפ הציב תנאי: או ישראל או כלום",
-    "link": "https://www.maariv.co.il/news/world/article-1397764",
-    "source": "מעריב",
-    "at": "2026-12-11T21:27:59.000Z"
-   },
-   {
-    "title": "\"אנחת רווחה\" - אבל לא צ'ק פתוח: שטף הברכות לאיזנקוט, ותגובות ידידי נתניהו",
-    "link": "https://www.ynet.co.il/news/article/hk0ouryeqx",
+    "title": "הסעיף השקט של איזנקוט שישנה את מעמדנו בעולם הנוצרי",
+    "link": "https://www.ynet.co.il/news/article/b1b6ycclxl",
     "source": "ynet",
-    "at": "2026-12-11T21:26:29.000Z"
+    "at": "2026-12-12T14:34:56.000Z"
    },
    {
-    "title": "סעודיה: יירטנו שני טילים בליסטיים שהחות'ים שיגרו לריאד",
-    "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5SVU5Kc1lCQ1Y2TkhhZDMwR3FfQXJVV0JQU2VpWjQ5aGFybmJoSkUyQzRLTWhwNVk5TzBxcDIxS0c2eUhQYjktQ3RLQ1NTRzJGOEk4bnBKejV5UQ?oc=5",
+    "title": "הידידה הגדולה של ישראל מציבה אותה כמודל מול האיום של ארדואן",
+    "link": "https://www.maariv.co.il/news/world/article-1397861",
+    "source": "מעריב",
+    "at": "2026-12-12T14:27:50.000Z"
+   },
+   {
+    "title": "הניצחון על איראן יהיה לנתק את זרועות התמנון",
+    "link": "https://www.ynet.co.il/news/article/rkvtpr9l7e",
+    "source": "ynet",
+    "at": "2026-12-12T14:26:44.000Z"
+   },
+   {
+    "title": "נתניהו הכיר את השיטה. איזנקוט השתמש בה כדי לפרק לו את הגוש",
+    "link": "https://www.walla.co.il/news/opinions/383965537",
+    "source": "וואלה",
+    "at": "2026-12-12T14:18:00.000Z"
+   },
+   {
+    "title": "האדריכל ששינה את קו הרקיע של ת\"א: אבנר ישר הלך לעולמו",
+    "link": "https://www.walla.co.il/news/israel/383965661",
+    "source": "וואלה",
+    "at": "2026-12-12T14:04:38.000Z"
+   },
+   {
+    "title": "פריצת ענק, גם לרשות הגרעין הבריטי: דלף מידע של חצי מיליון נוסעי חברות לואו-קוסט",
+    "link": "https://www.ynet.co.il/news/article/b16gy99l7x",
+    "source": "ynet",
+    "at": "2026-12-12T14:01:36.000Z"
+   },
+   {
+    "title": "פיצוץ ענק במפעל נפץ בסרביה: מעל 1600 נפצעו, 11 נהרגו",
+    "link": "https://www.walla.co.il/news/world/383965645",
+    "source": "וואלה",
+    "at": "2026-12-12T13:58:00.000Z"
+   },
+   {
+    "title": "הפלסטינים האשימו שחוסל כדורסלן נבחרת, צה\"ל ענה: הוא מפקד בג'יהאד | אלו המחוסלים",
+    "link": "https://www.ynet.co.il/news/article/rysdwwcgqg",
+    "source": "ynet",
+    "at": "2026-12-12T13:53:49.000Z"
+   },
+   {
+    "title": "צה\"ל: חוסלו שמונה מחבלי חמאס ברצעות עזה",
+    "link": "https://www.walla.co.il/news/israel/383965659",
+    "source": "וואלה",
+    "at": "2026-12-12T13:49:55.000Z"
+   },
+   {
+    "title": "\"התחילו לפקפק בצווי 8 שקיבלתי\" | הם יצאו למלחמה, זה עלה להם במקום העבודה",
+    "link": "https://www.ynet.co.il/news/article/yokra14975884",
+    "source": "ynet",
+    "at": "2026-12-12T13:46:46.000Z"
+   },
+   {
+    "title": "הפיכה נוספת? טראמפ עשוי לאשר מבצע צבאי נוסף - כבר החודש",
+    "link": "https://www.walla.co.il/news/world/383965651",
+    "source": "וואלה",
+    "at": "2026-12-12T13:46:00.000Z"
+   },
+   {
+    "title": "בין הקלה לספקנות: מה חושבים הפלסטינים ביו״ש על איזנקוט",
+    "link": "https://www.walla.co.il/news/israel/383965653",
+    "source": "וואלה",
+    "at": "2026-12-12T13:45:00.000Z"
+   },
+   {
+    "title": "ג'יי. די. ואנס מזהיר: \"אם לא נפתור את הבעיות, תהיה מהפכה בארה\"ב\"",
+    "link": "https://www.maariv.co.il/news/world/article-1397854",
+    "source": "מעריב",
+    "at": "2026-12-12T13:44:09.000Z"
+   },
+   {
+    "title": "הבכיר הפלסטיני ראה את יונתן שלו - והודה שהוא מתבייש",
+    "link": "https://www.maariv.co.il/news/world/article-1397847",
+    "source": "מעריב",
+    "at": "2026-12-12T13:01:52.000Z"
+   },
+   {
+    "title": "כך נראה החורבן בסרביה מהאוויר: \"ההדף ניפץ הכול, כמו פצצה על הדלת\"",
+    "link": "https://www.ynet.co.il/news/article/sknbo39lml",
+    "source": "ynet",
+    "at": "2026-12-12T12:59:49.000Z"
+   },
+   {
+    "title": "40% אבטלה ושיעור גירושין מזנק: המסע לתוך ג׳נין החדשה",
+    "link": "https://www.walla.co.il/news/military/383965588",
+    "source": "וואלה",
+    "at": "2026-12-12T12:58:00.000Z"
+   },
+   {
+    "title": "לוחם גולני שחשוד בהסתה נגד איזנקוט שוחרר ממעצר לקו בלבנון: \"אין מסוכנות\"",
+    "link": "https://www.ynet.co.il/news/article/syekyhceqe",
+    "source": "ynet",
+    "at": "2026-12-12T12:41:43.000Z"
+   },
+   {
+    "title": "שרדה 2 מלחמות עולם ומגיפה: האישה המבוגרת בעולם מתה בגיל 117",
+    "link": "https://www.walla.co.il/news/world/383965656",
+    "source": "וואלה",
+    "at": "2026-12-12T12:41:06.000Z"
+   },
+   {
+    "title": "המינוי של יורם כהן מסעיר את התקשורת באפגניסטן - בגלל הוריו",
+    "link": "https://www.maariv.co.il/news/world/article-1397844",
+    "source": "מעריב",
+    "at": "2026-12-12T12:36:28.000Z"
+   },
+   {
+    "title": "לא הכל פוליטי",
+    "link": "https://www.ynet.co.il/news/article/yokra14986011",
+    "source": "ynet",
+    "at": "2026-12-12T12:27:35.000Z"
+   },
+   {
+    "title": "מי רוכב על מי",
+    "link": "https://www.ynet.co.il/news/article/yokra14985360",
+    "source": "ynet",
+    "at": "2026-12-12T12:27:23.000Z"
+   },
+   {
+    "title": "הפצצה המתקתקת שהשאיר יריב לוין בברכת בג\"ץ",
+    "link": "https://www.ynet.co.il/news/article/yokra14984752",
+    "source": "ynet",
+    "at": "2026-12-12T12:26:49.000Z"
+   },
+   {
+    "title": "אם לא תפרידו, לא תוכלו למשול",
+    "link": "https://www.ynet.co.il/news/article/yokra14986004",
+    "source": "ynet",
+    "at": "2026-12-12T12:26:37.000Z"
+   },
+   {
+    "title": "נתוני האלימות המלאים נחשפים: הערים הכי מסוכנות בארץ - ואלו שהכי בטוחות",
+    "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1femJ6X0VvUUhCZ1N4dVpFZ0JHanp3Y2trcXllN3doeHk2Yk5EdnBGMnM5cS14WThDLWlKSU9YMlZQVElUR2k3aXpYbVVqWDFHbVZMR1FKR1BYZw?oc=5",
     "source": "YNET",
-    "at": "2026-12-11T21:05:38.000Z"
+    "at": "2026-12-12T12:14:19.000Z"
    },
    {
-    "title": "טראמפ מתנה את הסכם הגרעין עם סעודיה בנורמליזציה עם ישראל",
-    "link": "https://www.walla.co.il/news/world/383965630",
-    "source": "וואלה",
-    "at": "2026-12-11T21:03:53.000Z"
-   },
-   {
-    "title": "\"אעשה רבין 2\": נעצרה בחשד שתכננה לדקור תומכי גוש איזנקוט - ושוחררה למעצר בית",
-    "link": "https://www.ynet.co.il/news/article/h1vvzy9lmx",
-    "source": "ynet",
-    "at": "2026-12-11T20:51:29.000Z"
-   },
-   {
-    "title": "ירי במרכז אסלאמי בארה\"ב: הרוג ומספר פצועים בזירה - היורה החשוד חוסל",
-    "link": "https://www.maariv.co.il/news/world/article-1397758",
+    "title": "המועמד שמטפס בסקרים בצרפת - ולא חוזר בו מהאמירה על הטבח",
+    "link": "https://www.maariv.co.il/news/world/article-1397836",
     "source": "מעריב",
-    "at": "2026-12-11T20:46:23.000Z"
+    "at": "2026-12-12T11:24:48.000Z"
    },
    {
-    "title": "שני הרוגים באירוע ירי בוויסקונסין: המניע נבדק",
-    "link": "https://www.walla.co.il/news/world/383965628",
-    "source": "וואלה",
-    "at": "2026-12-11T20:28:41.000Z"
-   },
-   {
-    "title": "מלך מרוקו שמע על גדי איזנקוט - והגיב באופן לא צפוי",
-    "link": "https://www.maariv.co.il/news/world/article-1397752",
+    "title": "נתניהו עלול לאבד שותפה נוספת: \"היא תצטרף תוך חודש-חודשיים\"",
+    "link": "https://www.maariv.co.il/news/politics/article-1397775",
     "source": "מעריב",
-    "at": "2026-12-11T19:56:32.000Z"
+    "at": "2026-12-12T10:56:29.000Z"
    },
    {
-    "title": "ליבריה תצטרף לכוח הייצוב הבינלאומי בעזה? \"ערכו סיור מקדים בשטח\"",
-    "link": "https://www.ynet.co.il/news/article/r1bxwaflmg",
-    "source": "ynet",
-    "at": "2026-12-11T19:44:36.000Z"
-   },
-   {
-    "title": "מה\"כנפיים של קרמבו\" למשרד החינוך: המשימות של אלטשולר - וה\"ירושה\" מקיש",
-    "link": "https://www.ynet.co.il/news/article/byy5ddyx7e",
-    "source": "ynet",
-    "at": "2026-12-11T19:37:41.000Z"
-   },
-   {
-    "title": "אחרי ההשפלה בבאסקוניה, מכבי תל אביב הפסידה גם בבולוניה",
-    "link": "https://sports.walla.co.il/item/3879196",
+    "title": "מרוב ביביסטי לרוב ישראלי: לידתה של ממלכתיות חדשה",
+    "link": "https://www.walla.co.il/news/opinions/383965635",
     "source": "וואלה",
-    "at": "2026-12-11T19:30:00.000Z"
+    "at": "2026-12-12T10:42:27.000Z"
    },
    {
-    "title": "שפת הגוף הוכיחה: הרגע ששבר את אביגדור ליברמן - \"מי זה שרון שרעבי?\"",
-    "link": "https://www.maariv.co.il/news/politics/article-1397748",
+    "title": "המעצמה שלא מוכנה להיות תלויה באמריקאים או בסינים - ועשויה להפוך לנכס עבור ישראל | ליאור שטוירמן",
+    "link": "https://www.maariv.co.il/news/world/article-1397779",
     "source": "מעריב",
-    "at": "2026-12-11T19:11:08.000Z"
-   },
-   {
-    "title": "זוהרן ממדאני נשאל על ממשלת איזנקוט - והשיב בשתי מילים",
-    "link": "https://www.maariv.co.il/news/world/article-1397745",
-    "source": "מעריב",
-    "at": "2026-12-11T18:55:37.000Z"
-   },
-   {
-    "title": "ביומו הראשון בתפקיד: לפיד שוחח עם שרי המודיעין והחוץ המצריים",
-    "link": "https://www.walla.co.il/news/politics/383965609",
-    "source": "וואלה",
-    "at": "2026-12-11T18:54:00.000Z"
-   },
-   {
-    "title": "תגובת ממדאני להשבעת איזנקוט: \"שמח על כל ממשלה שאינה בראשות נתניהו\"",
-    "link": "https://www.ynet.co.il/news/article/bkbfq6fgmg",
-    "source": "ynet",
-    "at": "2026-12-11T18:49:18.000Z"
-   },
-   {
-    "title": "פגישה מקצועית, ללא עניינים פרסונליים: איזנקוט נפגש עם זיני וגופמן לראשונה כרה\"מ",
-    "link": "https://www.ynet.co.il/news/article/rkemphtxqx",
-    "source": "ynet",
-    "at": "2026-12-11T18:21:43.000Z"
-   },
-   {
-    "title": "3,404 שבויים בדרך הביתה: ההכרזה של דונלד טראמפ",
-    "link": "https://www.maariv.co.il/news/world/article-1397737",
-    "source": "מעריב",
-    "at": "2026-12-11T18:16:40.000Z"
-   },
-   {
-    "title": "יישארו בתפקידם? איזנקוט נפגש עם זיני וגופמן",
-    "link": "https://www.walla.co.il/news/politics/383965619",
-    "source": "וואלה",
-    "at": "2026-12-11T18:16:26.000Z"
-   },
-   {
-    "title": "ראש הממשלה המזרחי הראשון: על הדרך של איזנקוט מאילת ועד בלפור",
-    "link": "https://www.walla.co.il/news/politics/383965121",
-    "source": "וואלה",
-    "at": "2026-12-11T17:59:24.000Z"
-   },
-   {
-    "title": "רגע לפני שעזב את ראשות הממשלה: הבקשה של טראמפ מנתניהו",
-    "link": "https://www.maariv.co.il/news/world/article-1397733",
-    "source": "מעריב",
-    "at": "2026-12-11T17:58:39.000Z"
-   },
-   {
-    "title": "אחרי שהחזיר את המעצרים המנהליים: מה צפוי לליברמן בהמשך?",
-    "link": "https://www.walla.co.il/news/military/383965418",
-    "source": "וואלה",
-    "at": "2026-12-11T17:53:38.000Z"
-   },
-   {
-    "title": "המועמדים המרכזיים לראשות ועדת החקירה הממלכתית ל־7.10: חיות או פוגלמן",
-    "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNT044M0RQWk5rUjFUOExJYVg2WHFrWEdablptN1A4UFNMVG1NQk9aZVIwV04yRFpZeHV5Z1pMQURmX2t0QUNwc0xiSzZXYmlQenNJWlAwQXpzc3hTcVMxSVl1SUJGZ3REdUlwZHdvcnNsM2ZWNFVsWlVycjJvVHJBcVRLTmgxblZYY3dJYXpYalBKeDNNeG84TzVTTUJfbFZiTXhMYzZGbHNEVUU?oc=5",
-    "source": "הארץ",
-    "at": "2026-12-11T17:50:00.000Z"
-   },
-   {
-    "title": "\"אולי אף בקרוב\": ברק סרי רומז לחשיפה מרעישה על שרה נתניהו",
-    "link": "https://www.maariv.co.il/news/politics/article-1397730",
-    "source": "מעריב",
-    "at": "2026-12-11T17:33:49.000Z"
-   },
-   {
-    "title": "\"היום שאחרי\" בן גביר: הצעד הראשון של גולן בתפקיד החדש - והאתגרים שעל הפרק",
-    "link": "https://www.ynet.co.il/news/article/hjlcdlkx7g",
-    "source": "ynet",
-    "at": "2026-12-11T17:23:03.000Z"
-   },
-   {
-    "title": "\"הצלת המדינה\" בקפלן, \"כן לשינוי\" בכיכר החטופים | ההפגנות הנגדיות בת\"א - ומפת החסימות",
-    "link": "https://www.ynet.co.il/news/article/hyeyxdtxqx",
-    "source": "ynet",
-    "at": "2026-12-11T17:22:18.000Z"
+    "at": "2026-12-12T09:56:48.000Z"
    }
   ],
   "tech": [
+   {
+    "title": "גמד-ענק גרסת ה-AI: עכשיו האייג'נט שלכם קונה לכם מתנה לחג",
+    "link": "https://www.geektime.co.il/agentic-santa-will-buy-you-a-present/",
+    "source": "גיקטיים",
+    "at": "2026-12-12T13:58:03.000Z"
+   },
+   {
+    "title": "בישראל, אפילו ה-Spotify Wrapped הוא מנגנון התמודדות",
+    "link": "https://www.geektime.co.il/why-israelis-need-year-end-wrap-ups/",
+    "source": "גיקטיים",
+    "at": "2026-12-12T11:13:56.000Z"
+   },
+   {
+    "title": "הוותיקים הפכו למיליונרים, החדשים הפסידו: המהלך החריג של אנבידיה",
+    "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1ZZE1oRXZUZm5haUhoTXo0NlBySlJjaDlocEU0Q2NaeE5Wa2xGZW1qZmJORTZ0a3VMXzhvRjllejlpSlhyb0FENEI0UjZkWWd0YktoOUk5VFdZQk9kdEtnWnNDT2lEa3Az?oc=5",
+    "source": "גלובס",
+    "at": "2026-12-12T08:21:45.000Z"
+   },
+   {
+    "title": "נמאס לה שהחבר ב-GTA, אז היא הפכה את מטלות הבית למשחק",
+    "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9NYTM2ZDd0SkVDaUJuMnFLNVM5dGVtenE4WlUtWkhnTW83d1VPUUJWVnVnenMyZTZuOUlVUmgtUnFGSUdlNHVfRmY2cHZjSDZvNHhFdFM1d2xCZFdHOFN0Tw?oc=5",
+    "source": "גיקטיים",
+    "at": "2026-12-12T08:20:01.000Z"
+   },
+   {
+    "title": "ענקיות הלואו קוסט תחת מתקפת סייבר: \"פרטי תשלום לא הושפעו\"",
+    "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9KMTlNMW90aE54ejRkdWt6WGJxMVlnRE9qaS03c2ZsYmN6bktzd2FIME9JUUk2R2NpV0JMTmZ0dU95NUZCVXI3aWwtT2dxd01QeUdNS2xyQ2FhRGF4RUxUNDJuYm13LXlHZXozUWUzc2RoWjNjZnNtNkNQRVA?oc=5",
+    "source": "mako",
+    "at": "2026-12-12T08:12:00.000Z"
+   },
+   {
+    "title": "עובד מעל יממה ברציפות: OpenAI הציגה מודל חדש",
+    "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1icUhyVVd6YUZVWUhRdE5hX2hnLW1zQ0VuUU4wRFc3WGhxVzdjZ241MlBjcU1lMzMyUElRbWUyeHhMdm45M0hfZnB5U0tJOHBHbDVXYXZULUJJeXlwbmJLZ0YxUE5zSEtQUlAw?oc=5",
+    "source": "כלכליסט",
+    "at": "2026-12-12T08:00:00.000Z"
+   },
    {
     "title": "על חודו של תא: כך נראה הגמר הדרמטי של אליפות העולם באקסל",
     "link": "https://www.geektime.co.il/mewc-microsoft-excel-world-championship-2026-winner/",
     "source": "גיקטיים",
     "at": "2026-12-11T14:23:40.000Z"
+   },
+   {
+    "title": "אדום עולה: 5 המהפכות המפתיעות של חיל האוויר הסיני",
+    "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1JNEtraWlUVkFsRl9iNy05UHBBQWV6ZlJJODJTYmoxUkR4N2VMMGVySS1DU3dweHJySlR0bGRXYmxqbE1oR3F2N08zS0pIVURMN2VVdmFzc1E4cUlGMkprcExKLUswRkNnclo4?oc=5",
+    "source": "כלכליסט",
+    "at": "2026-12-11T14:00:00.000Z"
    },
    {
     "title": "בלי כסף, בלי חשמל ובלי פחד: איראן על סף פיצוץ?",
@@ -215,34 +257,22 @@
     "at": "2026-12-11T10:20:00.000Z"
    },
    {
-    "title": "מייגן והארי, סם אלטמן וביל גייטס: פרצת הענק שחשפה מידע מ-800 אלף דרכונים",
-    "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1OU3VmdjVCM3dKTHR3MFZiYi1aTWZJXzlkRTJYbE9rNkd1WVpHaVBQREZnUGVLVDQtMFR3RnduajJJdmxhb3RSbkFYQjlxUnR4SXgza3Rkdmp1dw?oc=5",
-    "source": "YNET",
-    "at": "2026-12-11T09:40:56.000Z"
-   },
-   {
-    "title": "מכה למשתמשים בישראל: סוכן ה-AI הפופולרי יפסיק לעבוד בוואטסאפ",
-    "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE83OE0xOWwzYjJHN2t5cnE5TS13SllCRWJvSmVMNnpVUGpmeFVTb0hVU2djMUw5akpZU3pfZDFkbml5c1pDa3JhWVFKMzl5WlJSSXBXSzdWSm9qTUYwOUVEMnpmWEdmVDJWVVdBdDlVenhSUFYyRmw0UTF3TGk?oc=5",
-    "source": "mako",
-    "at": "2026-12-11T09:00:00.000Z"
-   },
-   {
     "title": "בזמן שבישראל עושים הכל כדי שלא נקנה אותם, הרכבים החשמליים עוקפים את הבנזין באירופה",
     "link": "https://www.geektime.co.il/eu-ev-market-is-growing/",
     "source": "גיקטיים",
     "at": "2026-12-11T08:45:08.000Z"
    },
    {
-    "title": "קרא לשחרר את פלסטין ולהחרים את מיקרוסופט וזכה לתשואות הקהל",
-    "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9jQkhwSHZZc0pkWVVhNGEwZzhIMEIybTI2bFJLWjNnVUlNclYwd2JsczdsMFBlaUFneGRFZmxmUWd1aURjWDE1LTA5V1U4dDFhV29yV01JTGV2NDQ5eXFqM1RFUlNWY1k4YTEzSVV5X3o2d00?oc=5",
-    "source": "mako",
-    "at": "2026-12-11T08:40:00.000Z"
+    "title": "מטא חוסמת את סוכן ה-AI של אינסטינקט בווטסאפ",
+    "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9hV1pqZzAtc1J4TDJfN2tLUzd0YjFzSzB0U2p6MFNfZ0lpWkpNdE83elU2aXJ2MkpjSFlHS0IxQnROb3lqRUw0aVZmLV9KQ21YaklUeTZLUFZsUFo5dkIyY3hFdTNrTWhHYVlB?oc=5",
+    "source": "כלכליסט",
+    "at": "2026-12-11T07:52:00.000Z"
    },
    {
     "title": "בלי שקל לתוקפים: מפתח ישראלי הציל 130 גיגה-בייט ממתקפת כופר בעזרת קלוד",
-    "link": "https://www.geektime.co.il/israeli-uses-claude-to-get-encrypted-files-back/",
+    "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPOHNkTW4tc0Y0NEltalBLZUhlSWJNby1MLWNicDhkTEhiTEdCbGF6b0RJckVsc1QwVDVoTjU0akdVRGFDTF9uYXF0QkRkZDNFeHZDcnNqV0NRN2ZTR2luendZT2tDeG45d0N6YkQ3VnNrWW9nRWZPdUV3Q3ZXSXdiOA?oc=5",
     "source": "גיקטיים",
-    "at": "2026-12-11T07:35:45.000Z"
+    "at": "2026-12-11T07:46:16.000Z"
    },
    {
     "title": "\"נגמר האירוע של ההייטק, אנשים לא קולטים מה הולך ליפול עליהם\"",
@@ -251,22 +281,10 @@
     "at": "2026-12-11T04:10:00.000Z"
    },
    {
-    "title": "עזב תפקיד בכיר בגוגל, ויתר על משקיעים – ומגלגל עשרות מיליונים",
-    "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1RWlJubjVvYWJxT3VVRy1uX1d4ZmE2Nzg0b0tfQVFlanBpejI4Q3VqbnBuM0Z2QVpzWEJwd2FDOEdaUmtFYndacnF4Rm1US1ZHYWhfWC0tcmMxRXdDN29xNzdWOGdoQTJNaG9qRU53Z2ZJalk?oc=5",
+    "title": "לא מחכים לאקזיט: המיליונרים החדשים בהייטק",
+    "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE42ZWo2MHo4R1Q4OWlmdldDemJNRndObmx3T21MUm1ianhLNjlvTWtNcm1KeUxYNmt0OUV2QjRzeDk2c0k3X3lmX3VPS3Z6TjZ3TERhOE4yZFNvYmpVb19zcVI0ZlU5cHJCY2VVS3RlMnBERXc?oc=5",
     "source": "mako",
     "at": "2026-12-11T04:00:00.000Z"
-   },
-   {
-    "title": "\"פרסיליה בהיריון\": מארק צוקרברג ואשתו מצפים לילד רביעי",
-    "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQeHc0ZUVJV1lVcmpRaktIMVhnd1hwSzlHNUZNSTZJekVCaVBkSWpxNk9sVTVSMWpzT0JtUU5JbFpyOEJocmxHQWtHYnRLZlQ2eHJSRHh1OGc1WFpRUDZhUXZCRHRqU2g2QnowaFlibzhaZ1RxSEVjbXhVS2ZSUEFoUnBnOENNZm5NeHJveGxR?oc=5",
-    "source": "mako",
-    "at": "2026-12-10T19:29:00.000Z"
-   },
-   {
-    "title": "\"רוצה לעלות אליי לראות מה בניתי בקלוד?\" | גיקטיים",
-    "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPMGd3Wl9sQTZWS2NPaXlvb3dQc0xHLWx6cTVweFlicFR1VkxJQ1ppLVlPN0tTR0JkV2s1QTdwdEdyN3BBSGFBcGJPTmw2X0xTQ0FrXzNYM1haMWkyaTJZZmgySTVQcU0zZlJOWEdVaXFzXzNFdnIwZTZtSHRFcWNkaVE5cWlvQU1uNVNDMEZoU081aTBIRzhzVVY5d3g3dw?oc=5",
-    "source": "גיקטיים",
-    "at": "2026-12-10T17:55:05.000Z"
    },
    {
     "title": "איש השנה של טיים: נביא הזעם של ה-AI, דריו אמודיי מייסד אנת'רופיק",
@@ -287,6 +305,12 @@
     "at": "2026-12-10T15:33:20.000Z"
    },
    {
+    "title": "גוגל משיקה את Minis, סוכני Gemini שיעבדו בשבילכם",
+    "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE02UXMyc3pld29YQjVUcm1DZDU5Yl9QdGRXclJMcUhNNTJKRUVpekUyWDZYMnRnM1FlaWhTVmJfem42LWcxU2lZVmdwdkFaMk9Bd1JCRWFkTW5VX0JaRjRFaUg2dm1CekswVzRLcGg0ZUdfdmhuWXdR?oc=5",
+    "source": "TGspot",
+    "at": "2026-12-10T14:15:51.000Z"
+   },
+   {
     "title": "פרסום ראשון: Muse, סוכן ה-AI של מטא, בדרך להשקה בישראל",
     "link": "https://www.geektime.co.il/muse-is-coming-to-israel/",
     "source": "גיקטיים",
@@ -305,18 +329,6 @@
     "at": "2026-12-10T10:04:22.000Z"
    },
    {
-    "title": "אנבידיה מקצצת את השכר של ג'נסן הואנג לדולר בשנה; מזהירה לראשונה מהקנסות שבדרך",
-    "link": "https://www.geektime.co.il/nvidia-jensen-huang-one-dollar-salary/",
-    "source": "גיקטיים",
-    "at": "2026-12-10T08:26:28.000Z"
-   },
-   {
-    "title": "גוגל חושפת את Mini, האייג'נט המתחרה שלה ל-Muse, Dots ואינסטינקט",
-    "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBxQnhaV1BXeG1rM19ueGg3OGJpbVlyTXRIRWpxZ3p4cE9UMEZvLVE1SUVnWW00OVNKOTZybzdIazBVMzMybTFTV2RqSm1YTjU3NTJZZy1vRm95eW1hZDM3cGwwNGZRcTg?oc=5",
-    "source": "גיקטיים",
-    "at": "2026-12-10T07:54:54.000Z"
-   },
-   {
     "title": "החוליה החלשה והלא מוגנת של ישראל במרוץ הבינה המלאכותית | חשיפה",
     "link": "https://www.ynet.co.il/digital/technews/article/r1dyvavexe",
     "source": "ynet מחשבים",
@@ -327,42 +339,6 @@
     "link": "https://www.ynet.co.il/digital/technews/article/b1nikpdgxl",
     "source": "ynet מחשבים",
     "at": "2026-12-10T06:16:40.000Z"
-   },
-   {
-    "title": "פאלו אלטו רוכשת סטארטאפ ישראלי שנחשף לאחרונה",
-    "link": "https://www.geektime.co.il/palo-alto-networks-acquires-beacon-security/",
-    "source": "גיקטיים",
-    "at": "2026-12-09T20:44:40.000Z"
-   },
-   {
-    "title": "אייפד על זרוע רובוטית: ההימור הגדול הבא של אפל",
-    "link": "https://www.ynet.co.il/digital/technews/article/rke1r28xml",
-    "source": "ynet מחשבים",
-    "at": "2026-12-09T12:59:48.000Z"
-   },
-   {
-    "title": "מפת קליטה סלולרית חדשה מאפשרת להשוות רשתות לפי כתובת",
-    "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBINVZnMGlwQzI0b1BUN2JfLUxBTXNmTjhsX1lDV0IyQlBVUkllTWh2bGVWVy12dEM4MkUwRFFfWF9RTXpBakJMNWMwR1FHM3pKT0tGcWJfNEFZWWM0LThxYVlBY0JLdEpmVGh3SE8tYlI0VWs?oc=5",
-    "source": "mako",
-    "at": "2026-12-09T12:47:00.000Z"
-   },
-   {
-    "title": "הסוף של פוטושופ? גוגל חשפה את ננו בננה 3",
-    "link": "https://www.ynet.co.il/digital/technews/article/rki5k2be7l",
-    "source": "ynet מחשבים",
-    "at": "2026-12-09T12:31:51.000Z"
-   },
-   {
-    "title": "מהפכה במדיניות הריגול האמריקנית: ה-CIA מעביר מידע סודי לחברות AI",
-    "link": "https://www.ynet.co.il/digital/technews/article/ryeqxhie7g",
-    "source": "ynet מחשבים",
-    "at": "2026-12-09T11:07:43.000Z"
-   },
-   {
-    "title": "נשיא מיקרוסופט מזהיר: \"הבינה המלאכותית חומקת משליטתנו\"",
-    "link": "https://www.ynet.co.il/digital/technews/article/hyb3mt8lxg",
-    "source": "ynet מחשבים",
-    "at": "2026-12-09T08:05:35.000Z"
    }
   ]
  }
