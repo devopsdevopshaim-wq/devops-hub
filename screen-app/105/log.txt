@@ -1,0 +1,60 @@
+12-15 12:05:36.230  2390  2390 I chromium: [2390:2390:INFO:idle_screen_application.cc(55)] IdleScreenApplication falling back to websocket IPC
+12-15 12:05:36.230  2390  2390 I chromium: [2390:2390:INFO:application_message_handler.cc(691)] Cast V2 IPC connected: app_id=E8C28D3C
+12-15 12:05:36.230  2390  2390 I chromium: [2390:2390:INFO:application_message_handler.cc(872)] Received READY message from app
+12-15 12:05:36.230  2390  2390 I chromium: [2390:2390:INFO:application_message_handler.cc(1701)] Application doesn't support playback device status
+12-15 12:05:36.230  2390  2390 I chromium: [2390:2390:INFO:application_manager_impl.cc(1942)] Focusing foreground application: session=c54749b3-4793-4434-a4a8-fdbe3b372efe
+12-15 12:05:36.231  2390  2390 I chromium: [2390:2390:INFO:media_classifier_manager.cc(137)] app_id: E8C28D3C, is_spoken_word_app: 0
+12-15 12:05:36.231  2390  2390 I chromium: [2390:2390:INFO:media_classifier_manager.cc(147)] app_id: E8C28D3C, is_movie_app: 0
+12-15 12:05:36.231  2390  2470 I chromium: [2390:2470:INFO:metrics_recorder.cc(188)] Cast v2 action(socket_id=local-client.1): CastV2.Connection.Connect.In
+12-15 12:05:36.231  2390  2470 I chromium: [2390:2470:INFO:metrics_recorder.cc(188)] Cast v2 action(socket_id=local-client.2): CastV2.Connection.Connect.In
+12-15 12:05:36.231  2390  2390 I chromium: [2390:2390:INFO:application_manager_impl.cc(1646)] App running: E8C28D3C (Backdrop), session_id=c54749b3-4793-4434-a4a8-fdbe3b372efe
+12-15 12:05:36.231  2390  2390 I chromium: [2390:2390:INFO:metrics_recorder.cc(188)] cast event: CastV2.Ipc.Sender.Connected
+12-15 12:05:36.231  2390  2390 I chromium: [2390:2390:INFO:application_message_handler.cc(537)] Invisible connection connected: conn=c54749b3-4793-4434-a4a8-fdbe3b372efe:local-client.1:mediacontrol-0, app=c54749b3-4793-4434-a4a8-fdbe3b372efe
+12-15 12:05:36.231  2390  2390 I chromium: [2390:2390:INFO:metrics_recorder.cc(188)] cast event: CastV2.Ipc.Sender.Connected
+12-15 12:05:36.231  2390  2390 I chromium: [2390:2390:INFO:application_message_handler.cc(537)] Invisible connection connected: conn=c54749b3-4793-4434-a4a8-fdbe3b372efe:local-client.2:mediacontrol-0, app=c54749b3-4793-4434-a4a8-fdbe3b372efe
+12-15 12:05:36.231  2390  2390 I chromium: [2390:2390:INFO:application_message_handler.cc(854)] Cast V2 IPC closed: app_id=E8C28D3C
+12-15 12:05:36.245  2390  2424 I chromium: [2390:2424:INFO:structure_storage.cc(35)] Writing state to file: /data/user/0/com.google.android.apps.mediashell/cache/usonia_trusted_devices_fcm_connected_time
+12-15 12:05:36.245  2390  2390 E chromium: [2390:2390:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud_lycra unable to register with GCM result = 7
+12-15 12:05:36.245  2390  2390 W chromium: [2390:2390:WARNING:lycra_gcm.cc(220)] Error registering GCM handler (error=7). Retry in 25226ms
+12-15 12:05:36.245  2390  2453 I chromium: [2390:2453:INFO:structure_info_from_trusted_devices_update_trigger_impl.cc(201)] Triggering Usonia trusted devices update since it's been a while since FCM connected.
+12-15 12:05:36.245  2390  2453 I chromium: [2390:2453:INFO:structure_info_from_trusted_devices.cc(428)] Skip writing fetch in progress since value didn't change: 1
+12-15 12:05:36.245  2390  2453 I chromium: [2390:2453:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-15 12:05:36.245  2390  2390 W chromium: [2390:2390:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-15 12:05:36.245  2390  2390 I chromium: [2390:2390:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-15 12:05:36.245  2390  2390 E chromium: [2390:2390:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-15 12:05:36.245  2390  2390 E chromium: [2390:2390:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-15 12:05:36.245  2390  2390 I chromium: [2390:2390:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-15 12:05:36.245  2390  2424 I chromium: [2390:2424:INFO:structure_storage.cc(35)] Writing state to file: /data/user/0/com.google.android.apps.mediashell/cache/usonia_fetch_in_progress
+12-15 12:05:36.246  2390  2428 I chromium: [2390:2428:INFO:crl_downloader.cc(155)] CRL processed.
+12-15 12:05:36.246  2390  2453 I chromium: [2390:2453:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 2
+12-15 12:05:36.246  2390  2428 I chromium: [2390:2428:INFO:metrics_recorder.cc(188)] cast event: Cast.CRL.DownloadSuccess
+12-15 12:05:36.246  2390  2428 E chromium: [2390:2428:ERROR:cert_util.cc(174)] Certs missing,
+12-15 12:05:36.246  2390  2428 E chromium: [2390:2428:ERROR:client_auth_signer.cc(205)] Cast certificate verification: CastCertError::ERR_CERTS_MISSING
+12-15 12:05:36.246  2390  2428 I chromium: [2390:2428:INFO:metrics_recorder.cc(188)] cast event: Cast.Auth.Error.CertMissing
+12-15 12:05:36.247  2390  2390 I chromium: [2390:2390:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-15 12:05:36.247  2390  2390 I chromium: [2390:2390:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-15 12:05:36.247  2390  2390 E chromium: [2390:2390:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-15 12:05:36.247  2390  2390 E chromium: [2390:2390:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-15 12:05:36.247  2390  2390 I chromium: [2390:2390:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-15 12:05:36.347  2390  2390 E chromium: [2390:2390:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = a47a6d34-94e6-426f-8be0-78ead5b073ee - 
+12-15 12:05:36.347  2390  2390 I chromium: [2390:2390:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-15 12:05:36.347  2390  2453 E chromium: [2390:2453:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-15 12:05:36.351  2390  2390 E chromium: [2390:2390:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = 38848db8-23fa-428f-a98e-2ef6f12eda2b - 
+12-15 12:05:36.351  2390  2390 I chromium: [2390:2390:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-15 12:05:36.351  2390  2453 E chromium: [2390:2453:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-15 12:05:36.351  2390  2453 I chromium: [2390:2453:INFO:structure_info_from_trusted_devices.cc(382)] Already a pending HDS retry, will not schedule another
+12-15 12:05:36.462  2390  2390 E chromium: [2390:2390:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud unable to register with GCM result = 7
+12-15 12:05:36.462  2390  2390 I chromium: [2390:2390:INFO:gcm_manager.cc(268)] Disabling GCM Driver
+12-15 12:05:36.462  2390  2390 W chromium: [2390:2390:WARNING:ccs_transport_gcm.cc(256)] Error registering GCM handler (error=7). Retry in 28546ms
+12-15 12:05:39.623  2390  2390 I chromium: [2390:2390:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-15 12:05:42.623  2390  2390 W chromium: [2390:2390:WARNING:debug_endpoint_manager_grpc_client.cc(393)] Giving up queueing debug endpoint manager gRPC client RPC requests, discarding 4 RPC calls.
+12-15 12:05:42.847  2390  2453 I chromium: [2390:2453:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-15 12:05:42.847  2390  2390 W chromium: [2390:2390:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-15 12:05:42.847  2390  2390 I chromium: [2390:2390:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-15 12:05:42.847  2390  2390 I chromium: [2390:2390:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-15 12:05:42.847  2390  2390 E chromium: [2390:2390:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-15 12:05:42.847  2390  2390 E chromium: [2390:2390:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-15 12:05:42.847  2390  2390 I chromium: [2390:2390:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-15 12:05:42.898  2390  2390 E chromium: [2390:2390:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = b92a9d83-ca03-4cf9-a6c9-e21683716273 - 
+12-15 12:05:42.898  2390  2390 I chromium: [2390:2390:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-15 12:05:42.898  2390  2453 E chromium: [2390:2453:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
