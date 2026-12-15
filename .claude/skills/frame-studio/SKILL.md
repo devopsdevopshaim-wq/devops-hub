@@ -3494,3 +3494,17 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - The last 30 registrations with their source.
   - The registrations list in "רישיונות" shows 📣 with the source.
 - Tests: added to `cloudflare/test/partners.test.mjs`. 29 checks pass.
+
+## v260 — the funnel, advertising spend and return (📈 💸)
+- Download page (`js/download.js`): an anonymous visitor id `fs-vid` in localStorage (random, no personal details). It sends `track` `{ev:'funnel', step, src, vid}` once per step: `visit` on load, `video` on the film's play, `reg` after the code is sent, `verify`, and `download` (automatically on a computer, or on the button click).
+- Partners page (`js/partners.js`): sends `pvisit` and `pjoin`, with `?src=`.
+- Server (`access-handle.js`):
+  - Counts go to `sd.funnel[day][src][step]`. Each visitor counts once a day per step (`sd.funnelSeen`, short hashes only). Kept 180 days, at most 60 sources a day.
+  - Admin action `ad-spend` (op add/delete) stores `sd.adSpend` `{id, src, amount, date, note}`.
+  - `lic-list` returns `funnel` (`bySrc[].d30/d7/all`, `daily`) and `adSpend`.
+- Admin, "מאיפה הגיעו הנרשמים" screen (`js/admin-sources.js`):
+  - The funnel table per source (entered, film, registered, verified, downloaded, entered→registered, partners page).
+  - A per-day table.
+  - An ad-spend form, and a table of cost per registration, cost per paying customer and the return on each ₪.
+- Daily digest (`worker.mjs studioDigest`): a line with today's funnel totals plus up to 8 sources, and a link to `admin.html#sources`.
+- Automatic posting to the platforms was not built (no API for Facebook groups or WhatsApp Status; Meta Page and Instagram need the owner's developer app and tokens kept as secrets).

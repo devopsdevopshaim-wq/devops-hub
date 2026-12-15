@@ -243,10 +243,29 @@ switch (b.action) {
     const s0 = session();
     if (s0 && s0.role === 'admin') return out({ ok: true });
     // one note, or a batch of up to 20 collected by the page (a single n8n call per visit)
-    let evs = [{ ev: b.ev, page: b.page, app: b.app, ref: b.ref }];
+    let evs = [{ ev: b.ev, page: b.page, app: b.app, ref: b.ref, step: b.step, src: b.src }];
     if (b.events) { try { const j = JSON.parse(b.events); if (Array.isArray(j)) evs = j.slice(0, 20); } catch (x) {} }
     for (const e1 of evs) {
       if (!e1 || typeof e1 !== 'object') continue;
+      // 📣 v260: the download page's way to a customer, per source and day: visit → video → reg → verify → download (also the
+      // partners page: pvisit, pjoin). Each visitor counts once a day for each step; only counts and short hashes are kept.
+      if (e1.ev === 'funnel') {
+        const step = ['visit', 'video', 'reg', 'verify', 'download', 'pvisit', 'pjoin'].indexOf(String(e1.step)) >= 0 ? String(e1.step) : '';
+        if (!step) continue;
+        const sc = String(e1.src || '').toLowerCase(), src = /^[a-z0-9][a-z0-9_-]{0,23}$/.test(sc) ? sc : 'direct';
+        const d0 = new Date(now + 3 * HOUR).toISOString().slice(0, 10);
+        sd.funnel = sd.funnel || {}; sd.funnelSeen = sd.funnelSeen || {};
+        for (const d of Object.keys(sd.funnel)) if (now - Date.parse(d) > 180 * DAY) delete sd.funnel[d];
+        for (const d of Object.keys(sd.funnelSeen)) if (d !== d0) delete sd.funnelSeen[d];
+        const seen = sd.funnelSeen[d0] = sd.funnelSeen[d0] || {};
+        const vk = /^[a-zA-Z0-9]{8,40}$/.test(String(b.vid || '')) ? sha256hex('fn|' + b.vid + '|' + step).slice(0, 12) : '';
+        if (vk && seen[vk]) continue;
+        if (vk && Object.keys(seen).length < 6000) seen[vk] = 1;
+        const D = sd.funnel[d0] = sd.funnel[d0] || {};
+        if (!D[src] && Object.keys(D).length >= 60) continue;
+        const X = D[src] = D[src] || {}; X[step] = (X[step] || 0) + 1;
+        continue;
+      }
       // an app installed from the browser (the studio, the manager's phone app, the guests' live app): counted by kind and day
       if (e1.ev === 'install') {
         const kind = ['studio', 'phone', 'live', 'site'].indexOf(String(e1.app)) >= 0 ? String(e1.app) : 'site', d0 = new Date(now + 3 * HOUR).toISOString().slice(0, 10);
@@ -651,7 +670,8 @@ ${link}
   case 'partner-set':
   case 'partner-delete':
   case 'prospect-save':
-  case 'prospect-delete': {
+  case 'prospect-delete':
+  case 'ad-spend': {
     if (!admin()) { const sx = session(); return out({ ok: false, error: sx ? 'admin-only' : 'signed-out' }, sx ? 403 : 401, sx && sx.role !== 'admin' ? secEvent('admin-only', 'ניסיון לפעולת מנהל (' + line(b.action, 30) + ') מחשבון שאינו מנהל', sx.lic || sx.email || '') : null); }
     sd.licenses = sd.licenses || {};
     const newCode = licCode;
@@ -682,6 +702,19 @@ ${link}
       }
       return Object.values(S).sort((a, z) => z.regs - a.regs);
     };
+    const funnelSum = () => {
+      const F = sd.funnel || {}, days = Object.keys(F).sort(), by = {}, daily = [];
+      const add = (o, X) => { for (const k of Object.keys(X)) o[k] = (o[k] || 0) + X[k]; };
+      for (const d of days) {
+        const age = now + 3 * HOUR - Date.parse(d + 'T00:00:00Z'), dayTot = { day: d };
+        for (const [src, X] of Object.entries(F[d])) {
+          const o = by[src] = by[src] || { src, d30: {}, d7: {}, all: {} };
+          add(o.all, X); if (age < 30 * DAY) add(o.d30, X); if (age < 7 * DAY) add(o.d7, X); add(dayTot, X);
+        }
+        if (age < 30 * DAY) daily.push(dayTot);
+      }
+      return { bySrc: Object.values(by), daily, since: days[0] || null };
+    };
     const STUDIO_LOG = /ניסיון|נרשם|קוד אימות|סטודיו|שדרוג|אירוע|תשלום|עדכון/;
     const activity = () => (sd.log || []).filter((x) => STUDIO_LOG.test(x.what || '')).slice(0, 80).map((x) => ({ at: x.at, what: x.what, who: x.who }));
     // the owner's to-do list is worked out in the admin from the leads and licences; the server only keeps what was marked done
@@ -709,7 +742,7 @@ ${link}
         plan: L.filter((x) => x.planReq).length, upd: L.filter((x) => x.updReq).length, blocked: Object.keys(sd.trialBlocked || {}).length,
         sec: (sd.sec || []).filter((x) => on(x.at, DAY) && x.kind !== 'admin-new').length } });
     }
-    if (b.action === 'lic-list') return out({ ok: true, licenses: list(), settings: sd.licSettings, upd: U, installs: sd.installs || null, leads: leads(), sources: sources(), activity: activity(), tasksDone: sd.tasksDone, blocked: Object.values(sd.trialBlocked || {}),
+    if (b.action === 'lic-list') return out({ ok: true, licenses: list(), settings: sd.licSettings, upd: U, installs: sd.installs || null, leads: leads(), sources: sources(), funnel: funnelSum(), adSpend: sd.adSpend || [], activity: activity(), tasksDone: sd.tasksDone, blocked: Object.values(sd.trialBlocked || {}),
       sec: (sd.sec || []).slice(0, 60), security: { twoFactor: set(ADMIN_TOTP), adminDevices: (sd.adminDevices || []).length } });
     // the owner's release: a blocked person may start a trial (once), or an existing trial starts over on any computer
     if (b.action === 'trial-release') {
@@ -794,6 +827,18 @@ ${link}
         log('🎁 מבצע חדש: ' + kind + ' ' + plan + (to === 'all' ? ' לכולם' : ' ל־' + to.length), ADMIN_EMAIL);
       }
       return out({ ok: true, settings: sd.licSettings, licenses: list() });
+    }
+    // 📣 v260: what the owner paid for advertising, per source and day (to see the cost of a registration and of a customer)
+    if (b.action === 'ad-spend') {
+      sd.adSpend = (sd.adSpend || []).slice(-500);
+      if (b.op === 'delete') sd.adSpend = sd.adSpend.filter((x) => x.id !== String(b.id || ''));
+      else {
+        const sc = String(b.src || '').toLowerCase().trim(), amt = money(b.amount), dt = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || '')) ? String(b.date) : new Date(now + 3 * HOUR).toISOString().slice(0, 10);
+        if (!/^[a-z0-9][a-z0-9_-]{0,23}$/.test(sc) || !amt) return out({ ok: false, error: 'bad-input' }, 400);
+        sd.adSpend.push({ id: rnd(4), src: sc, amount: amt, date: dt, note: line(b.note, 120), at: new Date(now).toISOString() });
+        log('הוצאת פרסום נרשמה: ' + sc + ' ' + amt, ADMIN_EMAIL);
+      }
+      return out({ ok: true, adSpend: sd.adSpend, funnel: funnelSum(), sources: sources() });
     }
     // 🤝 partners: who joined, the customers each one brought, what they paid, what the partner earned and what was paid out
     if (/^(partner|prospect)-/.test(b.action)) {

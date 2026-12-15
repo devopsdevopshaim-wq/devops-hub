@@ -467,18 +467,23 @@ export class State extends DurableObject {
       const trials = L.filter((x) => x.trial && recent(x.trial.start)), events = L.filter((x) => x.trial && (x.trial.events || []).includes(today));
       const reqs = L.filter((x) => x.planReq), pays = L.flatMap((x) => (x.payments || []).filter((p) => recent(p.at)).map((p) => ({ x, p })));
       const quiet = L.filter((x) => tier(x) === 'ניסיון' && (!x.usage || !x.usage.min) && Date.parse(x.createdAt) < now - DAY);
-      if (!force && !newLeads.length && !verified.length && !trials.length && !usedToday.length && !reqs.length && !pays.length) { sd.digestDay = today; await this.save(st); return null; }
+      // 📈 v260: the download page's funnel for today, per source (the server keys days by Israel summer time, so +3h)
+      const fd = (sd.funnel || {})[new Date(now + 3 * 3600000).toISOString().slice(0, 10)] || {}, ft = {};
+      for (const X of Object.values(fd)) for (const [k, v] of Object.entries(X)) ft[k] = (ft[k] || 0) + v;
+      if (!force && !newLeads.length && !verified.length && !trials.length && !usedToday.length && !reqs.length && !pays.length && !ft.visit && !ft.pvisit) { sd.digestDay = today; await this.save(st); return null; }
       const who = (x) => (x.name || x.email) + (x.phone ? ' · ' + x.phone : ''), PN = { pass: 'כרטיס אירוע', month: 'חודש', year: 'שנה', full: 'רישיון מלא' };
       const lines = ['📊 אופטימוס היום (' + today + ')', '',
         '⬇ נרשמו: ' + newLeads.length + ' · אימתו מייל: ' + verified.length + ' · התחילו ניסיון: ' + trials.length + ' · עבדו אירוע בניסיון: ' + events.length,
         '⏱️ שעות שימוש היום: ' + hrs(usedToday.reduce((a, u) => a + u.m, 0)) + ' אצל ' + usedToday.length + ' לקוחות',
         '👥 כל הלקוחות: ' + Object.entries(count).map(([k, v]) => k + ' ' + v).join(' · '), ''];
+      if (ft.visit || ft.pvisit) lines.push('📈 דף ההורדה היום: נכנסו ' + (ft.visit || 0) + ' · צפו בסרטון ' + (ft.video || 0) + ' · נרשמו ' + (ft.reg || 0) + ' · הורידו ' + (ft.download || 0) + (ft.pvisit ? ' · דף שותפים ' + ft.pvisit + ' (הצטרפו ' + (ft.pjoin || 0) + ')' : ''),
+        ...Object.entries(fd).sort((a, z) => (z[1].visit || 0) - (a[1].visit || 0)).slice(0, 8).map(([k, X]) => '  • ' + k + ': ' + (X.visit || 0) + ' נכנסו, ' + (X.video || 0) + ' סרטון, ' + (X.reg || 0) + ' נרשמו, ' + (X.download || 0) + ' הורידו'), '');
       if (newLeads.length) lines.push('📝 נרשמים חדשים (כדאי להתקשר):', ...newLeads.map((t) => '  • ' + who(t) + ' · ' + t.email + (t.verified ? ' ✔' : ' (לא אימת)')), '');
       if (reqs.length) lines.push('📩 בקשות שדרוג פתוחות:', ...reqs.map((x) => '  • ' + who(x) + ' · ' + (PN[x.planReq.want] || x.planReq.want)), '');
       if (pays.length) lines.push('💰 תשלומים:', ...pays.map(({ x, p }) => '  • ' + who(x) + ' · ' + p.amount + ' ₪' + (p.kind ? ' (' + (PN[p.kind] || p.kind) + ')' : '')), '');
       if (usedToday.length) lines.push('⏱️ עבדו היום:', ...usedToday.slice(0, 15).map((u) => '  • ' + who(u.x) + ' · ' + hrs(u.m) + ' · ' + tier(u.x)), '');
       if (quiet.length) lines.push('😴 בניסיון ועוד לא השתמשו (טלפון יעזור):', ...quiet.slice(0, 10).map((x) => '  • ' + who(x)), '');
-      lines.push('הכל במסך הניהול ← רישיונות סטודיו:', 'https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/admin.html#licenses');
+      lines.push('הכל במסך הניהול ← רישיונות סטודיו:', 'https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/admin.html#licenses', 'המשפך וההוצאות על פרסום ← מאיפה הגיעו הנרשמים:', 'https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/admin.html#sources');
       sd.digestDay = today; await this.save(st);
       return { to: ADMIN_EMAIL, fromName: 'אופטימוס', subject: '📊 אופטימוס היום: ' + newLeads.length + ' נרשמו, ' + trials.length + ' התחילו ניסיון, ' + reqs.length + ' בקשות', text: lines.join('\n') };
     });
