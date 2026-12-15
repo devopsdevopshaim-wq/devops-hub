@@ -3449,3 +3449,19 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - The partners table, with a 💬 monthly summary, 💸 payout, pause and delete.
   - The candidates: "🔎" Google Maps and Facebook searches by city, adding one by hand, or pasting a list (name, phone, city per line; duplicates by phone are skipped).
   - Per candidate: "💬 לשאול" (the consent question only) → asked; "✔ אמר כן" (film, download, partners link) → yes; "✖ לא" → never asked again.
+
+## v257: send, save and photos in the main row too
+- The owner asked: "תכניס גם את שורת שליחה, שמירה ותמונות לשורה הראשית". Before this, `.mt-acts` (📤 שליחה, 💾 שמירה, 🖼️ תמונות, ⋯ עוד) wrapped onto a second row.
+- topbar.js `label()` moves the words of these buttons into `span.mt-lbl`: the acts buttons, the "⋯ עוד" button, `#mt-switch` and `#mt-qprint`. A leading emoji or ⋯ stays outside the span. The title keeps the name.
+- A MutationObserver on `.mt-top` and `#mt-switch` (characterData too) redoes the wrapping when a button changes its text.
+- mate.css media rules:
+
+| Width | What changes |
+|---|---|
+| ≤2050 | `.mt-stat` hidden, gap 10 |
+| ≤1880 | acts and switch show icons only |
+| ≤1560 | quick print shows its icon only; tabs padding 11 |
+| ≤1360 | tabs padding 7, font 13.5 |
+
+- The tabs rules use `html body #mt .mt-tabs button[data-v]` because ivory.css sets `button[data-v]` padding 16.
+- Measured: one row at 1280, 1366, 1440, 1600 and 1920.
