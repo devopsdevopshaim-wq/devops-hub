@@ -3475,3 +3475,22 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - At ≤2400 px these show icons only, with the name as a tooltip: the moved row, `#mt-switch`, quick print, and the mode pill.
 - At ≤1800 px the undo label is hidden and the tabs padding is 11. At ≤1500 px the tabs padding is 7 and the font 13.5.
 - Measured: one row at 1440, 1600 and 1920. At 1366 and below the action buttons wrap to a second row, which is better than cutting buttons off.
+
+## v259: where the registrations come from (📣)
+- **download.js:** the source comes from, in order:
+  1. `?src=` or `?utm_source=`
+  2. the ad's own mark: fbclid → `facebook-ads`, gclid → `google-ads`, ttclid → `tiktok-ads`
+  3. `document.referrer`: facebook, instagram, youtube, tiktok, whatsapp, google, bing, x, linkedin; any other site becomes `other`, and github.io is ignored
+
+  It is kept in localStorage `fs-src` for 60 days (the first one wins) and sent as `src` with `trial-code`.
+- **Server** (access-handle.js):
+  - `T0.src` (first wins; `/^[a-z0-9][a-z0-9_-]{0,23}$/`, lower case) moves to `L.src` when the trial starts.
+  - `leads()` returns `src` and `ref`; `view(L)` returns `src`.
+  - `lic-list` returns `sources()`: per source `regs`, `verified`, `trials`, `paying`, `revenue`, `last`. A partner's customer counts as `partner`; no source counts as `direct`.
+- **Admin, "📣 מאיפה הגיעו הנרשמים"** (js/admin-sources.js, `VIEWS.sources`, `FS.srcName`):
+  - A copyable link per channel: facebook, instagram, tiktok, youtube, whatsapp, google, flyer, event.
+  - Your own link name.
+  - The results table per source, with conversion from registration to paying.
+  - The last 30 registrations with their source.
+  - The registrations list in "רישיונות" shows 📣 with the source.
+- Tests: added to `cloudflare/test/partners.test.mjs`. 29 checks pass.

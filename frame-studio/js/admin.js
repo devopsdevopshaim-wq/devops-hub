@@ -167,7 +167,7 @@
 
   /* ---------- the sections ---------- */
   var SECTIONS = [
-    ['home', '🏠', 'סקירה'], ['-', '', 'העסק'], ['requests', '📥', 'בקשות הזמנה'], ['calendar', '🗓️', 'יומן'], ['deals', '📑', 'עסקאות ותשלומים'], ['framer', '🎨', 'עיצוב מסגרת'], ['qr', '🔳', 'קודי QR למשימות'], ['reports', '📊', 'דוחות חודשי ושנתי'], ['tax', '🧮', 'רואה חשבון ומיסים'], ['expenses', '💸', 'הוצאות ורכישות'], ['suppliers', '🏪', 'ספקים'], ['docs', '📁', 'מסמכים'], ['notify', '🔔', 'התראות וסיכום שבועי'], ['customers', '👥', 'לקוחות'], ['licenses', '🔑', 'רישיונות סטודיו'], ['partners', '🤝', 'שותפים ומועמדים'], ['payset', '🏦', 'תשלום ובנק'],
+    ['home', '🏠', 'סקירה'], ['-', '', 'העסק'], ['requests', '📥', 'בקשות הזמנה'], ['calendar', '🗓️', 'יומן'], ['deals', '📑', 'עסקאות ותשלומים'], ['framer', '🎨', 'עיצוב מסגרת'], ['qr', '🔳', 'קודי QR למשימות'], ['reports', '📊', 'דוחות חודשי ושנתי'], ['tax', '🧮', 'רואה חשבון ומיסים'], ['expenses', '💸', 'הוצאות ורכישות'], ['suppliers', '🏪', 'ספקים'], ['docs', '📁', 'מסמכים'], ['notify', '🔔', 'התראות וסיכום שבועי'], ['customers', '👥', 'לקוחות'], ['licenses', '🔑', 'רישיונות סטודיו'], ['partners', '🤝', 'שותפים ומועמדים'], ['sources', '📣', 'מאיפה הגיעו הנרשמים'], ['payset', '🏦', 'תשלום ובנק'],
     ['-', '', 'האתר'], ['biz', '🏷️', 'פרטי העסק'], ['texts', '✍️', 'טקסטים באתר'], ['packages', '💰', 'חבילות ומחירים'], ['faq', '❓', 'שאלות נפוצות'],
     ['reviews', '⭐', 'המלצות'], ['busy', '📅', 'תאריכים תפוסים'], ['frames', '🖼️', 'מסגרות ללקוחות'], ['events', '🎉', 'סוגי אירועים'],
     ['-', '', 'קישורים'], ['@./', '🌐', 'האתר ללקוחות'], ['@design.html', '🎨', 'עורך המסגרות ללקוחות'], ['@studio.html', '🖼️', 'הסטודיו'], ['@download.html', '⬇', 'דף ההורדה'], ['@app.html', '📲', 'אפליקציה לטלפון'], ['-', '', ''], ['backup', '💾', 'גיבוי וייצוא לאקסל'], ['account', '🔐', 'אבטחה וחשבון']
@@ -447,6 +447,7 @@
   };
   VIEWS.licenses = function (m) { FS.adminLicenses(m, ctx); };
   VIEWS.partners = function (m) { FS.adminPartners(m, ctx); };
+  VIEWS.sources = function (m) { FS.adminSources(m, ctx); };
   VIEWS.framer = function (m) { FS.frameAuto(m, ctx); };
   /* 🔳 QR codes: one for every task. Scanned with the phone's camera, each opens that screen in the admin app (or the
      page itself). Printed on one A4 sheet to hang by the desk or the printer. vendor/qrcode.js, drawn here. */
@@ -575,7 +576,7 @@
       qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
       brush: '<path d="M14 4l6 6-8.5 8.5a3 3 0 0 1-2.1.9H6v-3.4a3 3 0 0 1 .9-2.1z"/><path d="M12 6l6 6M4 21c1.5 0 2-1 2-2"/>'
     };
-    var SEC_IC = { qr: 'qr', framer: 'brush', home: 'home', requests: 'inbox', calendar: 'cal', deals: 'deal', reports: 'chart', tax: 'calc', expenses: 'receipt', suppliers: 'truck', docs: 'folder', notify: 'bell', customers: 'users', licenses: 'key', partners: 'users', payset: 'bank',
+    var SEC_IC = { qr: 'qr', framer: 'brush', home: 'home', requests: 'inbox', calendar: 'cal', deals: 'deal', reports: 'chart', tax: 'calc', expenses: 'receipt', suppliers: 'truck', docs: 'folder', notify: 'bell', customers: 'users', licenses: 'key', partners: 'users', sources: 'chart', payset: 'bank',
       biz: 'tag', texts: 'pen', packages: 'box', faq: 'help', reviews: 'star', busy: 'calx', frames: 'photo', events: 'party', backup: 'save', account: 'lock',
       '@./': 'globe', '@design.html': 'pen', '@studio.html': 'spark', '@download.html': 'save', '@app.html': 'phone' };
     function ic(k) { return '<svg class="ai" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (P[k] || P.deal) + '</svg>'; }

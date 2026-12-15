@@ -12,6 +12,24 @@
     var sv = JSON.parse(localStorage.getItem('fs-ref') || 'null');
     if (sv && Date.now() - sv.t < 60 * 864e5) REF = sv.c;
   } catch (e) { REF = (/[?&]ref=([0-9a-fA-F]{6})\b/.exec(location.search) || [])[1] || ''; }
+  /* v259 📣 where the visitor came from: ?src=facebook (the owner's links, one per channel) or ?utm_source=, else the ad's own mark
+     (fbclid / gclid / ttclid), else the site that sent him (facebook.com, instagram, youtube, google, tiktok…). Kept 60 days (the
+     first one wins) and sent with the registration, so the admin shows which advertising brings people. */
+  var SRC = '';
+  (function () {
+    var q = location.search, m = /[?&](?:src|utm_source)=([a-zA-Z0-9_-]{1,24})/.exec(q), s = m ? m[1].toLowerCase() : '';
+    if (!s) s = /[?&]fbclid=/.test(q) ? 'facebook-ads' : /[?&]gclid=/.test(q) ? 'google-ads' : /[?&]ttclid=/.test(q) ? 'tiktok-ads' : '';
+    if (!s && document.referrer) {
+      var h = ''; try { h = new URL(document.referrer).hostname.replace(/^www\.|^m\.|^l\.|^lm\./, ''); } catch (e) { h = ''; }
+      var R = [[/facebook\.com|fb\.com|fb\.me/, 'facebook'], [/instagram\.com/, 'instagram'], [/youtube\.com|youtu\.be/, 'youtube'], [/tiktok\.com/, 'tiktok'], [/whatsapp\.com|wa\.me/, 'whatsapp'], [/google\./, 'google'], [/bing\.com/, 'bing'], [/t\.co$|twitter\.com|x\.com/, 'x'], [/linkedin\.com/, 'linkedin']];
+      if (h && h.indexOf('github.io') < 0) { s = 'other'; for (var i = 0; i < R.length; i++) if (R[i][0].test(h)) { s = R[i][1]; break; } }
+    }
+    try {
+      var sv = JSON.parse(localStorage.getItem('fs-src') || 'null');
+      if (sv && Date.now() - sv.t < 60 * 864e5) SRC = sv.c;
+      else if (s) { localStorage.setItem('fs-src', JSON.stringify({ c: s, t: Date.now() })); SRC = s; }
+    } catch (e) { SRC = s; }
+  })();
   var base = fetch('../portfolio/api.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     .then(function (j) { return String((j && j.base) || 'https://spider-auth.devopsdevopshaim.workers.dev').replace(/\/+$/, ''); });
   function call(action, data) {
@@ -44,7 +62,7 @@
   var form = $('dl-form'), codef = $('dl-codef');
   function send() {
     var b = $('dl-send'); b.disabled = true; err('');
-    return call('trial-code', { name: who.n, phone: who.p, email: who.e, where: 'download', ref: REF }).then(function (r) {
+    return call('trial-code', { name: who.n, phone: who.p, email: who.e, where: 'download', ref: REF, src: SRC }).then(function (r) {
       b.disabled = false;
       if (r.ok || r.error === 'mail-failed') {
         form.hidden = true; codef.hidden = false; $('dl-wa').href = wa();
