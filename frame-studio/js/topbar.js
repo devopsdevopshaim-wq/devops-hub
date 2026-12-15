@@ -41,8 +41,8 @@
   /* v257: send, save and photos in the main row too ("תכניס גם את שורת שליחה, שמירה ותמונות לשורה הראשית"). The words of these
      buttons go into a span.mt-lbl, so on a narrower screen (mate.css) the row keeps the icons, and the name stays in the tooltip.
      Re-done when a button changes its own text (the save button counts, the look button flips). */
-  var LBL = '#mt .mt-acts > .mt-btn, #mt .mt-acts > button, #mt .mt-more > .mt-btn, #mt-switch button, #mt-qprint';
-  var EMO = /^((?:\p{Extended_Pictographic}|\uFE0F|\u200D|\u22EF)+\s*)/u;
+  var LBL = '#mt .mt-acts > .mt-btn, #mt .mt-acts > button, #mt .mt-more > .mt-btn, #mt-switch button, #mt-qprint, #mt .mt-top .mt-sub button, #mt-undo';
+  var EMO = /^((?:\p{Extended_Pictographic}|\uFE0F|\u200D|\u22EF|\u21B6|\u21B7)+\s*)/u;
   function label() {
     Array.prototype.forEach.call(document.querySelectorAll(LBL), function (b) {
       if (!b.title) b.title = b.textContent.trim();
@@ -63,4 +63,20 @@
     label(); setTimeout(label, 2500); setTimeout(label, 6000);
   }
   watch();
+
+  /* v258: the main screen's row (📐 גודל, 📁 תמונות, 🧾 הדפסים, 🏷️ פרטי העסק, 🧮 כמה להדפיס?) moves into the main row too ("תכניס גם
+     את שורת גודל ותמונות לשורה הראשית"). The same element moves, so its buttons keep working; it shows only on the main screen.
+     Its "ערוך תמונה / עיצוב / הדפסה" are the main row's own tabs, so they are hidden there. */
+  function subUp() {
+    var top = document.querySelector('#mt .mt-top'), main = document.querySelector('#mt .mt-view[data-view="main"]'), sub = main && main.querySelector(':scope > .mt-sub');
+    if (!top || !main) return setTimeout(subUp, 800);
+    if (!sub) return;
+    var tabs = top.querySelector('.mt-tabs');
+    if (tabs && tabs.nextSibling) top.insertBefore(sub, tabs.nextSibling); else top.appendChild(sub);
+    sub.classList.add('mt-sub-top');
+    var sync = function () { var off = main.hidden; if (sub.hidden !== off) sub.hidden = off; };
+    new MutationObserver(sync).observe(main, { attributes: true, attributeFilter: ['hidden'] }); sync();
+    label();
+  }
+  subUp();
 })();
