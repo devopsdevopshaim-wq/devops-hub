@@ -20,6 +20,9 @@ const LOGIN_URL = 'https://devopsdevopshaim-wq.github.io/devops-hub/portfolio/cl
 // פריים מגנטים: its customers sign up from the frame designer and see only that (sites ['frame']), with no end date
 const FRAME_URL = 'https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/design.html';
 const STUDIO_DL = 'https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/download.html';
+const STUDIO_FILM = 'https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/media/promo/guide.mp4';
+const STUDIO_ADMIN = 'https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/admin.html';
+const PARTNER_PCT = 0.3;   // the partner's share of every payment by a customer he brought (the owner chose 30%)
 const STUDIO_EXE = 'https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/desktop-latest/FrameStudio-Setup.exe';
 const FRAME_ADMIN_URL = 'https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/admin.html';
 const FRAME_SIGN = 'פריים מגנטים · חיים קריספין · 054-4979771';
@@ -301,6 +304,61 @@ switch (b.action) {
   // can't go out, the owner sees the code in the admin and sends it by WhatsApp). The right code proves the person: on the download
   // page it opens the download; in the program it starts the trial on that computer (one trial per email and per computer). The
   // owner sees every registration (sd.trialLeads) and is told of each new verified one.
+  // ---- 🤝 the partners programme (v256). Someone who wants to sell אופטימוס (an entrepreneur, a photographer, a marketer) signs up
+  // on partners.html, says yes to getting the details, and at once gets by email the explainer film, the download page and a
+  // personal link (download.html?ref=CODE). Every customer who registers through that link is kept with the partner (the first
+  // link wins), and of every payment that customer makes the partner earns PARTNER_PCT; the owner sees it all in the admin
+  // ("🤝 שותפים") and records what he paid out. Nothing is ever sent to anyone who did not ask: the partner asks by himself.
+  case 'partner-join': {
+    const e = email(b.email), nm = line(b.name, 60), ph = phone(b.phone), area = line(b.area, 60), how = line(b.how, 200);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || nm.split(/\s+/).filter((w) => w.length > 1).length < 2 || !/^0\d{8,11}$/.test(ph)) return out({ ok: false, error: 'bad-details' }, 400);
+    if (!(b.agree === '1' || b.agree === true)) return out({ ok: false, error: 'agree-needed' }, 400);
+    if (!hit('pj-ip', IPK, 6, HOUR) || !hit('pj-all', 'all', 300, DAY) || !hit('pj-mail', e, 3, DAY)) return out({ ok: false, error: 'rate-limited' }, 429);
+    sd.partners = sd.partners || {};
+    if (!sd.partners[e] && Object.keys(sd.partners).length >= 3000) return out({ ok: false, error: 'too-many' }, 400);
+    const iso = new Date(now).toISOString(), fresh = !sd.partners[e];
+    const taken = new Set(Object.values(sd.partners).map((x) => x.code));
+    let code = ''; for (let i = 0; i < 20 && (!code || taken.has(code)); i++) code = rnd(3).toUpperCase();
+    const P = sd.partners[e] = Object.assign(sd.partners[e] || { email: e, code, joinedAt: iso, active: true, payouts: [] }, { name: nm, phone: ph, area, how, lastAt: iso, consent: { at: iso, ip: maskIp(IP), ua: line(UA, 90) } });
+    const link = STUDIO_DL + '?ref=' + P.code;
+    log(fresh ? 'שותף חדש נרשם' : 'שותף ביקש שוב את הפרטים', e);
+    const toPartner = { to: e, fromName: 'אופטימוס · פריים מגנטים', replyTo: ADMIN_EMAIL, soft: true, subject: 'אופטימוס · הקישור האישי שלך לתוכנית השותפים',
+      text: `שלום ${nm},
+
+תודה שהצטרפת לתוכנית השותפים של אופטימוס, התוכנה לעריכה, מסגרות והדפסת מגנטים באירועים.
+
+🎬 סרטון ההסבר על התוכנה:
+${STUDIO_FILM}
+
+⬇️ דף ההורדה (עם הסרטון, ההסבר וניסיון חינם):
+${STUDIO_DL}
+
+🔗 הקישור האישי שלך, אותו שולחים ללקוחות:
+${link}
+
+קוד השותף שלך: ${P.code}
+
+איך זה עובד:
+• כל מי שנרשם להורדה דרך הקישור שלך נרשם על שמך.
+• מכל תשלום של לקוח כזה (רישיון, מנוי, כרטיס לאירוע, עדכון) מגיעים לך ${Math.round(PARTNER_PCT * 100)}%.
+• בסוף כל חודש נשלח לך סיכום, והעמלה משולמת בהעברה בנקאית.
+
+חשוב: שולחים את הקישור רק בשיחה אישית או למי שביקש לשמוע. אסור לשלוח הודעות פרסומת בכמויות למי שלא הסכים (חוק הספאם).
+
+שאלות? אפשר לענות למייל הזה.
+
+פריים מגנטים · חיים קריספין
+
+אם לא נרשמת, אפשר להתעלם מההודעה.` };
+    const toOwner = fresh ? alert('שותף חדש באופטימוס: ' + nm, `${nm}
+טלפון: ${ph}
+מייל: ${e}${area ? '\nאזור: ' + area : ''}${how ? '\nאיך ימכור: ' + how : ''}
+קוד שותף: ${P.code}
+
+כדאי להתקשר אליו/ה בימים הקרובים.
+מסך הניהול: ${STUDIO_ADMIN}#partners`) : null;
+    return [{ json: { code: 200, body: { ok: true, code: P.code, link }, mail: toPartner, mail2: toOwner } }];
+  }
   case 'trial-code': {
     const e = email(b.email), nm = line(b.name, 60), ph = phone(b.phone), where = b.where === 'app' ? 'app' : 'download';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || nm.split(/\s+/).filter((w) => w.length > 1).length < 2 || !/^0\d{8,11}$/.test(ph)) return out({ ok: false, error: 'bad-details' }, 400);
@@ -309,6 +367,8 @@ switch (b.action) {
     sd.trialLeads = sd.trialLeads || {};
     const iso = new Date(now).toISOString(), T0 = sd.trialLeads[e] || { email: e, firstAt: iso, verified: false, downloads: 0 };
     sd.trialLeads[e] = Object.assign(T0, { name: nm, phone: ph, lastAt: iso, where, ip: maskIp(IP), ua: line(UA, 110) });
+    { const rf = String(b.ref || '').toUpperCase(), PR = /^[0-9A-F]{6}$/.test(rf) && Object.values(sd.partners || {}).find((x) => x.code === rf && x.active !== false);
+      if (PR && PR.email !== e && !T0.ref && !((sd.licenses || {})[e] || {}).ref) { T0.ref = rf; T0.refAt = iso; log('נרשם דרך שותף ' + rf, e); } }
     const code = String(parseInt(rnd(4), 16) % 1000000).padStart(6, '0');
     T0.code = { h: sha256hex('tc:' + e + ':' + code), exp: now + 30 * 60000, tries: 0, plain: code };   // plain: the owner may send it by WhatsApp
     const ks = Object.keys(sd.trialLeads); if (ks.length > 5000) { ks.sort((a, z) => Date.parse(sd.trialLeads[a].lastAt) - Date.parse(sd.trialLeads[z].lastAt)); delete sd.trialLeads[ks[0]]; }
@@ -362,7 +422,7 @@ switch (b.action) {
     if (fresh) {
       L = sd.licenses[e] = { email: e, name: T0.name, phone: T0.phone, note: 'ניסיון חינם', code: licCode(), createdAt: iso, active: true, machine: mh, boundAt: iso,
         platform: line(b.platform, 20), desktop: b.desktop === '1' || b.desktop === true, history: [{ at: iso, what: 'התחיל ניסיון חינם (המייל אומת)', ip: maskIp(IP), ua: line(UA, 90) }],
-        price: (sd.licSettings || {}).price || 1500, paid: false, payments: [], trial: { start: iso, events: [] }, agreement: { ver: agreeVer, at: iso, ip: maskIp(IP), ua: line(UA, 90) } };
+        price: (sd.licSettings || {}).price || 1500, paid: false, payments: [], trial: { start: iso, events: [] }, agreement: { ver: agreeVer, at: iso, ip: maskIp(IP), ua: line(UA, 90) }, ...(T0.ref ? { ref: T0.ref } : {}) };
       sd.trialMachines[mh] = e; if (T0.phone) sd.trialPhones[T0.phone] = e; sd.trialIps[iph] = e; delete sd.trialAllow[e]; delete sd.trialBlocked[e];
       for (const ix of [sd.trialPhones, sd.trialIps]) { const kx = Object.keys(ix); if (kx.length > 5000) for (const k of kx.slice(0, kx.length - 5000)) delete ix[k]; }
       const km = Object.keys(sd.trialMachines); if (km.length > 5000) for (const k of km.slice(0, km.length - 5000)) delete sd.trialMachines[k];
@@ -371,6 +431,7 @@ switch (b.action) {
     if (!L.active) return out({ ok: false, error: 'license-revoked' }, 403);
     if (!L.machine) { L.machine = mh; L.boundAt = iso; }
     T0.app = true;
+    if (T0.ref && !L.ref && !L.paid) L.ref = T0.ref;
     L.lastSeen = iso; L.lastIp = maskIp(IP); L.ua = line(UA, 110); L.version = line(b.version, 20);
     if (!L.appVer && vparse(b.version)) L.appVer = String(b.version);
     for (const [h, x] of Object.entries(sd.sessions)) if (x && x.lic === e) delete sd.sessions[h];
@@ -581,7 +642,13 @@ switch (b.action) {
   case 'pay-details':
   case 'lic-pulse':
   case 'trial-release':
-  case 'lic-delete': {
+  case 'lic-delete':
+  case 'partner-list':
+  case 'partner-payout':
+  case 'partner-set':
+  case 'partner-delete':
+  case 'prospect-save':
+  case 'prospect-delete': {
     if (!admin()) { const sx = session(); return out({ ok: false, error: sx ? 'admin-only' : 'signed-out' }, sx ? 403 : 401, sx && sx.role !== 'admin' ? secEvent('admin-only', 'ניסיון לפעולת מנהל (' + line(b.action, 30) + ') מחשבון שאינו מנהל', sx.lic || sx.email || '') : null); }
     sd.licenses = sd.licenses || {};
     const newCode = licCode;
@@ -589,7 +656,7 @@ switch (b.action) {
     const online = {}; for (const x of Object.values(sd.sessions)) if (x && x.lic && x.exp > now) online[x.lic] = 1;
     const view = (L) => ({ email: L.email, name: L.name || '', phone: L.phone || '', note: L.note || '', code: L.code, active: L.active !== false, createdAt: L.createdAt, bound: !!L.machine, bound2: !!L.machine2, boundAt2: L.boundAt2 || null, activeOn: L.activeMh ? (L.activeMh === L.machine2 ? 2 : 1) : 0, activeAt: L.activeAt || 0,
       boundAt: L.boundAt || null, platform: L.platform || '', desktop: !!L.desktop, lastSeen: L.lastSeen || null, lastIp: L.lastIp || '', ua: L.ua || '', version: L.version || '', session: !!online[L.email], history: (L.history || []).slice(0, 10),
-      price: L.price || 0, paid: !!L.paid, payments: L.payments || [], agreement: L.agreement || null, appVer: L.appVer || '', updReq: L.updReq || null,
+      price: L.price || 0, paid: !!L.paid, payments: L.payments || [], ref: L.ref || '', agreement: L.agreement || null, appVer: L.appVer || '', updReq: L.updReq || null,
       plan: planOf(L), giftUntil: L.giftUntil || null, gifts: L.gifts || [], offers: offersFor(L), ai: { max: Number.isFinite(L.aiMax) ? L.aiMax : null, pack: L.aiPack || null, use: (sd.aiUse || {})['u:' + L.email] || null }, evDays: Array.from(new Set([].concat(L.evDays || [], (L.trial && L.trial.events) || []))).sort(), trial: L.trial || null, usage: L.usage ? { min: L.usage.min, prints: L.usage.prints, ai: L.usage.ai, lastAt: L.usage.lastAt, days: L.usage.days } : null, paidUntil: L.paidUntil || null, passUntil: L.passUntil || null, planReq: L.planReq || null, payDetails: L.payDetails || null });
     sd.licSettings = sd.licSettings || { price: 1500, currency: '₪' };
     const money = (v) => Math.max(0, Math.min(1000000, Math.round(Number(String(v == null ? '' : v).replace(/[^\d.]/g, '')) * 100) / 100 || 0));
@@ -676,7 +743,7 @@ switch (b.action) {
       if (sd.licenses[e]) return out({ ok: false, error: 'license-exists' }, 400);
       if (Object.keys(sd.licenses).length >= 2000) return out({ ok: false, error: 'too-many-clients' }, 400);
       const L = sd.licenses[e] = { email: e, name: nm, phone: phone(b.phone), note: line(b.note, 200), code: newCode(), createdAt: new Date(now).toISOString(), active: true, machine: null, history: [],
-        price: money(b.price) || sd.licSettings.price, paid: false, payments: [] };
+        price: money(b.price) || sd.licSettings.price, paid: false, payments: [], ...(/^[0-9A-F]{6}$/.test(String(b.ref || '').toUpperCase()) ? { ref: String(b.ref).toUpperCase() } : {}) };
       if (b.paidNow === '1' || b.paidNow === true) { L.payments.push({ at: new Date(now).toISOString(), date: line(b.payDate, 10) || new Date(now).toISOString().slice(0, 10), amount: money(b.amount) || L.price, method: line(b.method, 30), ref: line(b.ref, 60), note: '' }); L.paid = true; }
       log('רישיון סטודיו נוצר', e);
       return out({ ok: true, license: view(L), licenses: list() }, 200, b.send === '1' || b.send === true ? mailCode(L) : null);
@@ -713,6 +780,38 @@ switch (b.action) {
         log('🎁 מבצע חדש: ' + kind + ' ' + plan + (to === 'all' ? ' לכולם' : ' ל־' + to.length), ADMIN_EMAIL);
       }
       return out({ ok: true, settings: sd.licSettings, licenses: list() });
+    }
+    // 🤝 partners: who joined, the customers each one brought, what they paid, what the partner earned and what was paid out
+    if (/^(partner|prospect)-/.test(b.action)) {
+      sd.partners = sd.partners || {}; sd.prospects = sd.prospects || {};
+      const iso = new Date(now).toISOString();
+      if (b.action === 'partner-payout') { const P = sd.partners[email(b.email)], amt = money(b.amount); if (!P || !amt) return out({ ok: false, error: 'bad-input' }, 400);
+        P.payouts = (P.payouts || []).concat({ at: iso, amount: amt, note: line(b.note, 120) }).slice(-100); log('עמלה שולמה לשותף ' + P.code + ': ' + amt, P.email); }
+      else if (b.action === 'partner-set') { const P = sd.partners[email(b.email)]; if (!P) return out({ ok: false, error: 'not-found' }, 404);
+        if (b.active != null) P.active = b.active === '1' || b.active === true; if (b.note != null) P.note = line(b.note, 300); }
+      else if (b.action === 'partner-delete') { const P = sd.partners[email(b.email)]; if (P) { log('שותף נמחק ' + P.code, P.email); delete sd.partners[P.email]; } }
+      else if (b.action === 'prospect-save') {
+        const nm = line(b.name, 80), ph = phone(b.phone); if (nm.length < 2 && !ph) return out({ ok: false, error: 'bad-input' }, 400);
+        const id = /^[a-f0-9]{8}$/.test(String(b.id || '')) && sd.prospects[b.id] ? String(b.id) : rnd(4);
+        if (!sd.prospects[id] && Object.keys(sd.prospects).length >= 3000) return out({ ok: false, error: 'too-many' }, 400);
+        const ST = ['new', 'asked', 'yes', 'no', 'partner', 'customer'];
+        const X = sd.prospects[id] = Object.assign(sd.prospects[id] || { id, at: iso }, { name: nm, phone: ph, kind: line(b.kind, 40), city: line(b.city, 40), src: line(b.src, 120), note: line(b.note, 300),
+          status: ST.indexOf(String(b.status)) >= 0 ? String(b.status) : (sd.prospects[id] && sd.prospects[id].status) || 'new', upd: iso });
+        if (b.status === 'asked' && !X.askedAt) X.askedAt = iso;
+        if (b.status === 'no') X.noAt = iso;   // said no: never asked again
+      }
+      else if (b.action === 'prospect-delete') delete sd.prospects[String(b.id || '')];
+      const L = Object.values(sd.licenses || {});
+      const partners = Object.values(sd.partners).sort((a, z) => Date.parse(z.joinedAt) - Date.parse(a.joinedAt)).map((P) => {
+        const mine = L.filter((x) => x.ref === P.code), regs = Object.values(sd.trialLeads || {}).filter((x) => x.ref === P.code).length;
+        const sales = mine.reduce((t, x) => t + (x.payments || []).reduce((u, y) => u + (Number(y.amount) || 0), 0), 0);
+        const earned = Math.round(sales * PARTNER_PCT * 100) / 100, paidOut = (P.payouts || []).reduce((t, y) => t + (Number(y.amount) || 0), 0);
+        return { email: P.email, name: P.name, phone: P.phone, area: P.area || '', how: P.how || '', code: P.code, joinedAt: P.joinedAt, active: P.active !== false, note: P.note || '',
+          regs, customers: mine.length, paying: mine.filter((x) => (x.payments || []).length).length, sales, earned, paidOut, owed: Math.round((earned - paidOut) * 100) / 100, payouts: (P.payouts || []).slice(-10),
+          list: mine.slice(0, 50).map((x) => ({ name: x.name || '', email: x.email, paid: (x.payments || []).reduce((u, y) => u + (Number(y.amount) || 0), 0) })) };
+      });
+      const prospects = Object.values(sd.prospects).sort((a, z) => Date.parse(z.upd || z.at) - Date.parse(a.upd || a.at)).slice(0, 1000);
+      return out({ ok: true, pct: PARTNER_PCT, partners, prospects });
     }
     const e = email(b.email), L = sd.licenses[e];
     if (!L) return out({ ok: false, error: 'not-found' }, 404);

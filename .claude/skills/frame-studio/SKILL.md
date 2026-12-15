@@ -3420,3 +3420,32 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Below 1500 px the pill shows only the icon.
 - `.mb-pop` lives inside `#mt` with `position: fixed`, the same as "⋯ עוד", so the size bar does not hide it.
 - Outside the workspace the bar stays as it was.
+
+## v256: the partners programme and the candidates list
+- The owner wants about 35,000 ₪ a month and partners who sell for him. Commission: 30% to the partner, chosen by the owner.
+- **Spam law:** sending ads by email, SMS or WhatsApp to people who did not agree is illegal in Israel (section 30A, 1,000 ₪ per message without proof of damage). So nothing is sent automatically to people who did not ask. A business may be asked once, personally, whether it wants to hear.
+
+**Server** (n8n/snippets/access-handle.js; then run `python3 n8n/build-access-workflow.py` and `node cloudflare/build.mjs`):
+- `partner-join` is public. It needs a full name, a phone, an email and `agree=1`, and is rate-limited. It creates `sd.partners[email]`:
+  - `code`: 6 hex characters
+  - `consent`
+  - `payouts`
+
+  It emails the partner the film (STUDIO_FILM, guide.mp4), the download page and the personal link `download.html?ref=CODE`, and alerts the owner (`mail2`).
+- `trial-code` takes `ref`. The first link wins, nobody refers himself, and a stopped partner brings no new customers. `T0.ref` moves to `L.ref` when the trial starts. `lic-create` accepts `ref`.
+- These are admin-only:
+  - `partner-list`: per partner `regs`, `customers`, `paying`, `sales`, `earned` (= PARTNER_PCT × all of the customer's payments), `paidOut`, `owed`, plus `prospects`
+  - `partner-payout`
+  - `partner-set` (active, note)
+  - `partner-delete`
+  - `prospect-save` (status new / asked / yes / no / partner / customer)
+  - `prospect-delete`
+- Test: `cloudflare/test/partners.test.mjs`, also run in the deploy workflow and in npm test.
+
+**Pages:**
+- **partners.html, js/partners.js, css/partners.css:** the sign-up form with a consent checkbox, the earnings table, the rules (no spam), and the film. After joining, the link shows at once, with copy and WhatsApp buttons.
+- **download.js:** `?ref=` is kept in localStorage `fs-ref` for 60 days and sent with `trial-code`. The download page footer links to partners.html.
+- **Admin, "🤝 שותפים ומועמדים"** (js/admin-partners.js, `VIEWS.partners`):
+  - The partners table, with a 💬 monthly summary, 💸 payout, pause and delete.
+  - The candidates: "🔎" Google Maps and Facebook searches by city, adding one by hand, or pasting a list (name, phone, city per line; duplicates by phone are skipped).
+  - Per candidate: "💬 לשאול" (the consent question only) → asked; "✔ אמר כן" (film, download, partners link) → yes; "✖ לא" → never asked again.
