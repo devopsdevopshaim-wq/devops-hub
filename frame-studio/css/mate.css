@@ -656,3 +656,19 @@ body.gated #wa-fab, body.printing #wa-fab { display: none; }
 #mt .mt-dall[hidden] { display: none; }
 #mt .mt-dall.on { background: rgba(22, 163, 74, .1); box-shadow: inset 0 0 0 1.5px #16A34A; color: #15803D; }
 #mt .mt-dall input { width: 18px; height: 18px; accent-color: #16A34A; }
+
+/* v257: one main row: send, save and photos sit in it too (topbar.js wraps the words in .mt-lbl). The narrower the screen,
+   the more of the words give way to the icon alone; the name stays in the tooltip. Below 1200 px the row may wrap as before. */
+#mt .mt-top { row-gap: 8px; }
+#mt .mt-acts { gap: 6px; }
+@media (max-width: 2050px) { #mt .mt-top { gap: 10px; } #mt .mt-stat { display: none; } }
+@media (max-width: 1880px) {
+  #mt .mt-acts .mt-lbl, #mt-switch .mt-lbl { display: none; }
+  #mt .mt-acts > .mt-btn, #mt .mt-acts > button, #mt .mt-more > .mt-btn { padding-inline: 11px; min-width: 40px; justify-content: center; }
+  #mt-switch button { padding-inline: 10px; }
+}
+@media (max-width: 1560px) {
+  #mt-qprint .mt-lbl { display: none; }
+  html body #mt .mt-tabs button[data-v] { padding-inline: 11px; }
+}
+@media (max-width: 1360px) { html body #mt .mt-tabs button[data-v] { padding-inline: 7px; font-size: 13.5px; gap: 5px; } #mt .mt-top { gap: 6px; padding-inline: 10px; } }

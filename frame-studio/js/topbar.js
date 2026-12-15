@@ -37,4 +37,30 @@
     tidy();
   }
   setup();
+
+  /* v257: send, save and photos in the main row too ("תכניס גם את שורת שליחה, שמירה ותמונות לשורה הראשית"). The words of these
+     buttons go into a span.mt-lbl, so on a narrower screen (mate.css) the row keeps the icons, and the name stays in the tooltip.
+     Re-done when a button changes its own text (the save button counts, the look button flips). */
+  var LBL = '#mt .mt-acts > .mt-btn, #mt .mt-acts > button, #mt .mt-more > .mt-btn, #mt-switch button, #mt-qprint';
+  var EMO = /^((?:\p{Extended_Pictographic}|\uFE0F|\u200D|\u22EF)+\s*)/u;
+  function label() {
+    Array.prototype.forEach.call(document.querySelectorAll(LBL), function (b) {
+      if (!b.title) b.title = b.textContent.trim();
+      Array.prototype.slice.call(b.childNodes).forEach(function (n) {
+        if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
+        var v = n.nodeValue, m = EMO.exec(v.trim()), lead = m ? m[1] : '', rest = v.trim().slice(lead.length);
+        if (!rest) return;
+        var sp = document.createElement('span'); sp.className = 'mt-lbl'; sp.textContent = rest;
+        if (lead) b.insertBefore(document.createTextNode(lead), n);
+        b.replaceChild(sp, n);
+      });
+    });
+  }
+  function watch() {
+    var top = document.querySelector('#mt .mt-top'); if (!top) return setTimeout(watch, 800);
+    var t = 0; new MutationObserver(function () { clearTimeout(t); t = setTimeout(label, 60); }).observe(top, { childList: true, subtree: true, characterData: true });
+    var sw = document.getElementById('mt-switch'); if (sw) new MutationObserver(function () { clearTimeout(t); t = setTimeout(label, 60); }).observe(sw, { childList: true, subtree: true, characterData: true });
+    label(); setTimeout(label, 2500); setTimeout(label, 6000);
+  }
+  watch();
 })();
