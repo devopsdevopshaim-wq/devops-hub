@@ -3465,3 +3465,13 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 
 - The tabs rules use `html body #mt .mt-tabs button[data-v]` because ivory.css sets `button[data-v]` padding 16.
 - Measured: one row at 1280, 1366, 1440, 1600 and 1920.
+
+## v258: the size / photos row in the main row too
+- The owner asked: "תכניס גם את שורת גודל ותמונות לשורה הראשית".
+- topbar.js `subUp()` moves the main screen's `.mt-sub` element itself into `.mt-top`, right after the tabs, and adds the class `mt-sub-top`. Because the same element moves, its listeners and `setBar` keep working.
+- A MutationObserver on the main view's `hidden` attribute hides the moved row on the other screens.
+- Its `[data-go]` buttons (ערוך תמונה / עיצוב / הדפסה) are hidden, because they repeat the tabs. 🧮 כמה להדפיס? stays.
+- The labels are wrapped in `.mt-lbl`, and `#mt-undo` is wrapped too (↶ ↷ stay outside the span).
+- At ≤2400 px these show icons only, with the name as a tooltip: the moved row, `#mt-switch`, quick print, and the mode pill.
+- At ≤1800 px the undo label is hidden and the tabs padding is 11. At ≤1500 px the tabs padding is 7 and the font 13.5.
+- Measured: one row at 1440, 1600 and 1920. At 1366 and below the action buttons wrap to a second row, which is better than cutting buttons off.

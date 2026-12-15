@@ -672,3 +672,15 @@ body.gated #wa-fab, body.printing #wa-fab { display: none; }
   html body #mt .mt-tabs button[data-v] { padding-inline: 11px; }
 }
 @media (max-width: 1360px) { html body #mt .mt-tabs button[data-v] { padding-inline: 7px; font-size: 13.5px; gap: 5px; } #mt .mt-top { gap: 6px; padding-inline: 10px; } }
+
+/* v258: the main screen's row inside the main row (topbar.js subUp) */
+#mt .mt-top .mt-sub { padding: 0; gap: 4px; flex: none; flex-wrap: nowrap; }
+#mt .mt-top .mt-sub[hidden] { display: none; }
+#mt .mt-top .mt-sub .mt-sp, #mt .mt-top .mt-sub [data-go]:not([data-go="advise"]) { display: none; }
+#mt .mt-top .mt-sub button { padding-block: 8px; white-space: nowrap; }
+@media (max-width: 2400px) {
+  #mt .mt-top .mt-sub .mt-lbl, #mt-switch .mt-lbl, #mt-qprint .mt-lbl, #mt .mb-pill span { display: none; }
+  #mt .mt-top .mt-sub button { padding-inline: 10px; }
+}
+@media (max-width: 1800px) { #mt-undo .mt-lbl { display: none; } html body #mt .mt-tabs button[data-v] { padding-inline: 11px; } }
+@media (max-width: 1500px) { html body #mt .mt-tabs button[data-v] { padding-inline: 7px; font-size: 13.5px; gap: 5px; } #mt .mt-top { gap: 6px; padding-inline: 10px; } #mt .mt-top .mt-sub button { padding-inline: 7px; } }
