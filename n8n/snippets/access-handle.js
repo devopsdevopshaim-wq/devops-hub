@@ -369,6 +369,8 @@ ${link}
     sd.trialLeads[e] = Object.assign(T0, { name: nm, phone: ph, lastAt: iso, where, ip: maskIp(IP), ua: line(UA, 110) });
     { const rf = String(b.ref || '').toUpperCase(), PR = /^[0-9A-F]{6}$/.test(rf) && Object.values(sd.partners || {}).find((x) => x.code === rf && x.active !== false);
       if (PR && PR.email !== e && !T0.ref && !((sd.licenses || {})[e] || {}).ref) { T0.ref = rf; T0.refAt = iso; log('נרשם דרך שותף ' + rf, e); } }
+    // 📣 v259: where the registration came from (download.html?src=facebook, kept by the page for 60 days); the first source wins
+    { const sc = String(b.src || '').toLowerCase().trim(); if (!T0.src && /^[a-z0-9][a-z0-9_-]{0,23}$/.test(sc)) { T0.src = sc; T0.srcAt = iso; } }
     const code = String(parseInt(rnd(4), 16) % 1000000).padStart(6, '0');
     T0.code = { h: sha256hex('tc:' + e + ':' + code), exp: now + 30 * 60000, tries: 0, plain: code };   // plain: the owner may send it by WhatsApp
     const ks = Object.keys(sd.trialLeads); if (ks.length > 5000) { ks.sort((a, z) => Date.parse(sd.trialLeads[a].lastAt) - Date.parse(sd.trialLeads[z].lastAt)); delete sd.trialLeads[ks[0]]; }
@@ -422,7 +424,7 @@ ${link}
     if (fresh) {
       L = sd.licenses[e] = { email: e, name: T0.name, phone: T0.phone, note: 'ניסיון חינם', code: licCode(), createdAt: iso, active: true, machine: mh, boundAt: iso,
         platform: line(b.platform, 20), desktop: b.desktop === '1' || b.desktop === true, history: [{ at: iso, what: 'התחיל ניסיון חינם (המייל אומת)', ip: maskIp(IP), ua: line(UA, 90) }],
-        price: (sd.licSettings || {}).price || 1500, paid: false, payments: [], trial: { start: iso, events: [] }, agreement: { ver: agreeVer, at: iso, ip: maskIp(IP), ua: line(UA, 90) }, ...(T0.ref ? { ref: T0.ref } : {}) };
+        price: (sd.licSettings || {}).price || 1500, paid: false, payments: [], trial: { start: iso, events: [] }, agreement: { ver: agreeVer, at: iso, ip: maskIp(IP), ua: line(UA, 90) }, ...(T0.ref ? { ref: T0.ref } : {}), ...(T0.src ? { src: T0.src } : {}) };
       sd.trialMachines[mh] = e; if (T0.phone) sd.trialPhones[T0.phone] = e; sd.trialIps[iph] = e; delete sd.trialAllow[e]; delete sd.trialBlocked[e];
       for (const ix of [sd.trialPhones, sd.trialIps]) { const kx = Object.keys(ix); if (kx.length > 5000) for (const k of kx.slice(0, kx.length - 5000)) delete ix[k]; }
       const km = Object.keys(sd.trialMachines); if (km.length > 5000) for (const k of km.slice(0, km.length - 5000)) delete sd.trialMachines[k];
@@ -432,6 +434,7 @@ ${link}
     if (!L.machine) { L.machine = mh; L.boundAt = iso; }
     T0.app = true;
     if (T0.ref && !L.ref && !L.paid) L.ref = T0.ref;
+    if (T0.src && !L.src) L.src = T0.src;
     L.lastSeen = iso; L.lastIp = maskIp(IP); L.ua = line(UA, 110); L.version = line(b.version, 20);
     if (!L.appVer && vparse(b.version)) L.appVer = String(b.version);
     for (const [h, x] of Object.entries(sd.sessions)) if (x && x.lic === e) delete sd.sessions[h];
@@ -656,7 +659,7 @@ ${link}
     const online = {}; for (const x of Object.values(sd.sessions)) if (x && x.lic && x.exp > now) online[x.lic] = 1;
     const view = (L) => ({ email: L.email, name: L.name || '', phone: L.phone || '', note: L.note || '', code: L.code, active: L.active !== false, createdAt: L.createdAt, bound: !!L.machine, bound2: !!L.machine2, boundAt2: L.boundAt2 || null, activeOn: L.activeMh ? (L.activeMh === L.machine2 ? 2 : 1) : 0, activeAt: L.activeAt || 0,
       boundAt: L.boundAt || null, platform: L.platform || '', desktop: !!L.desktop, lastSeen: L.lastSeen || null, lastIp: L.lastIp || '', ua: L.ua || '', version: L.version || '', session: !!online[L.email], history: (L.history || []).slice(0, 10),
-      price: L.price || 0, paid: !!L.paid, payments: L.payments || [], ref: L.ref || '', agreement: L.agreement || null, appVer: L.appVer || '', updReq: L.updReq || null,
+      price: L.price || 0, paid: !!L.paid, payments: L.payments || [], ref: L.ref || '', src: L.src || '', agreement: L.agreement || null, appVer: L.appVer || '', updReq: L.updReq || null,
       plan: planOf(L), giftUntil: L.giftUntil || null, gifts: L.gifts || [], offers: offersFor(L), ai: { max: Number.isFinite(L.aiMax) ? L.aiMax : null, pack: L.aiPack || null, use: (sd.aiUse || {})['u:' + L.email] || null }, evDays: Array.from(new Set([].concat(L.evDays || [], (L.trial && L.trial.events) || []))).sort(), trial: L.trial || null, usage: L.usage ? { min: L.usage.min, prints: L.usage.prints, ai: L.usage.ai, lastAt: L.usage.lastAt, days: L.usage.days } : null, paidUntil: L.paidUntil || null, passUntil: L.passUntil || null, planReq: L.planReq || null, payDetails: L.payDetails || null });
     sd.licSettings = sd.licSettings || { price: 1500, currency: '₪' };
     const money = (v) => Math.max(0, Math.min(1000000, Math.round(Number(String(v == null ? '' : v).replace(/[^\d.]/g, '')) * 100) / 100 || 0));
@@ -666,8 +669,19 @@ ${link}
     const U = sd.appUpd;
     // the registrations: who registered (download page / program), verified or not; an unverified one shows its live code for WhatsApp
     const leads = () => Object.values(sd.trialLeads || {}).sort((a, z) => Date.parse(z.lastAt) - Date.parse(a.lastAt)).slice(0, 500)
-      .map((T0) => ({ email: T0.email, name: T0.name, phone: T0.phone, firstAt: T0.firstAt, lastAt: T0.lastAt, where: T0.where, verified: !!T0.verified, verifiedAt: T0.verifiedAt || null, downloads: T0.downloads || 0, app: !!T0.app,
+      .map((T0) => ({ email: T0.email, name: T0.name, phone: T0.phone, firstAt: T0.firstAt, lastAt: T0.lastAt, where: T0.where, src: T0.src || '', ref: T0.ref || '', verified: !!T0.verified, verifiedAt: T0.verifiedAt || null, downloads: T0.downloads || 0, app: !!T0.app,
         code: T0.code && T0.code.exp > now ? T0.code.plain : '' }));
+    // 📣 per source: registrations, verified, trials started in the program, paying customers and what they paid
+    const sources = () => {
+      const S = {}, at = (k) => (S[k] = S[k] || { src: k, regs: 0, verified: 0, trials: 0, paying: 0, revenue: 0, last: '' });
+      for (const T0 of Object.values(sd.trialLeads || {})) { const x = at(T0.src || (T0.ref ? 'partner' : 'direct')); x.regs++; if (T0.verified) x.verified++; if (String(T0.firstAt || '') > x.last) x.last = T0.firstAt; }
+      for (const L0 of Object.values(sd.licenses || {})) {
+        const k = L0.src || (L0.ref ? 'partner' : (sd.trialLeads || {})[L0.email] ? 'direct' : ''); if (!k) continue;
+        const x = at(k); if (L0.trial) x.trials++;
+        const paid = (L0.payments || []).reduce((t, y) => t + (Number(y.amount) || 0), 0); if (paid) { x.paying++; x.revenue += paid; }
+      }
+      return Object.values(S).sort((a, z) => z.regs - a.regs);
+    };
     const STUDIO_LOG = /ניסיון|נרשם|קוד אימות|סטודיו|שדרוג|אירוע|תשלום|עדכון/;
     const activity = () => (sd.log || []).filter((x) => STUDIO_LOG.test(x.what || '')).slice(0, 80).map((x) => ({ at: x.at, what: x.what, who: x.who }));
     // the owner's to-do list is worked out in the admin from the leads and licences; the server only keeps what was marked done
@@ -695,7 +709,7 @@ ${link}
         plan: L.filter((x) => x.planReq).length, upd: L.filter((x) => x.updReq).length, blocked: Object.keys(sd.trialBlocked || {}).length,
         sec: (sd.sec || []).filter((x) => on(x.at, DAY) && x.kind !== 'admin-new').length } });
     }
-    if (b.action === 'lic-list') return out({ ok: true, licenses: list(), settings: sd.licSettings, upd: U, installs: sd.installs || null, leads: leads(), activity: activity(), tasksDone: sd.tasksDone, blocked: Object.values(sd.trialBlocked || {}),
+    if (b.action === 'lic-list') return out({ ok: true, licenses: list(), settings: sd.licSettings, upd: U, installs: sd.installs || null, leads: leads(), sources: sources(), activity: activity(), tasksDone: sd.tasksDone, blocked: Object.values(sd.trialBlocked || {}),
       sec: (sd.sec || []).slice(0, 60), security: { twoFactor: set(ADMIN_TOTP), adminDevices: (sd.adminDevices || []).length } });
     // the owner's release: a blocked person may start a trial (once), or an existing trial starts over on any computer
     if (b.action === 'trial-release') {

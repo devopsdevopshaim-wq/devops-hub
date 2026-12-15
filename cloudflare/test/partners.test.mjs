@@ -71,5 +71,22 @@ check('a candidate is deleted', r.ok && !r.prospects.find((x) => x.id === pid));
 r = await call({ action: 'partner-list' });
 check('the partners list is for the admin only', !r.ok, r);
 
+// 📣 where registrations came from (v259)
+r = await call({ action: 'trial-code', name: 'אבי שחר', phone: '0551234567', email: 'avi@test.local', where: 'download', src: 'Facebook' });
+check('a registration keeps its source', sd.trialLeads['avi@test.local'].src === 'facebook', sd.trialLeads['avi@test.local']);
+r = await call({ action: 'trial-code', name: 'אבי שחר', phone: '0551234567', email: 'avi@test.local', where: 'download', src: 'tiktok' });
+check('the first source wins', sd.trialLeads['avi@test.local'].src === 'facebook');
+r = await call({ action: 'trial-code', name: 'גל רון', phone: '0561234567', email: 'gal@test.local', where: 'download', src: '<script>' });
+check('a bad source is ignored', !sd.trialLeads['gal@test.local'].src);
+const ac = sd.trialLeads['avi@test.local'].code.plain;
+r = await call({ action: 'trial-verify', email: 'avi@test.local', code: ac, machine: 'e'.repeat(32), agree: 'v1', version: '1.0.9' });
+check('the licence keeps the source', r.ok && sd.licenses['avi@test.local'].src === 'facebook', sd.licenses['avi@test.local']);
+await A('lic-pay', { email: 'avi@test.local', amount: '790', plan: 'year' });
+r = await A('lic-list');
+const fb = (r.sources || []).find((x) => x.src === 'facebook'), pt = (r.sources || []).find((x) => x.src === 'partner');
+check('the admin sees facebook: 1 registration, 1 trial, 1 paying, 790', fb && fb.regs === 1 && fb.trials === 1 && fb.paying === 1 && fb.revenue === 790, r.sources);
+check('a partner\'s customers count under "partner"', pt && pt.regs >= 1 && pt.paying === 1 && pt.revenue === 1500, pt);
+check('the registration list shows the source', (r.leads || []).some((x) => x.email === 'avi@test.local' && x.src === 'facebook'));
+
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
 console.log('all partners tests passed');
