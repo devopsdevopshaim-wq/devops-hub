@@ -1,0 +1,60 @@
+12-15 12:24:34.327  2306  2306 I chromium: [2306:2306:INFO:playback_disruption_service.cc(348)] Playback disruption service enabled and running
+12-15 12:24:34.327  2306  2306 I chromium: [2306:2306:INFO:cast_cloud_settings.cc(137)] Presence radar settings is: 0
+12-15 12:24:34.327  2306  2306 I chromium: [2306:2306:INFO:chromecast_service.cc(2100)] Usonia GRPC feature is: 0
+12-15 12:24:34.327  2306  2401 I chromium: [2306:2401:INFO:grpc_auth_manager_in_process.cc(208)] Initializing Auth.
+12-15 12:24:34.327  2306  2401 W chromium: [2306:2401:WARNING:grpc_auth_manager_in_process.cc(213)] Device key not available yet.
+12-15 12:24:34.327  2306  2401 I chromium: [2306:2401:INFO:usonia_main_process.cc(219)] Ignoring stop when not started.
+12-15 12:24:34.327  2306  2306 E chromium: [2306:2306:ERROR:apk_audio_service_impl.cc(88)] kEnableAndroidTVC2NMultizone is not enabled.
+12-15 12:24:34.328  2306  2306 I chromium: [2306:2306:INFO:idle_screen_application.cc(55)] IdleScreenApplication falling back to websocket IPC
+12-15 12:24:34.328  2306  2306 I chromium: [2306:2306:INFO:application_message_handler.cc(691)] Cast V2 IPC connected: app_id=E8C28D3C
+12-15 12:24:34.328  2306  2306 I chromium: [2306:2306:INFO:application_message_handler.cc(872)] Received READY message from app
+12-15 12:24:34.328  2306  2306 I chromium: [2306:2306:INFO:application_message_handler.cc(1701)] Application doesn't support playback device status
+12-15 12:24:34.328  2306  2306 I chromium: [2306:2306:INFO:application_manager_impl.cc(1942)] Focusing foreground application: session=9e10f4c2-b4dd-4613-a51b-9ff18805e4a8
+12-15 12:24:34.329  2306  2306 I chromium: [2306:2306:INFO:media_classifier_manager.cc(137)] app_id: E8C28D3C, is_spoken_word_app: 0
+12-15 12:24:34.329  2306  2306 I chromium: [2306:2306:INFO:media_classifier_manager.cc(147)] app_id: E8C28D3C, is_movie_app: 0
+12-15 12:24:34.329  2306  2418 I chromium: [2306:2418:INFO:metrics_recorder.cc(188)] Cast v2 action(socket_id=local-client.1): CastV2.Connection.Connect.In
+12-15 12:24:34.329  2306  2418 I chromium: [2306:2418:INFO:metrics_recorder.cc(188)] Cast v2 action(socket_id=local-client.2): CastV2.Connection.Connect.In
+12-15 12:24:34.329  2306  2306 I chromium: [2306:2306:INFO:application_manager_impl.cc(1646)] App running: E8C28D3C (Backdrop), session_id=9e10f4c2-b4dd-4613-a51b-9ff18805e4a8
+12-15 12:24:34.329  2306  2306 I chromium: [2306:2306:INFO:metrics_recorder.cc(188)] cast event: CastV2.Ipc.Sender.Connected
+12-15 12:24:34.329  2306  2306 I chromium: [2306:2306:INFO:application_message_handler.cc(537)] Invisible connection connected: conn=9e10f4c2-b4dd-4613-a51b-9ff18805e4a8:local-client.1:mediacontrol-0, app=9e10f4c2-b4dd-4613-a51b-9ff18805e4a8
+12-15 12:24:34.329  2306  2306 I chromium: [2306:2306:INFO:metrics_recorder.cc(188)] cast event: CastV2.Ipc.Sender.Connected
+12-15 12:24:34.329  2306  2306 I chromium: [2306:2306:INFO:application_message_handler.cc(537)] Invisible connection connected: conn=9e10f4c2-b4dd-4613-a51b-9ff18805e4a8:local-client.2:mediacontrol-0, app=9e10f4c2-b4dd-4613-a51b-9ff18805e4a8
+12-15 12:24:34.329  2306  2306 I chromium: [2306:2306:INFO:application_message_handler.cc(854)] Cast V2 IPC closed: app_id=E8C28D3C
+12-15 12:24:34.476  2306  2357 I chromium: [2306:2357:INFO:crl_downloader.cc(155)] CRL processed.
+12-15 12:24:34.476  2306  2306 E chromium: [2306:2306:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud_lycra unable to register with GCM result = 7
+12-15 12:24:34.476  2306  2306 W chromium: [2306:2306:WARNING:lycra_gcm.cc(220)] Error registering GCM handler (error=7). Retry in 22754ms
+12-15 12:24:34.476  2306  2357 I chromium: [2306:2357:INFO:metrics_recorder.cc(188)] cast event: Cast.CRL.DownloadSuccess
+12-15 12:24:34.476  2306  2357 E chromium: [2306:2357:ERROR:cert_util.cc(174)] Certs missing,
+12-15 12:24:34.476  2306  2357 E chromium: [2306:2357:ERROR:client_auth_signer.cc(205)] Cast certificate verification: CastCertError::ERR_CERTS_MISSING
+12-15 12:24:34.476  2306  2357 I chromium: [2306:2357:INFO:metrics_recorder.cc(188)] cast event: Cast.Auth.Error.CertMissing
+12-15 12:24:34.477  2306  2401 I chromium: [2306:2401:INFO:structure_info_from_trusted_devices_update_trigger_impl.cc(201)] Triggering Usonia trusted devices update since it's been a while since FCM connected.
+12-15 12:24:34.477  2306  2401 I chromium: [2306:2401:INFO:structure_info_from_trusted_devices.cc(428)] Skip writing fetch in progress since value didn't change: 1
+12-15 12:24:34.477  2306  2401 I chromium: [2306:2401:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-15 12:24:34.477  2306  2306 W chromium: [2306:2306:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-15 12:24:34.477  2306  2306 I chromium: [2306:2306:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-15 12:24:34.477  2306  2306 E chromium: [2306:2306:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-15 12:24:34.477  2306  2306 E chromium: [2306:2306:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-15 12:24:34.477  2306  2306 I chromium: [2306:2306:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-15 12:24:34.577  2306  2306 E chromium: [2306:2306:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = 8c35c065-9e41-4ffd-9e54-c46832c48b15 - 
+12-15 12:24:34.577  2306  2306 I chromium: [2306:2306:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-15 12:24:34.580  2306  2401 E chromium: [2306:2401:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-15 12:24:35.279  2306  2306 E chromium: [2306:2306:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud unable to register with GCM result = 7
+12-15 12:24:35.279  2306  2306 I chromium: [2306:2306:INFO:gcm_manager.cc(268)] Disabling GCM Driver
+12-15 12:24:35.279  2306  2306 W chromium: [2306:2306:WARNING:ccs_transport_gcm.cc(256)] Error registering GCM handler (error=7). Retry in 28270ms
+12-15 12:24:42.724  2306  2306 I chromium: [2306:2306:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-15 12:24:45.872  2306  2306 W chromium: [2306:2306:WARNING:debug_endpoint_manager_grpc_client.cc(393)] Giving up queueing debug endpoint manager gRPC client RPC requests, discarding 4 RPC calls.
+12-15 12:24:47.291  2306  2401 I chromium: [2306:2401:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-15 12:24:47.291  2306  2306 W chromium: [2306:2306:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-15 12:24:47.291  2306  2306 I chromium: [2306:2306:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-15 12:24:47.291  2306  2306 I chromium: [2306:2306:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-15 12:24:47.291  2306  2306 E chromium: [2306:2306:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-15 12:24:47.291  2306  2306 E chromium: [2306:2306:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-15 12:24:47.291  2306  2306 I chromium: [2306:2306:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-15 12:24:47.322  2306  2306 E chromium: [2306:2306:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = a4c0de48-11b5-4b11-85ab-8e84ee3a4617 - 
+12-15 12:24:47.322  2306  2306 I chromium: [2306:2306:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-15 12:24:47.322  2306  2401 E chromium: [2306:2401:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-15 12:24:57.231  2306  2306 I chromium: [2306:2306:INFO:lycra_gcm.cc(116)] Registering GCM handler.
+12-15 12:24:57.231  2306  2306 I chromium: [2306:2306:INFO:gcm_manager.cc(257)] Enabling GCM Driver
+12-15 12:24:57.238  2306  2306 E chromium: [2306:2306:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud_lycra unable to register with GCM result = 7
+12-15 12:24:57.238  2306  2306 I chromium: [2306:2306:INFO:gcm_manager.cc(268)] Disabling GCM Driver
+12-15 12:24:57.238  2306  2306 W chromium: [2306:2306:WARNING:lycra_gcm.cc(220)] Error registering GCM handler (error=7). Retry in 50091ms
