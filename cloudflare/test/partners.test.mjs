@@ -88,5 +88,25 @@ check('the admin sees facebook: 1 registration, 1 trial, 1 paying, 790', fb && f
 check('a partner\'s customers count under "partner"', pt && pt.regs >= 1 && pt.paying === 1 && pt.revenue === 1500, pt);
 check('the registration list shows the source', (r.leads || []).some((x) => x.email === 'avi@test.local' && x.src === 'facebook'));
 
+// 📣 v260: the way to a customer per source (visits, video, registration) and the advertising spend
+const V = 'abcdefgh1234';
+await call({ action: 'track', ev: 'funnel', step: 'visit', src: 'facebook', vid: V });
+await call({ action: 'track', ev: 'funnel', step: 'visit', src: 'facebook', vid: V });
+await call({ action: 'track', ev: 'funnel', step: 'visit', src: 'facebook', vid: 'zzzzzzzz9999' });
+await call({ action: 'track', ev: 'funnel', step: 'video', src: 'facebook', vid: V });
+await call({ action: 'track', ev: 'funnel', step: 'hack', src: 'facebook', vid: V });
+await call({ action: 'track', ev: 'funnel', step: 'visit', src: '<b>', vid: 'qqqqqqqq1111' });
+r = await A('lic-list');
+const ff = r.funnel && r.funnel.bySrc.find((x) => x.src === 'facebook'), fd = r.funnel && r.funnel.bySrc.find((x) => x.src === 'direct');
+check('visits count each visitor once a day', ff && ff.d30.visit === 2 && ff.d30.video === 1 && !ff.d30.hack, ff);
+check('a bad source counts as direct', fd && fd.d30.visit === 1, fd);
+check('the days are listed', r.funnel.daily.length === 1 && r.funnel.daily[0].visit === 3, r.funnel.daily);
+r = await A('ad-spend', { src: 'facebook', amount: '150', note: 'מודעה' });
+check('ad spend is recorded', r.ok && r.adSpend.length === 1 && r.adSpend[0].amount === 150, r);
+r = await A('ad-spend', { op: 'delete', id: r.adSpend[0].id });
+check('and deleted', r.ok && r.adSpend.length === 0, r);
+r = await call({ action: 'ad-spend', src: 'facebook', amount: '10' });
+check('ad spend is for the admin only', !r.ok, r);
+
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
 console.log('all partners tests passed');

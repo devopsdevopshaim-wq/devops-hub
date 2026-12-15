@@ -11,6 +11,12 @@
     return base.then(function (u) { return fetch(u + '/hasadna-auth', { method: 'POST', body: body }); })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'http-' + r.status }; }); }, function () { return { ok: false, error: 'offline' }; });
   }
+  /* v260 📈 the funnel: an anonymous visitor id, one count a day for entering the page and one for joining */
+  var VID = '';
+  try { VID = localStorage.getItem('fs-vid') || ''; if (!/^[a-zA-Z0-9]{8,40}$/.test(VID)) { VID = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('fs-vid', VID); } } catch (e) { VID = Math.random().toString(36).slice(2) + Date.now().toString(36); }
+  var SRC = ((/[?&](?:src|utm_source)=([a-zA-Z0-9_-]{1,24})/.exec(location.search) || [])[1] || '').toLowerCase();
+  function step(s) { call('track', { ev: 'funnel', step: s, src: SRC, vid: VID }); }
+  step('pvisit');
   var MSG = { 'bad-details': 'שם מלא (פרטי ומשפחה), טלפון ומייל תקינים.', 'agree-needed': 'צריך לסמן שאתם מסכימים לקבל את הפרטים.',
     'rate-limited': 'יותר מדי ניסיונות. נסו שוב מחר, או כתבו לחיים בוואטסאפ 054-4979771.', offline: 'אין חיבור לאינטרנט.', 'too-many': 'התוכנית מלאה כרגע. כתבו לחיים בוואטסאפ.' };
   function err(t) { $('pt-err').textContent = t || ''; }
@@ -25,6 +31,7 @@
     call('partner-join', { name: n, phone: p, email: e, area: $('pt-area').value.trim(), how: $('pt-how').value.trim(), agree: '1' }).then(function (r) {
       b.disabled = false;
       if (!r || !r.ok) return err(MSG[r && r.error] || 'משהו השתבש (' + ((r && r.error) || '') + '). נסו שוב, או בוואטסאפ 054-4979771.');
+      step('pjoin');
       $('pt-form').hidden = true; $('pt-done').hidden = false;
       $('pt-link').value = r.link; $('pt-code').textContent = r.code;
       $('pt-wa').href = 'https://wa.me/?text=' + encodeURIComponent('היי, ראיתי תוכנה לעריכה והדפסת מגנטים באירועים שיכולה להתאים לך. יש סרטון הסבר וניסיון חינם: ' + r.link);

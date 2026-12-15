@@ -37,6 +37,14 @@
     return base.then(function (u) { return fetch(u + '/hasadna-auth', { method: 'POST', body: body }); })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'http-' + r.status }; }); }, function () { return { ok: false, error: 'offline' }; });
   }
+  /* v260 📈 the funnel: an anonymous visitor id (random, on this browser only, no personal details) and one count per step a day:
+     came in, played the film, registered, verified, downloaded. The admin shows, per source, how many got how far. */
+  var VID = '';
+  try { VID = localStorage.getItem('fs-vid') || ''; if (!/^[a-zA-Z0-9]{8,40}$/.test(VID)) { VID = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('fs-vid', VID); } } catch (e) { VID = Math.random().toString(36).slice(2) + Date.now().toString(36); }
+  var sent = {};
+  function step(s) { if (sent[s]) return; sent[s] = 1; call('track', { ev: 'funnel', step: s, src: SRC || (REF ? 'partner' : ''), vid: VID }); }
+  step('visit');
+  Array.prototype.forEach.call(document.querySelectorAll('video'), function (v) { v.addEventListener('play', function () { step('video'); }); });
   var MSG = { 'bad-details': 'שם מלא (פרטי ומשפחה), טלפון ומייל תקינים.', 'rate-limited': 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.', offline: 'אין חיבור לאינטרנט.',
     'bad-code': 'הקוד לא נכון.', 'code-expired': 'הקוד פג. שולחים קוד חדש.', 'admin-use-password': 'זו כתובת בעל העסק.' };
   function err(t) { $('dl-err').textContent = t || ''; }
@@ -65,6 +73,7 @@
     return call('trial-code', { name: who.n, phone: who.p, email: who.e, where: 'download', ref: REF, src: SRC }).then(function (r) {
       b.disabled = false;
       if (r.ok || r.error === 'mail-failed') {
+        if (r.ok) step('reg');
         form.hidden = true; codef.hidden = false; $('dl-wa').href = wa();
         $('dl-sent').innerHTML = r.ok ? 'שלחנו קוד בן 6 ספרות ל־<b dir="ltr"></b>. מזינים אותו כאן (בודקים גם בספאם ובקידומי מכירות).' : '📵 המייל לא יצא כרגע. לוחצים "קבלת הקוד בוואטסאפ", וחיים שולח את הקוד.';
         var bb = $('dl-sent').querySelector('b'); if (bb) bb.textContent = who.e;
@@ -88,7 +97,9 @@
     call('trial-verify', { email: who.e, code: c }).then(function (r) {
       b.disabled = false;
       if (r.ok && r.url) {
+        step('verify');
         codef.hidden = true; $('dl-ready').hidden = false; $('dl-win').href = r.url;
+        if (!/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)) step('download');
         if (!/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)) { location.href = r.url; return; }
         /* a phone does not download the Windows file by itself: the same page, opened on the computer, does */
         var p = $('dl-ready').querySelector('p'); if (p) p.textContent = '✔ אומת. ההורדה היא למחשב Windows: פותחים את הדף הזה במחשב (או את הקישור מהמייל) ומורידים שם.';
@@ -98,6 +109,7 @@
       err(r.error === 'bad-code' ? 'הקוד לא נכון' + (r.left != null ? ' (נשארו ' + r.left + ' ניסיונות).' : '.') : MSG[r.error] || 'משהו השתבש. נסו שוב.');
     });
   });
+  $('dl-win').addEventListener('click', function () { step('download'); });
   $('dl-again').addEventListener('click', function (ev) { ev.preventDefault(); codef.hidden = true; form.hidden = false; send(); });
   $('dl-fix').addEventListener('click', function (ev) { ev.preventDefault(); codef.hidden = true; form.hidden = false; err(''); });
 })();
