@@ -1,0 +1,60 @@
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: Caused by: android.database.sqlite.SQLiteException: database is locked (code 5 SQLITE_BUSY)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:186)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at android.content.ContentProviderProxy.delete(ContentProviderNative.java:624)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at android.content.ContentResolver.delete(ContentResolver.java:2289)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at android.content.ContentResolver.delete(ContentResolver.java:2255)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at android.app.DownloadManager.markRowDeleted(DownloadManager.java:1138)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at android.app.DownloadManager.remove(DownloadManager.java:1150)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at com.google.android.configupdater.DownloadManagerHelper.clear(DownloadManagerHelper.java:215)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at com.google.android.configupdater.UpdateFetcher.cleanup(UpdateFetcher.java:426)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at com.google.android.configupdater.UpdateFetcher.doneInstall(UpdateFetcher.java:382)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at com.google.android.configupdater.UpdateFetcher.startInstall(UpdateFetcher.java:373)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at com.google.android.configupdater.UpdateFetcher.handleCompletedContentDownload(UpdateFetcher.java:312)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at com.google.android.configupdater.UpdateRequestReceiver$2.doInBackground(UpdateRequestReceiver.java:274)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at com.google.android.configupdater.UpdateRequestReceiver$2.doInBackground(UpdateRequestReceiver.java:270)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-15 11:40:00.220  2516  3489 E AndroidRuntime: 	... 4 more
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: FATAL EXCEPTION: AsyncTask #1
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: Process: com.google.android.configupdater, PID: 3525
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: java.lang.RuntimeException: An error occurred while executing doInBackground()
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at android.os.AsyncTask$4.done(AsyncTask.java:415)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at android.os.AsyncTask$SerialExecutor$1.run(AsyncTask.java:305)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:923)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: Caused by: android.database.sqlite.SQLiteException: database is locked (code 5 SQLITE_BUSY)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:186)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at android.content.ContentProviderProxy.delete(ContentProviderNative.java:624)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at android.content.ContentResolver.delete(ContentResolver.java:2289)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at android.content.ContentResolver.delete(ContentResolver.java:2255)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at android.app.DownloadManager.markRowDeleted(DownloadManager.java:1138)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at android.app.DownloadManager.remove(DownloadManager.java:1150)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at com.google.android.configupdater.DownloadManagerHelper.clear(DownloadManagerHelper.java:215)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at com.google.android.configupdater.UpdateFetcher.cleanup(UpdateFetcher.java:426)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at com.google.android.configupdater.UpdateFetcher.doneInstall(UpdateFetcher.java:382)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at com.google.android.configupdater.UpdateFetcher.startInstall(UpdateFetcher.java:373)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at com.google.android.configupdater.UpdateFetcher.handleCompletedContentDownload(UpdateFetcher.java:312)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at com.google.android.configupdater.UpdateRequestReceiver$2.doInBackground(UpdateRequestReceiver.java:274)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at com.google.android.configupdater.UpdateRequestReceiver$2.doInBackground(UpdateRequestReceiver.java:270)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-15 11:40:02.799  3525  3568 E AndroidRuntime: 	... 4 more
+12-15 11:40:05.218  2407  2407 I chromium: [2407:2407:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-15 11:40:09.475  2407  2407 W chromium: [2407:2407:WARNING:debug_endpoint_manager_grpc_client.cc(393)] Giving up queueing debug endpoint manager gRPC client RPC requests, discarding 4 RPC calls.
+12-15 11:40:10.432  2407  2488 I chromium: [2407:2488:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-15 11:40:10.432  2407  2407 W chromium: [2407:2407:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-15 11:40:10.432  2407  2407 I chromium: [2407:2407:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-15 11:40:10.432  2407  2407 I chromium: [2407:2407:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-15 11:40:10.432  2407  2407 E chromium: [2407:2407:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-15 11:40:10.432  2407  2407 E chromium: [2407:2407:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-15 11:40:10.432  2407  2407 I chromium: [2407:2407:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-15 11:40:10.456  2407  2407 E chromium: [2407:2407:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = d249e159-3f15-47c6-b75a-a92f515c9800 - 
+12-15 11:40:10.456  2407  2407 I chromium: [2407:2407:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-15 11:40:10.456  2407  2488 E chromium: [2407:2488:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-15 11:40:22.086  2407  2407 I chromium: [2407:2407:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
