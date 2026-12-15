@@ -4,6 +4,14 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var WA = '972544979771', who = { n: '', p: '', e: '' };
+  /* v256 🤝 a partner's personal link (download.html?ref=CODE): kept for 60 days, sent with the registration, so the customer is his */
+  var REF = '';
+  try {
+    var q = (/[?&]ref=([0-9a-fA-F]{6})\b/.exec(location.search) || [])[1];
+    if (q) localStorage.setItem('fs-ref', JSON.stringify({ c: q.toUpperCase(), t: Date.now() }));
+    var sv = JSON.parse(localStorage.getItem('fs-ref') || 'null');
+    if (sv && Date.now() - sv.t < 60 * 864e5) REF = sv.c;
+  } catch (e) { REF = (/[?&]ref=([0-9a-fA-F]{6})\b/.exec(location.search) || [])[1] || ''; }
   var base = fetch('../portfolio/api.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     .then(function (j) { return String((j && j.base) || 'https://spider-auth.devopsdevopshaim.workers.dev').replace(/\/+$/, ''); });
   function call(action, data) {
@@ -36,7 +44,7 @@
   var form = $('dl-form'), codef = $('dl-codef');
   function send() {
     var b = $('dl-send'); b.disabled = true; err('');
-    return call('trial-code', { name: who.n, phone: who.p, email: who.e, where: 'download' }).then(function (r) {
+    return call('trial-code', { name: who.n, phone: who.p, email: who.e, where: 'download', ref: REF }).then(function (r) {
       b.disabled = false;
       if (r.ok || r.error === 'mail-failed') {
         form.hidden = true; codef.hidden = false; $('dl-wa').href = wa();

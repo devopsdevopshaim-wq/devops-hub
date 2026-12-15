@@ -49,6 +49,7 @@ jobs:
           node test/frame.test.mjs
           node test/ai-quota.test.mjs
           node test/license.test.mjs
+          node test/partners.test.mjs
           node test/notify.test.mjs
           node test/magic.test.mjs
           node test/live.test.mjs
