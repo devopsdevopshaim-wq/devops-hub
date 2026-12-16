@@ -3531,3 +3531,8 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Download page: on Android, a block with the APK download (step `apk` in the funnel; admin column "אנדרואיד"). The `PLAY` constant in `download.js` gets the Play link once it is listed.
 - privacy.html: a line about the Android app and `#delete-account` (Play's account deletion link).
 - `android-optimus/store/`: listing.md (Hebrew texts), feature-1024x500.png, icon-512.png, phone-1/2.png, tablet-1/2.png.
+
+## v262 — what to say to each registrant (📋 💬)
+- `js/admin-licenses.js`: `SAY` and `sayFor(x)` give the task list (📋 משימות in "רישיונות סטודיו") a personal WhatsApp text per kind of task, by the key prefix: call, idle, end, free, renew, req, blocked.
+- The kinds that have one also get a short call script (`details.lic-say`, "📋 מה להגיד בשיחה"). The code task keeps its code message.
+- The texts are personal messages to one person who registered (service, not advertising), with no prices. The owner sends them himself.
