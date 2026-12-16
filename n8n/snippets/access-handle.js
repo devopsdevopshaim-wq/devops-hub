@@ -250,7 +250,7 @@ switch (b.action) {
       // 📣 v260: the download page's way to a customer, per source and day: visit → video → reg → verify → download (also the
       // partners page: pvisit, pjoin). Each visitor counts once a day for each step; only counts and short hashes are kept.
       if (e1.ev === 'funnel') {
-        const step = ['visit', 'video', 'reg', 'verify', 'download', 'pvisit', 'pjoin'].indexOf(String(e1.step)) >= 0 ? String(e1.step) : '';
+        const step = ['visit', 'video', 'reg', 'verify', 'download', 'apk', 'pvisit', 'pjoin'].indexOf(String(e1.step)) >= 0 ? String(e1.step) : '';
         if (!step) continue;
         const sc = String(e1.src || '').toLowerCase(), src = /^[a-z0-9][a-z0-9_-]{0,23}$/.test(sc) ? sc : 'direct';
         const d0 = new Date(now + 3 * HOUR).toISOString().slice(0, 10);

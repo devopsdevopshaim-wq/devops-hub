@@ -51,9 +51,18 @@
   function wa() { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent('שלום, נרשמתי להורדת אופטימוס ולא קיבלתי קוד. ' + who.n + ' · ' + who.p + ' · ' + who.e); }
 
   /* on a phone: אופטימוס is a Windows program (too big for a phone, and it does not run there) */
-  if (/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)) {
+  /* v261 📱 on Android: the app (Google Play once it is listed there, PLAY below; until then the direct download) */
+  var PLAY = '', APK = 'https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/android-latest/Optimus.apk';
+  if (/Android/i.test(navigator.userAgent)) {
+    var an = document.createElement('div'); an.className = 'dl-mobile dl-android';
+    an.innerHTML = '<p>📱 <b>אופטימוס לאנדרואיד</b>: האפליקציה לטלפון ולטאבלט. נרשמים בתוך האפליקציה ומקבלים את הניסיון החינמי.</p>' +
+      '<a class="btn gold" id="dl-apk" href="' + (PLAY || APK) + '">' + (PLAY ? '▶ להורדה מ־Google Play' : '⬇ הורדת האפליקציה לאנדרואיד') + '</a>' +
+      (PLAY ? '' : '<p class="dl-small">אחרי ההורדה פותחים את הקובץ ומאשרים "התקנה ממקור זה" (פעם אחת). בקרוב גם ב־Google Play.</p>') +
+      '<p class="dl-small">לעבודה מלאה באירועים (מדפסת, מסך גדול): התוכנה למחשב Windows, למטה.</p>';
+    var h0 = document.querySelector('.dl-two'); if (h0) h0.parentNode.insertBefore(an, h0);
+  } else if (/iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)) {
     var note = document.createElement('p'); note.className = 'dl-mobile';
-    note.textContent = '📱 אופטימוס מותקנת על מחשב Windows, לא בטלפון. נרשמים כאן מהטלפון, והקישור להורדה מגיע גם למייל, כדי לפתוח אותו מהמחשב.';
+    note.textContent = '📱 אופטימוס מותקנת על מחשב Windows (ויש גם אפליקציה לאנדרואיד). נרשמים כאן מהטלפון, והקישור להורדה מגיע גם למייל, כדי לפתוח אותו מהמחשב.';
     var hero = document.querySelector('.dl-two'); if (hero) hero.parentNode.insertBefore(note, hero);
   }
 
@@ -110,6 +119,7 @@
     });
   });
   $('dl-win').addEventListener('click', function () { step('download'); });
+  var apk = $('dl-apk'); if (apk) apk.addEventListener('click', function () { step('apk'); });
   $('dl-again').addEventListener('click', function (ev) { ev.preventDefault(); codef.hidden = true; form.hidden = false; send(); });
   $('dl-fix').addEventListener('click', function (ev) { ev.preventDefault(); codef.hidden = true; form.hidden = false; err(''); });
 })();

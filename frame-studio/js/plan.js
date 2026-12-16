@@ -59,6 +59,12 @@
   FS.upgrade = function (why) {
     if (Date.now() - upOpen < 1500) return; upOpen = Date.now();
     var t = FS.planTier(), L = LIC.get() || {};
+    /* v261 📱 in the Android app from Google Play: no prices, no requests and no way to pay (Google's rule for digital goods) */
+    if (window.FS_PLAY) {
+      FS.dialog('⭐ אופטימוס המלא', '<div class="pl-up">' + (why ? '<p class="pl-why">' + why + '</p>' : '') +
+        '<p>האפשרות הזו פתוחה בחשבונות עם תוכנית מלאה. מצב החשבון מתעדכן כאן לבד בכל כניסה.</p><p class="pl-note">באפליקציה אין רכישות.</p></div>');
+      return t;
+    }
     prices().then(function (pr) {
       var P = { pass: pr.passPrice || 79, month: pr.monthPrice || 89, year: pr.yearPrice || 790, full: pr.price || 1500 }, cur = pr.currency || '₪', h = pr.passHours || 48;
       var cards = [['pass', '🎟️ כרטיס אירוע', P.pass, 'הכל פתוח ל־' + h + ' שעות. מושלם לאירוע אחד.'], ['month', '📅 מנוי חודשי', P.month, 'הכל פתוח לחודש. מתחדש כשמשלמים שוב.'],
@@ -226,7 +232,7 @@
   /* ---------- the offers, on the left of the screen while on the trial or the free tier: every plan with its price, the
      promotion and the terms; "אני מעוניין/ת" tells the owner which plan (a lead with the plan in it) ---------- */
   function offers() {
-    var t = FS.planTier(), el = document.getElementById('pl-offers'), want = t === 'trial' || t === 'free' || t === 'pass';
+    var t = FS.planTier(), el = document.getElementById('pl-offers'), want = !window.FS_PLAY && (t === 'trial' || t === 'free' || t === 'pass');
     if (document.body.classList.contains('gated')) { if (el) el.hidden = true; clearTimeout(offers._t); offers._t = setTimeout(offers, 1500); return; }   /* again once the sign-in closes */
     if (!want) { if (el) el.hidden = true; return; }
     if (!el) {

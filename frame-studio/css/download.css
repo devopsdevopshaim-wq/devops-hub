@@ -71,6 +71,9 @@ a:focus-visible { outline: 2px solid var(--champ); outline-offset: 3px; }
 .dl-inc { margin: 0 0 16px; padding-inline-start: 20px; color: var(--dim); font-size: 15px; }
 @media (max-width: 760px) { .dl-two { grid-template-columns: 1fr; } }
 
+.dl-android .btn { display: inline-block; margin: 6px 0; }
+.dl-android p { margin: 4px 0; }
+.dl-android .dl-small { font-size: 13.5px; opacity: .85; font-weight: 400; }
 .dl-mobile { background: rgba(227,196,138,.12); border: 1px solid rgba(227,196,138,.45); border-radius: 14px; padding: 12px 14px; margin: 0 0 16px; font-weight: 500; }
 
 .dl-film video { display: block; width: 100%; margin-top: 14px; border-radius: 16px; background: #000; aspect-ratio: 16 / 9; }

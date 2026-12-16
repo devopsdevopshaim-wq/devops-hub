@@ -3508,3 +3508,26 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - An ad-spend form, and a table of cost per registration, cost per paying customer and the return on each ₪.
 - Daily digest (`worker.mjs studioDigest`): a line with today's funnel totals plus up to 8 sources, and a link to `admin.html#sources`.
 - Automatic posting to the platforms was not built (no API for Facebook groups or WhatsApp Status; Meta Page and Instagram need the owner's developer app and tokens kept as secrets).
+
+## v261 — אופטימוס לאנדרואיד (Google Play) 📱
+- `android-optimus/`: a Trusted Web Activity (androidbrowserhelper 2.7.4, AGP 8.11.1, Gradle 8.14.3, compile/target SDK 36, min 24).
+  - Package `com.framemagnets.optimus` (permanent). It opens `studio.html?app=play&src=play` in Chrome, full screen, with a splash and an adaptive icon from `optimus-maskable-512.png`.
+  - Site updates reach the app by themselves.
+- `.github/workflows/android-optimus.yml` builds on push to main, on PRs and on dispatch, with versionCode = run_number.
+  - With the secrets `ANDROID_KEYSTORE_B64` + `ANDROID_KEY_PASS` (PKCS12, alias `upload`): signed `Optimus.aab` + `Optimus.apk`.
+  - Without them: a debug APK.
+  - Published on the release `android-latest`.
+- Upload key SHA-256: `A2:5D:06:3E:9B:66:F9:10:79:07:5F:B9:AA:9A:D6:64:4D:25:AD:2C:88:76:68:1A:70:67:D3:BD:81:53:19:9C`. The owner keeps the key files; they are not in the repo.
+- Full screen needs `/.well-known/assetlinks.json` on the root site (`android-optimus/store/assetlinks.json`, plus Play's app signing SHA-256). Until then the app shows a thin address bar.
+- Google Play's payments rule:
+  - `studio.html` sets `window.FS_PLAY` (and `html.in-play`) from `?app=play`, kept in sessionStorage.
+  - In `plan.js`, `FS.upgrade` shows a window with no prices, requests or payment details, and `offers()` stays hidden.
+  - Do not add prices or payment links inside the app.
+- Phone layout (mobile-app.css, at the end, with `html body #mt` specificity):
+  - The bottom tab bar is one row (grid, auto columns), opaque, white in ivory.
+  - The print pill and WhatsApp sit above it; the version badge and undo are hidden.
+  - The sub row scrolls sideways.
+  - `topbar.js subUp()` leaves `.mt-sub` in its screen at ≤700px (matchMedia, moves back on change).
+- Download page: on Android, a block with the APK download (step `apk` in the funnel; admin column "אנדרואיד"). The `PLAY` constant in `download.js` gets the Play link once it is listed.
+- privacy.html: a line about the Android app and `#delete-account` (Play's account deletion link).
+- `android-optimus/store/`: listing.md (Hebrew texts), feature-1024x500.png, icon-512.png, phone-1/2.png, tablet-1/2.png.

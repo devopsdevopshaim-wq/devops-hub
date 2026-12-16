@@ -120,3 +120,23 @@
   body:not(.mt-on) #fs-ver { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); font-size: 10px; opacity: .55; }
   body:not(.mt-on) .pl-bar { bottom: calc(70px + env(safe-area-inset-bottom)); }
 }
+
+/* v261 📱 the phone (and the Android app): the later desktop rules (one main row, ivory's tab padding) no longer reach here.
+   The screens in one bar at the bottom, every tab its share of the width; the print button and WhatsApp above that bar. */
+@media (max-width: 700px) {
+  html body #mt .mt-tabs { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); flex-wrap: nowrap; gap: 0;
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto; margin: 0; z-index: 65; border-radius: 0; padding: 4px 2px max(6px, env(safe-area-inset-bottom)); }
+  html:not(.fs-ivory) body #mt .mt-tabs { background: rgba(16,16,19,.97); }
+  html.fs-ivory body #mt .mt-tabs { background: #FFFFFF; border-top: 1px solid rgba(80,60,25,.14); box-shadow: 0 -8px 24px rgba(80,60,25,.10); }
+  html body #mt .mt-tabs button[data-v] { min-width: 0; padding: 6px 0 4px; min-height: 52px; font-size: 10px; line-height: 1.15; flex-direction: column; white-space: normal; border-radius: 12px; }
+  html body #mt .mt-tabs button[data-v] .mt-lbl { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  html body #mt .mt-top { flex-wrap: nowrap; overflow: hidden; }
+  html body #mt .mt-top > * { flex-shrink: 0; }
+  html body #mt .mt-top .mt-qp { flex: 1 1 auto; min-width: 0; flex-shrink: 1; }
+  html body #mt .mt-top .mt-undo, html body #mt .mt-top .mt-more { display: none; }
+  html body #mt .mt-fab { bottom: calc(74px + env(safe-area-inset-bottom)); }
+  html body #wa-fab { bottom: calc(140px + env(safe-area-inset-bottom)); }
+  html body.mt-on #fs-ver { display: none; }
+  html body #mt .mt-view > .mt-sub { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  html body #mt .mt-view > .mt-sub > * { flex-shrink: 0; }
+}
