@@ -71,11 +71,18 @@
     var top = document.querySelector('#mt .mt-top'), main = document.querySelector('#mt .mt-view[data-view="main"]'), sub = main && main.querySelector(':scope > .mt-sub');
     if (!top || !main) return setTimeout(subUp, 800);
     if (!sub) return;
-    var tabs = top.querySelector('.mt-tabs');
-    if (tabs && tabs.nextSibling) top.insertBefore(sub, tabs.nextSibling); else top.appendChild(sub);
-    sub.classList.add('mt-sub-top');
-    var sync = function () { var off = main.hidden; if (sub.hidden !== off) sub.hidden = off; };
-    new MutationObserver(sync).observe(main, { attributes: true, attributeFilter: ['hidden'] }); sync();
+    /* v261 📱 on a phone (up to 700 px) the row stays in its screen: the top there is one slim row and the screens are at the bottom */
+    var narrow = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false };
+    var put = function () {
+      var tabs = top.querySelector('.mt-tabs');
+      if (narrow.matches) { if (sub.parentNode !== main) main.insertBefore(sub, main.firstChild); sub.classList.remove('mt-sub-top'); sub.hidden = false; return; }
+      if (sub.parentNode !== top) { if (tabs && tabs.nextSibling) top.insertBefore(sub, tabs.nextSibling); else top.appendChild(sub); }
+      sub.classList.add('mt-sub-top'); sync();
+    };
+    var sync = function () { if (narrow.matches) return; var off = main.hidden; if (sub.hidden !== off) sub.hidden = off; };
+    new MutationObserver(sync).observe(main, { attributes: true, attributeFilter: ['hidden'] });
+    if (narrow.addEventListener) narrow.addEventListener('change', put); else if (narrow.addListener) narrow.addListener(put);
+    put();
     label();
   }
   subUp();

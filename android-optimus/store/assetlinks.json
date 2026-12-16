@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.framemagnets.optimus",
+      "sha256_cert_fingerprints": [
+        "A2:5D:06:3E:9B:66:F9:10:79:07:5F:B9:AA:9A:D6:64:4D:25:AD:2C:88:76:68:1A:70:67:D3:BD:81:53:19:9C"
+      ]
+    }
+  }
+]

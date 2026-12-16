@@ -1,0 +1,97 @@
+name: Android app (Optimus)
+
+# Builds the Android app of אופטימוס (android-optimus/, a Trusted Web Activity of frame-studio/studio.html) and puts it on the
+# release android-latest:
+#   - Optimus.aab: for Google Play (Play Console → release → upload)
+#   - Optimus.apk: a direct download
+#     https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/android-latest/Optimus.apk
+# Signed with the upload key from the secrets ANDROID_KEYSTORE_B64 (PKCS12 in base64, alias "upload") and ANDROID_KEY_PASS.
+# Without them only a debug APK for testing is built (it is published as Optimus.apk until the key is there).
+
+on:
+  push:
+    branches: [main]
+    paths: ['android-optimus/**', '.github/workflows/android-optimus.yml']
+  pull_request:
+    paths: ['android-optimus/**', '.github/workflows/android-optimus.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-optimus-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+      ANDROID_VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+
+      - name: Upload key
+        id: key
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$ANDROID_KEY_PASS" ]; then
+            printf '%s' "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.p12"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/upload.p12" >> "$GITHUB_ENV"
+            echo "signed=1" >> "$GITHUB_OUTPUT"
+            echo "signed with the upload key"
+          else
+            echo "signed=0" >> "$GITHUB_OUTPUT"
+            echo "::warning::ANDROID_KEYSTORE_B64 / ANDROID_KEY_PASS are not set: debug build only (not for Google Play)"
+          fi
+
+      - name: Build
+        working-directory: android-optimus
+        run: |
+          set -euo pipefail
+          mkdir -p ../dist
+          if [ "${{ steps.key.outputs.signed }}" = "1" ]; then
+            gradle --no-daemon assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../dist/Optimus.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../dist/Optimus.aab
+            "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --print-certs ../dist/Optimus.apk | grep -i "SHA-256"
+          else
+            gradle --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../dist/Optimus.apk
+          fi
+          ls -la ../dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: optimus-android
+          path: dist/
+
+      - name: Publish on the release android-latest
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          KIND=$([ "${{ steps.key.outputs.signed }}" = "1" ] && echo "חתומה, מוכנה ל־Google Play" || echo "גרסת בדיקה (עוד אין מפתח חתימה)")
+          NOTES="אופטימוס לאנדרואיד $ANDROID_VERSION_NAME (commit ${GITHUB_SHA::7}), $KIND.
+          הורדה ישירה: https://github.com/$GITHUB_REPOSITORY/releases/download/android-latest/Optimus.apk
+          ל־Google Play מעלים את Optimus.aab."
+          git tag -f android-latest "$GITHUB_SHA"
+          git push -f origin refs/tags/android-latest
+          if gh release view android-latest --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload android-latest dist/* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit android-latest --repo "$GITHUB_REPOSITORY" --title "Optimus Android (latest: $ANDROID_VERSION_NAME)" --notes "$NOTES"
+          else
+            gh release create android-latest dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Optimus Android (latest: $ANDROID_VERSION_NAME)" --notes "$NOTES" --latest=false
+          fi
