@@ -72,3 +72,4 @@
 .la-float.bad { border-color: rgba(230, 120, 110, .7); }
 .la-float.bad b { color: #f2a59b; }
 .la-float:hover { border-color: #D6B77E; }
+.la-kept { border-color: rgba(70, 180, 120, .45); }

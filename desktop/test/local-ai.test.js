@@ -564,3 +564,101 @@ test('cuda: install puts NVIDIA\'s runtime next to sd-cli; a build that sees no 
   assert.equal(eng.status().engine.variant, 'vulkan'); assert.equal(eng.status().engine.cudaFellBack, true);
   assert.equal(eng.status().ready, true);
 });
+
+// ---------------------------------------------------------------- 🔁 the model kept loaded between pictures (sd-server)
+
+test('server args drop only what belongs to one picture', () => {
+  const a = L.buildArgs({ diffusion: 'd', llm: 'l', vae: 'v' }, { mode: 'restyle', prompt: 'p', w: 512, h: 512, seed: 1 }, { out: 'o', ref: 'r', clipCpu: true, vaeTiling: true, fa: true, maxVram: 4 });
+  assert.deepEqual(L.serverArgs(a), ['--diffusion-model', 'd', '--vae', 'v', '--llm', 'l', '--cfg-scale', '1.0', '--sampling-method', 'euler', '--steps', '4', '--clip-on-cpu', '--vae-tiling', '--diffusion-fa', '--max-vram', '4']);
+  const f = L.buildFastArgs('m', { mode: 'restyle', prompt: 'p', w: 512, h: 512, seed: 1 }, { out: 'o', ref: 'r', q8: true });
+  assert.deepEqual(L.serverArgs(f), ['-m', 'm', '--cfg-scale', L.FAST.cfg, '--sampling-method', L.FAST.sampler, '--steps', String(L.FAST.steps), '--type', 'q8_0']);
+  const img = Buffer.from('abc');
+  assert.deepEqual(L.serverBody({ mode: 'restyle', prompt: 'p', w: 512, h: 768, seed: 7, image: img }, true).init_image, img.toString('base64'));
+  assert.equal(L.serverBody({ mode: 'restyle', prompt: 'p', w: 512, h: 768, seed: 7, image: img }, true).strength, Number(L.FAST.strength));
+  assert.deepEqual(L.serverBody({ mode: 'restyle', prompt: 'p', w: 512, h: 768, seed: 7, image: img }, false).ref_images, [img.toString('base64')]);
+  assert.equal(L.serverPct({ stage: 'sampling', completed: 2, total: 4 }, 1), 60);
+  assert.equal(L.serverPct({ stage: 'preparing' }, 60), 60, 'never backwards');
+});
+
+test('server: one start for many pictures, cancel, idle release, fallback to sd-cli', { skip: process.platform === 'win32' }, async (t) => {
+  const state = mockState();
+  const { server } = await startMock(state);
+  t.after(() => server.close());
+  const sdLog = path.join(TMP, 'sd-log-srv.jsonl'); process.env.FAKE_SD_LOG = sdLog;
+  t.after(() => { delete process.env.FAKE_SRV_NO_API; delete process.env.FAKE_SRV_FAIL; });
+  const root = path.join(TMP, 'root-srv');
+  const eng = L.createEngine({ root, hfBase: state.base + '/hf', ghApi: state.base + '/gh', platform: 'linux', anySize: true, serverIdleMs: 1500 });
+  t.after(() => eng.shutdown());
+  assert.equal((await eng.install(() => {})).ok, true);
+  const srvBin = path.join(root, 'engine', 'bin', 'sd-server');
+  fs.copyFileSync(path.join(__dirname, 'fake-sd-server.js'), srvBin); fs.chmodSync(srvBin, 0o755);
+  const lines = () => fs.readFileSync(sdLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  fs.rmSync(sdLog, { force: true });
+
+  const pr = [];
+  const a = await eng.run({ mode: 'restyle', prompt: 'watercolor', imageB64: JPEG, w: 1024, h: 768, seed: 5 }, (p) => pr.push(p.pct));
+  assert.equal(a.ok, true, JSON.stringify(a)); assert.equal(a.kept, true); assert.equal(a.warm, false);
+  assert.equal(Buffer.from(a.image, 'base64').readUInt32BE(0), 0x89504e47);
+  assert.ok(pr.length && pr[pr.length - 1] >= 90 && pr.every((v, i) => !i || v >= pr[i - 1]), pr.join(','));
+  assert.equal(eng.status().kept, true);
+  assert.equal(fs.existsSync(path.join(root, 'server.key')), false, 'the key file is gone once the server read it');
+  const b = await eng.run({ mode: 'image', prompt: 'a cat', w: 512, h: 512, seed: 6 });
+  assert.equal(b.ok, true, JSON.stringify(b)); assert.equal(b.warm, true, 'the second picture used the loaded model');
+  let L1 = lines();
+  assert.equal(L1.filter((x) => x.start === true).length, 1, 'one server start for two pictures');
+  assert.equal(L1.filter((x) => !x.server).length, 0, 'sd-cli not used');
+  const jobs = L1.filter((x) => x.job);
+  assert.equal(jobs.length, 2);
+  assert.deepEqual(jobs[0].body.ref_images, ['b64']); assert.equal(jobs[0].body.width, 1024); assert.equal(jobs[0].body.seed, 5); assert.equal(jobs[0].body.prompt, 'watercolor');
+  assert.deepEqual(jobs[1].body.ref_images, []);
+  const start = L1.find((x) => x.start === true).args;
+  assert.ok(start.includes('--diffusion-model') && start.includes('--clip-on-cpu') && !start.includes('-p'), start.join(' '));
+
+  // cancel while it draws: cancelled, the server keeps the model
+  const pc = eng.run({ mode: 'image', prompt: 'slow', w: 512, h: 512 });
+  await new Promise((r) => setTimeout(r, 700));
+  assert.equal(eng.cancel(), true);
+  assert.equal((await pc).error, 'cancelled');
+  await new Promise((r) => setTimeout(r, 100));
+  assert.ok(lines().some((x) => x.cancel), 'the job was cancelled on the server');
+  assert.equal(eng.status().kept, true);
+
+  // nothing for a while: the model is let go
+  await new Promise((r) => setTimeout(r, 2200));
+  assert.equal(eng.status().kept, false, 'released after the idle time');
+  // the panel's button
+  assert.equal((await eng.run({ mode: 'image', prompt: 'x', w: 512, h: 512 })).ok, true);
+  assert.equal(eng.status().kept, true);
+  assert.equal((await eng.release()).released, true);
+  assert.equal(eng.status().kept, false);
+
+  // a failed picture on the server: the same picture again with sd-cli
+  process.env.FAKE_SRV_FAIL = '1';
+  fs.rmSync(sdLog, { force: true });
+  const c = await eng.run({ mode: 'image', prompt: 'x', w: 512, h: 512 });
+  assert.equal(c.ok, true, JSON.stringify(c)); assert.equal(c.kept, undefined, 'made by sd-cli');
+  L1 = lines();
+  assert.ok(L1.some((x) => x.job) && L1.some((x) => !x.server), 'server tried, then sd-cli');
+  delete process.env.FAKE_SRV_FAIL;
+});
+
+test('server: an older engine without the API -> sd-cli for the session', { skip: process.platform === 'win32' }, async (t) => {
+  const state = mockState();
+  const { server } = await startMock(state);
+  t.after(() => server.close());
+  const sdLog = path.join(TMP, 'sd-log-old.jsonl'); process.env.FAKE_SD_LOG = sdLog;
+  process.env.FAKE_SRV_NO_API = '1';
+  t.after(() => { delete process.env.FAKE_SRV_NO_API; });
+  const root = path.join(TMP, 'root-old');
+  const eng = L.createEngine({ root, hfBase: state.base + '/hf', ghApi: state.base + '/gh', platform: 'linux', anySize: true });
+  t.after(() => eng.shutdown());
+  assert.equal((await eng.install(() => {})).ok, true);
+  const srvBin = path.join(root, 'engine', 'bin', 'sd-server');
+  fs.copyFileSync(path.join(__dirname, 'fake-sd-server.js'), srvBin); fs.chmodSync(srvBin, 0o755);
+  fs.rmSync(sdLog, { force: true });
+  for (let i = 0; i < 2; i++) assert.equal((await eng.run({ mode: 'image', prompt: 'x', w: 512, h: 512 })).ok, true);
+  const L1 = fs.readFileSync(sdLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.equal(L1.filter((x) => x.start === true).length, 1, 'tried once only');
+  assert.equal(L1.filter((x) => !x.server).length, 2, 'both pictures by sd-cli');
+  assert.equal(eng.status().kept, false);
+});

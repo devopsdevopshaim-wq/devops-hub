@@ -3536,3 +3536,14 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `js/admin-licenses.js`: `SAY` and `sayFor(x)` give the task list (📋 משימות in "רישיונות סטודיו") a personal WhatsApp text per kind of task, by the key prefix: call, idle, end, free, renew, req, blocked.
 - The kinds that have one also get a short call script (`details.lic-say`, "📋 מה להגיד בשיחה"). The code task keeps its code message.
 - The texts are personal messages to one person who registered (service, not advertising), with no prices. The owner sends them himself.
+
+## v263 — the local model stays loaded between pictures (🔁)
+- `desktop/local-ai.js`: each picture used to start `sd-cli`, which read the whole model from the disk every time. Now the engine's server (`sd-server`, in the same release zip next to `sd-cli`) holds the model:
+  - It starts with the first local picture. It gets the same model and placement flags, minus the per-picture ones (`serverArgs` drops `-p -n -W -H --seed -o -r -i --strength`).
+  - It listens on 127.0.0.1 with a random port and a random key from `--api-key-file` (`<root>/server.key`, deleted once the server answers).
+  - Each picture is a job on the native API: `POST /sdcpp/v1/img_gen` (`serverBody`: prompt, size, seed; `ref_images` for FLUX restyle, `init_image` + `strength` for the fast model). Then `GET /sdcpp/v1/jobs/{id}` (progress through `serverPct`) and `.../cancel` on ⏹.
+  - It is restarted when the model or the flags change, and stopped after 10 minutes without a picture (`serverIdleMs`), on install, remove, removeFast, `release()` and on quit. No model stays loaded in the background on its own.
+  - If anything goes wrong (an older engine without `/sdcpp/v1`, the server not answering in 60 s, a failed job), the server is stopped and the same picture runs with `sd-cli`, so the old retries still apply. After a server-unavailable error or two failures, `sd-cli` is used for the rest of the session.
+  - `status().kept` is true while the model is loaded. A result from the server has `kept: true`, and `warm: true` when the model was already loaded.
+- IPC `local-ai:release` / `FSDesktop.localAI.release()`. The panel ("🖥️ AI מקומי") shows the card "🔁 המודל טעון" with "🧹 לשחרר את הזיכרון עכשיו".
+- Tests: `test/fake-sd-server.js` (a prompt that starts with "slow" makes a 3-second job). There are 3 new tests in `local-ai.test.js`: one start for two pictures, cancel, idle release, the button, fallback after a failed job, and an older engine → `sd-cli`.

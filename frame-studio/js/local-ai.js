@@ -164,6 +164,9 @@
     if (testImg) h += '<img class="la-test" alt="תמונת ניסיון" src="' + testImg + '">';
     h += '</div>';
     h += fastCard(s);
+    if (s.kept) h += '<div class="la-card la-kept"><div class="la-row"><h3>🔁 המודל טעון</h3><span class="la-badge on">מוכן</span></div>' +
+      '<p class="la-dim">המודל נשאר בזיכרון בין תמונות, אז התמונה הבאה מתחילה מיד בלי לטעון אותו מהדיסק. הוא משתחרר לבד אחרי 10 דקות בלי עריכה.</p>' +
+      (API.release ? '<div class="la-actions"><button class="btn ghost" data-la="release">🧹 לשחרר את הזיכרון עכשיו</button></div>' : '') + '</div>';
     h += '<div class="la-card"><h3>כרטיס מסך ומהירות</h3>' + speedText() + '</div>';
     h += '<div class="la-card' + (anyReady ? '' : ' off') + '"><h3>מתי להשתמש בו</h3><div class="la-modes" role="radiogroup">' +
       [['auto', '✨ אוטומטי', 'ענן כשיש אינטרנט, מקומי כשאין או כשהענן נכשל'], ['local', '🖥️ תמיד מקומי', 'פרטי לגמרי, לא יוצא מהמחשב'], ['cloud', '☁️ תמיד ענן', 'כמו קודם']].map(function (o) {
@@ -340,6 +343,7 @@
     else if (a === 'test') test();
     else if (a === 'fast-install') installFast();
     else if (a === 'fast-test') fastTest(false);
+    else if (a === 'release') { t.disabled = true; API.release().then(function () { return API.status(); }).then(function (s) { if (s) st = s; paint(); toast('הזיכרון שוחרר.'); }); }
     else if (a === 'fast-remove') {
       if (!confirm('להסיר את המנוע המהיר? (משתחררים כ־7GB. FLUX נשאר)')) return;
       t.disabled = true; API.removeFast().then(function (r) { if (r && r.status) st = r.status; ls(MODEL_KEY, null); paint(); pill(); toast('המנוע המהיר הוסר.'); });

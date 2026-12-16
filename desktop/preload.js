@@ -33,6 +33,8 @@ const localAI = Object.freeze({
     mode: o && o.mode, prompt: o && o.prompt, imageB64: o && o.imageB64, w: o && o.w, h: o && o.h, seed: o && o.seed, fast: !!(o && o.fast),
   }, onProgress),
   cancel: () => ipcRenderer.invoke('local-ai:cancel'),
+  // the model kept loaded between pictures, out of memory now
+  release: () => ipcRenderer.invoke('local-ai:release'),
 });
 
 contextBridge.exposeInMainWorld('FSDesktop', Object.freeze({
