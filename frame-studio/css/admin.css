@@ -313,3 +313,9 @@ body.pv-on .adm { grid-template-columns: 200px minmax(0, 1fr) minmax(360px, 42%)
   body.qr-printing .qr-c .qr-i { max-width: 38mm; }
 }
 .adm-main .qr-c b { color: #17130e; }
+
+/* v262 📋 the call script under a task */
+.lic-say { margin: 4px 0 2px; font-size: 13.5px; }
+.lic-say summary { cursor: pointer; font-weight: 600; color: #8a6d3b; }
+.lic-say ol { margin: 6px 0 2px; padding-inline-start: 20px; display: grid; gap: 3px; }
+.lic-task-list .lic-say ol li { display: list-item; border: 0; padding: 0; background: none; grid-template-columns: none; }

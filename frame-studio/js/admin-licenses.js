@@ -301,14 +301,32 @@
       });
       return out.sort(function (a, z) { return (z.hot ? 1 : 0) - (a.hot ? 1 : 0) || Date.parse(z.at || 0) - Date.parse(a.at || 0); });
     }
+    /* v262 📞 what to write and what to say, by the kind of task: a personal message to one person who registered (service, not
+       advertising), and a short call script. The owner edits the WhatsApp text before sending, as always. */
+    var SAY = {
+      call: { m: 'היי {n}, כאן חיים מאופטימוס 🙂 ראיתי שנרשמת. רציתי לוודא שההתקנה עברה בסדר. יש לך אירוע קרוב? אשמח לעזור לך להכין אותו, זה לוקח 10 דקות.',
+        s: ['מציגים את עצמכם: "כאן חיים מאופטימוס, יש לך 2 דקות?"', 'שואלים: איזה אירועים אתה עושה? בערך כמה בחודש? איזו מדפסת?', 'מציעים: "בוא נכין יחד את האירוע הקרוב, 10 דקות בטלפון או בזום."', 'קובעים מועד, ומסמנים ✔ בוצע.'] },
+      idle: { m: 'היי {n}, כאן חיים מאופטימוס. ראיתי שעוד לא יצא לך לעבוד עם התוכנה. רוצה שנעשה יחד 10 דקות ותראה איך מוציאים מגנט ראשון?',
+        s: ['שואלים מה עצר: ההתקנה? המדפסת? לא היה זמן?', 'פותרים את זה בשיחה, או קובעים 10 דקות יחד.', 'מזכירים שהניסיון נספר לפי אירועים, אז כדאי לנסות באירוע אמיתי.'] },
+      end: { m: 'היי {n}, כאן חיים מאופטימוס. הניסיון שלך נגמר בעוד כמה ימים. איך היה? אם יש לך אירוע קרוב, אשמח לשלוח לך את האפשרויות להמשך.',
+        s: ['שואלים: "איך היה? מה הכי עזר לך?"', 'שואלים כמה אירועים יש לו בחודש הקרוב.', 'אירוע אחד: כרטיס אירוע. שניים ומעלה בחודש: מנוי שנתי משתלם יותר.', 'מציעים לשלוח פרטי תשלום. מיד כשמשלם הכל נפתח לבד.'] },
+      free: { m: 'היי {n}, כאן חיים מאופטימוס. הניסיון הסתיים והתוכנה עברה לגרסה החינמית. רוצה להמשיך עם הכל פתוח (בלי הפס בהדפסה, עם כל עיצובי ה־AI)? אשלח לך את האפשרויות.',
+        s: ['שואלים אם המשיך לעבוד עם הגרסה החינמית, ומה חסר לו בה.', 'מציעים את התוכנית שמתאימה לכמות האירועים שלו.', 'אם עכשיו לא: שואלים מתי האירוע הבא, ורושמים תזכורת ביומן.'] },
+      renew: { m: 'היי {n}, כאן חיים מאופטימוס. המנוי שלך הסתיים. לחדש לך? מיד כשהתשלום מתקבל הכל נפתח בתוכנה.', s: ['שואלים איך היה, ומציעים חידוש לשנה (משתלם מחודשי).'] },
+      req: { m: 'היי {n}, כאן חיים מאופטימוס. קיבלתי את הבקשה שלך 🙏 אני שולח לך עכשיו את פרטי התשלום, ומיד כשהוא מתקבל הכל נפתח בתוכנה.', s: ['שולחים פרטי תשלום בכפתור 🏦, ומאשרים בוואטסאפ שהגיעו.'] },
+      blocked: { m: 'היי {n}, כאן חיים מאופטימוס. ראיתי שניסית להתחיל ניסיון חדש. במה אפשר לעזור?', s: ['בודקים אם זה לקוח קיים שהחליף מחשב, או מישהו חדש. אם צריך, לוחצים 🔓 שחרור.'] }
+    };
+    function sayFor(x) { var k = String(x.key || '').split(':')[0], w = x.who || {}, n = String(w.name || '').split(' ')[0];
+      if (x.code) return { m: 'שלום ' + (w.name || '') + ', קוד האימות שלך לאופטימוס: ' + x.code, s: null };
+      var S = SAY[k]; return S ? { m: S.m.replace('{n}', n), s: S.s } : { m: 'שלום ' + (w.name || '') + ', כאן חיים מאופטימוס 🙂', s: null }; }
     function tasksDraw() {
       var box = $('#lic-tasks-body'); if (!box) return;
       var all = tasks(), showDone = $('#lic-tasks-done').checked, open = all.filter(function (x) { return !DONE[x.key]; }), l = showDone ? all : open;
       $('#lic-tasks-n').textContent = open.length || '';
       box.innerHTML = !l.length ? '<p class="hint">✔ אין משימות פתוחות.</p>' : '<ul class="lic-task-list">' + l.map(function (x) {
         var w = x.who, ph = w.phone || '', done = !!DONE[x.key];
-        var msg = x.code ? 'שלום ' + (w.name || '') + ', קוד האימות שלך לאופטימוס: ' + x.code : 'שלום ' + (w.name || '') + ', כאן חיים מאופטימוס 🙂';
-        return '<li class="' + (done ? 'done' : '') + (x.hot ? ' hot' : '') + '"><i>' + x.icon + '</i><div><b>' + esc(w.name || w.email) + '</b> <small dir="ltr">' + esc(ph) + '</small><p>' + esc(x.what) + '</p><small>' + when(x.at) + '</small></div><span class="lic-task-act">' +
+        var say = sayFor(x), msg = say.m;
+        return '<li class="' + (done ? 'done' : '') + (x.hot ? ' hot' : '') + '"><i>' + x.icon + '</i><div><b>' + esc(w.name || w.email) + '</b> <small dir="ltr">' + esc(ph) + '</small><p>' + esc(x.what) + '</p>' + (say.s && !done ? '<details class="lic-say"><summary>📋 מה להגיד בשיחה</summary><ol>' + say.s.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></details>' : '') + '<small>' + when(x.at) + '</small></div><span class="lic-task-act">' +
           (ph ? '<a target="_blank" rel="noopener" href="' + esc(wa(ph, msg)) + '" title="וואטסאפ">💬</a><a href="tel:' + esc(ph) + '" title="שיחה">📞</a>' : '') +
           (x.bank ? '<button data-tbank="' + esc(x.bank) + '" data-want="' + esc(x.want || '') + '" title="שליחת פרטי העברה בנקאית / הוראת קבע ללקוח במייל">🏦 פרטי תשלום</button>' : '') +
           (x.pay ? '<button data-tpay="' + esc(x.pay) + '" title="רישום תשלום">💰</button>' : '') +
