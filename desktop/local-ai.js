@@ -18,6 +18,8 @@ const os = require('node:os');
 const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 const { spawn, execFile } = require('node:child_process');
+const http = require('node:http');
+const net = require('node:net');
 
 const MODEL_ID = 'flux-2-klein-4b';
 const MANIFEST_VERSION = 1;
@@ -27,6 +29,9 @@ const MAX_IMAGE_B64 = 16 * 1024 * 1024;   // ~12 MB of JPEG/PNG; the studio send
 const STEPS = 4;
 const CFG = '1.0';
 const SAMPLER = 'euler';
+
+const SERVER_IDLE_MS = 10 * 60 * 1000;   // the loaded model is let go after this long without a picture
+const SERVER_START_MS = 60 * 1000;       // the engine's server must answer by then (the model itself loads with the first picture)
 
 const DEFAULTS = {
   hfBase: 'https://huggingface.co',
@@ -271,6 +276,43 @@ function buildFastArgs(file, input, opt) {
   return args;
 }
 
+// The engine's server (sd-server, shipped next to sd-cli) takes the same model-loading arguments as sd-cli. Everything that
+// belongs to one picture (prompt, negative prompt, size, seed, photo, strength, output file) goes in each request instead.
+const PER_IMAGE = new Set(['-p', '-n', '-W', '-H', '--seed', '-o', '-r', '-i', '--strength']);
+function serverArgs(cliArgs) {
+  const out = [];
+  for (let i = 0; i < cliArgs.length; i++) {
+    if (PER_IMAGE.has(cliArgs[i])) { i++; continue; }
+    out.push(cliArgs[i]);
+  }
+  return out;
+}
+
+// One picture as a request to the server's own API (POST /sdcpp/v1/img_gen). Steps, CFG and sampler come from the server's
+// start arguments, the same values sd-cli gets.
+function serverBody(input, fast) {
+  const b = { prompt: input.prompt, negative_prompt: fast ? FAST.neg : '', width: input.w, height: input.h, seed: input.seed,
+    batch_count: 1, output_format: 'png', preview: 'none' };
+  if (input.mode === 'restyle') {
+    const b64 = input.image.toString('base64');
+    if (fast) { b.init_image = b64; b.strength = Number(FAST.strength); } else b.ref_images = [b64];
+  }
+  return b;
+}
+
+// the job's progress (stage + steps) -> the same 1..99 the sd-cli output gives
+function serverPct(pr, prev) {
+  if (!pr || typeof pr !== 'object') return prev;
+  let pct = prev;
+  const st = String(pr.stage || '');
+  if (st === 'preparing') pct = 5;
+  else if (st === 'conditioning' || st === 'vae_encode') pct = 25;
+  else if (st === 'sampling' && pr.total > 0) pct = 30 + 60 * Math.min(1, (Number(pr.completed) || 0) / pr.total);
+  else if (st === 'vae_decode') pct = 92;
+  else if (st === 'encoding') pct = 97;
+  return Math.min(99, Math.max(prev, Math.round(pct)));
+}
+
 // ---------------------------------------------------------------- GPU (VRAM) detection helpers
 
 // `reg query HKLM\SYSTEM\ControlSet001\Control\Class\{4d36e968-...} /s` output -> [{name, vramMB}]
@@ -493,6 +535,7 @@ function createEngine(options) {
       progress: installing ? installing.progress : null,
       running: !!current,
       queued,
+      kept: !!(srv && !srv.exited),          // the model is loaded and waiting for the next picture
       engine: m && m.engine ? { variant: m.engine.variant, tag: m.engine.tag, asset: m.engine.asset, cudaFellBack: !!m.engine.cudaFellBack } : null,
       files: m ? Object.fromEntries(Object.entries(m.files).map(([k, f]) => [k, { repo: f.repo, path: f.path, size: f.size }])) : null,
       bytes,
@@ -685,6 +728,7 @@ function createEngine(options) {
   async function install(onProgress, o) {
     if (installing) throw Object.assign(new Error('already installing'), { code: 'busy' });
     if (current) throw Object.assign(new Error('a picture is being made'), { code: 'busy' });
+    await stopServer();
     const want = o && ['cpu', 'vulkan', 'cuda'].includes(o.variant) ? o.variant : '';
     const ctl = new AbortController();
     installing = { ctl, cancelled: false, progress: { phase: 'plan', files: [], done: 0, total: 0 } };
@@ -796,6 +840,7 @@ function createEngine(options) {
   async function installFast(onProgress) {
     if (installing) throw Object.assign(new Error('already installing'), { code: 'busy' });
     if (current) throw Object.assign(new Error('a picture is being made'), { code: 'busy' });
+    await stopServer();
     const ctl = new AbortController();
     installing = { ctl, cancelled: false, fast: true, progress: { phase: 'plan', files: [], done: 0, total: 0, fast: true } };
     lastError = '';
@@ -858,6 +903,7 @@ function createEngine(options) {
   // only the fast model's file goes; the engine and the FLUX files stay
   async function removeFast() {
     const m = readManifest(); if (!m || !m.fast) return { ok: true, status: status() };
+    await stopServer();
     await fsp.rm(path.join(P.models, path.basename(m.fast.local)), { force: true });
     delete m.fast; delete m.fastAt;
     await fsp.writeFile(P.manifest + '.tmp', JSON.stringify(m, null, 2)); await fsp.rename(P.manifest + '.tmp', P.manifest);
@@ -875,6 +921,7 @@ function createEngine(options) {
     cancelInstall();
     cancel();
     for (let i = 0; i < 40 && (installing || current); i++) await new Promise((r) => setTimeout(r, 100));
+    await stopServer();
     await fsp.rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
     lastError = '';
     return status();
@@ -884,16 +931,190 @@ function createEngine(options) {
   let faOk = true;
   function setGpuHint(g) { gpuHint = g && typeof g === 'object' ? { name: String(g.name || ''), vramMB: Number(g.vramMB) || 0 } : null; }
 
-  function runOnce(bin, m, input, onProgress, flags) {
+  function cliArgs(m, input, flags, out, ref) {
+    return flags.fastFile
+      ? buildFastArgs(flags.fastFile, input, { out, ref, q8: flags.q8, offload: flags.offload, clipCpu: flags.clipCpu, vaeTiling: flags.vaeTiling, fa: flags.fa, maxVram: flags.maxVram })
+      : buildArgs({ diffusion: modelPath('diffusion', m), llm: modelPath('llm', m), vae: modelPath('vae', m) }, input, { out, ref, offload: flags.offload, clipCpu: flags.clipCpu, vaeTiling: flags.vaeTiling, fa: flags.fa, maxVram: flags.maxVram, stream: flags.stream });
+  }
+
+  // ---------- keeping the model loaded between pictures
+  // sd-cli reads the whole model from the disk for every picture (most of the time of a picture at an event). The engine's
+  // server keeps it loaded: started with the first local picture, the same placement flags, and stopped after
+  // SERVER_IDLE_MS without a picture, when the model or the flags change, before an install or a removal, and when the
+  // program closes. Only the studio's own process talks to it: 127.0.0.1, a random port and a random key.
+  // Anything that goes wrong with it (an older engine without the API, a failed picture) -> that picture again with sd-cli,
+  // and after two failures sd-cli only, for the rest of the session.
+  let srv = null;                       // { child, port, token, key, tail, exited }
+  let serverOff = opt.server === false, serverFails = 0, idleTimer = null;
+  const serverIdleMs = opt.serverIdleMs || SERVER_IDLE_MS;
+
+  function serverBin(bin) {
+    const f = path.join(path.dirname(bin), platform === 'win32' ? 'sd-server.exe' : 'sd-server');
+    return fs.existsSync(f) ? f : '';
+  }
+
+  function freePort() {
+    return new Promise((resolve, reject) => {
+      const t = net.createServer();
+      t.unref();
+      t.on('error', reject);
+      t.listen(0, '127.0.0.1', () => { const { port } = t.address(); t.close(() => resolve(port)); });
+    });
+  }
+
+  function api(s, method, p, body, ms) {
+    return new Promise((resolve, reject) => {
+      const data = body ? Buffer.from(JSON.stringify(body)) : null;
+      const headers = { Authorization: 'Bearer ' + s.token };
+      if (data) { headers['Content-Type'] = 'application/json'; headers['Content-Length'] = data.length; }
+      const req = http.request({ host: '127.0.0.1', port: s.port, path: p, method, headers, timeout: ms || 30000, agent: false }, (res) => {
+        const ch = [];
+        res.on('data', (c) => ch.push(c));
+        res.on('end', () => {
+          let json = null;
+          try { json = JSON.parse(Buffer.concat(ch).toString('utf8')); } catch { /* not JSON */ }
+          resolve({ status: res.statusCode, json });
+        });
+        res.on('error', reject);
+      });
+      req.on('timeout', () => req.destroy(new Error('timeout')));
+      req.on('error', reject);
+      if (data) req.write(data);
+      req.end();
+    });
+  }
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const keyFile = path.join(root, 'server.key');
+
+  function stopServer() {
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+    const s = srv; srv = null;
+    try { fs.rmSync(keyFile, { force: true }); } catch { /* gone */ }
+    if (!s || s.exited) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const done = () => { clearTimeout(t); resolve(true); };
+      const t = setTimeout(() => { try { s.child.kill('SIGKILL'); } catch { /* gone */ } resolve(true); }, 5000);
+      if (t.unref) t.unref();
+      s.child.once('exit', done);
+      try { s.child.kill(); } catch { done(); }
+    });
+  }
+
+  function armIdle() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { idleTimer = null; if (!current) stopServer(); else armIdle(); }, serverIdleMs);
+    if (idleTimer.unref) idleTimer.unref();
+  }
+
+  async function startServer(sbin, args, key) {
+    await stopServer();
+    const port = await freePort();
+    const token = crypto.randomBytes(24).toString('hex');
+    fs.mkdirSync(root, { recursive: true });
+    fs.writeFileSync(keyFile, token + '\n', { mode: 0o600 });
+    const all = args.concat(['--listen-ip', '127.0.0.1', '--listen-port', String(port), '--api-key-file', keyFile]);
+    let child;
+    try {
+      child = spawn(sbin, all, { cwd: path.dirname(sbin), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], shell: false });
+    } catch (e) {
+      try { fs.rmSync(keyFile, { force: true }); } catch { /* gone */ }
+      return { error: String(e.message || e) };
+    }
+    const s = { child, port, token, key, tail: '', exited: false };
+    const onData = (d) => { s.tail = (s.tail + d.toString('utf8')).slice(-6000); };
+    child.stdout.on('data', onData);
+    child.stderr.on('data', onData);
+    child.on('error', (e) => { s.exited = true; s.tail += '\n' + String(e.message || e); if (srv === s) srv = null; });
+    child.on('exit', () => { s.exited = true; if (srv === s) srv = null; });
+    srv = s;
+    const t0 = Date.now();
+    let why = 'no answer';
+    while (Date.now() - t0 < (opt.serverStartMs || SERVER_START_MS)) {
+      if (s.exited) { why = 'exited'; break; }
+      const r = await api(s, 'GET', '/sdcpp/v1/capabilities', null, 5000).catch(() => null);
+      if (r && r.status === 200) { try { fs.rmSync(keyFile, { force: true }); } catch { /* read already */ } return { s }; }
+      if (r && r.status === 404) { why = 'no-api'; break; }   // an older engine without the native API
+      await sleep(200);
+    }
+    const tail = s.tail;
+    await stopServer();
+    return { error: why, detail: tail.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').split(/[\r\n]+/).filter((l) => l.trim()).slice(-6).join('\n') };
+  }
+
+  async function runOnServer(sbin, m, input, onProgress, flags) {
+    const t0 = Date.now();
+    const sargs = serverArgs(cliArgs(m, input, flags, 'out.png', 'in.png'));
+    const key = JSON.stringify([sbin, sargs]);
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+    const job = { child: null, cancelled: false, timedOut: false, server: null };
+    current = job;
+    try {
+      let s = srv && srv.key === key && !srv.exited ? srv : null;
+      const warmStart = !!s;
+      if (!s) {
+        const st = await startServer(sbin, sargs, key);
+        if (!st.s) return { ok: false, error: 'server-unavailable', detail: st.error + (st.detail ? '\n' + st.detail : '') };
+        s = st.s;
+      }
+      if (job.cancelled) return { ok: false, error: 'cancelled' };
+      const sub = await api(s, 'POST', '/sdcpp/v1/img_gen', serverBody(input, !!flags.fastFile), 60000).catch((e) => ({ status: 0, err: e }));
+      if (sub.status !== 202 && sub.status !== 200 || !sub.json || !sub.json.id) {
+        return { ok: false, error: sub.status === 400 || sub.status === 404 ? 'server-unavailable' : 'local-failed', detail: 'submit ' + sub.status + ' ' + JSON.stringify(sub.json || String(sub.err || '')).slice(0, 300) };
+      }
+      const id = encodeURIComponent(String(sub.json.id));
+      job.server = { s, id };
+      let pct = 1;
+      for (;;) {
+        await sleep(300);
+        if (job.cancelled) { api(s, 'POST', '/sdcpp/v1/jobs/' + id + '/cancel', null, 5000).catch(() => {}); return { ok: false, error: 'cancelled' }; }
+        if (Date.now() - t0 > (opt.timeoutMs || RUN_TIMEOUT_MS)) { job.timedOut = true; await stopServer(); return { ok: false, error: 'timeout' }; }
+        if (s.exited) return { ok: false, error: 'local-failed', detail: 'server stopped\n' + s.tail.slice(-1500), gpu: /out of memory|ErrorOutOfDeviceMemory|VK_ERROR|failed to allocate|cudaMalloc|not enough memory/i.test(s.tail) };
+        const r = await api(s, 'GET', '/sdcpp/v1/jobs/' + id, null, 60000).catch(() => null);
+        if (!r || !r.json) continue;
+        const j = r.json;
+        const np = serverPct(j.progress, pct);
+        if (np !== pct) { pct = np; try { onProgress && onProgress({ pct, phase: j.progress && j.progress.stage === 'sampling' ? 'sample' : 'load' }); } catch { /* ignore */ } }
+        if (j.status === 'completed') {
+          const img = j.result && Array.isArray(j.result.images) && j.result.images[0] && j.result.images[0].b64_json;
+          const png = img ? Buffer.from(String(img), 'base64') : null;
+          if (png && png.length > 8 && png.readUInt32BE(0) === 0x89504e47) {
+            return { ok: true, image: png.toString('base64'), mime: 'image/png', ms: Date.now() - t0, model: flags.fastFile ? 'dreamshaper-xl-lightning' : MODEL_ID, seed: input.seed, kept: true, warm: warmStart };
+          }
+          return { ok: false, error: 'local-failed', detail: 'no image in the result' };
+        }
+        if (j.status === 'failed' || j.status === 'cancelled') {
+          const msg = j.error ? String(j.error.message || j.error.code || '') : '';
+          return { ok: false, error: j.status === 'cancelled' ? 'cancelled' : 'local-failed', detail: msg + '\n' + s.tail.slice(-1500) };
+        }
+      }
+    } finally {
+      if (current === job) current = null;
+      if (srv) armIdle();
+    }
+  }
+
+  async function runOnce(bin, m, input, onProgress, flags) {
+    const sbin = !serverOff && serverBin(bin);
+    if (sbin) {
+      const r = await runOnServer(sbin, m, input, onProgress, flags);
+      if (r.ok || r.error === 'cancelled' || r.error === 'timeout') return r;
+      serverFails++;
+      if (r.error === 'server-unavailable' || serverFails >= 2) serverOff = true;
+      log('local-ai server: ' + r.error + ' ' + String(r.detail || '').slice(0, 400));
+      await stopServer();   // its memory back before sd-cli loads the model on its own
+    }
+    return runCli(bin, m, input, onProgress, flags);
+  }
+
+  function runCli(bin, m, input, onProgress, flags) {
     return new Promise((resolve) => {
       const t0 = Date.now();
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fs-local-ai-'));
       const out = path.join(dir, 'out.png');
       const ref = input.image ? path.join(dir, 'in' + input.ext) : '';
       if (ref) fs.writeFileSync(ref, input.image);
-      const args = flags.fastFile
-        ? buildFastArgs(flags.fastFile, input, { out, ref, q8: flags.q8, offload: flags.offload, clipCpu: flags.clipCpu, vaeTiling: flags.vaeTiling, fa: flags.fa, maxVram: flags.maxVram })
-        : buildArgs({ diffusion: modelPath('diffusion', m), llm: modelPath('llm', m), vae: modelPath('vae', m) }, input, { out, ref, offload: flags.offload, clipCpu: flags.clipCpu, vaeTiling: flags.vaeTiling, fa: flags.fa, maxVram: flags.maxVram, stream: flags.stream });
+      const args = cliArgs(m, input, flags, out, ref);
       // photo-to-photo re-draws only part of the steps (6 × 0.6 → 4 shown by the engine)
       const feed = createProgressParser(flags.fastFile ? (input.mode === 'restyle' ? Math.ceil(FAST.steps * Number(FAST.strength)) : FAST.steps) : STEPS);
       let tail = '', head = '';
@@ -1042,13 +1263,17 @@ function createEngine(options) {
     generation++;
     if (current) {
       current.cancelled = true;
-      try { current.child.kill(); } catch { /* gone */ }
+      if (current.child) { try { current.child.kill(); } catch { /* gone */ } }
+      if (current.server) { const { s, id } = current.server; api(s, 'POST', '/sdcpp/v1/jobs/' + id + '/cancel', null, 5000).catch(() => {}); }
       return true;
     }
     return false;
   }
 
-  function shutdown() { cancelInstall(); cancel(); }
+  // the loaded model out of memory now (the panel's button; also before installs and removals)
+  async function release() { const was = await stopServer(); return { ok: true, released: was }; }
+
+  function shutdown() { cancelInstall(); cancel(); stopServer(); }
 
   // Warm-up: the engine starts again for every picture and reads several GB of model from the disk each time. Reading the
   // files once, slowly, in the background puts them in the operating system's file cache, so the next loads come from
@@ -1083,12 +1308,12 @@ function createEngine(options) {
     return warming;
   }
 
-  return { status, install, installFast, removeFast, cancelInstall, remove, run, cancel, shutdown, setGpuHint, warm, paths: P, _discoverModel: discoverModel, _discoverEngine: discoverEngine };
+  return { status, install, installFast, removeFast, cancelInstall, remove, run, cancel, release, shutdown, setGpuHint, warm, paths: P, _discoverModel: discoverModel, _discoverEngine: discoverEngine };
 }
 
 module.exports = {
   createEngine,
   // exported for tests
-  pickFile, pickReleaseAsset, normalizeTree, quantRank, createProgressParser, validateRunInput, buildArgs, buildFastArgs, FAST,
+  pickFile, pickReleaseAsset, normalizeTree, quantRank, createProgressParser, validateRunInput, buildArgs, buildFastArgs, FAST, serverArgs, serverBody, serverPct,
   extractZip, findBinary, parseRegGpus, parseNvidiaSmi, speedFor, crc32, SOURCES, ASSET_PATTERNS, CUDART, MODEL_ID, STEPS,
 };

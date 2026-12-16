@@ -296,6 +296,7 @@ function registerLocalAI() {
     return getLocalAI().run(input, (p) => sendTo(event, 'local-ai:run-progress', id, p));
   });
   ipcMain.handle('local-ai:cancel', (event) => { fromApp(event); return getLocalAI().cancel(); });
+  ipcMain.handle('local-ai:release', (event) => { fromApp(event); return getLocalAI().release(); });
 }
 
 // ---------- navigation guards ----------
