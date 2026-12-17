@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>חרט — סטודיו CAD בדפדפן</title>
+<meta name="description" content="פותחים קבצי SolidWorks, STEP ו-STL, בונים ועורכים חלקים ומכלולים בתלת-ממד, בודקים אותם במעבדה וירטואלית (עומס, יציבות, נפילה, חום, תנועה) ומוציאים שרטוטי חזית, צד ועל וקבצי STEP ו-DXF ל-SolidWorks.">
+<meta name="theme-color" content="#17202e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317202e'/%3E%3Cpath d='M9 23l7-15 7 15M11.5 18h9' fill='none' stroke='%23f2711c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
+  "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js",
+  "three-bvh-csg": "https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.19/build/index.module.js"
+} }
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">ח</span><span><b>חרט</b><small>סטודיו CAD בדפדפן</small></span></div>
+  <label class="proj"><span class="sr">שם הפרויקט</span><input id="projName" type="text" value="פרויקט חדש"></label>
+  <div class="top-act">
+    <button type="button" class="tbtn" data-act="undo" title="ביטול (Ctrl+Z)">↶ ביטול</button>
+    <button type="button" class="tbtn" data-act="redo" title="חזרה (Ctrl+Y)">↷ חזרה</button>
+    <span class="sep"></span>
+    <button type="button" class="tbtn" data-act="import" title="SLDPRT, SLDASM, STEP, IGES, STL, OBJ, GLB, קובץ פרויקט">פתיחת קובץ</button>
+    <button type="button" class="tbtn" data-act="save-proj" title="הורדת קובץ פרויקט (Ctrl+S)">שמירה</button>
+    <button type="button" class="tbtn" data-act="new-proj">חדש</button>
+    <button type="button" class="tbtn help" data-act="help" aria-label="עזרה">?</button>
+  </div>
+  <input type="file" id="fileIn" multiple accept=".sldprt,.sldasm,.slddrw,.step,.stp,.iges,.igs,.stl,.obj,.glb,.gltf,.harat,.json" hidden>
+</header>
+
+<nav class="ribbon" aria-label="כלים">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="build" aria-selected="true">בנייה</button>
+    <button type="button" role="tab" data-tab="edit" aria-selected="false">עריכה</button>
+    <button type="button" role="tab" data-tab="asm" aria-selected="false">הרכבה</button>
+    <button type="button" role="tab" data-tab="lab" aria-selected="false">מעבדה</button>
+    <button type="button" role="tab" data-tab="out" aria-selected="false">שרטוט וייצוא</button>
+  </div>
+
+  <div class="rpanel" data-panel="build">
+    <div class="rgroup lead"><div class="rbtns">
+      <button type="button" class="rbtn big" data-act="sketch">✎ שרטוט חדש<small>מצולע, מלבן, עיגול ← שיחול או סיבוב</small></button>
+      <button type="button" class="rbtn big" data-act="import">⇪ ייבוא קובץ<small>SolidWorks, STEP, STL</small></button>
+    </div><span class="rlabel">התחלה</span></div>
+    <div id="kindButtons" class="kinds"></div>
+  </div>
+
+  <div class="rpanel" data-panel="edit" hidden>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn" data-mode="hole">קדח</button>
+      <button type="button" class="rbtn" data-mode="boss">בליטה</button>
+      <button type="button" class="rbtn" data-mode="pocket">כיס</button>
+      <button type="button" class="rbtn" data-act="shell">קליפה</button>
+    </div><span class="rlabel">פיצ׳רים על פאה</span></div>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn" data-act="union" title="בחרו 2 חלקים או יותר">איחוד</button>
+      <button type="button" class="rbtn" data-act="subtract" title="הראשון שנבחר פחות האחרים">חיסור</button>
+      <button type="button" class="rbtn" data-act="intersect">חיתוך</button>
+    </div><span class="rlabel">בוליאני</span></div>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn" data-act="dup">שכפול</button>
+      <button type="button" class="rbtn" data-act="mirror-x">מראה X</button>
+      <button type="button" class="rbtn" data-act="mirror-y">מראה Y</button>
+      <button type="button" class="rbtn" data-act="mirror-z">מראה Z</button>
+      <button type="button" class="rbtn" data-act="pat-lin">תבנית קווית</button>
+      <button type="button" class="rbtn" data-act="pat-circ">תבנית מעגלית</button>
+    </div><span class="rlabel">העתקה</span></div>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn" data-act="hide">הסתרה</button>
+      <button type="button" class="rbtn danger" data-act="del">מחיקה</button>
+    </div><span class="rlabel">חלק</span></div>
+  </div>
+
+  <div class="rpanel" data-panel="asm" hidden>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn" data-mode="mate">הצמדת פנים</button>
+      <button type="button" class="rbtn" data-act="place-on">הנח מעל</button>
+      <button type="button" class="rbtn" data-act="place-under">הנח מתחת</button>
+      <button type="button" class="rbtn" data-act="floor">לרצפה</button>
+    </div><span class="rlabel">הצמדות</span></div>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn" data-act="align-xz" title="מרכז מעל מרכז (צירים X ו-Z)">ציר משותף</button>
+      <button type="button" class="rbtn" data-act="align-x">מרכוז X</button>
+      <button type="button" class="rbtn" data-act="align-y">מרכוז Y</button>
+      <button type="button" class="rbtn" data-act="align-z">מרכוז Z</button>
+    </div><span class="rlabel">יישור (החלק האחרון שנבחר = ייחוס)</span></div>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn" data-act="interf">בדיקת התנגשויות</button>
+      <button type="button" class="rbtn" data-mode="measure">מדידה</button>
+      <label class="rctl">פיצוץ <input type="range" id="explode" min="0" max="1" step="0.01" value="0"></label>
+    </div><span class="rlabel">בדיקה</span></div>
+  </div>
+
+  <div class="rpanel" data-panel="lab" hidden>
+    <div class="rgroup"><div class="rbtns">
+      <label class="rctl">חומר <select id="labMat"></select></label>
+      <button type="button" class="rbtn" data-act="mass">משקל ומרכז מסה</button>
+    </div><span class="rlabel">חומר (לנבחרים, או לכולם)</span></div>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn" data-act="load">עומס וחוזק</button>
+      <button type="button" class="rbtn" data-act="stab">יציבות והתהפכות</button>
+      <button type="button" class="rbtn" data-act="drop">נפילה</button>
+      <button type="button" class="rbtn" data-act="therm">חום</button>
+      <button type="button" class="rbtn" data-act="float">ציפה</button>
+      <button type="button" class="rbtn" data-act="motion">תנועה</button>
+    </div><span class="rlabel">בדיקות</span></div>
+    <div class="rgroup"><div class="rbtns">
+      <label class="rctl"><input type="checkbox" id="sectionOn"> חתך</label>
+      <select id="sectionAxis" aria-label="ציר החתך"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select>
+      <input type="range" id="sectionPos" min="0" max="1" step="0.01" value="0.5" aria-label="מיקום החתך">
+      <button type="button" class="rbtn" data-act="lab-clear">ניקוי תוצאות</button>
+    </div><span class="rlabel">תצוגה</span></div>
+  </div>
+
+  <div class="rpanel" data-panel="out" hidden>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn" data-act="draw-sel">שרטוט החלק שנבחר</button>
+      <button type="button" class="rbtn" data-act="draw-all">שרטוט המכלול</button>
+      <label class="rctl">שיטת הטלה <select id="angleSel"><option value="first">ראשונה (ISO, אירופה וישראל)</option><option value="third">שלישית (ANSI, ארה״ב)</option></select></label>
+    </div><span class="rlabel">שרטוט: חזית, על, צד + איזומטרי</span></div>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn" data-act="x-step">STEP</button>
+      <button type="button" class="rbtn" data-act="x-dxf">DXF מבטים</button>
+      <button type="button" class="rbtn" data-act="x-stl">STL</button>
+      <button type="button" class="rbtn" data-act="x-obj">OBJ</button>
+      <button type="button" class="rbtn" data-act="x-glb">GLB</button>
+    </div><span class="rlabel">ייצוא (החלקים שנבחרו, או הכול)</span></div>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn big" data-act="x-pack">חבילה ל-SolidWorks<small>לכל חלק: STEP, STL, חזית, על, צד וגיליון</small></button>
+      <button type="button" class="rbtn" data-act="shot">צילום מסך</button>
+    </div><span class="rlabel">הכול בקובץ אחד</span></div>
+  </div>
+</nav>
+
+<main class="work">
+  <aside class="tree-pane" aria-label="עץ החלקים">
+    <h2>חלקים <span id="partCount" class="count">0</span></h2>
+    <ul id="tree" class="tree"></ul>
+  </aside>
+
+  <section class="view-pane">
+    <div id="viewport" class="viewport" aria-label="תצוגת תלת-ממד">
+      <div id="labels" class="labels" aria-hidden="true"></div>
+      <div class="gizmo-tools" role="toolbar" aria-label="מצב גרירה">
+        <button type="button" data-tool="translate" class="on" title="הזזה (W)">הזזה</button>
+        <button type="button" data-tool="rotate" title="סיבוב (E)">סיבוב</button>
+        <button type="button" data-tool="scale" title="קנה מידה (R)">גודל</button>
+        <label title="הצמדה לרשת בזמן גרירה">הצמדה <select id="snap"><option value="0">חופשי</option><option value="1" selected>1 מ״מ</option><option value="5">5 מ״מ</option><option value="10">10 מ״מ</option></select></label>
+      </div>
+      <div class="views" role="toolbar" aria-label="כיוון מבט">
+        <button type="button" data-view="front">חזית</button>
+        <button type="button" data-view="top">על</button>
+        <button type="button" data-view="right">ימין</button>
+        <button type="button" data-view="left">שמאל</button>
+        <button type="button" data-view="iso">איזו</button>
+        <button type="button" data-act="fit" title="התאמה (F)">התאמה</button>
+      </div>
+      <div id="modeBar" class="mode-bar" hidden></div>
+      <div id="empty" class="empty">
+        <h2>מה בונים היום?</h2>
+        <div class="empty-grid">
+          <button type="button" data-act="import"><b>פתיחת קובץ</b><span>SolidWorks (SLDPRT / SLDASM), STEP, IGES, STL, OBJ. אפשר גם לגרור לכאן.</span></button>
+          <button type="button" data-act="sketch"><b>שרטוט חדש</b><span>מציירים צורה ומקבלים גוף בשיחול או בסיבוב.</span></button>
+          <button type="button" data-kind="box"><b>חלק מוכן</b><span>תיבה, גליל, פרופיל, גלגל שיניים, ברגים ועוד.</span></button>
+          <button type="button" data-act="demo"><b>מערכת לדוגמה</b><span>מתקן עם זרוע ומנוע, מוכן לבדיקות במעבדה.</span></button>
+        </div>
+      </div>
+      <div class="vfoot"><span id="gridInfo"></span><span>גלגלת: זום · כפתור ימני: הזזת תצוגה · שמאלי: סיבוב</span></div>
+    </div>
+    <div class="statusbar"><span id="status" role="status"></span><span id="saveState" class="muted"></span></div>
+  </section>
+
+  <aside class="side" aria-label="מאפיינים ותוצאות">
+    <div class="side-tabs" role="tablist">
+      <button type="button" role="tab" data-side="props" aria-selected="true">מאפיינים</button>
+      <button type="button" role="tab" data-side="lab" aria-selected="false">תוצאות</button>
+    </div>
+    <div class="side-pane" data-pane="props"><div id="props"></div></div>
+    <div class="side-pane" data-pane="lab" hidden><div id="labOut"><p class="muted">תוצאות המעבדה והמדידות יופיעו כאן.</p></div></div>
+  </aside>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="busy" class="busy" hidden><div><span class="spin"></span><span id="busyText"></span></div></div>
+
+<dialog id="askDlg" class="dlg">
+  <form method="dialog">
+    <h3 id="askTitle"></h3>
+    <p id="askNote" class="note"></p>
+    <div id="askBody"></div>
+    <div class="dlg-foot"><button type="button" class="btn ghost" id="askCancel">ביטול</button><button type="button" class="btn primary" id="askOk">אישור</button></div>
+  </form>
+</dialog>
+
+<dialog id="drawDlg" class="dlg draw">
+  <div class="draw-head">
+    <h3 id="drawTitle"></h3><span id="drawScale" class="muted"></span>
+    <div id="drawDl" class="draw-dl">
+      <button type="button" class="btn small primary" data-dl="dxf">DXF גיליון</button>
+      <button type="button" class="btn small" data-dl="views">DXF לכל מבט (1:1)</button>
+      <button type="button" class="btn small" data-dl="svg">SVG</button>
+      <button type="button" class="btn small" data-dl="pdf">הדפסה / PDF</button>
+      <button type="button" class="btn small ghost" id="drawClose">סגירה</button>
+    </div>
+  </div>
+  <div id="drawSvg" class="draw-svg"></div>
+  <p class="note">ב-SolidWorks: File ← Open ← בוחרים את קובץ ה-DXF. מבט בודד נפתח ביחס 1:1 כסקיצה (Import to new part as 2D sketch) או כשרטוט. קווים מקווקווים הם קווים מוסתרים.</p>
+</dialog>
+
+<dialog id="helpDlg" class="dlg help-dlg">
+  <form method="dialog">
+    <h3>איך עובדים בחרט</h3>
+    <div class="help-cols">
+      <section><h4>בנייה</h4><ul><li><b>חלק מוכן</b>: לוחצים על סוג החלק בלשונית בנייה. המידות משתנות בלוח המאפיינים.</li><li><b>שרטוט חדש</b>: מציירים צורה (צורה בתוך צורה = חור), ובוחרים שיחול או סיבוב.</li><li><b>קדח / בליטה / כיס</b>: בלשונית עריכה בוחרים את הכלי ולוחצים על הפאה במודל.</li></ul></section>
+      <section><h4>עריכה והרכבה</h4><ul><li>לוחצים על חלק כדי לבחור. <kbd>Ctrl</kbd>+לחיצה בוחרת כמה.</li><li>גוררים את החצים כדי להזיז. <kbd>W</kbd> הזזה, <kbd>E</kbd> סיבוב, <kbd>R</kbd> גודל.</li><li><b>הצמדת פנים</b>: לוחצים על פאה בחלק שזז, ואז על הפאה שאליה מצמידים.</li><li><kbd>Ctrl+Z</kbd> ביטול · <kbd>Ctrl+D</kbd> שכפול · <kbd>Delete</kbd> מחיקה · <kbd>F</kbd> התאמה · <kbd>M</kbd> מדידה</li></ul></section>
+      <section><h4>מעבדה</h4><ul><li>בוחרים חומר לכל חלק. המשקל מחושב מהנפח האמיתי של הגוף.</li><li><b>עומס</b>: מפת מאמצים, שקיעה ומקדם בטיחות. <b>יציבות</b>: מרכז מסה וזווית הפלה. <b>נפילה</b>, <b>חום</b>, <b>ציפה</b> ו<b>תנועה</b> עם זיהוי פגיעות.</li><li>אלו הערכות הנדסיות לבדיקה ראשונית. הן לא מחליפות ניתוח אלמנטים סופיים או בדיקת אב-טיפוס.</li></ul></section>
+      <section><h4>ל-SolidWorks</h4><ul><li><b>STEP</b>: גוף תלת-ממד שנפתח ב-SolidWorks (גוף משולשים).</li><li><b>DXF</b>: חזית, על וצד ביחס 1:1, וגם גיליון A3 עם מידות וטבלת כותרת.</li><li><b>חבילה</b>: כל החלקים והמכלול בקובץ ZIP אחד, עם רשימת חלקים.</li><li>שמירה בפורמט SLDPRT המקורי אפשרית רק בתוך SolidWorks: הפורמט סגור.</li></ul></section>
+    </div>
+    <div class="dlg-foot"><button class="btn primary">הבנתי</button></div>
+  </form>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

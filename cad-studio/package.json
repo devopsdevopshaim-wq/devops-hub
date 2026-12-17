@@ -1,0 +1,16 @@
+{
+  "name": "cad-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "חרט — סטודיו CAD בדפדפן: פתיחת קבצי SolidWorks, בנייה ועריכה של חלקים ומכלולים, מעבדה וירטואלית, ושרטוטים וקבצים ל-SolidWorks",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes http-server -p 8790 -c-1 .",
+    "test": "node test/core.test.mjs"
+  },
+  "devDependencies": {
+    "three": "0.186.1",
+    "three-bvh-csg": "0.0.19",
+    "three-mesh-bvh": "0.10.1"
+  }
+}
