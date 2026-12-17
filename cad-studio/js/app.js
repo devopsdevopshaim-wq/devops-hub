@@ -13,6 +13,7 @@ import { openSketch } from './sketch.js';
 import { initCNC } from './cnc-ui.js';
 import { initTips } from './tips.js';
 import { ensureEula, showAbout, showEula, DOWNLOAD_URL } from './legal.js';
+import { initLicense, showLicense } from './licensing.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -1372,7 +1373,7 @@ function setPartsOpacity(v) {
   objs.forEach((o) => { const m = o.material; if (v >= 1) { m.transparent = false; m.opacity = 1; m.depthWrite = true; } else { m.transparent = true; m.opacity = v; m.depthWrite = false; } m.needsUpdate = true; });
 }
 const ACTIONS = {
-  about: () => showAbout(), eula: () => showEula(false),
+  about: () => showAbout(), eula: () => showEula(false), license: () => showLicense(),
   download: () => { window.open(DOWNLOAD_URL, '_blank', 'noopener'); toast('ההורדה מתחילה. ההתקנה עדיין לא חתומה דיגיטלית: אם Windows מזהיר, לוחצים More info ואז Run anyway.'); },
   'cnc-plan': cncDo((c) => c.runPlan()), 'cnc-sim': cncDo((c) => c.plan ? c.runSim() : toast('קודם מחשבים מסלול.', 'warn')),
   'cnc-code': cncDo((c) => c.plan ? c.showCode() : toast('קודם מחשבים מסלול.', 'warn')),
@@ -1479,6 +1480,7 @@ async function boot() {
   $('#projName').value = S.name;
   status();
   initTips();
+  initLicense({ toast });
   try { cnc = initCNC({ scene, objs, selParts, visibleParts, toast, progress, download, Lab, renderer, camera, anim, setPartsOpacity }); } catch (e) { console.error(e); }
   window.harat = { cnc, S, objs, meshes, addPart, commit, Lab, X, M, importFiles, booleanOp, exportPackage, showDrawing, select, fit, demo, ACTIONS, setMode, modeClick: (o, e) => modeClick(o, e), loadTest, drawingFor, localMesh, projectJSON, camera, scene, setSection };
   document.body.classList.add('ready');

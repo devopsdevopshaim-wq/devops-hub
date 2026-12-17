@@ -11,7 +11,7 @@ const src = join(repo, 'cad-studio');
 const out = join(desktop, 'app', 'cad-studio');
 
 // Below cad-studio/: what the program does not use.
-const SKIP = ['node_modules', 'test', 'tools', 'package.json', 'package-lock.json', 'README.md', '.gitignore'];
+const SKIP = ['node_modules', 'test', 'tools', 'package.json', 'package-lock.json', 'README.md', '.gitignore', 'admin.html', 'js/admin.js'];   // the owner's licence page is web-only
 const NEED = ['index.html', 'js/app.js', 'js/cam-worker.js', 'vendor/three/build/three.module.js', 'vendor/occt/occt-import-js.wasm', 'vendor/clipper/clipper.js', 'vendor/fonts/fonts.css', 'legal/eula-he.txt'];
 
 for (const f of NEED) if (!existsSync(join(src, f))) throw new Error(`cad-studio/${f} is missing (run "node tools/vendor.mjs" in cad-studio first)`);

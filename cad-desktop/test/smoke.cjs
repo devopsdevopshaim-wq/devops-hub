@@ -28,6 +28,14 @@ try { electron = require('playwright')._electron; } catch { electron = require(r
   await page.waitForFunction(() => window.harat.cnc.plan, null, { timeout: 60000 });
   out.ops = await page.evaluate(() => window.harat.cnc.plan.ops.length);
   out.gcodeLines = await page.evaluate(() => window.harat.cnc.code().split('\n').length);
+  // licence: without one, G-code opens the licence window instead; the computer id comes from the main process,
+  // and a licence call goes out from the main process (here the server may be unreachable: then it answers 'network')
+  await page.click('[data-act="cnc-code"]');
+  out.gated = await page.isVisible('#licDlg');
+  await page.click('#licClose');
+  out.machine = await page.evaluate(async () => { const a = await window.haratDesktop.machineId(), b = await window.haratDesktop.machineId(); return /^[a-f0-9]{64}$/.test(a) && a === b; });
+  out.licCall = await page.evaluate(async () => { const r = await window.haratDesktop.license({ action: 'ht-check', email: 'smoke@example.com', token: '0'.repeat(48) }); return r && r.body && (r.body.error || (r.body.ok ? 'ok' : '')); });
+  out.licBad = await page.evaluate(async () => (await window.haratDesktop.license({ action: 'login', email: 'x' })).body.error);
   // the STEP reader (WebAssembly) loads from the bundle
   out.occt = await page.evaluate(async () => { const r = await fetch('vendor/occt/occt-import-js.wasm'); return r.ok && r.headers.get('content-type'); });
   await page.screenshot({ path: path.join(__dirname, 'smoke.png') });
@@ -35,7 +43,7 @@ try { electron = require('playwright')._electron; } catch { electron = require(r
   console.log(JSON.stringify(out, null, 1));
   if (ext.length) console.log('EXTERNAL REQUESTS:\n' + ext.join('\n'));
   if (errs.length) console.log('ERRORS:\n' + errs.join('\n'));
-  const ok = out.url.startsWith('harat://app/') && out.desktop.cls && out.desktop.dlHidden && out.desktop.serial && out.ops > 0 && out.gcodeLines > 50 && out.occt === 'application/wasm' && !ext.length && !errs.length;
+  const ok = out.url.startsWith('harat://app/') && out.desktop.cls && out.desktop.dlHidden && out.desktop.serial && out.ops > 0 && out.gcodeLines > 50 && out.occt === 'application/wasm' && out.gated && out.machine && typeof out.licCall === 'string' && !!out.licCall && out.licBad === 'bad-input' && !ext.length && !errs.length;
   console.log(ok ? 'SMOKE OK' : 'SMOKE FAILED');
   process.exit(ok ? 0 : 1);
 })().catch((e) => { console.error(e); process.exit(1); });

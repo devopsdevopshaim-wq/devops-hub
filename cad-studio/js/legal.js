@@ -1,6 +1,6 @@
 /* חרט — הסכם רישיון (מוצג בהפעלה הראשונה) וחלון "אודות" */
 
-export const APP = { name: 'חרט', en: 'Harat CAD', version: '1.0', eula: '1.0' };
+export const APP = { name: 'חרט', en: 'Harat CAD', version: '1.1', eula: '1.0' };
 export const DOWNLOAD_URL = 'https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/harat-latest/HaratCAD-Setup.exe';
 const LS = 'harat-eula';
 const desk = () => window.haratDesktop || null;

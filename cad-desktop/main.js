@@ -7,6 +7,8 @@ const { app, BrowserWindow, Menu, protocol, net, session, shell, ipcMain, dialog
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
+const crypto = require('node:crypto');
+const { execFile } = require('node:child_process');
 
 const SCHEME = 'harat';
 const ROOT = path.join(__dirname, 'app', 'cad-studio');
@@ -23,7 +25,8 @@ if (!app.requestSingleInstanceLock()) { app.quit(); }
 // A CAD program needs WebGL. Chromium turns it off on GPU drivers it distrusts; there, software or the GPU anyway is
 // better than a blank 3D view (the page still explains what to do if WebGL cannot start at all).
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
-// No background downloads by Chromium itself: the program works offline and contacts nothing on its own.
+// No background downloads by Chromium itself: the program works offline. The one thing it contacts is the licence server
+// (below), from this process, and only once a trial or licence exists or when the user activates one.
 app.commandLine.appendSwitch('disable-component-update');
 
 // Only the bundled files, never a path outside app/cad-studio.
@@ -45,8 +48,50 @@ async function handle(req) {
   return new Response(res.body, { status: 200, headers });
 }
 
-const isApp = (url) => { try { return new URL(url).origin === ORIGIN || url === 'about:blank'; } catch { return false; } };
+// (compared by scheme and host: Node gives a custom scheme the origin 'null')
+const isApp = (url) => { try { const u = new URL(url); return (u.protocol === SCHEME + ':' && u.host === 'app') || url === 'about:blank'; } catch { return false; } };
 const fromApp = (event) => { if (!isApp(event.senderFrame?.url || '')) throw new Error('blocked'); };
+
+// ---- licence: the computer's id, and the calls to the licence server
+// The id is a hash of the operating system's own machine id (Windows MachineGuid, macOS IOPlatformUUID, Linux machine-id),
+// so it survives reinstalling the program; the server keeps only a hash of this hash.
+const MACHINE_SALT = 'harat-cad-machine-v1';
+const LICENSE_URL = 'https://spider-auth.devopsdevopshaim.workers.dev/hasadna-auth';
+const LICENSE_ACTIONS = new Set(['ht-trial', 'ht-activate', 'ht-check']);
+function run(cmd, args) {
+  return new Promise((resolve) => execFile(cmd, args, { windowsHide: true, timeout: 5000 }, (err, stdout) => resolve(err ? '' : String(stdout || ''))));
+}
+async function rawMachineId() {
+  if (process.platform === 'win32') {
+    const reg = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'reg.exe');
+    const m = /MachineGuid\s+REG_SZ\s+([0-9a-fA-F-]{16,})/.exec(await run(fs.existsSync(reg) ? reg : 'reg', ['query', 'HKLM\\SOFTWARE\\Microsoft\\Cryptography', '/v', 'MachineGuid', '/reg:64']));
+    if (m) return m[1];
+  } else if (process.platform === 'darwin') {
+    const m = /"IOPlatformUUID"\s*=\s*"([^"]+)"/.exec(await run('/usr/sbin/ioreg', ['-rd1', '-c', 'IOPlatformExpertDevice']));
+    if (m) return m[1];
+  } else {
+    for (const f of ['/etc/machine-id', '/var/lib/dbus/machine-id']) { try { const v = fs.readFileSync(f, 'utf8').trim(); if (v) return v; } catch { /* next */ } }
+  }
+  const store = path.join(app.getPath('userData'), 'machine.json');
+  try { const j = JSON.parse(fs.readFileSync(store, 'utf8')); if (j && typeof j.id === 'string' && j.id) return j.id; } catch { /* create */ }
+  const id = crypto.randomUUID();
+  try { fs.mkdirSync(path.dirname(store), { recursive: true }); fs.writeFileSync(store, JSON.stringify({ id })); } catch { /* still use it */ }
+  return id;
+}
+let machinePromise = null;
+const machineId = () => (machinePromise = machinePromise || rawMachineId().then((raw) => crypto.createHash('sha256').update(MACHINE_SALT + ':' + String(raw).trim().toLowerCase()).digest('hex')));
+// Only the three licence actions, only short text fields, and the computer id is always the real one (the page cannot choose it).
+async function licenseCall(data) {
+  if (!data || typeof data !== 'object' || !LICENSE_ACTIONS.has(data.action)) return { code: 400, body: { ok: false, error: 'bad-input' } };
+  const body = new URLSearchParams();
+  for (const [k, v] of Object.entries(data)) if (/^[a-z]{1,12}$/.test(k) && ['string', 'number', 'boolean'].includes(typeof v)) body.set(k, String(v).slice(0, 200));
+  body.set('machine', await machineId());
+  body.set('version', app.getVersion()); body.set('platform', process.platform);
+  try {
+    const r = await net.fetch(LICENSE_URL, { method: 'POST', body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(20000) });
+    return { code: r.status, body: await r.json().catch(() => ({ ok: false, error: 'network' })) };
+  } catch { return { code: 0, body: { ok: false, error: 'network' } }; }
+}
 
 let win = null;
 function createWindow() {
@@ -141,6 +186,8 @@ app.whenReady().then(() => {
   protocol.handle(SCHEME, handle);
   serial(session.defaultSession);
   ipcMain.on('app:quit', (event) => { try { fromApp(event); } catch { return; } app.quit(); });
+  ipcMain.handle('license:machine', (event) => { fromApp(event); return machineId(); });
+  ipcMain.handle('license:call', (event, data) => { fromApp(event); return licenseCall(data); });
   menu();
   createWindow();
 });

@@ -1496,6 +1496,143 @@ ${link}
     } } }];
   }
 
+  // ---------------------------------------------------------------- חרט (Harat CAD) licences
+  // A store of its own (sd.harat), apart from the Optimus licences: the same email can hold both, and nothing here touches them.
+  // A licence: an HT- code, bound to up to `seats` computers (a hash of the computer's id). A trial: 14 days on one computer, once per
+  // computer and per email. The program keeps working offline for 30 days after its last check (the program's own rule).
+  // Tokens live in the licence itself (not in sd.sessions), so a Harat token never opens anything else on this server.
+  case 'ht-trial':
+  case 'ht-activate':
+  case 'ht-check':
+  case 'ht-list':
+  case 'ht-create':
+  case 'ht-set':
+  case 'ht-release':
+  case 'ht-rotate':
+  case 'ht-delete':
+  case 'ht-settings': {
+    const H = (sd.harat = sd.harat || { lic: {}, trialMachines: {}, settings: { trialDays: 14, seats: 1 } });
+    H.lic = H.lic || {}; H.trialMachines = H.trialMachines || {}; H.settings = Object.assign({ trialDays: 14, seats: 1 }, H.settings || {});
+    const iso = new Date(now).toISOString(), A = b.action;
+    const htCode = () => 'HT-' + licCode().slice(3);
+    const norm = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const machOf = () => { const m = String(b.machine || '').toLowerCase(); return /^[a-f0-9]{32,64}$/.test(m) ? sha256hex('ht-machine:' + m) : ''; };
+    const okMail = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+    const until = (L) => L.trial ? L.trialEnds : (L.expires || null);
+    const live = (L) => L.active !== false && (!until(L) || Date.parse(until(L)) > now);
+    const hist = (L, what) => { L.history = [{ at: iso, what, ip: maskIp(IP), ua: line(UA, 90) }].concat(L.history || []).slice(0, 30); };
+    const issue = (L, mh) => { const t = rnd(24); L.tok = L.tok || {}; L.tok[mh] = { h: sha256hex('ht-tok:' + t), at: iso }; return t; };
+    const reply = (L, token) => ({ ok: true, kind: L.trial ? 'trial' : 'license', email: L.email, name: line(L.name, 60), until: until(L), token: token || undefined, seats: L.seats || 1 });
+    const view = (L) => ({ email: L.email, name: L.name || '', phone: L.phone || '', note: L.note || '', code: L.trial ? '' : L.code, trial: !!L.trial, active: L.active !== false, live: live(L),
+      until: until(L), seats: L.seats || 1, machines: (L.machines || []).length, createdAt: L.createdAt, lastSeen: L.lastSeen || null, version: L.version || '', platform: L.platform || '', history: (L.history || []).slice(0, 10), agreement: L.agreement || null });
+    const list = () => Object.values(H.lic).sort((a, z) => Date.parse(z.createdAt) - Date.parse(a.createdAt)).map(view);
+    const SIGN = 'חרט CAD · פריים מגנטים · חיים קריספין · 054-4979771';
+    const DL = 'https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/harat-latest/HaratCAD-Setup.exe';
+    const codeMail = (L) => ({ to: L.email, fromName: 'חרט CAD', replyTo: ADMIN_EMAIL, soft: true, subject: 'חרט CAD · קוד ההפעלה שלך',
+      text: `שלום ${L.name || ''},\n\nקוד ההפעלה של חרט CAD:\n${L.code}\n\nהורדה לווינדוס: ${DL}\nאו בדפדפן: https://devopsdevopshaim-wq.github.io/devops-hub/cad-studio/\n\nבתוכנה: לוחצים על "הפעלה" למעלה, מזינים את המייל הזה (${L.email}) ואת הקוד.\nהקוד אישי ומתאים ל־${L.seats || 1} ${(L.seats || 1) > 1 ? 'מחשבים' : 'מחשב'}. אין להעביר אותו לאחרים. החלפת מחשב: פונים אלינו.\n\n${SIGN}` });
+
+    if (A === 'ht-trial') {
+      const e = email(b.email), nm = line(b.name, 60), ph = line(b.phone, 20).replace(/[^\d+\-\s]/g, ''), mh = machOf();
+      if (!okMail(e) || nm.length < 2 || ph.replace(/\D/g, '').length < 9 || !mh) return out({ ok: false, error: 'bad-details' }, 400);
+      if (!/^v\d+$/.test(line(b.agree, 20))) return out({ ok: false, error: 'agreement-needed' }, 400);
+      if (!hit('ht-trial-ip', IPK, 4, DAY) || !hit('ht-all', 'all', 300, HOUR)) return out({ ok: false, error: 'rate-limited' }, 429);
+      const old = H.lic[e];
+      if (old && !old.trial) return out({ ok: false, error: 'license-exists' }, 400);
+      if (H.trialMachines[mh] || old) {
+        // the same person on the same computer gets the trial back (a reinstall); anything else is a second trial
+        if (old && old.trial && (old.machines || []).includes(mh)) { const token = issue(old, mh); old.lastSeen = iso; return out(reply(old, token)); }
+        log('ניסיון חרט נדחה: כבר היה', e);
+        return out({ ok: false, error: 'trial-used' }, 403);
+      }
+      const L = H.lic[e] = { email: e, name: nm, phone: ph, trial: true, trialEnds: new Date(now + (H.settings.trialDays || 14) * DAY).toISOString(), active: true, seats: 1, machines: [mh], createdAt: iso,
+        agreement: { ver: line(b.agree, 20), at: iso, ip: maskIp(IP) }, platform: line(b.platform, 20), version: line(b.version, 20), lastSeen: iso };
+      H.trialMachines[mh] = { email: e, at: iso };
+      hist(L, 'התחיל ניסיון');
+      log('ניסיון חרט התחיל', e);
+      const token = issue(L, mh);
+      return out(reply(L, token), 200, alert('ניסיון חדש בחרט CAD: ' + nm, `${nm}\nמייל: ${e}\nטלפון: ${ph}\nמחשב: ${line(b.platform, 20) || '—'} · גרסה ${line(b.version, 20) || '—'}\nהניסיון נגמר ב־${L.trialEnds.slice(0, 10)}.\n\nניהול: https://devopsdevopshaim-wq.github.io/devops-hub/cad-studio/admin.html`));
+    }
+
+    if (A === 'ht-activate') {
+      const e = email(b.email), code = norm(b.code), mh = machOf();
+      if (!okMail(e) || code.length < 10 || !mh) return out({ ok: false, error: 'bad-input' }, 400);
+      if (!hit('ht-ip', IPK, 12, HOUR) || !hit('ht-all', 'all', 300, HOUR)) return out({ ok: false, error: 'rate-limited' }, 429);
+      if (sd.lock['ht:' + e] > now) return out({ ok: false, error: 'too-many' }, 429);
+      const L = H.lic[e], good = L && !L.trial && sha256hex('ht-code:' + code) === sha256hex('ht-code:' + norm(L.code));
+      if (!good) {
+        const f = (sd.fails['ht:' + e] = (sd.fails['ht:' + e] || []).filter((t) => now - t < HOUR).concat(now));
+        log('הפעלת חרט נכשלה (קוד שגוי)', e);
+        if (f.length >= 6) { sd.lock['ht:' + e] = now + HOUR; return out({ ok: false, error: 'too-many' }, 429, L ? alert('ניסיונות הפעלה כושלים בחרט', `6 קודים שגויים עבור ${e} בשעה האחרונה. ההפעלה ננעלה לשעה.`) : null); }
+        return out({ ok: false, error: 'bad-license' }, 401);
+      }
+      if (L.active === false) return out({ ok: false, error: 'license-revoked' }, 403);
+      if (!live(L)) return out({ ok: false, error: 'license-expired', until: until(L) }, 403);
+      if (!/^v\d+$/.test(line(b.agree, 20))) return out({ ok: false, error: 'agreement-needed' }, 400);
+      L.machines = L.machines || [];
+      if (!L.machines.includes(mh)) {
+        if (L.machines.length >= (L.seats || 1)) {
+          hist(L, 'נדחה: מחשב נוסף'); log('הפעלת חרט במחשב נוסף נדחתה', e);
+          return out({ ok: false, error: 'license-in-use', seats: L.seats || 1 }, 403, alert('ניסיון להפעיל את חרט במחשב נוסף', `הקוד של ${L.name || e} (${e}) הוזן במחשב נוסף מעבר ל־${L.seats || 1} המותרים, והוא נחסם.\nמחשב: ${UA || 'לא ידוע'}\nאם הלקוח החליף מחשב: בדף הניהול של חרט ← "שחרור מחשבים".`));
+        }
+        L.machines.push(mh); hist(L, 'הופעל במחשב'); log('חרט הופעל במחשב', e);
+      }
+      sd.fails['ht:' + e] = [];
+      if (!L.agreement || L.agreement.ver !== line(b.agree, 20)) L.agreement = { ver: line(b.agree, 20), at: iso, ip: maskIp(IP) };
+      L.lastSeen = iso; L.platform = line(b.platform, 20); L.version = line(b.version, 20);
+      return out(reply(L, issue(L, mh)));
+    }
+
+    if (A === 'ht-check') {
+      const e = email(b.email), mh = machOf(), t = String(b.token || ''), L = H.lic[e];
+      if (!hit('ht-chk', IPK, 120, HOUR)) return out({ ok: false, error: 'rate-limited' }, 429);
+      const T0 = L && mh && L.tok && L.tok[mh];
+      if (!T0 || !/^[a-f0-9]{48}$/.test(t) || sha256hex('ht-tok:' + t) !== T0.h || !(L.machines || []).includes(mh)) return out({ ok: false, error: 'license-moved' }, 403);
+      if (L.active === false) return out({ ok: false, error: 'license-revoked' }, 403);
+      if (!live(L)) return out({ ok: false, error: L.trial ? 'trial-ended' : 'license-expired', until: until(L) }, 403);
+      if (!L.lastSeen || now - Date.parse(L.lastSeen) > 10 * 60000) { L.lastSeen = iso; L.version = line(b.version, 20) || L.version; }
+      return out(reply(L));
+    }
+
+    // ---- the owner's management (an admin session)
+    if (!admin()) { const sx = session(); return out({ ok: false, error: sx ? 'admin-only' : 'signed-out' }, sx ? 403 : 401); }
+    if (A === 'ht-list') return out({ ok: true, licenses: list(), settings: H.settings });
+    if (A === 'ht-settings') {
+      const d = Math.round(Number(b.trialDays)); if (d >= 1 && d <= 90) H.settings.trialDays = d;
+      return out({ ok: true, settings: H.settings });
+    }
+    const e = email(b.email);
+    if (A === 'ht-create') {
+      if (!okMail(e)) return out({ ok: false, error: 'bad-email' }, 400);
+      const old = H.lic[e];
+      if (old && !old.trial) return out({ ok: false, error: 'license-exists' }, 400);
+      const seats = Math.max(1, Math.min(50, Math.round(Number(b.seats) || 1)));
+      const exp = b.expires && /^\d{4}-\d{2}-\d{2}$/.test(String(b.expires)) ? new Date(String(b.expires) + 'T23:59:59Z').toISOString() : null;
+      // a trial that buys keeps its computer: the trial becomes the licence
+      const L = H.lic[e] = { email: e, name: line(b.name, 60) || (old && old.name) || '', phone: line(b.phone, 20) || (old && old.phone) || '', note: line(b.note, 200), code: htCode(), trial: false, active: true, seats, expires: exp,
+        machines: old ? (old.machines || []).slice(0, seats) : [], tok: old ? old.tok : {}, createdAt: iso, history: old ? old.history : [], agreement: old ? old.agreement : null };
+      hist(L, old ? 'הניסיון הפך לרישיון' : 'רישיון נוצר');
+      log('רישיון חרט נוצר', e);
+      return [{ json: { code: 200, body: { ok: true, license: view(L), licenses: list() }, mail: b.send === '0' ? null : codeMail(L) } }];
+    }
+    const L = H.lic[e]; if (!L) return out({ ok: false, error: 'not-found' }, 404);
+    if (A === 'ht-set') {
+      if (b.active !== undefined) { L.active = b.active === '1' || b.active === true; hist(L, L.active ? 'הופעל מחדש' : 'בוטל'); if (!L.active) L.tok = {}; }
+      if (b.seats !== undefined) L.seats = Math.max(1, Math.min(50, Math.round(Number(b.seats) || 1)));
+      if (b.expires !== undefined) { const x = String(b.expires); if (L.trial && /^\d{4}-\d{2}-\d{2}$/.test(x)) L.trialEnds = new Date(x + 'T23:59:59Z').toISOString(); else if (!L.trial) L.expires = /^\d{4}-\d{2}-\d{2}$/.test(x) ? new Date(x + 'T23:59:59Z').toISOString() : null; hist(L, 'תוקף: ' + (until(L) || 'ללא הגבלה').slice(0, 10)); }
+      if (b.note !== undefined) L.note = line(b.note, 200);
+      if (b.name !== undefined) L.name = line(b.name, 60) || L.name;
+      return out({ ok: true, licenses: list() });
+    }
+    if (A === 'ht-release') { L.machines = []; L.tok = {}; hist(L, 'המחשבים שוחררו'); log('מחשבי חרט שוחררו', e); return out({ ok: true, licenses: list() }); }
+    if (A === 'ht-rotate') {
+      if (L.trial) return out({ ok: false, error: 'bad-input' }, 400);
+      L.code = htCode(); L.machines = []; L.tok = {}; hist(L, 'קוד חדש (הישן בוטל)');
+      return [{ json: { code: 200, body: { ok: true, licenses: list() }, mail: b.send === '0' ? null : codeMail(L) } }];
+    }
+    if (A === 'ht-delete') { delete H.lic[e]; log('רישיון חרט נמחק', e); return out({ ok: true, licenses: list() }); }
+    return out({ ok: false, error: 'unknown-action' }, 400);
+  }
+
   case 'log':
     if (!admin()) return out({ ok: false, error: 'admin-only' }, 403);
     return out({ ok: true, log: sd.log.slice(0, 100), twoFactor: set(ADMIN_TOTP), password: true });

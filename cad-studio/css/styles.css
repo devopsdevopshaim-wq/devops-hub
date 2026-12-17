@@ -317,3 +317,24 @@ pre.code { font: 12px/1.5 var(--mono); background: #0f1722; color: #d7e3f4; bord
 a.btn { text-decoration: none; color: inherit; display: inline-block; }
 .no-gl { max-width: 620px; margin: 12vh auto; padding: 24px 28px; background: #fff; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.12); line-height: 1.6; }
 .no-gl h1 { font-size: 21px; margin: 0 0 8px; }
+
+/* ---------- רישיון ---------- */
+.lic-badge { font-weight: 600; }
+.lic-badge.none { background: var(--acc); border-color: var(--acc); color: #fff; }
+.lic-badge.none:hover { background: var(--acc-ink); border-color: var(--acc-ink); }
+.lic-badge.trial { color: #fcd9b8; border-color: #6b4a2c; }
+.lic-badge.license { color: #9be3b2; }
+.lic-dlg { width: min(520px, 94vw); }
+.lic-dlg .msg { min-height: 1.4em; margin: 8px 0 0; font-weight: 600; }
+.lic-dlg .msg.good { color: var(--ok); } .lic-dlg .msg.bad { color: var(--bad); }
+.lic-dlg .lic-why { color: var(--acc-ink); font-weight: 600; }
+.lic-dlg .small { font-size: 12.5px; }
+.lic-grid label { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; font-size: 13px; color: var(--ink2); }
+.lic-grid .span2 { grid-column: 1 / -1; }
+.lic-grid input { border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font: inherit; color: var(--ink); }
+.lic-grid input.mono { font-family: var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.lic-dlg .btn.wide { width: 100%; margin-top: 8px; }
+.lic-card { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r); background: #eaf6ee; border: 1px solid #b9e0c5; margin: 6px 0 10px; }
+.lic-card.trial { background: #fff4ea; border-color: #f6cfa9; }
+.lic-card b { font-size: 15px; }
+.lic-dlg .chk { display: flex; margin: 6px 0; }
