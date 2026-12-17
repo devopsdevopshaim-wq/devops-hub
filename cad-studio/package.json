@@ -9,6 +9,10 @@
     "test": "node test/core.test.mjs"
   },
   "devDependencies": {
+    "@fontsource/heebo": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "clipper-lib": "^6.4.2",
+    "occt-import-js": "^0.0.23",
     "three": "0.186.1",
     "three-bvh-csg": "0.0.19",
     "three-mesh-bvh": "0.10.1"

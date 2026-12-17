@@ -39,6 +39,12 @@ desktop/app/
 desktop/dist/
 desktop/node_modules/
 !desktop/package-lock.json
+# Harat CAD desktop app (cad-desktop/): same layout
+cad-desktop/app/
+cad-desktop/dist/
+cad-desktop/node_modules/
+!cad-desktop/package-lock.json
 videos/promo-pro/
 videos/promo-optimus-guide/
 videos/promo-pro-v/
+cad-desktop/test/smoke.png

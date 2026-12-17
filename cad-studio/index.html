@@ -3,26 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>חרט — סטודיו CAD בדפדפן</title>
+<title>חרט — סטודיו CAD ו-CAM</title>
 <meta name="description" content="פותחים קבצי SolidWorks, STEP ו-STL, בונים ועורכים חלקים ומכלולים בתלת-ממד, בודקים אותם במעבדה וירטואלית (עומס, יציבות, נפילה, חום, תנועה) ומוציאים שרטוטי חזית, צד ועל וקבצי STEP ו-DXF ל-SolidWorks.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ICiFTrV1WXzm6luxkASVPAW7L024qykTjate95w8ReM=' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="theme-color" content="#17202e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317202e'/%3E%3Cpath d='M9 23l7-15 7 15M11.5 18h9' fill='none' stroke='%23f2711c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="css/styles.css">
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
-  "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js",
-  "three-bvh-csg": "https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.19/build/index.module.js"
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/",
+  "three-mesh-bvh": "./vendor/three-mesh-bvh/index.module.js",
+  "three-bvh-csg": "./vendor/three-bvh-csg/index.module.js"
 } }
 </script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true">ח</span><span><b>חרט</b><small>סטודיו CAD בדפדפן</small></span></div>
+  <div class="brand"><span class="logo" aria-hidden="true">ח</span><span><b>חרט</b><small>סטודיו CAD ו-CAM</small></span></div>
   <label class="proj"><span class="sr">שם הפרויקט</span><input id="projName" type="text" value="פרויקט חדש"></label>
   <div class="top-act">
     <button type="button" class="tbtn" data-act="undo" title="ביטול (Ctrl+Z)">↶ ביטול</button>
@@ -31,6 +30,9 @@
     <button type="button" class="tbtn" data-act="import" title="SLDPRT, SLDASM, STEP, IGES, STL, OBJ, GLB, קובץ פרויקט">פתיחת קובץ</button>
     <button type="button" class="tbtn" data-act="save-proj" title="הורדת קובץ פרויקט (Ctrl+S)">שמירה</button>
     <button type="button" class="tbtn" data-act="new-proj">חדש</button>
+    <span class="sep"></span>
+    <button type="button" class="tbtn web-only dl" data-act="download">⇩ הורדה למחשב</button>
+    <button type="button" class="tbtn" data-act="about">אודות</button>
     <button type="button" class="tbtn help" data-act="help" aria-label="עזרה">?</button>
   </div>
   <input type="file" id="fileIn" multiple accept=".sldprt,.sldasm,.slddrw,.step,.stp,.iges,.igs,.stl,.obj,.glb,.gltf,.harat,.json" hidden>
@@ -43,6 +45,7 @@
     <button type="button" role="tab" data-tab="asm" aria-selected="false">הרכבה</button>
     <button type="button" role="tab" data-tab="lab" aria-selected="false">מעבדה</button>
     <button type="button" role="tab" data-tab="out" aria-selected="false">שרטוט וייצוא</button>
+    <button type="button" role="tab" data-tab="cnc" aria-selected="false">CNC וייצור</button>
   </div>
 
   <div class="rpanel" data-panel="build">
@@ -138,6 +141,22 @@
       <button type="button" class="rbtn" data-act="shot">צילום מסך</button>
     </div><span class="rlabel">הכול בקובץ אחד</span></div>
   </div>
+
+  <div class="rpanel" data-panel="cnc" hidden>
+    <div class="rgroup lead"><div class="rbtns">
+      <button type="button" class="rbtn big" data-act="cnc-plan">⚙ חישוב מסלול<small>לחלק שנבחר, או לכל החלקים</small></button>
+    </div><span class="rlabel">מסלול כלי</span></div>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn" data-act="cnc-sim">סימולציה</button>
+      <button type="button" class="rbtn" data-act="cnc-code">G-code</button>
+      <button type="button" class="rbtn" data-act="cnc-sheet">דף הכנה</button>
+    </div><span class="rlabel">בדיקה וקובץ</span></div>
+    <div class="rgroup"><div class="rbtns">
+      <button type="button" class="rbtn big" data-act="cnc-send">⇢ שליחה למכונה<small>USB / יציאה טורית</small></button>
+      <button type="button" class="rbtn" data-act="cnc-tools">ספריית כלים</button>
+      <button type="button" class="rbtn" data-act="cnc-settings">הגדרות</button>
+    </div><span class="rlabel">מכונה</span></div>
+  </div>
 </nav>
 
 <main class="work">
@@ -182,9 +201,11 @@
     <div class="side-tabs" role="tablist">
       <button type="button" role="tab" data-side="props" aria-selected="true">מאפיינים</button>
       <button type="button" role="tab" data-side="lab" aria-selected="false">תוצאות</button>
+      <button type="button" role="tab" data-side="cnc" aria-selected="false">CNC</button>
     </div>
     <div class="side-pane" data-pane="props"><div id="props"></div></div>
     <div class="side-pane" data-pane="lab" hidden><div id="labOut"><p class="muted">תוצאות המעבדה והמדידות יופיעו כאן.</p></div></div>
+    <div class="side-pane" data-pane="cnc" hidden><div id="cncPanel" class="cnc"></div></div>
   </aside>
 </main>
 
@@ -228,6 +249,28 @@
   </form>
 </dialog>
 
+<dialog id="codeDlg" class="dlg code-dlg">
+  <form method="dialog">
+    <h3 id="codeTitle">G-code</h3>
+    <p id="codeInfo" class="note"></p>
+    <pre id="codeText" class="code" dir="ltr"></pre>
+    <p class="note">לפני חיתוך ראשון: מריצים את הקובץ בסימולציה של הבקר, ואחר כך ריצה יבשה מעל החומר עם הזנה מופחתת.</p>
+    <div class="dlg-foot"><button type="button" class="btn ghost" id="codeClose">סגירה</button><button type="button" class="btn" id="codeCopy">העתקה</button><button type="button" class="btn primary" id="codeDl">הורדת הקובץ</button></div>
+  </form>
+</dialog>
+
+<dialog id="toolsDlg" class="dlg tools-dlg">
+  <form method="dialog">
+    <h3>ספריית כלים</h3>
+    <p class="note">מספר הכלי הוא מספר העמדה במחליף הכלים (T). הקוטר והאורך במ״מ. הכלים נשמרים במחשב הזה.</p>
+    <div class="tbl-wrap"><table class="tools-tbl"><thead><tr><th>T</th><th>סוג</th><th>קוטר</th><th>להבים</th><th>אורך חיתוך</th><th>שם</th><th></th></tr></thead><tbody id="toolsBody"></tbody></table></div>
+    <div class="dlg-foot"><button type="button" class="btn ghost" id="toolsReset">ברירת מחדל</button><button type="button" class="btn" id="toolsAdd">+ כלי</button><span class="grow"></span><button type="button" class="btn ghost" id="toolsCancel">ביטול</button><button type="button" class="btn primary" id="toolsOk">שמירה</button></div>
+  </form>
+</dialog>
+
+<dialog id="machineDlg" class="dlg machine-dlg"></dialog>
+
+<script src="vendor/clipper/clipper.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

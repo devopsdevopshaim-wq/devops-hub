@@ -365,3 +365,53 @@ export function describe(part) {
     default: return '';
   }
 }
+
+/* בדיקת מידות: מתקן ערכים שלא יוצרים גוף תקין, ומחזיר הסבר לכל תיקון. */
+export function validateParams(kind, params) {
+  const K = KINDS[kind]; if (!K) return { params, warns: [] };
+  const p = { ...params }, warns = [];
+  const fix = (k, v, why) => { v = Math.round(v * 1000) / 1000; if (p[k] !== v) { p[k] = v; warns.push(why); } };
+  for (const [k, l, d, min, int] of K.params) {
+    let v = p[k] ?? d;
+    if (!Number.isFinite(v)) v = d;
+    if (int && v !== Math.round(v)) fix(k, Math.round(v), `${l}: מספר שלם.`), v = p[k];
+    const lo = min ?? 0;
+    if (v < lo) fix(k, lo, `${l}: המינימום הוא ${lo}.`); else if (p[k] !== v) p[k] = v;
+  }
+  const pos = (k, l) => { if (!(p[k] > 0)) fix(k, KINDS[kind].params.find((x) => x[0] === k)[2], `${l} חייב להיות גדול מאפס.`); };
+  switch (kind) {
+    case 'box': ['w', 'h', 'd'].forEach((k) => pos(k, 'מידה')); if (p.r > Math.min(p.w, p.h, p.d) / 2 - 0.01) fix('r', Math.max(0, Math.min(p.w, p.h, p.d) / 2 - 0.01), 'רדיוס הפינות גדול מחצי הצלע הקצרה. הוקטן.'); break;
+    case 'cylinder': pos('r', 'רדיוס'); pos('h', 'גובה'); break;
+    case 'sphere': pos('r', 'רדיוס'); break;
+    case 'tube': pos('ro', 'רדיוס חוץ'); pos('h', 'אורך'); if (!(p.ri < p.ro - 0.05)) fix('ri', Math.max(0, p.ro - Math.max(0.5, p.ro * 0.1)), 'רדיוס הפנים חייב להיות קטן מרדיוס החוץ. תוקן.'); break;
+    case 'cone': pos('h', 'גובה'); if (!(p.r1 > 0) && !(p.r2 > 0)) fix('r1', 10, 'לחרוט צריך לפחות רדיוס אחד גדול מאפס.'); break;
+    case 'torus': pos('R', 'רדיוס הטבעת'); pos('r', 'רדיוס החתך'); if (p.r >= p.R) fix('r', p.R * 0.9, 'רדיוס החתך חייב להיות קטן מרדיוס הטבעת. הוקטן.'); break;
+    case 'plate': ['w', 'd', 't'].forEach((k) => pos(k, 'מידה'));
+      if (p.hd > 0 && p.m < p.hd / 2 + 0.5) fix('m', p.hd / 2 + 0.5, 'הקדח יוצא מהשפה. המרחק מהשפה הוגדל.');
+      if (p.hd > 0 && 2 * p.m > Math.min(p.w, p.d) - 0.5) fix('m', Math.max(p.hd / 2 + 0.5, (Math.min(p.w, p.d) - 0.5) / 2), 'הקדחים לא נכנסים בפלטה. המרחק מהשפה הוקטן.');
+      if (p.hd > 0 && p.nx > 1 && (p.w - 2 * p.m) / (p.nx - 1) < p.hd + 0.5) fix('nx', Math.max(1, Math.floor((p.w - 2 * p.m) / (p.hd + 0.5)) + 1), 'יותר מדי קדחים לאורך: הם נוגעים זה בזה. הוקטן.');
+      if (p.hd > 0 && p.nz > 1 && (p.d - 2 * p.m) / (p.nz - 1) < p.hd + 0.5) fix('nz', Math.max(1, Math.floor((p.d - 2 * p.m) / (p.hd + 0.5)) + 1), 'יותר מדי קדחים לרוחב: הם נוגעים זה בזה. הוקטן.');
+      break;
+    case 'angle': pos('l', 'אורך'); pos('a', 'צלע'); if (p.t >= p.a) fix('t', p.a * 0.5, 'העובי חייב להיות קטן מהצלע.'); break;
+    case 'rhs': pos('l', 'אורך'); if (2 * p.t >= Math.min(p.w, p.h) - 0.1) fix('t', Math.max(0.2, (Math.min(p.w, p.h) - 0.2) / 2 * 0.5), 'עובי הדופן גדול מדי לפרופיל. הוקטן.'); break;
+    case 'channel': pos('l', 'אורך'); if (2 * p.t >= p.w - 0.1 || p.t >= p.h - 0.1) fix('t', Math.max(0.2, Math.min(p.w / 2, p.h) * 0.4), 'העובי גדול מדי לפרופיל. הוקטן.'); break;
+    case 'ibeam': pos('l', 'אורך'); if (2 * p.tf >= p.h - 0.1) fix('tf', p.h * 0.2, 'עובי האוגנים גדול מגובה הקורה. הוקטן.'); if (p.tw >= p.w) fix('tw', p.w * 0.3, 'עובי הגוף גדול מרוחב האוגן. הוקטן.'); break;
+    case 'gear': { const root = p.m * (p.z - 2.5); if (p.z < 6) fix('z', 6, 'מינימום 6 שיניים.'); if (p.bore >= root - p.m) fix('bore', Math.max(0, Math.round((root - 2 * p.m) * 10) / 10), `קוטר הציר גדול מקוטר הבסיס של השיניים (${(Math.round(root * 10) / 10)} מ״מ). הוקטן.`); break; }
+    case 'pulley': if (p.bore >= p.D - 2 * p.g - 1) fix('bore', Math.max(0, p.D - 2 * p.g - 2), 'קוטר הציר גדול מדי לגלגלת. הוקטן.'); if (2 * p.g >= p.D - 1) fix('g', p.D * 0.2, 'החריץ עמוק מדי. הוקטן.'); break;
+    case 'bearing': if (p.D <= p.d + 2) fix('D', p.d + 4, 'קוטר החוץ חייב להיות גדול מקוטר הפנים. תוקן.'); break;
+    case 'spring': if (p.wire * 2 >= p.D) fix('wire', p.D * 0.2, 'התיל עבה מדי לקוטר הקפיץ. הוקטן.'); if (p.l < p.n * p.wire) fix('l', p.n * p.wire * 1.05, 'הקפיץ קצר מכדי שהכריכות ייכנסו (סגור לגמרי). הוארך.'); break;
+  }
+  return { params: p, warns };
+}
+
+/* הסברים למידות (מוצגים כהערה כשמצביעים על השדה) */
+export const PARAM_TIPS = {
+  w: 'רוחב החלק, בציר X.', h: 'גובה החלק, בציר Y (למעלה).', d: 'עומק, בציר Z. בברגים ואומים: קוטר הבורג הנומינלי (M).',
+  r: 'רדיוס. בתיבה: עיגול הפינות (0 = פינות חדות).', ro: 'רדיוס החוץ של הצינור.', ri: 'רדיוס הפנים (החור). חייב להיות קטן מרדיוס החוץ.',
+  r1: 'רדיוס הבסיס התחתון של החרוט.', r2: 'רדיוס הבסיס העליון (0 = חרוט מחודד).', R: 'הרדיוס מהמרכז עד מרכז החתך.',
+  t: 'עובי החומר או הדופן.', hd: 'קוטר הקדחים (0 = בלי קדחים).', m: 'המרחק ממרכז הקדח לשפת הפלטה.', nx: 'כמה קדחים לאורך הרוחב.', nz: 'כמה קדחים לאורך העומק.',
+  l: 'אורך החלק.', a: 'אורך כל צלע של הזווית.', tf: 'עובי האוגן העליון והתחתון.', tw: 'עובי הגוף (הדופן האמצעית).',
+  d1: 'קוטר המדרגה הראשונה.', l1: 'אורך המדרגה הראשונה.', d2: 'קוטר המדרגה השנייה.', l2: 'אורך המדרגה השנייה.', d3: 'קוטר המדרגה השלישית.', l3: 'אורך המדרגה השלישית.',
+  z: 'מספר השיניים. קוטר החלוקה = מודול × שיניים.', b: 'עובי (רוחב) החלק.', bore: 'קוטר החור לציר במרכז (0 = בלי חור).',
+  D: 'קוטר החוץ.', g: 'עומק החריץ לרצועה.', wire: 'עובי התיל של הקפיץ.', n: 'מספר הכריכות.', depth: 'עומק השיחול של השרטוט.', angle: 'זווית הסיבוב של השרטוט (360 = סיבוב מלא).'
+};

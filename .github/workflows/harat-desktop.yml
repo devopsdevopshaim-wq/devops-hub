@@ -1,0 +1,92 @@
+name: Build Harat CAD desktop app
+
+# Packages cad-studio/ as a Windows program (Electron, cad-desktop/) and publishes the installer as a release asset:
+#   - release harat-v<version> with HaratCAD-Setup-<version>.exe
+#   - release harat-latest with HaratCAD-Setup.exe (stable download link used by the site's download button):
+#     https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/harat-latest/HaratCAD-Setup.exe
+# Version = major.minor from cad-desktop/package.json + the run number (1.0.<run_number>).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'cad-desktop/**'
+      - 'cad-studio/index.html'
+      - 'cad-studio/css/**'
+      - 'cad-studio/js/**'
+      - 'cad-studio/vendor/**'
+      - 'cad-studio/legal/**'
+      - '.github/workflows/harat-desktop.yml'
+
+concurrency:
+  group: harat-desktop
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: cad-desktop
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: cad-desktop/package-lock.json
+
+      - name: Version
+        run: |
+          BASE=$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')")
+          VERSION="$BASE.${{ github.run_number }}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Building version $VERSION"
+
+      - name: Install
+        run: npm ci
+
+      - name: Copy the studio into the app
+        run: node scripts/copy-app.mjs
+
+      - name: Build the installer
+        run: npx electron-builder --win --publish never -c.extraMetadata.version="$VERSION"
+
+      - name: Prepare files
+        run: |
+          ls -la dist
+          test -f "dist/HaratCAD-Setup-$VERSION.exe"
+          cp "dist/HaratCAD-Setup-$VERSION.exe" dist/HaratCAD-Setup.exe
+
+      - name: Publish release harat-v${{ env.VERSION }}
+        run: |
+          NOTES="חרט CAD לווינדוס, גרסה $VERSION (commit ${GITHUB_SHA::7}).
+          ההתקנה לא חתומה דיגיטלית: אם Windows מציג 'Windows protected your PC', לוחצים 'More info' ואז 'Run anyway'."
+          if gh release view "harat-v$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "harat-v$VERSION" "dist/HaratCAD-Setup-$VERSION.exe" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "harat-v$VERSION" "dist/HaratCAD-Setup-$VERSION.exe" \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Harat CAD desktop $VERSION" --notes "$NOTES" --latest=false
+          fi
+
+      - name: Update release harat-latest
+        run: |
+          NOTES="הגרסה האחרונה של חרט CAD לווינדוס: $VERSION (commit ${GITHUB_SHA::7}).
+          קישור קבוע להורדה: https://github.com/$GITHUB_REPOSITORY/releases/download/harat-latest/HaratCAD-Setup.exe"
+          git tag -f harat-latest "$GITHUB_SHA"
+          git push -f origin refs/tags/harat-latest
+          if gh release view harat-latest --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload harat-latest dist/HaratCAD-Setup.exe --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit harat-latest --repo "$GITHUB_REPOSITORY" --title "Harat CAD desktop (latest: $VERSION)" --notes "$NOTES"
+          else
+            gh release create harat-latest dist/HaratCAD-Setup.exe --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --title "Harat CAD desktop (latest: $VERSION)" --notes "$NOTES" --latest=false
+          fi

@@ -10,6 +10,9 @@ import * as M from './model.js';
 import * as Lab from './lab.js';
 import * as X from './export.js';
 import { openSketch } from './sketch.js';
+import { initCNC } from './cnc-ui.js';
+import { initTips } from './tips.js';
+import { ensureEula, showAbout, showEula, DOWNLOAD_URL } from './legal.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -29,7 +32,11 @@ const undo = [], redo = [];
 
 /* ---------- סצנה ---------- */
 const host = $('#viewport');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) {
+  document.body.innerHTML = `<div class="no-gl"><h1>לא ניתן להפעיל את תצוגת התלת-ממד</h1><p>המחשב או הדפדפן לא מאפשרים WebGL, שחרט צריך כדי להציג חלקים בתלת-ממד.</p><ul><li>עדכנו את הדרייבר של כרטיס המסך (אתר היצרן: Intel, AMD או NVIDIA).</li><li>בדפדפן: מפעילים "האצת חומרה" בהגדרות ומפעילים מחדש.</li><li>בחיבור מרחוק (Remote Desktop) התצוגה לפעמים חסומה: נסו ישירות על המחשב.</li></ul><p class="muted">${String(e.message || e).replace(/[<>&]/g, '')}</p></div>`;
+  throw e;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.localClippingEnabled = true;
 host.appendChild(renderer.domElement);
@@ -223,7 +230,7 @@ function autosave() {
     const m = {};
     used.forEach((id) => { if (meshes.has(id)) m[id] = meshes.get(id); });
     await idb('put', 'project', { parts: S.parts, name: S.name, meshes: m, saved: Date.now() });
-    $('#saveState').textContent = 'נשמר בדפדפן ' + new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    $('#saveState').textContent = (window.haratDesktop ? 'נשמר במחשב ' : 'נשמר בדפדפן ') + new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
   }, 600);
 }
 
@@ -916,14 +923,14 @@ function geoPositions(geo, matrix) {
   return new Float32Array(g.getAttribute('position').array);
 }
 let occtPromise = null;
-const OCCT_URL = 'https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/';
+const OCCT_URL = new URL('../vendor/occt/', import.meta.url).href;
 function loadOcct() {
   if (occtPromise) return occtPromise;
   occtPromise = new Promise((res, rej) => {
     const s = document.createElement('script');
     s.src = OCCT_URL + 'occt-import-js.js';
     s.onload = () => window.occtimportjs({ locateFile: (f) => OCCT_URL + f }).then(res, rej);
-    s.onerror = () => { occtPromise = null; rej(new Error('לא הצלחתי לטעון את קורא ה-STEP. בדקו חיבור לאינטרנט.')); };
+    s.onerror = () => { occtPromise = null; rej(new Error('לא הצלחתי לטעון את קורא ה-STEP.')); };
     document.head.appendChild(s);
   });
   return occtPromise;
@@ -1297,7 +1304,7 @@ function renderProps() {
   box.innerHTML = `
     <label class="field name-f"><span>שם</span><input type="text" data-name value="${h(p.name)}"></label>
     <p class="kind">${h(K.label)}${p.kind === 'mesh' ? ' — אפשר להזיז, לסובב, לשנות גודל, לקדוח ולחסר' : ''}</p>
-    ${K.params.length ? `<h4>מידות (מ״מ)</h4><div class="grid2">${K.params.map(([k, l, d, min, int]) => num(`data-param="${k}" min="${min ?? 0}"`, l, p.params[k] ?? d, int ? 1 : 'any')).join('')}</div>` : ''}
+    ${K.params.length ? `<h4>מידות (מ״מ)</h4><div class="grid2">${K.params.map(([k, l, d, min, int]) => num(`data-param="${k}" min="${min ?? 0}" data-tip="${h(M.PARAM_TIPS[k] || l)}"`, l, p.params[k] ?? d, int ? 1 : 'any')).join('')}</div>` : ''}
     ${p.kind === 'extrude' || p.kind === 'revolve' ? '<button type="button" class="btn small wide" data-act="edit-sketch">עריכת השרטוט</button>' : ''}
     <h4>מיקום (מ״מ)</h4><div class="grid3">${['X', 'Y', 'Z'].map((a, i) => num(`data-pos="${i}"`, a, p.pos[i])).join('')}</div>
     <h4>סיבוב (מעלות)</h4><div class="grid3">${['X', 'Y', 'Z'].map((a, i) => num(`data-rot="${i}"`, a, p.rot[i])).join('')}</div>
@@ -1316,7 +1323,12 @@ function renderProps() {
     <div class="prop-actions"><button type="button" class="btn small" data-act="dup">שכפול</button><button type="button" class="btn small" data-act="hide">הסתרה</button><button type="button" class="btn small danger" data-act="del">מחיקה</button></div>`;
   const bind = (sel, fn) => box.querySelectorAll(sel).forEach((i) => i.addEventListener('change', () => fn(i)));
   bind('[data-name]', (i) => { p.name = i.value.trim() || p.name; commit('שינוי שם'); });
-  bind('[data-param]', (i) => { const v = +i.value; if (!Number.isFinite(v)) return; p.params[i.dataset.param] = v; commit('שינוי מידה'); });
+  bind('[data-param]', (i) => {
+    const v = +i.value; if (!Number.isFinite(v)) return toast('צריך להקליד מספר.', 'warn');
+    const { params, warns } = M.validateParams(p.kind, { ...p.params, [i.dataset.param]: v });
+    p.params = params; commit('שינוי מידה');
+    if (warns.length) toast(warns.join(' '), 'warn');
+  });
   bind('[data-pos]', (i) => { p.pos[+i.dataset.pos] = +i.value || 0; commit('הזזה'); });
   bind('[data-rot]', (i) => { p.rot[+i.dataset.rot] = +i.value || 0; commit('סיבוב'); });
   bind('[data-scale]', (i) => { p.scale[+i.dataset.scale] = +i.value || 1; commit('קנה מידה'); });
@@ -1354,7 +1366,19 @@ function buildRibbon() {
   $('#kindButtons').innerHTML = Object.entries(groups).map(([g, list]) => `<div class="rgroup"><div class="rbtns">${list.map(([k, l]) => `<button type="button" class="rbtn" data-kind="${k}">${l}</button>`).join('')}</div><span class="rlabel">${g}</span></div>`).join('');
   $('#labMat').innerHTML = '<option value="">בחירה…</option>' + Object.entries(Lab.MATERIALS).map(([k, m]) => `<option value="${k}">${h(m.name)}</option>`).join('');
 }
+let cnc = null;
+const cncDo = (f) => () => { sideTab('cnc'); if (!cnc) return toast('מודול ה-CNC עדיין נטען.', 'warn'); f(cnc); };
+function setPartsOpacity(v) {
+  objs.forEach((o) => { const m = o.material; if (v >= 1) { m.transparent = false; m.opacity = 1; m.depthWrite = true; } else { m.transparent = true; m.opacity = v; m.depthWrite = false; } m.needsUpdate = true; });
+}
 const ACTIONS = {
+  about: () => showAbout(), eula: () => showEula(false),
+  download: () => { window.open(DOWNLOAD_URL, '_blank', 'noopener'); toast('ההורדה מתחילה. ההתקנה עדיין לא חתומה דיגיטלית: אם Windows מזהיר, לוחצים More info ואז Run anyway.'); },
+  'cnc-plan': cncDo((c) => c.runPlan()), 'cnc-sim': cncDo((c) => c.plan ? c.runSim() : toast('קודם מחשבים מסלול.', 'warn')),
+  'cnc-code': cncDo((c) => c.plan ? c.showCode() : toast('קודם מחשבים מסלול.', 'warn')),
+  'cnc-sheet': cncDo((c) => c.plan ? c.setupSheet() : toast('קודם מחשבים מסלול.', 'warn')),
+  'cnc-send': cncDo((c) => c.plan ? c.send() : toast('קודם מחשבים מסלול, ומומלץ גם להריץ סימולציה.', 'warn')),
+  'cnc-tools': cncDo((c) => c.editTools()), 'cnc-settings': cncDo(() => {}),
   sketch: () => newSketch(), import: () => $('#fileIn').click(), demo: () => demo(),
   undo: doUndo, redo: doRedo, dup: () => duplicate(), del, hide: toggleHide,
   'mirror-x': () => mirror('x'), 'mirror-y': () => mirror('y'), 'mirror-z': () => mirror('z'),
@@ -1383,7 +1407,7 @@ document.addEventListener('click', (e) => {
   const v = e.target.closest('[data-view]');
   if (v) { fit(VIEWDIR[v.dataset.view]); return; }
   const tab = e.target.closest('[role=tab][data-tab]');
-  if (tab) { $$('[role=tab][data-tab]').forEach((b) => b.setAttribute('aria-selected', b === tab)); $$('.rpanel').forEach((p) => (p.hidden = p.dataset.panel !== tab.dataset.tab)); return; }
+  if (tab) { $$('[role=tab][data-tab]').forEach((b) => b.setAttribute('aria-selected', b === tab)); $$('.rpanel').forEach((p) => (p.hidden = p.dataset.panel !== tab.dataset.tab)); if (tab.dataset.tab === 'cnc') sideTab('cnc'); return; }
   const st = e.target.closest('.side-tabs [data-side]');
   if (st) sideTab(st.dataset.side);
 });
@@ -1440,6 +1464,7 @@ document.addEventListener('keydown', (e) => {
 
 /* ---------- הפעלה ---------- */
 async function boot() {
+  if (window.haratDesktop) document.body.classList.add('desktop');
   buildRibbon();
   resize();
   const saved = await idb('get', 'project');
@@ -1449,11 +1474,14 @@ async function boot() {
     last = snapshot();
     syncAll();
     fit([1, 0.8, 1.1]);
-    toast('הפרויקט הקודם נפתח מהדפדפן.');
+    toast('הפרויקט הקודם נפתח.');
   } else { last = snapshot(); syncAll(); updateGrid(); }
   $('#projName').value = S.name;
   status();
-  window.harat = { S, objs, meshes, addPart, commit, Lab, X, M, importFiles, booleanOp, exportPackage, showDrawing, select, fit, demo, ACTIONS, setMode, modeClick: (o, e) => modeClick(o, e), loadTest, drawingFor, localMesh, projectJSON, camera, scene, setSection };
+  initTips();
+  try { cnc = initCNC({ scene, objs, selParts, visibleParts, toast, progress, download, Lab, renderer, camera, anim, setPartsOpacity }); } catch (e) { console.error(e); }
+  window.harat = { cnc, S, objs, meshes, addPart, commit, Lab, X, M, importFiles, booleanOp, exportPackage, showDrawing, select, fit, demo, ACTIONS, setMode, modeClick: (o, e) => modeClick(o, e), loadTest, drawingFor, localMesh, projectJSON, camera, scene, setSection };
   document.body.classList.add('ready');
+  ensureEula();
 }
 boot();
