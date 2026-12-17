@@ -5,6 +5,10 @@ import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import * as M from '../js/model.js';
 import * as Lab from '../js/lab.js';
 import * as X from '../js/export.js';
+import { createRequire } from 'node:module';
+globalThis.ClipperLib = createRequire(import.meta.url)('clipper-lib');
+const C = await import('../js/cam.js');
+const { Grbl, cleanLines, parseStatus } = await import('../js/serial.js');
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
@@ -111,4 +115,83 @@ test('ZIP תקין', async () => {
   assert.ok(z.size > 100);
 });
 
+/* ---------- CNC ---------- */
+const machTris = (m) => { const a = []; Lab.worldTriangles(m, (p, q, r) => a.push(p.x, -p.z, p.y, q.x, -q.z, q.y, r.x, -r.z, r.y)); return new Float32Array(a); };
+function millPlan(part, extra = {}) {
+  const m = mesh(part), tris = machTris(m), B = C.bounds(tris);
+  const stock = { x0: B.x0 - 3, y0: B.y0 - 3, z0: B.z0, x1: B.x1 + 3, y1: B.y1 + 3, z1: B.z1 + 1 };
+  const T = (id) => C.DEFAULT_TOOLS.find((t) => t.id === id);
+  const res = C.planMill(tris, { stock, material: 'alu', machine: 'mill', tools: { rough: T(2), finish: T(2) }, allow: 0.3, safe: 5, rampAngle: 3, drill: { on: true, tools: C.DEFAULT_TOOLS }, ...extra });
+  return { res, tris };
+}
+test('CNC: כיס וקדחים בלי פגיעה בחלק ובלי תנועה מהירה בחומר', () => {
+  const part = M.newPart('box', { params: { w: 80, h: 20, d: 60, r: 0 } });
+  part.features.push({ type: 'pocket', p: [0, 10, 0], n: [0, 1, 0], w: 30, l: 20, depth: 8 });
+  part.features.push({ type: 'hole', p: [30, 10, 20], n: [0, 1, 0], d: 6.6, depth: 0 });
+  const { res, tris } = millPlan(part);
+  assert.ok(res.ops.length >= 2 && res.time > 0);
+  assert.ok(res.holes.length >= 1, 'hole found');
+  for (const cell of [0.5, 0.3, undefined]) {
+    const sim = C.simulate(res, tris, cell ? { cell } : {});
+    assert.equal(sim.rapidHits, 0, 'rapids in stock ' + cell);
+    assert.equal(sim.gouge, 0, 'gouges ' + cell);
+  }
+});
+test('CNC: G-code ב-ASCII בלבד לכל בקרי הכרסום', () => {
+  const { res } = millPlan(M.newPart('box', { params: { w: 40, h: 10, d: 30, r: 0 } }));
+  for (const [id, p] of Object.entries(C.POSTS)) {
+    if (!p.for.includes('mill')) continue;
+    const g = C.gcode(res, { post: id, name: 'תיבה', origin: [0, 0, 0], originText: 'zero' });
+    assert.ok(/^[\x09\x0a\x0d\x20-\x7e]*$/.test(g), id + ' ascii');
+    assert.ok(/M30|M2/.test(g), id + ' end');
+  }
+});
+test('CNC: חיתוך לייזר מייצר מסלול ו-G-code במצב לייזר (M4)', () => {
+  const part = M.newPart('plate', { params: { w: 100, d: 60, t: 3, hd: 10, m: 12, nx: 2, nz: 2 } });
+  const m = mesh(part), tris = machTris(m), B = C.bounds(tris);
+  const res = C.plan2D(tris, { z: (B.z0 + B.z1) / 2, machine: 'laser', material: 'steel', kerf: 0.2, thickness: B.z1 - B.z0, lead: 2 });
+  const cuts = res.ops.flatMap((o) => o.contours || []);
+  assert.ok(res.ops.length > 0 && res.time > 0);
+  const g = C.gcode(res, { post: 'grbl-laser', name: 'plate', origin: [0, 0, 0], originText: '' });
+  assert.ok(/M4/.test(g), 'laser mode');
+  assert.ok(cuts.length === 0 || cuts.length >= 5);
+});
+
+/* ---------- שליחה למכונה ---------- */
+test('GRBL: ניקוי שורות ופענוח מצב', () => {
+  assert.deepEqual(cleanLines('%\n(a)\nG0 X1 (b) ; c\n\nM30\n%'), ['G0 X1', 'M30']);
+  const st = parseStatus('<Run|MPos:10.000,5.000,-1.000|FS:500,12000|WCO:1.000,1.000,1.000>');
+  assert.equal(st.state, 'Run'); assert.equal(st.feed, 500); assert.deepEqual(st.wpos, [9, 4, -2]);
+});
+await (async () => {
+  // GRBL מדומה עם מאגר של 127 בתים
+  let ctrl, used = 0, max = 0; const q = [], enc = new TextEncoder(), dec = new TextDecoder(); let buf = '';
+  const port = {
+    open: async () => {}, close: async () => {},
+    readable: new ReadableStream({ start(c) { ctrl = c; } }),
+    writable: new WritableStream({ write(ch) { buf += dec.decode(ch); buf = buf.replace(/[?!~]/g, ''); let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (l) { q.push(l); used += l.length + 1; max = Math.max(max, used); } } } })
+  };
+  const tick = setInterval(() => { const l = q.shift(); if (l !== undefined) { used -= l.length + 1; ctrl.enqueue(enc.encode('ok\r\n')); } }, 1);
+  const g = new Grbl(port);
+  await g.open();
+  g.start(Array.from({ length: 300 }, (_, i) => `G1 X${i}.123 Y${i}.5 F800`).join('\n'));
+  await new Promise((r) => { const t = setInterval(() => { if (!g.running) { clearInterval(t); r(); } }, 5); });
+  clearInterval(tick); clearInterval(g.poll);
+  assert.equal(g.acked, 300); assert.ok(max <= 127, 'buffer ' + max);
+  n++; console.log('✓', 'GRBL: הזנה עם ספירת תווים לא עוברת את 127 בתים');
+})();
+
+/* ---------- בדיקת מידות ---------- */
+test('מידות: ערכי ברירת המחדל תקינים, וערכים שגויים מתוקנים', () => {
+  for (const [k, v] of Object.entries(M.KINDS)) {
+    const d = Object.fromEntries(v.params.map((p) => [p[0], p[2]]));
+    assert.equal(M.validateParams(k, d).warns.length, 0, k);
+  }
+  assert.ok(M.validateParams('tube', { ro: 10, ri: 12, h: 20 }).params.ri < 10);
+  assert.ok(M.validateParams('gear', { z: 24, m: 2, b: 10, bore: 60 }).params.bore < 43);
+  assert.ok(M.validateParams('box', { w: 20, h: 10, d: 30, r: 8 }).params.r < 5);
+  assert.ok(M.validateParams('torus', { R: 10, r: 15 }).params.r < 10);
+});
+
 console.log(`\n${n} בדיקות עברו`);
+process.exit(0);

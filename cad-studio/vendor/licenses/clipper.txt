@@ -1,0 +1,2 @@
+Clipper 6.4.2 by Angus Johnson (JavaScript port by Timo).
+Boost Software License 1.0: http://www.boost.org/LICENSE_1_0.txt
