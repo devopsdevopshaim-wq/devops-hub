@@ -1,7 +1,7 @@
 {
   "name": "harat-cad-desktop",
   "productName": "Harat CAD",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "חרט — סטודיו CAD ו-CAM, תוכנה למחשב (Electron)",
   "author": "Frame Magnets",
   "license": "UNLICENSED",

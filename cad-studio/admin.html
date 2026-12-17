@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://spider-auth.devopsdevopshaim.workers.dev; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'">
+<title>חרט · ניהול רישיונות</title>
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="adm">
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">ח</span><span><b>חרט</b><small>ניהול רישיונות</small></span></div>
+  <div class="top-act"><a class="tbtn" href="./">לתוכנה</a><button type="button" class="tbtn" id="out" hidden>יציאה</button></div>
+</header>
+<main class="adm-main">
+  <section id="login" class="adm-card adm-login" hidden><h2>כניסת בעל העסק</h2><p class="muted">אותה כניסה כמו בניהול של פריים מגנטים.</p><div id="loginBox"></div></section>
+  <section id="app" hidden>
+    <div class="adm-card">
+      <h2>רישיון חדש</h2>
+      <p class="muted">הקוד נשלח ללקוח במייל עם קישור להורדה. אם ללקוח הייתה תקופת ניסיון, הניסיון הופך לרישיון והמחשב שלו נשאר מופעל.</p>
+      <div class="adm-form">
+        <label>מייל הלקוח<input id="nEmail" type="email" dir="ltr" required></label>
+        <label>שם<input id="nName" maxlength="60"></label>
+        <label>טלפון<input id="nPhone" type="tel" dir="ltr" maxlength="20"></label>
+        <label>מחשבים<input id="nSeats" type="number" min="1" max="50" value="1"></label>
+        <label>בתוקף עד (ריק = לתמיד)<input id="nExp" type="date"></label>
+        <label class="wide">הערה (לך בלבד)<input id="nNote" maxlength="200" placeholder="למשל: שולם 1,200 ₪ בהעברה"></label>
+        <label class="chk"><input type="checkbox" id="nSend" checked> לשלוח ללקוח את הקוד במייל</label>
+        <button type="button" class="btn primary" id="nGo">יצירת רישיון</button>
+      </div>
+      <p class="msg" id="nMsg" role="status"></p>
+    </div>
+    <div class="adm-card">
+      <div class="adm-head"><h2>לקוחות</h2>
+        <div class="adm-tools"><input id="q" type="search" placeholder="חיפוש שם / מייל / טלפון"><select id="f"><option value="all">הכל</option><option value="license">רישיונות</option><option value="trial">ניסיונות</option><option value="off">לא פעילים</option></select>
+        <label class="chk">ימי ניסיון <input id="tDays" type="number" min="1" max="90" style="width:60px"></label><button type="button" class="btn small" id="tSave">שמירה</button><button type="button" class="btn small" id="reload">רענון</button></div></div>
+      <p class="muted" id="sum"></p>
+      <div class="tbl-wrap"><table class="tbl adm-tbl"><thead><tr><th>לקוח</th><th>סוג</th><th>קוד</th><th>מחשבים</th><th>תוקף</th><th>נראה לאחרונה</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<script src="../frame-studio/js/account.js"></script>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

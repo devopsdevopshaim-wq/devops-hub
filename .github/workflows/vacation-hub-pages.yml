@@ -62,7 +62,7 @@ jobs:
           fi
           if [ -d cad-studio ]; then
             mkdir -p /tmp/site/cad-studio
-            cp -r cad-studio/index.html cad-studio/css cad-studio/js cad-studio/vendor cad-studio/legal /tmp/site/cad-studio/
+            cp -r cad-studio/index.html cad-studio/admin.html cad-studio/css cad-studio/js cad-studio/vendor cad-studio/legal /tmp/site/cad-studio/
           fi
           if [ -d cabinet-wiring ]; then
             mkdir -p /tmp/site/cabinet-wiring
