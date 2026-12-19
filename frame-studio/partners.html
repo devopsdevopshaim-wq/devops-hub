@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<script>/* self-heal: if the server has a newer version than this page, clear the old offline copy once and reload; any script error offers a full refresh */
+window.FS_V='263';(function(){
+window.FS_HEAL=function(){var a=[];try{if(navigator.serviceWorker)a.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));if(window.caches)a.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('frame-studio-ai')<0;}).map(function(k){return caches.delete(k);}));}));}catch(e){}
+Promise.all(a).catch(function(){}).then(function(){var u=location.href.replace(/([?&])fresh=\d+&?/,'$1').replace(/[?&]$/,'');location.replace(u+(u.indexOf('?')<0?'?':'&')+'fresh='+Date.now());});};
+try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.FS_V){var k='fs-heal-'+j.v;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');window.FS_HEAL();}}}).catch(function(){});}catch(e){}
+var shown=0;window.addEventListener('error',function(ev){if(shown||!ev.filename||ev.filename.indexOf('/frame-studio/')<0)return;shown=1;var b=document.createElement('div');b.setAttribute('role','alert');b.style.cssText='position:fixed;z-index:2147483647;bottom:16px;left:50%;transform:translateX(-50%);background:#17131D;color:#F5EFE4;border:1px solid #D6B77E;border-radius:999px;padding:10px 12px 10px 18px;font:600 15px Assistant,Heebo,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 20px 50px -20px #000;direction:rtl';b.innerHTML='משהו לא נטען כמו שצריך.<button style="font:inherit;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;background:linear-gradient(115deg,#A9864C,#F3DDA6,#C9A35F);color:#0D0B10">🔄 רענון מלא</button>';b.querySelector('button').onclick=window.FS_HEAL;(document.body||document.documentElement).appendChild(b);});
+})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="copyright" content="© חיים קריספין · פריים מגנטים. כל הזכויות שמורות." />
+<meta name="robots" content="noai, noimageai" />
+<meta name="theme-color" content="#0D0B10" />
+<title>תוכנית השותפים · אופטימוס</title>
+<meta name="description" content="תוכנית השותפים של אופטימוס: מצטרפים, מקבלים קישור אישי, ומרוויחים 30% מכל תשלום של לקוח שהבאתם." />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@400;500;700&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" />
+<link rel="stylesheet" href="css/download.css?v=263" />
+<link rel="stylesheet" href="css/partners.css?v=263" />
+</head>
+<body>
+<header class="dl-top"><a href="./" class="dl-brand"><img src="icon.svg" alt="" width="34" height="34" /><span>פריים מגנטים</span></a><a href="download.html" class="dl-back">← לדף ההורדה</a></header>
+<main>
+  <section class="dl-hero">
+    <p class="dl-eyebrow">🤝 תוכנית השותפים</p>
+    <h1>מרוויחים מאופטימוס</h1>
+    <p class="dl-lead">מכירים צלמים, עסקי מגנטים, עמדות צילום או מפיקי אירועים? מצטרפים, מקבלים קישור אישי, וכל לקוח שנרשם דרכו נרשם על שמכם. מכל תשלום שלו מגיעים לכם <b>30%</b>, כל עוד הוא לקוח.</p>
+    <div class="dl-two">
+      <section class="dl-reg" aria-labelledby="pt-h">
+        <h2 id="pt-h">📝 הצטרפות לתוכנית</h2>
+        <p class="dl-small">ההצטרפות חינם. מיד אחריה מגיעים למייל סרטון ההסבר, דף ההורדה והקישור האישי שלכם.</p>
+        <form id="pt-form" novalidate>
+          <label>שם מלא<input id="pt-name" autocomplete="name" placeholder="שם פרטי ושם משפחה" required></label>
+          <label>טלפון<input id="pt-phone" type="tel" dir="ltr" autocomplete="tel" placeholder="05X-XXXXXXX" required></label>
+          <label>מייל<input id="pt-email" type="email" dir="ltr" autocomplete="email" required></label>
+          <label>אזור (לא חובה)<input id="pt-area" placeholder="למשל: מרכז, צפון, ירושלים"></label>
+          <label>איך תמכרו? (לא חובה)<input id="pt-how" placeholder="למשל: אני צלם ומכיר צלמים אחרים"></label>
+          <label class="pt-agree"><input type="checkbox" id="pt-agree"> אני מסכים/ה לקבל במייל ובוואטסאפ את פרטי התוכנית, הסרטון והקישור האישי. אפשר להפסיק בכל רגע.</label>
+          <button class="dl-btn" type="submit" id="pt-send"><span><b>🤝 הצטרפות ושליחת הקישור</b></span></button>
+        </form>
+        <div id="pt-done" hidden>
+          <p>✔ הצטרפתם! הקישור האישי שלכם (נשלח גם למייל):</p>
+          <p class="pt-link"><input id="pt-link" dir="ltr" readonly></p>
+          <div class="pt-btns"><button class="dl-btn small" type="button" id="pt-copy"><span><b>📋 העתקת הקישור</b></span></button>
+          <a class="dl-btn small" id="pt-wa" target="_blank" rel="noopener" href="#"><span><b>💬 שליחה בוואטסאפ לאדם שמכיר</b></span></a></div>
+          <p class="dl-small">קוד השותף שלכם: <b id="pt-code" dir="ltr"></b></p>
+        </div>
+        <p class="dl-err" id="pt-err" role="status"></p>
+      </section>
+      <aside class="dl-buy" aria-labelledby="pt-how-h">
+        <h2 id="pt-how-h">💰 כמה מרוויחים</h2>
+        <ul class="dl-plans">
+          <li class="best"><span>💎 רישיון מלא</span><b>450 ₪</b><small>30% מ־1,500 ₪</small></li>
+          <li><span>📆 מנוי שנתי</span><b>237 ₪</b><small>30% מ־790 ₪, כל שנה שהוא ממשיך</small></li>
+          <li><span>📅 מנוי חודשי</span><b>27 ₪</b><small>30% מ־89 ₪, כל חודש</small></li>
+          <li><span>🎟️ כרטיס אירוע</span><b>24 ₪</b><small>30% מ־79 ₪, כל אירוע</small></li>
+        </ul>
+        <p class="dl-small">10 לקוחות ברישיון מלא = 4,500 ₪. הסכום לפי המחירים היום, ותמיד 30% ממה שהלקוח שילם בפועל.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="dl-steps">
+    <h2>איך זה עובד</h2>
+    <ol>
+      <li><b>מצטרפים</b> בטופס למעלה ומקבלים קישור אישי.</li>
+      <li><b>שולחים את הקישור</b> לצלמים ולעסקים שאתם מכירים, בשיחה אישית או למי שביקש לשמוע.</li>
+      <li><b>הלקוח נרשם</b> דרך הקישור, מקבל ניסיון חינם ורואה את הסרטון. מהרגע הזה הוא רשום על שמכם (60 יום מהלחיצה על הקישור).</li>
+      <li><b>הלקוח משלם</b> על רישיון, מנוי, כרטיס או עדכון, ו־30% מכל תשלום נרשמים לכם.</li>
+      <li><b>בסוף כל חודש</b> מקבלים סיכום, והעמלה מועברת בהעברה בנקאית.</li>
+    </ol>
+  </section>
+
+  <section class="dl-steps dl-film" aria-labelledby="pt-film-h">
+    <h2 id="pt-film-h">🎬 מה אתם מוכרים: סרטון ההדרכה</h2>
+    <video src="media/promo/guide.mp4?v=2" poster="media/promo/guide.jpg?v=2" controls playsinline preload="none"></video>
+  </section>
+
+  <section class="dl-steps">
+    <h2>כללים פשוטים</h2>
+    <ol>
+      <li><b>בלי ספאם:</b> אסור לשלוח הודעות פרסומת בכמויות במייל, ב־SMS או בוואטסאפ למי שלא הסכים (חוק הספאם, סעיף 30א בחוק התקשורת). שולחים רק בשיחה אישית או למי שביקש.</li>
+      <li><b>בלי הבטחות:</b> לא מבטיחים ללקוח מחיר או תכונה שאין בתוכנה. המחיר הוא מה שכתוב <a href="download.html">בדף ההורדה</a>.</li>
+      <li><b>לקוח אחד, שותף אחד:</b> הלקוח נרשם על שם השותף שהקישור שלו הגיע ראשון. אי אפשר להירשם דרך הקישור של עצמכם.</li>
+      <li><b>העמלה</b> משולמת אחרי שהתשלום של הלקוח נכנס. אם התשלום בוטל, גם העמלה עליו מתבטלת.</li>
+    </ol>
+  </section>
+</main>
+<footer class="dl-foot"><a href="./">פריים מגנטים</a> · <a href="download.html">הורדת אופטימוס</a> · <a href="agreement.html">הסכם רכישה</a> · <a href="privacy.html">מדיניות פרטיות</a></footer>
+<script src="js/partners.js?v=263"></script>
+<script src="js/a11y.js?v=263" defer></script>
+</body>
+</html>
