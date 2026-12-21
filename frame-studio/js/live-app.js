@@ -14,6 +14,7 @@
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var env = (window.FS && FS.installEnv) || {};
   var deferred = null, store = '', shopOk = false;   /* v226: the store only on the business owner's events (guest-info shop) */
+  var T = function (k, v) { return window.FS && FS.t ? FS.t(k, v) : k; };
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function list() { try { return JSON.parse(ls(KEY) || '[]') || []; } catch (e) { return []; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -34,7 +35,7 @@
 
   function install() {
     if (deferred) { deferred.prompt(); deferred.userChoice.then(function (c) { deferred = null; if (c && c.outcome === 'accepted') ls(NAG, 'done'); }); return; }
-    if (FS.installHelp) FS.installHelp('התמונות שלי מהאירוע');
+    if (FS.installHelp) FS.installHelp(T('guest_app_install_name'));
   }
   function snoozed() { var v = ls(NAG) || '', m = /later-(\d+)/.exec(v); return v === 'done' || (m && Date.now() - Number(m[1]) < 3 * 864e5); }
 
@@ -42,7 +43,7 @@
     if (document.getElementById('lv-app-css')) return;
     var s = document.createElement('style'); s.id = 'lv-app-css';
     s.textContent = '#lv-app{position:fixed;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;gap:8px;align-items:center;' +
-      'background:#1d1633;color:#fff;border:1px solid #D6B77E;border-radius:16px;padding:10px 12px;box-shadow:0 18px 40px -16px #000;font:600 15px Heebo,Assistant,sans-serif;direction:rtl}' +
+      'background:#1d1633;color:#fff;border:1px solid #D6B77E;border-radius:16px;padding:10px 12px;box-shadow:0 18px 40px -16px #000;font:600 15px Heebo,Assistant,sans-serif}' +
       '#lv-app span{flex:1;line-height:1.35}#lv-app button,#lv-app a{border:0;border-radius:12px;min-height:42px;padding:0 14px;font:700 15px Heebo,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}' +
       '#lv-app [data-i]{background:linear-gradient(115deg,#A9864C,#F3DDA6,#C9A35F);color:#0D0B10}#lv-app a{background:#2b2540;color:#fff}#lv-app [data-x]{background:none;color:#cfc8de;padding:0 6px;min-height:42px}' +
       '.lv-store{display:flex;justify-content:center;margin-top:12px}.lv-store a{text-decoration:none}';
@@ -51,10 +52,15 @@
   function bar() {
     if (standalone || !env.phone || snoozed() || document.getElementById('lv-app')) return;
     css();
-    var b = document.createElement('div'); b.id = 'lv-app'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'התקנת האפליקציה');
-    b.innerHTML = '<span>📲 שמרו את האפליקציה בטלפון: התמונות שלכם מהאירוע, תמיד בלחיצה</span><button type="button" data-i>התקנה</button>' +
-      (store && shopOk ? '<a href="' + esc(store) + '" target="_blank" rel="noopener" aria-label="חנות המתנות">🛍️</a>' : '') +
-      '<button type="button" data-x aria-label="לא עכשיו">✕</button>';
+    var b = document.createElement('div'); b.id = 'lv-app'; b.setAttribute('role', 'region');
+    var fill = function () {
+      b.setAttribute('aria-label', T('guest_app_install_aria'));
+      b.innerHTML = '<span>' + T('guest_app_bar') + '</span><button type="button" data-i>' + T('guest_install_btn') + '</button>' +
+        (store && shopOk ? '<a href="' + esc(store) + '" target="_blank" rel="noopener" aria-label="' + esc(T('guest_store_aria')) + '">🛍️</a>' : '') +
+        '<button type="button" data-x aria-label="' + esc(T('common_not_now')) + '">✕</button>';
+    };
+    fill();
+    if (window.FS && FS.i18n) FS.i18n.onChange(function () { if (b.isConnected) fill(); });
     b.addEventListener('click', function (ev) {
       if (ev.target.closest('[data-i]')) install();
       if (ev.target.closest('[data-x]')) { ls(NAG, 'later-' + Date.now()); b.remove(); }
@@ -79,6 +85,6 @@
     },
     setShop: function (v) { shopOk = !!v; var a = document.querySelector('#lv-app a'); if (a && !shopOk) a.remove(); },
     store: function () { return shopOk ? store : ''; },
-    storeHtml: function () { return store && shopOk ? '<p class="lv-store"><a class="lv-send alt" href="' + esc(store) + '" target="_blank" rel="noopener">🛍️ מגנטים, מתנות וחבילות לאירועים</a></p>' : ''; }
+    storeHtml: function () { return store && shopOk ? '<p class="lv-store"><a class="lv-send alt" href="' + esc(store) + '" target="_blank" rel="noopener">' + T('guest_store_link') + '</a></p>' : ''; }
   };
 })();

@@ -125,3 +125,9 @@
 
 .lv-done { text-align: center; }
 .lv-done .lv-store .lv-send { background: #fff; border: 1px solid var(--gold); font-size: 16px; padding: 12px; box-shadow: none; }
+/* 🌐 the language picker (js/i18n.js) */
+.lv-lang { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0 16px 26px; font-size: 14px; }
+.lv-lang-sel { font: 600 14px Heebo, sans-serif; border: 1px solid rgba(214, 183, 126, .6); border-radius: 10px; padding: 6px 10px; background: #fff; color: #1d1633; min-height: 36px; }
+/* left-to-right languages: longer words (German, French, Portuguese) wrap inside the step pills instead of being cut */
+html.i18n-ltr .lv-steps li { white-space: normal; text-align: center; line-height: 1.15; padding: 5px 6px; font-size: 12.5px; }
+html.i18n-ltr .lv-steps li i { flex: none; }

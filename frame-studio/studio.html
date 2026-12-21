@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-i18n-fixed="he">
 <head>
 <meta charset="UTF-8" />
 <script>/* v261 📱 inside the Android app (Google Play): ?app=play, kept for this session; the page hides prices and plan requests there */
 (function(){var p=0;try{p=/[?&]app=play\b/.test(location.search)||/^android-app:\/\/com\.framemagnets\.optimus/.test(document.referrer)||sessionStorage.getItem('fs-play')==='1';if(p)sessionStorage.setItem('fs-play','1');}catch(e){}window.FS_PLAY=!!p;if(p)document.documentElement.classList.add('in-play');})();</script>
+<script src="js/i18n.js?v=264"></script>
 <script>/* self-heal: if the server has a newer version than this page, clear the old offline copy once and reload; any script error offers a full refresh */
-window.FS_V='263';(function(){
+window.FS_V='264';(function(){
 window.FS_HEAL=function(){var a=[];try{if(navigator.serviceWorker)a.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));if(window.caches)a.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('frame-studio-ai')<0;}).map(function(k){return caches.delete(k);}));}));}catch(e){}
 Promise.all(a).catch(function(){}).then(function(){var u=location.href.replace(/([?&])fresh=\d+&?/,'$1').replace(/[?&]$/,'');location.replace(u+(u.indexOf('?')<0?'?':'&')+'fresh='+Date.now());});};
 try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.FS_V){var k='fs-heal-'+j.v;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');window.FS_HEAL();}}}).catch(function(){});}catch(e){}
@@ -26,34 +27,34 @@ var shown=0;window.addEventListener('error',function(ev){if(shown||!ev.filename|
 <meta name="apple-mobile-web-app-title" content="אופטימוס" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <style>/* no white flash before the opening's styles arrive */html:not(.op-seen),html:not(.op-seen) body{background:#050506}#op-splash{position:fixed;inset:0;z-index:400;background:#050506}</style>
-<link rel="stylesheet" href="css/splash.css?v=263" />
+<link rel="stylesheet" href="css/splash.css?v=264" />
 <script>/* the opening animation once per session (each start of the program) */try{if(sessionStorage.getItem("op-splash"))document.documentElement.classList.add("op-seen");else sessionStorage.setItem("op-splash","1")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Rubik:wght@400;700;900&family=Assistant:wght@400;700;800&family=Secular+One&family=Suez+One&family=Frank+Ruhl+Libre:wght@400;700;900&family=Amatic+SC:wght@400;700&family=Karantina:wght@400;700&family=Bellefair&family=Varela+Round&family=David+Libre:wght@400;700&family=Playpen+Sans+Hebrew:wght@400;700&display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Rubik:wght@400;700;900&family=Assistant:wght@400;700;800&family=Secular+One&family=Suez+One&family=Frank+Ruhl+Libre:wght@400;700;900&family=Amatic+SC:wght@400;700&family=Karantina:wght@400;700&family=Bellefair&family=Varela+Round&family=David+Libre:wght@400;700&family=Playpen+Sans+Hebrew:wght@400;700&display=swap" /></noscript>
-<link rel="stylesheet" href="css/studio.css?v=263" />
-<link rel="stylesheet" href="css/intro.css?v=263" />
-<link rel="stylesheet" href="css/firstrun.css?v=263" />
-<link rel="stylesheet" href="css/gate.css?v=263" />
+<link rel="stylesheet" href="css/studio.css?v=264" />
+<link rel="stylesheet" href="css/intro.css?v=264" />
+<link rel="stylesheet" href="css/firstrun.css?v=264" />
+<link rel="stylesheet" href="css/gate.css?v=264" />
 <link rel="stylesheet" href="../portfolio/css/mobile.css" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=Heebo:wght@500&display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=Heebo:wght@500&display=swap" /></noscript>
-<link rel="stylesheet" href="css/lux-studio.css?v=263" />
-<link rel="stylesheet" href="css/tools-x.css?v=263" />
-<link rel="stylesheet" href="css/live-studio.css?v=263" />
-<link rel="stylesheet" href="css/local-ai.css?v=263" />
-<link rel="stylesheet" href="css/mate.css?v=263" />
-<link rel="stylesheet" href="css/home.css?v=263" />
+<link rel="stylesheet" href="css/lux-studio.css?v=264" />
+<link rel="stylesheet" href="css/tools-x.css?v=264" />
+<link rel="stylesheet" href="css/live-studio.css?v=264" />
+<link rel="stylesheet" href="css/local-ai.css?v=264" />
+<link rel="stylesheet" href="css/mate.css?v=264" />
+<link rel="stylesheet" href="css/home.css?v=264" />
 
-<link rel="stylesheet" href="css/frame-maker.css?v=263" />
-<link rel="stylesheet" href="css/edits-x.css?v=263" />
+<link rel="stylesheet" href="css/frame-maker.css?v=264" />
+<link rel="stylesheet" href="css/edits-x.css?v=264" />
 <script src="../portfolio/js/track.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600&display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600&display=swap" /></noscript>
-<link rel="stylesheet" href="css/atelier-studio.css?v=263" />
-<link rel="stylesheet" href="css/hub.css?v=263" />
-<link rel="stylesheet" href="css/mobile-app.css?v=263" />
-<link rel="stylesheet" href="css/lite.css?v=263" />
-<link rel="stylesheet" href="css/ivory.css?v=263" />
-<link rel="stylesheet" href="css/air.css?v=263" />
+<link rel="stylesheet" href="css/atelier-studio.css?v=264" />
+<link rel="stylesheet" href="css/hub.css?v=264" />
+<link rel="stylesheet" href="css/mobile-app.css?v=264" />
+<link rel="stylesheet" href="css/lite.css?v=264" />
+<link rel="stylesheet" href="css/ivory.css?v=264" />
+<link rel="stylesheet" href="css/air.css?v=264" />
 </head>
 <body class="gated">
 <div id="op-splash" aria-hidden="true"><canvas class="sp-dust"></canvas><div class="sp-spot"></div><div class="sp-rays"></div>
@@ -463,80 +464,80 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="print-root" aria-hidden="true"></div>
 
-<script src="js/license.js?v=263"></script>
-<script src="js/core.js?v=263"></script>
-<script src="js/fold.js?v=263"></script>
-<script src="js/frames.js?v=263"></script>
-<script src="js/ui.js?v=263"></script>
-<script src="js/ai.js?v=263"></script>
-<script src="js/output.js?v=263"></script>
-<script src="js/colorcal.js?v=263"></script>
-<script src="js/sendcust.js?v=263"></script>
-<script src="js/ivory.js?v=263"></script>
-<script src="js/autosave.js?v=263"></script>
-<script src="js/games.js?v=263"></script>
-<script src="js/real-photos.js?v=263"></script>
-<script src="js/events.js?v=263"></script>
-<script src="js/event-studio.js?v=263"></script>
-<script src="js/styles.js?v=263"></script>
-<script src="js/face-keep.js?v=263"></script>
-<script src="js/ai-guard.js?v=263"></script>
-<script src="js/offline-ai.js?v=263"></script>
-<script src="js/ai-plus.js?v=263"></script>
-<script src="js/ai-restore.js?v=263"></script>
-<script src="js/fun-fx.js?v=263"></script>
-<script src="js/crafts.js?v=263"></script>
+<script src="js/license.js?v=264"></script>
+<script src="js/core.js?v=264"></script>
+<script src="js/fold.js?v=264"></script>
+<script src="js/frames.js?v=264"></script>
+<script src="js/ui.js?v=264"></script>
+<script src="js/ai.js?v=264"></script>
+<script src="js/output.js?v=264"></script>
+<script src="js/colorcal.js?v=264"></script>
+<script src="js/sendcust.js?v=264"></script>
+<script src="js/ivory.js?v=264"></script>
+<script src="js/autosave.js?v=264"></script>
+<script src="js/games.js?v=264"></script>
+<script src="js/real-photos.js?v=264"></script>
+<script src="js/events.js?v=264"></script>
+<script src="js/event-studio.js?v=264"></script>
+<script src="js/styles.js?v=264"></script>
+<script src="js/face-keep.js?v=264"></script>
+<script src="js/ai-guard.js?v=264"></script>
+<script src="js/offline-ai.js?v=264"></script>
+<script src="js/ai-plus.js?v=264"></script>
+<script src="js/ai-restore.js?v=264"></script>
+<script src="js/fun-fx.js?v=264"></script>
+<script src="js/crafts.js?v=264"></script>
 
-<script src="js/ai-studio.js?v=263"></script>
-<script src="js/grid.js?v=263"></script>
-<script src="js/library.js?v=263"></script>
-<script src="js/account.js?v=263"></script>
-<script src="js/updates.js?v=263"></script>
-<script src="js/gate.js?v=263"></script>
-<script src="js/business.js?v=263"></script>
-<script src="js/deals.js?v=263"></script>
-<script src="js/printlog.js?v=263"></script>
-<script src="js/print-doctor.js?v=263"></script>
-<script src="js/studio-sync.js?v=263"></script>
-<script src="js/collage.js?v=263"></script>
-<script src="js/xlsx-lite.js?v=263"></script>
-<script src="js/live.js?v=263"></script>
-<script src="js/tv-control.js?v=263"></script>
-<script src="js/folders.js?v=263"></script>
-<script src="js/curate.js?v=263"></script>
-<script src="js/shell.js?v=263"></script>
-<script src="js/pro.js?v=263"></script>
-<script src="js/intro.js?v=263"></script>
-<script src="js/grow.js?v=263"></script>
-<script src="js/local-ai.js?v=263"></script>
-<script src="js/coloring.js?v=263"></script>
-<script src="js/mate.js?v=263"></script>
-<script src="js/topbar.js?v=263"></script>
-<script src="js/invite.js?v=263"></script>
-<script src="js/inv-frame.js?v=263"></script>
-<script src="js/frame-maker.js?v=263"></script>
-<script src="js/plan.js?v=263"></script>
-<script src="js/help.js?v=263"></script>
-<script src="js/lite.js?v=263"></script>
-<script src="js/magic-core.js?v=263"></script>
-<script src="js/firstrun.js?v=263"></script>
-<script src="js/wow.js?v=263"></script>
-<script src="js/faces.js?v=263"></script>
-<script src="js/eyes.js?v=263"></script>
-<script src="js/copies.js?v=263"></script>
-<script src="js/hub.js?v=263"></script>
-<script src="js/customers.js?v=263"></script>
-<script src="js/install-help.js?v=263"></script>
-<script src="js/pwa.js?v=263"></script>
-<script src="js/palette.js?v=263"></script>
-<script src="js/undo-all.js?v=263"></script>
-<script src="js/ai-relay.js?v=263"></script>
-<script src="js/booth.js?v=263"></script>
-<script src="js/strips.js?v=263"></script>
-<script src="js/home.js?v=263"></script>
+<script src="js/ai-studio.js?v=264"></script>
+<script src="js/grid.js?v=264"></script>
+<script src="js/library.js?v=264"></script>
+<script src="js/account.js?v=264"></script>
+<script src="js/updates.js?v=264"></script>
+<script src="js/gate.js?v=264"></script>
+<script src="js/business.js?v=264"></script>
+<script src="js/deals.js?v=264"></script>
+<script src="js/printlog.js?v=264"></script>
+<script src="js/print-doctor.js?v=264"></script>
+<script src="js/studio-sync.js?v=264"></script>
+<script src="js/collage.js?v=264"></script>
+<script src="js/xlsx-lite.js?v=264"></script>
+<script src="js/live.js?v=264"></script>
+<script src="js/tv-control.js?v=264"></script>
+<script src="js/folders.js?v=264"></script>
+<script src="js/curate.js?v=264"></script>
+<script src="js/shell.js?v=264"></script>
+<script src="js/pro.js?v=264"></script>
+<script src="js/intro.js?v=264"></script>
+<script src="js/grow.js?v=264"></script>
+<script src="js/local-ai.js?v=264"></script>
+<script src="js/coloring.js?v=264"></script>
+<script src="js/mate.js?v=264"></script>
+<script src="js/topbar.js?v=264"></script>
+<script src="js/invite.js?v=264"></script>
+<script src="js/inv-frame.js?v=264"></script>
+<script src="js/frame-maker.js?v=264"></script>
+<script src="js/plan.js?v=264"></script>
+<script src="js/help.js?v=264"></script>
+<script src="js/lite.js?v=264"></script>
+<script src="js/magic-core.js?v=264"></script>
+<script src="js/firstrun.js?v=264"></script>
+<script src="js/wow.js?v=264"></script>
+<script src="js/faces.js?v=264"></script>
+<script src="js/eyes.js?v=264"></script>
+<script src="js/copies.js?v=264"></script>
+<script src="js/hub.js?v=264"></script>
+<script src="js/customers.js?v=264"></script>
+<script src="js/install-help.js?v=264"></script>
+<script src="js/pwa.js?v=264"></script>
+<script src="js/palette.js?v=264"></script>
+<script src="js/undo-all.js?v=264"></script>
+<script src="js/ai-relay.js?v=264"></script>
+<script src="js/booth.js?v=264"></script>
+<script src="js/strips.js?v=264"></script>
+<script src="js/home.js?v=264"></script>
 <script>
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
-<script src="js/a11y.js?v=263" defer></script>
+<script src="js/a11y.js?v=264" defer></script>
 </body>
 </html>

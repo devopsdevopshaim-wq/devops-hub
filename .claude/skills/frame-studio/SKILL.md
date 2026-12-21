@@ -3547,3 +3547,15 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   - `status().kept` is true while the model is loaded. A result from the server has `kept: true`, and `warm: true` when the model was already loaded.
 - IPC `local-ai:release` / `FSDesktop.localAI.release()`. The panel ("🖥️ AI מקומי") shows the card "🔁 המודל טעון" with "🧹 לשחרר את הזיכרון עכשיו".
 - Tests: `test/fake-sd-server.js` (a prompt that starts with "slow" makes a 3-second job). There are 3 new tests in `local-ai.test.js`: one start for two pictures, cancel, idle release, the button, fallback after a failed job, and an older engine → `sd-cli`.
+
+## v264: languages (i18n), stage 1: the guest app
+
+- Texts in `frame-studio/i18n/<lang>.json` (he, en, es, pt, fr, de). `tools/i18n-build.py` checks them and writes `i18n/dist/<lang>.js`. Never edit dist by hand. How-to: `frame-studio/i18n/README.md`.
+- `js/i18n.js` loads during parsing (document.write) the current language plus en and he.
+  - Choice: `?lang=` → localStorage `fs-lang` → phone/PC language → English.
+  - `FS.t(key, vars)`, `{var}` fill, `_one` plural by `count`. Missing key → en → he, one `console.warn('[i18n] missing ...')`.
+  - `FS.i18n.set(lang)` switches live (dir, `html.i18n-rtl/ltr`, `data-i18n*` attributes, `onChange`). `picker()`, `date/time/num`.
+- Translated: `live.html` and `js/live-common.js`, `live-app.js`, `install-help.js`, `live-guest.js` (listed in `TRANSLATED`; the build fails on any Hebrew left in their code). Do not add Hebrew text in those files; add a key.
+- `live-guest.js` keeps a `redraw` function for the current screen; on language change it keeps the typed name/text.
+- Every other page has `<html data-i18n-fixed="he">`: Hebrew, RTL, as before. Next stage: the studio (studio.html + its JS), then the settings picker there.
+- LTR CSS only under `html.i18n-ltr` (e.g. the step pills wrap for long German/Portuguese). Hebrew layout is unchanged.

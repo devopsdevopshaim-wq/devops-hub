@@ -1,0 +1,141 @@
+/* Languages (i18n) for Optimus. One file per language in i18n/<lang>.json (the source); tools/i18n-build.py turns them
+   into i18n/dist/<lang>.js, which this script loads before the page's own scripts (document.write while the page is being
+   read, so FS.t works in every script after it, also offline and inside the desktop program).
+   - Languages: he (right to left), en, es, pt (Brazil), fr, de.
+   - Which one: ?lang=xx in the link (saved), else the saved choice ('fs-lang'), else the phone's / computer's language when
+     it is one of these, else English.
+   - A page that is not translated yet keeps Hebrew: <html data-i18n-fixed="he"> (its shared modules still use FS.t).
+   - FS.t(key, vars): the text in the current language, {name} filled from vars. With vars.count, "<key>_one" (when the
+     language has it) is used for a singular count. A key missing in the language falls back to
+     English (then Hebrew) and is written to the console once, as "[i18n] missing <lang>:<key>".
+   - In HTML: data-i18n="key" (text), data-i18n-html="key" (trusted markup from the language files),
+     data-i18n-attr="placeholder:key;aria-label:key" (attributes).
+   - FS.i18n.set(lang): saved, <html lang/dir> changed, the HTML texts redone and FS.i18n.onChange listeners called, so a
+     page that draws itself redraws in the new language without a reload. FS.i18n.picker() gives the language menu.
+   - FS.locale (he-IL, en-US, es-ES, pt-BR, fr-FR, de-DE) for dates, times and numbers: FS.i18n.date / time / num. */
+(function () {
+  'use strict';
+  var FS = window.FS = window.FS || {};
+  var LANGS = [
+    { id: 'he', name: 'עברית', dir: 'rtl', locale: 'he-IL' },
+    { id: 'en', name: 'English', dir: 'ltr', locale: 'en-US' },
+    { id: 'es', name: 'Español', dir: 'ltr', locale: 'es-ES' },
+    { id: 'pt', name: 'Português', dir: 'ltr', locale: 'pt-BR' },
+    { id: 'fr', name: 'Français', dir: 'ltr', locale: 'fr-FR' },
+    { id: 'de', name: 'Deutsch', dir: 'ltr', locale: 'de-DE' }
+  ];
+  var KEY = 'fs-lang', FALLBACK = 'en';
+  var byId = {}; LANGS.forEach(function (l) { byId[l.id] = l; });
+  var D = window.FS_I18N = window.FS_I18N || {};
+  var html = document.documentElement, warned = {}, listeners = [];
+  var me = document.currentScript, base = me && me.src ? me.src.replace(/js\/i18n\.js(\?.*)?$/, '') : '';
+  var ver = (me && /[?&]v=(\w+)/.exec(me.src || '') || [])[1] || window.FS_V || '';
+
+  function ls(v) { try { if (v === undefined) return localStorage.getItem(KEY); localStorage.setItem(KEY, v); } catch (e) { return null; } return null; }
+  function pick(tag) { var p = String(tag || '').toLowerCase().split(/[-_]/)[0]; return byId[p] ? p : ''; }
+  function detect() {
+    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || navigator.userLanguage || ''];
+    for (var i = 0; i < list.length; i++) { var p = pick(list[i]); if (p) return p; }
+    return FALLBACK;
+  }
+  var fixed = pick(html.getAttribute('data-i18n-fixed'));
+  var url = pick(new URLSearchParams(location.search).get('lang'));
+  if (url && !fixed) ls(url);
+  var lang = fixed || url || pick(ls()) || detect();
+
+  /* the language files: the current one, and English (and Hebrew) for keys a language does not have yet */
+  function need(id) {
+    if (D[id] || !base) return;
+    document.write('<script src="' + base + 'i18n/dist/' + id + '.js' + (ver ? '?v=' + ver : '') + '"><\/script>');
+  }
+  var loading = document.readyState === 'loading';
+  if (loading) { need(lang); if (lang !== 'en') need('en'); if (lang !== 'he') need('he'); }
+
+  function fill(s, vars) {
+    return vars ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(vars, k) && vars[k] != null ? String(vars[k]) : m; }) : String(s);
+  }
+  /* one / many: with vars.count, a "<key>_one" text in the current language is used when the count is singular there */
+  function plural(d, key, vars) {
+    if (!vars || typeof vars.count !== 'number' || d[key + '_one'] == null) return key;
+    try { return new Intl.PluralRules(byId[lang].locale).select(vars.count) === 'one' ? key + '_one' : key; } catch (e) { return vars.count === 1 ? key + '_one' : key; }
+  }
+  function t(key, vars) {
+    var d = D[lang] || {};
+    key = plural(d, key, vars);
+    var s = d[key];
+    if (s == null) {
+      if (!warned[lang + ':' + key]) { warned[lang + ':' + key] = 1; try { console.warn('[i18n] missing ' + lang + ':' + key); } catch (e) { /* no console */ } }
+      s = (D[FALLBACK] || {})[key];
+      if (s == null) s = (D.he || {})[key];
+      if (s == null) s = key;
+    }
+    return fill(s, vars);
+  }
+
+  function setHtml() {
+    var L = byId[lang];
+    html.lang = lang; html.dir = L.dir;
+    html.classList.toggle('i18n-rtl', L.dir === 'rtl'); html.classList.toggle('i18n-ltr', L.dir !== 'rtl');
+    FS.lang = lang; FS.dir = L.dir; FS.locale = L.locale;
+  }
+  function apply(root) {
+    root = root || document;
+    if (!root.querySelectorAll) return;
+    root.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    root.querySelectorAll('[data-i18n-html]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+    root.querySelectorAll('[data-i18n-attr]').forEach(function (el) {
+      el.getAttribute('data-i18n-attr').split(';').forEach(function (pair) {
+        var i = pair.indexOf(':'); if (i < 1) return;
+        el.setAttribute(pair.slice(0, i).trim(), t(pair.slice(i + 1).trim()));
+      });
+    });
+  }
+  function set(id) {
+    id = pick(id); if (!id || fixed) return false;
+    ls(id);
+    if (id === lang) return true;
+    var go = function () {
+      lang = id; setHtml(); apply(document);
+      listeners.forEach(function (fn) { try { fn(lang); } catch (e) { try { console.error(e); } catch (e2) { /* no console */ } } });
+    };
+    if (D[id]) { go(); return true; }
+    /* the page is already read: the file comes in with a script tag */
+    var s = document.createElement('script'); s.src = base + 'i18n/dist/' + id + '.js' + (ver ? '?v=' + ver : '');
+    s.onload = go; s.onerror = function () { lang = id; location.reload(); };
+    document.head.appendChild(s);
+    return true;
+  }
+  /* the language menu: each language in its own name */
+  function picker(opt) {
+    opt = opt || {};
+    var sel = document.createElement('select');
+    sel.className = opt.className || 'i18n-pick';
+    sel.setAttribute('aria-label', t('lang_label'));
+    LANGS.forEach(function (l) { var o = document.createElement('option'); o.value = l.id; o.textContent = l.name; o.lang = l.id; if (l.id === lang) o.selected = true; sel.appendChild(o); });
+    sel.addEventListener('change', function () { set(sel.value); });
+    listeners.push(function (id) { sel.value = id; sel.setAttribute('aria-label', t('lang_label')); });
+    return sel;
+  }
+  function fmt(kind, v, o) {
+    var d = v instanceof Date ? v : new Date(v);
+    if (kind !== 'num' && isNaN(d)) return '';
+    try {
+      if (kind === 'num') return Number(v).toLocaleString(FS.locale, o);
+      if (kind === 'time') return d.toLocaleTimeString(FS.locale, o || { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleDateString(FS.locale, o || { day: 'numeric', month: 'long', year: 'numeric' });
+    } catch (e) { return String(v); }
+  }
+
+  setHtml();
+  FS.t = t;
+  FS.i18n = {
+    langs: LANGS.slice(), get lang() { return lang; }, fixed: !!fixed,
+    t: t, set: set, apply: apply, picker: picker,
+    onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
+    date: function (v, o) { return fmt('date', v, o); },
+    time: function (v, o) { return fmt('time', v, o); },
+    num: function (v, o) { return fmt('num', v, o); }
+  };
+  if (loading) document.addEventListener('DOMContentLoaded', function () { apply(document); });
+  else apply(document);
+})();
