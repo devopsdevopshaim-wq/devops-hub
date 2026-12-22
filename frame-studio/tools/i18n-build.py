@@ -20,7 +20,7 @@ import i18n_extract
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'i18n')
 DIST = os.path.join(SRC, 'dist')
-LANGS = ['he', 'en', 'es', 'pt', 'fr', 'de', 'ar']
+LANGS = ['he', 'en', 'es', 'pt', 'fr', 'de', 'ar', 'zh']
 # the files whose texts all come from the language files (stage 1: the guests' app, live.html)
 TRANSLATED = ['js/live-common.js', 'js/live-app.js', 'js/install-help.js', 'js/live-guest.js']
 HEB = re.compile(r'[\u0590-\u05FF]')
