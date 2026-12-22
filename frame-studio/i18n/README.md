@@ -10,6 +10,7 @@ The screens' texts live in this folder, one JSON file per language:
 | `pt.json` | Português (Brasil) | LTR |
 | `fr.json` | Français | LTR |
 | `de.json` | Deutsch | LTR |
+| `ar.json` | العربية | RTL (Western digits: locale `ar-u-nu-latn`) |
 
 `dist/*.js` is generated from the JSON. Never edit it by hand.
 

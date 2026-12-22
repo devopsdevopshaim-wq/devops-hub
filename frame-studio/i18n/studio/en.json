@@ -4416,7 +4416,7 @@
  "st_underwater": "Underwater",
  "st_underwater_world": "Underwater world",
  "st_undo": "↶ Undo",
- "st_undo_2": "Undo",
+ "st_undo_2": "Redo",
  "st_undo_3": "Undo:",
  "st_undo_ai": "↩ Undo AI",
  "st_undo_ai_brings_it_back": ". \"↩ Undo AI\" brings it back.",
