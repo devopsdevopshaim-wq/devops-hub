@@ -1,7 +1,7 @@
 /* Languages (i18n) for Optimus. One file per language in i18n/<lang>.json (the source); tools/i18n-build.py turns them
    into i18n/dist/<lang>.js, which this script loads before the page's own scripts (document.write while the page is being
    read, so FS.t works in every script after it, also offline and inside the desktop program).
-   - Languages: he (right to left), en, es, pt (Brazil), fr, de.
+   - Languages: he (right to left), en, es, pt (Brazil), fr, de, ar (right to left, Western digits).
    - Which one: ?lang=xx in the link (saved), else the saved choice ('fs-lang'), else the phone's / computer's language when
      it is one of these, else English.
    - A page that is not translated yet keeps Hebrew: <html data-i18n-fixed="he"> (its shared modules still use FS.t).
@@ -12,7 +12,7 @@
      data-i18n-attr="placeholder:key;aria-label:key" (attributes).
    - FS.i18n.set(lang): saved, <html lang/dir> changed, the HTML texts redone and FS.i18n.onChange listeners called, so a
      page that draws itself redraws in the new language without a reload. FS.i18n.picker() gives the language menu.
-   - FS.locale (he-IL, en-US, es-ES, pt-BR, fr-FR, de-DE) for dates, times and numbers: FS.i18n.date / time / num.
+   - FS.locale (he-IL, en-US, es-ES, pt-BR, fr-FR, de-DE, ar-u-nu-latn) for dates, times and numbers: FS.i18n.date / time / num.
    - A big page written in Hebrew (the studio) uses <html data-i18n-auto="studio">: in Hebrew nothing changes; in another
      language the files i18n/dist/studio-<lang>.js come in too, and every Hebrew text on the page (text, placeholder, title,
      aria-label, alt, alert / confirm / prompt) is looked up by its Hebrew wording in studio's he file and shown in the
@@ -28,7 +28,8 @@
     { id: 'es', name: 'Español', dir: 'ltr', locale: 'es-ES' },
     { id: 'pt', name: 'Português', dir: 'ltr', locale: 'pt-BR' },
     { id: 'fr', name: 'Français', dir: 'ltr', locale: 'fr-FR' },
-    { id: 'de', name: 'Deutsch', dir: 'ltr', locale: 'de-DE' }
+    { id: 'de', name: 'Deutsch', dir: 'ltr', locale: 'de-DE' },
+    { id: 'ar', name: 'العربية', dir: 'rtl', locale: 'ar-u-nu-latn' }
   ];
   var KEY = 'fs-lang', FALLBACK = 'en';
   var byId = {}; LANGS.forEach(function (l) { byId[l.id] = l; });
@@ -148,8 +149,12 @@
   var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'label', 'data-lbl'];   /* data-lbl: words that css shows with attr() */
   var rev = null, crev = null, origT = new WeakMap(), origA = new WeakMap(), missing = {}, obs = null, busy = false;
   function norm(x) { return String(x).replace(/\s+/g, ' ').trim(); }
-  /* the words of a text without the emoji, arrows and punctuation around them */
-  function core(x) { return String(x).replace(/^[^\u0590-\u05FFA-Za-z0-9]+/, '').replace(/[^\u0590-\u05FFA-Za-z0-9]+$/, ''); }
+  /* the words of a text without the emoji, arrows and punctuation around them. Letters of every language
+     we translate to count as words (accented Latin, Hebrew, Arabic, Cyrillic, Chinese/Japanese), or a translated
+     text that comes back here (an emoji the page swapped for an icon) would lose its first and last letters */
+  var NOTW = '[^A-Za-z0-9\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]+';
+  var CORE_A = new RegExp('^' + NOTW), CORE_B = new RegExp(NOTW + '$');
+  function core(x) { return String(x).replace(CORE_A, '').replace(CORE_B, ''); }
   function buildRev() {
     rev = Object.create(null); crev = Object.create(null);
     var he = D.he || {};

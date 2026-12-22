@@ -3610,3 +3610,16 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - The AI prompts (1332, 1369) stay in English. WhatsApp shortcuts: /danke, /preise, /zahlung, /termin, /buchung. The "Edited" folder is "Bearbeitet".
 - Check every translation that ends with a space in Hebrew/English (690 "Neue Fotos kommen in "): a lost trailing space shows as "in10×15".
 - Audit regexes need the German labels: intro "Ins Studio" / "Los geht's" / "Überspringen" / "Verstanden", full editor "Vollständiger Editor".
+
+## v271: languages: the studio and guest app in Arabic
+
+- `i18n/ar.json` (guest app, 152 keys) and `i18n/studio/ar.json` (studio, 4,708 texts), in Modern Standard Arabic with photo-booth terms (مغناطيس, محطة/كشك تصوير, طباعة, إطار, تعديل, دعوة, صفقة, تهنئة, باقة, الذكاء الاصطناعي, أصحاب المناسبة, العروسان).
+- Arabic is RTL like Hebrew: `LANGS` entry `{ id: 'ar', dir: 'rtl', locale: 'ar-u-nu-latn' }`. The RTL layout is kept as in Hebrew (the dir-flip in `i18n.js` runs only for LTR targets). The locale forces Western digits; plain `ar-IL` would print Arabic-Indic digits in dates and numbers.
+- Arrows follow the Hebrew text, not the English one (both RTL): after translating, a script copies the order of ←/→ from the Hebrew line (English "All my sites →" is Hebrew "←").
+- `HE = /[\u0590-\u05FF]/` does not match Arabic letters, so translated Arabic is never re-processed as Hebrew, and the audit's "visible Hebrew" check still works.
+- Keep the LRM (U+200E) before a file name in RTL text (175 `ملف \u200e.fstudio.json`).
+- The AI prompts (1332, 1369) stay in English. WhatsApp shortcuts: /شكرا, /الأسعار, /الدفع, /التاريخ, /حجز. A `?` that is a keyboard key (4285) stays ASCII; a question mark that ends a sentence is `؟`.
+- Audit regexes need the Arabic labels: intro "إلى الاستوديو" / "هيا نبدأ" / "تخطي" / "فهمت", full editor "المحرر الكامل".
+- Bug fixed in `i18n.js` `core()`: it trimmed every character that was not Hebrew/A-Z/0-9 from the ends. When a page swaps a leading emoji for an icon after translation (mate.js `iconize`), the text comes back through `core()` and an Arabic label became empty (home "اختيار صور", the mode menu). It now keeps accented Latin, Greek, Cyrillic, Hebrew, Arabic and CJK letters, so German "Ü…"/French "…é" at a word's edge are safe too, and Chinese/Russian are ready.
+- `st_undo_2` (Hebrew "חזרה" = Ctrl+Y and the ↷ button) means Redo, not Undo: fixed in every language. An ambiguous short Hebrew word needs its call sites checked before translating.
+
