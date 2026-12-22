@@ -50,3 +50,6 @@ videos/promo-pro/
 videos/promo-optimus-guide/
 videos/promo-pro-v/
 cad-desktop/test/smoke.png
+
+# Python bytecode cache
+__pycache__/
