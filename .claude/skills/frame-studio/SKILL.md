@@ -3602,3 +3602,11 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - The AI prompts (1332, 1369) stay in English. WhatsApp shortcuts: /merci, /prix, /paiement, /date, /reservation.
 - A label that does not fit its button gets a shorter translation, not a CSS change: "Auto level" is "Redressement auto" (the long form ran past the full editor's side panel).
 - Audit regexes need the French labels: intro "Au studio" / "C'est parti", full editor "Éditeur complet".
+
+## v270: languages: the studio in German
+
+- `i18n/studio/de.json`: all 4,708 texts, in formal German (Sie) with photo-booth terms (Magnet, Fotobox, Station, Druck, Rahmen, Bearbeitung, Einladung, Auftrag for a deal, Glückwünsche, Paket, KI). German quotes „…“ inside one text. A fragment that opens or closes around a name or number keeps a straight `"`, so both sides match.
+- German puts the verb at the end, so a Hebrew prefix like `'להסיר את "' + name + '" מהאתר?'` is translated with the verb in the first part (`Von der Website entfernen: "` … `"?`).
+- The AI prompts (1332, 1369) stay in English. WhatsApp shortcuts: /danke, /preise, /zahlung, /termin, /buchung. The "Edited" folder is "Bearbeitet".
+- Check every translation that ends with a space in Hebrew/English (690 "Neue Fotos kommen in "): a lost trailing space shows as "in10×15".
+- Audit regexes need the German labels: intro "Ins Studio" / "Los geht's" / "Überspringen" / "Verstanden", full editor "Vollständiger Editor".
