@@ -90,7 +90,7 @@
     var md = d.media || {}, props = (md.props || []).filter(function (x) { return x.v && !/^(0|false|none)$/i.test(x.v); });
     var st = d.error ? '⚠️ ' + (ERR[d.error] || d.error) : d.state === 'offline' ? '⚠️ לא מחוברת' : d.state === 'printing' ? '🖨️ מדפיסה' : '✔ מוכנה, יש נייר ודיו';
     return '<div class="pp-rep"><b>מה המדפסת מדווחת עכשיו</b><ul><li>מצב: ' + st + '</li>' +
-      (pr && pr.learned ? '<li>📏 ערכה (נלמד): כ־' + pr.paperCap + ' דפים' + (pr.kitAt ? ' · הוחלפה ' + new Date(pr.kitAt).toLocaleDateString('he-IL') : '') + '</li>' : '<li>📏 גודל הערכה ייִלמד לבד בפעם הראשונה שהנייר ייגמר.</li>') +
+      (pr && pr.learned ? '<li>📏 ערכה (נלמד): כ־' + pr.paperCap + ' דפים' + (pr.kitAt ? ' · הוחלפה ' + new Date(pr.kitAt).toLocaleDateString((window.FS && FS.locale || 'he-IL')) : '') + '</li>' : '<li>📏 גודל הערכה ייִלמד לבד בפעם הראשונה שהנייר ייגמר.</li>') +
       props.slice(0, 8).map(function (x) { return '<li><span dir="ltr">' + FS.esc(x.k.replace(/^Config:/, '')) + '</span>: <b dir="ltr">' + FS.esc(x.v) + '</b></li>'; }).join('') +
       ((md.papers || []).length ? '<li>גדלי נייר בדרייבר: <span dir="ltr">' + md.papers.slice(0, 8).map(FS.esc).join(' · ') + '</span></li>' : '') + '</ul>' +
       (props.length ? '' : '<p class="hint">הדרייבר של המדפסת הזאת לא מוסר את כמות הדיו והנייר. המצב (אין נייר, אין דיו, מכסה פתוח, תקיעה) כן מדווח, והספירה כאן מחושבת מההדפסות.</p>') + '</div>';
@@ -119,7 +119,7 @@
   function testPage() {
     var root = $('#print-root'), bars = ['#00ffff', '#ff00ff', '#ffff00', '#000000', '#ff0000', '#00ff00', '#0000ff'].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('');
     var greys = []; for (var i = 0; i <= 10; i++) greys.push('<i style="background:hsl(0,0%,' + (i * 10) + '%)"></i>');
-    root.innerHTML = '<div class="pp pl-test" style="width:102mm;height:152mm"><h1>דף בדיקה</h1><p>' + FS.esc(printerName()) + ' · ' + new Date().toLocaleString('he-IL') + '</p><div class="pl-bars">' + bars + '</div><div class="pl-bars">' + greys.join('') + '</div><div class="pl-ruler"></div><p>הסרגל באורך 80 מ״מ בדיוק. אם הוא קצר או ארוך, בחלון ההדפסה בוחרים "גודל בפועל" (100%).</p></div>';
+    root.innerHTML = '<div class="pp pl-test" style="width:102mm;height:152mm"><h1>דף בדיקה</h1><p>' + FS.esc(printerName()) + ' · ' + new Date().toLocaleString((window.FS && FS.locale || 'he-IL')) + '</p><div class="pl-bars">' + bars + '</div><div class="pl-bars">' + greys.join('') + '</div><div class="pl-ruler"></div><p>הסרגל באורך 80 מ״מ בדיוק. אם הוא קצר או ארוך, בחלון ההדפסה בוחרים "גודל בפועל" (100%).</p></div>';
     var st = $('#page-size') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'page-size' }));
     st.textContent = '@page { size: 102mm 152mm; margin: 0; }';
     document.body.classList.add('printing'); setTimeout(function () { window.print(); }, 60);
@@ -130,14 +130,14 @@
     var t = totals(), q = pending();
     var sizes = Object.keys(t.sizes).sort(function (a, b) { return t.sizes[b] - t.sizes[a]; });
     var papers = Object.keys(t.papers);
-    var since = new Date(log.start).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
+    var since = new Date(log.start).toLocaleString((window.FS && FS.locale || 'he-IL'), { dateStyle: 'short', timeStyle: 'short' });
     var body = FS.dialog('📊 סיכום האירוע',
       '<div class="field"><label>שם האירוע</label><input id="ps-name" maxlength="60" placeholder="למשל: החתונה של נועה ודניאל" value="' + FS.esc(log.name || '') + '"></div>' +
       '<p class="hint">מאז ' + since + ' · ' + FS.esc(printerName()) + '</p>' +
       '<div class="stats"><div><b>' + t.items + '</b><small>תמונות הודפסו</small></div><div><b>' + t.unique + '</b><small>תמונות שונות</small></div><div><b>' + t.sheets + '</b><small>דפים יצאו</small></div><div><b>' + q.sheets + '</b><small>דפים ממתינים</small></div></div>' +
       '<h3>לפי גודל</h3>' + (sizes.length ? '<table class="ps-t"><tr><th>גודל</th><th>תמונות</th></tr>' + sizes.map(function (k) { return '<tr><td>' + FS.esc(k) + '</td><td>' + t.sizes[k] + '</td></tr>'; }).join('') + '</table>' : '<p class="hint">עוד לא הודפס כלום באירוע הזה.</p>') +
       (papers.length ? '<h3>לפי נייר</h3><table class="ps-t"><tr><th>נייר</th><th>דפים</th></tr>' + papers.map(function (k) { return '<tr><td>' + FS.esc(k) + '</td><td>' + t.papers[k] + '</td></tr>'; }).join('') + '</table>' : '') +
-      (log.jobs.length ? '<h3>ההדפסות (' + log.jobs.length + ')</h3><div class="ps-jobs">' + log.jobs.slice().reverse().slice(0, 60).map(function (j) { return '<div><span>' + new Date(j.t).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) + '</span><b>' + j.sheets + ' דפים</b><span>' + j.items + ' תמונות</span><small>' + FS.esc(Object.keys(j.sizes).map(function (k) { return k + ' ×' + j.sizes[k]; }).join(' · ')) + '</small></div>'; }).join('') + '</div>' : '') +
+      (log.jobs.length ? '<h3>ההדפסות (' + log.jobs.length + ')</h3><div class="ps-jobs">' + log.jobs.slice().reverse().slice(0, 60).map(function (j) { return '<div><span>' + new Date(j.t).toLocaleTimeString((window.FS && FS.locale || 'he-IL'), { hour: '2-digit', minute: '2-digit' }) + '</span><b>' + j.sheets + ' דפים</b><span>' + j.items + ' תמונות</span><small>' + FS.esc(Object.keys(j.sizes).map(function (k) { return k + ' ×' + j.sizes[k]; }).join(' · ')) + '</small></div>'; }).join('') + '</div>' : '') +
       '<div class="row2"><button class="btn" id="ps-printer">🖨️ המדפסת שלי</button><button class="btn" id="ps-csv">⬇ קובץ לאקסל</button></div>' +
       '<div class="row2"><button class="btn" id="ps-copy">📋 העתקת הסיכום</button><button class="btn danger" id="ps-reset">🆕 סיום ואירוע חדש</button></div>');
     $('#ps-name', body).addEventListener('change', function () { log.name = this.value.trim().slice(0, 60); save(KL, log); });
@@ -148,7 +148,7 @@
     $('#ps-printer', body).addEventListener('click', function () { FS.printerSetup(FS.printSummary); });
     $('#ps-copy', body).addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(text()) : Promise.reject()).then(function () { FS.toast('📋 הועתק'); }, function () { FS.toast('ההעתקה לא הצליחה'); }); });
     $('#ps-csv', body).addEventListener('click', function () {
-      var rows = [['שעה', 'דפים', 'תמונות', 'נייר', 'מדפסת', 'גדלים']].concat(log.jobs.map(function (j) { return [new Date(j.t).toLocaleString('he-IL'), j.sheets, j.items, j.paper, j.printer, Object.keys(j.sizes).map(function (k) { return k + ' ×' + j.sizes[k]; }).join(' | ')]; }));
+      var rows = [['שעה', 'דפים', 'תמונות', 'נייר', 'מדפסת', 'גדלים']].concat(log.jobs.map(function (j) { return [new Date(j.t).toLocaleString((window.FS && FS.locale || 'he-IL')), j.sheets, j.items, j.paper, j.printer, Object.keys(j.sizes).map(function (k) { return k + ' ×' + j.sizes[k]; }).join(' | ')]; }));
       rows.push([]); rows.push(['סה״כ', t.sheets, t.items]); sizes.forEach(function (k) { rows.push([k, '', t.sizes[k]]); });
       var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'סיכום-אירוע-' + new Date(log.start).toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);

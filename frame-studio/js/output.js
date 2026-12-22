@@ -160,7 +160,7 @@
     FS.store.all('designs').then(function (list) {
       list = (list || []).filter(function (d) { return !d.lib; }).sort(function (a, b) { return b.at - a.at; });
       var body = FS.dialog('העיצובים שלי', list.length ? '<div class="designs">' + list.map(function (d) {
-        return '<figure data-id="' + d.id + '"><img src="' + d.thumb + '" alt=""><figcaption><b>' + FS.esc(d.name) + '</b><small>' + new Date(d.at).toLocaleString('he-IL') + '</small></figcaption>' +
+        return '<figure data-id="' + d.id + '"><img src="' + d.thumb + '" alt=""><figcaption><b>' + FS.esc(d.name) + '</b><small>' + new Date(d.at).toLocaleString((window.FS && FS.locale || 'he-IL')) + '</small></figcaption>' +
           '<div><button class="btn small primary" data-open>פתיחה</button><button class="btn small danger" data-del>מחיקה</button></div></figure>';
       }).join('') + '</div>' : '<p class="empty">עדיין לא שמרת עיצובים. בלשונית "שמירה והדפסה" לוחצים על "לעיצובים שלי".</p>', true);
       $$('figure', body).forEach(function (f) {

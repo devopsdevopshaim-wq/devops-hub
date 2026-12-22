@@ -62,7 +62,7 @@
   /* the busy sign is the caller's: only its text changes, and only while it is showing */
   function busyText(t) {
     var b = $('#busy'), m = $('#busy-msg');
-    if (b && m && !b.hidden && m.textContent !== 'עוצר…') m.textContent = t;
+    if (b && m && !b.hidden && m.textContent !== 'עוצר…' && !(FS.i18n && FS.i18n.tx && m.textContent === FS.i18n.tx('עוצר…'))) m.textContent = t;
   }
   function fitRef(b64, long) {
     return new Promise(function (ok) {

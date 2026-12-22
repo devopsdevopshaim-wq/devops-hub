@@ -37,7 +37,7 @@
       var u = Math.min(w, h) * 0.06 * t; paper(c, w, h, col, 7);
       var H = rectHole(u, u, w - u * 2, h - u * 4.2); cut(c, function () { c.rect(H.x, H.y, H.w, H.h); });
       c.strokeStyle = 'rgba(0,0,0,.12)'; c.lineWidth = 2; c.strokeRect(H.x, H.y, H.w, H.h); return H; },
-      texts: [{ text: 'רגע לזכור ♡', y: 0.93, size: 0.055, font: 'Amatic SC', color: '#333333', weight: 700 }] },
+      texts: [{ text: (window.FS_T || String)('רגע לזכור ♡'), y: 0.93, size: 0.055, font: 'Amatic SC', color: '#333333', weight: 700 }] },
     { id: 'gold', name: 'מוזהבת קלאסית', color: '#c9a14a', draw: function (c, w, h, col, t) {
       var u = Math.min(w, h) * 0.075 * t, g = c.createLinearGradient(0, 0, w, h);
       g.addColorStop(0, shade(col, 0.45)); g.addColorStop(0.25, shade(col, -0.3)); g.addColorStop(0.5, shade(col, 0.55)); g.addColorStop(0.75, shade(col, -0.35)); g.addColorStop(1, shade(col, 0.4));
@@ -59,7 +59,7 @@
         c.fillStyle = col; c.beginPath(); heart(c, u * 1.4, u * 1.2, u * 0.5); c.fill(); c.restore(); });
       var H = rectHole(u * 1.4, u * 1.4, w - u * 2.8, h - u * 5); cut(c, function () { rr(c, H.x, H.y, H.w, H.h, u * 0.6); });
       c.strokeStyle = col; c.lineWidth = u * 0.05; rr(c, H.x - u * 0.15, H.y - u * 0.15, H.w + u * 0.3, H.h + u * 0.3, u * 0.7); c.stroke(); return H; },
-      texts: [{ text: 'נועה & דניאל', y: 0.9, size: 0.06, font: 'Amatic SC', color: '#8a6a3a', weight: 700 }, { text: '12.06.2026', y: 0.955, size: 0.026, font: 'Bellefair', color: '#8a6a3a', weight: 400 }] },
+      texts: [{ text: (window.FS_T || String)('נועה & דניאל'), y: 0.9, size: 0.06, font: 'Amatic SC', color: '#8a6a3a', weight: 700 }, { text: '12.06.2026', y: 0.955, size: 0.026, font: 'Bellefair', color: '#8a6a3a', weight: 400 }] },
     { id: 'birthday', name: 'יום הולדת', color: '#ff4f8b', draw: function (c, w, h, col, t) {
       var u = Math.min(w, h) * 0.07 * t, r = rnd(5), cols = [col, '#ffc93c', '#3cc3ff', '#7b5cff', '#2fd38a'];
       c.fillStyle = '#fff6fb'; c.fillRect(0, 0, w, h);
@@ -67,7 +67,7 @@
       [[u * 1.1, u * 1.3], [w - u * 1.1, u * 1.6]].forEach(function (b, k) { c.fillStyle = cols[k + 2]; c.beginPath(); c.ellipse(b[0], b[1], u * 0.7, u * 0.85, 0, 0, 7); c.fill(); c.strokeStyle = '#999'; c.lineWidth = 2; c.beginPath(); c.moveTo(b[0], b[1] + u * 0.85); c.quadraticCurveTo(b[0] + u * 0.3, b[1] + u * 1.6, b[0], b[1] + u * 2.4); c.stroke(); });
       var H = rectHole(u, u * 1.2, w - u * 2, h - u * 4); cut(c, function () { rr(c, H.x, H.y, H.w, H.h, u * 0.5); });
       c.strokeStyle = '#fff'; c.lineWidth = u * 0.18; rr(c, H.x, H.y, H.w, H.h, u * 0.5); c.stroke(); return H; },
-      texts: [{ text: 'מזל טוב! 🎂', y: 0.92, size: 0.07, font: 'Secular One', color: '#ff4f8b', weight: 400, strokeW: 10, stroke: '#ffffff' }] },
+      texts: [{ text: (window.FS_T || String)('מזל טוב! 🎂'), y: 0.92, size: 0.07, font: 'Secular One', color: '#ff4f8b', weight: 400, strokeW: 10, stroke: '#ffffff' }] },
     { id: 'film', name: 'סרט צילום', color: '#111111', draw: function (c, w, h, col, t) {
       var land = w >= h, u = Math.min(w, h) * 0.085 * t; c.fillStyle = col; c.fillRect(0, 0, w, h);
       var n = Math.round((land ? w : h) / (u * 0.9)), step = (land ? w : h) / n;
@@ -100,7 +100,7 @@
       for (var i = 0; i < 70; i++) { c.fillStyle = r() > 0.4 ? '#e6c25a' : '#ffffff'; c.beginPath(); star(c, r() * w, r() * h, u * (0.08 + r() * 0.16), 6); c.fill(); }
       var H = rectHole(u, u, w - u * 2, h - u * 4); c.strokeStyle = '#e6c25a'; c.lineWidth = u * 0.12; rr(c, H.x - u * 0.2, H.y - u * 0.2, H.w + u * 0.4, H.h + u * 0.4, u * 0.5); c.stroke();
       cut(c, function () { rr(c, H.x, H.y, H.w, H.h, u * 0.35); }); return H; },
-      texts: [{ text: 'מזל טוב', y: 0.9, size: 0.07, font: 'Suez One', color: '#e6c25a', weight: 400 }] },
+      texts: [{ text: (window.FS_T || String)('מזל טוב'), y: 0.9, size: 0.07, font: 'Suez One', color: '#e6c25a', weight: 400 }] },
     { id: 'deckle', name: 'שוליים מסולסלים', color: '#fffdf8', draw: function (c, w, h, col, t) {
       var u = Math.min(w, h) * 0.05 * t, s = u * 0.6, i;
       c.fillStyle = col; c.fillRect(s / 2, s / 2, w - s, h - s); c.beginPath();
@@ -114,7 +114,7 @@
       var y = H.y + H.h + u * 1.15; c.lineWidth = u * 0.04; c.beginPath(); c.moveTo(w * 0.28, y); c.lineTo(w * 0.72, y); c.stroke();
       c.fillStyle = col; c.beginPath(); c.moveTo(w / 2, y - u * 0.18); c.lineTo(w / 2 + u * 0.18, y); c.lineTo(w / 2, y + u * 0.18); c.lineTo(w / 2 - u * 0.18, y); c.fill();
       cut(c, function () { c.rect(H.x, H.y, H.w, H.h); }); return H; },
-      texts: [{ text: 'נועה & דניאל', y: 0.885, size: 0.062, font: 'Amatic SC', color: '#5b4a2e', weight: 700 }, { text: '12.06.2026', y: 0.95, size: 0.026, font: 'Bellefair', color: '#8a7550', weight: 400 }] },
+      texts: [{ text: (window.FS_T || String)('נועה & דניאל'), y: 0.885, size: 0.062, font: 'Amatic SC', color: '#5b4a2e', weight: 700 }, { text: '12.06.2026', y: 0.95, size: 0.026, font: 'Bellefair', color: '#8a7550', weight: 400 }] },
     { id: 'floral', name: 'פרחים בצבעי מים', color: '#e9a8a6', draw: function (c, w, h, col, t) {
       var u = Math.min(w, h) * 0.06 * t, r = rnd(31); paper(c, w, h, '#fffaf7', 37);
       function flower(x, y, s, cc) { for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2; c.save(); c.globalAlpha = 0.55; c.fillStyle = cc; c.beginPath(); c.ellipse(x + Math.cos(a) * s * 0.45, y + Math.sin(a) * s * 0.45, s * 0.42, s * 0.26, a, 0, 7); c.fill(); c.restore(); } c.fillStyle = '#e9c46a'; c.beginPath(); c.arc(x, y, s * 0.16, 0, 7); c.fill(); }
@@ -123,7 +123,7 @@
         for (i = 0; i < 4; i++) flower(p[0] + (r() - 0.5) * u * 3.4, p[1] + (r() - 0.5) * u * 3.4, u * (0.9 + r() * 0.7), k % 2 ? col : shade(col, 0.35)); });
       var H = rectHole(u * 1.2, u * 1.2, w - u * 2.4, h - u * 5); cut(c, function () { rr(c, H.x, H.y, H.w, H.h, u * 0.3); });
       c.strokeStyle = shade(col, -0.25); c.lineWidth = u * 0.05; rr(c, H.x - u * 0.2, H.y - u * 0.2, H.w + u * 0.4, H.h + u * 0.4, u * 0.4); c.stroke(); return H; },
-      texts: [{ text: 'נועה & דניאל', y: 0.885, size: 0.062, font: 'Amatic SC', color: '#9c5a58', weight: 700 }, { text: '12.06.2026', y: 0.95, size: 0.026, font: 'Bellefair', color: '#9c5a58', weight: 400 }] },
+      texts: [{ text: (window.FS_T || String)('נועה & דניאל'), y: 0.885, size: 0.062, font: 'Amatic SC', color: '#9c5a58', weight: 700 }, { text: '12.06.2026', y: 0.95, size: 0.026, font: 'Bellefair', color: '#9c5a58', weight: 400 }] },
     { id: 'boho', name: 'בוהו עלים', color: '#a3b18a', draw: function (c, w, h, col, t) {
       var u = Math.min(w, h) * 0.07 * t, r = rnd(41); paper(c, w, h, '#f6f1e8', 43);
       var H = rectHole(u, u * 1.2, w - u * 2, h - u * 4.4), rad = H.w / 2;
@@ -132,7 +132,7 @@
         c.save(); c.translate(cx, cy); c.rotate(a + (i % 2 ? 0.6 : -0.6)); c.fillStyle = i % 3 ? col : shade(col, -0.3); c.beginPath(); c.ellipse(0, 0, u * 0.42, u * 0.16, 0, 0, 7); c.fill(); c.restore(); }
       c.strokeStyle = shade(col, -0.35); c.lineWidth = u * 0.05; c.beginPath(); arch(H.x - u * 0.15, H.y - u * 0.15, H.w + u * 0.3, H.h + u * 0.3); c.stroke();
       cut(c, function () { arch(H.x, H.y, H.w, H.h); }); void r; return H; },
-      texts: [{ text: 'נועה & דניאל', y: 0.9, size: 0.06, font: 'Amatic SC', color: '#5e6b4e', weight: 700 }, { text: '12.06.2026', y: 0.955, size: 0.025, font: 'Bellefair', color: '#5e6b4e', weight: 400 }] },
+      texts: [{ text: (window.FS_T || String)('נועה & דניאל'), y: 0.9, size: 0.06, font: 'Amatic SC', color: '#5e6b4e', weight: 700 }, { text: '12.06.2026', y: 0.955, size: 0.025, font: 'Bellefair', color: '#5e6b4e', weight: 400 }] },
     { id: 'simple', name: 'קו פשוט', color: '#ffffff', draw: function (c, w, h, col, t) {
       var u = Math.min(w, h) * 0.035 * t; c.fillStyle = col; c.fillRect(0, 0, w, h); var H = rectHole(u, u, w - u * 2, h - u * 2);
       cut(c, function () { c.rect(H.x, H.y, H.w, H.h); }); return H; } },
@@ -140,15 +140,15 @@
       var u = Math.min(w, h) * 0.07; c.fillStyle = col; c.fillRect(0, 0, w, h); void t;
       var g = c.createLinearGradient(0, 0, u, u); g.addColorStop(0, '#feda75'); g.addColorStop(0.5, '#d62976'); g.addColorStop(1, '#4f5bd5');
       c.strokeStyle = g; c.lineWidth = u * 0.08; c.beginPath(); c.arc(w - u * 0.9, u * 0.85, u * 0.45, 0, 7); c.stroke();
-      c.fillStyle = '#222'; c.font = '700 ' + u * 0.32 + 'px Heebo, sans-serif'; c.textAlign = 'right'; c.fillText('הסטודיו_שלי', w - u * 1.55, u * 0.97);
+      c.fillStyle = '#222'; c.font = '700 ' + u * 0.32 + 'px Heebo, sans-serif'; c.textAlign = 'right'; c.fillText((window.FS_T || String)('הסטודיו_שלי'), w - u * 1.55, u * 0.97);
       c.font = u * 0.42 + 'px sans-serif'; c.textAlign = 'right'; c.fillText('♡   💬   ➤', w - u * 0.4, h - u * 1.15);
-      c.font = '700 ' + u * 0.27 + 'px Heebo, sans-serif'; c.fillText('1,284 לייקים', w - u * 0.4, h - u * 0.55);
+      c.font = '700 ' + u * 0.27 + 'px Heebo, sans-serif'; c.fillText((window.FS_T || String)('1,284 לייקים'), w - u * 0.4, h - u * 0.55);
       var H = rectHole(0, u * 1.7, w, h - u * 3.5); cut(c, function () { c.rect(H.x, H.y, H.w, H.h); }); return H; } },
     { id: 'magazine', name: 'שער מגזין', color: '#ffffff', draw: function (c, w, h, col) {
       var u = Math.min(w, h) * 0.07; c.fillStyle = col; c.textAlign = 'center'; c.font = '900 ' + u * 2.1 + 'px "Frank Ruhl Libre", serif';
-      c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = u * 0.3; c.fillText('סטודיו', w / 2, u * 2.2); c.restore();
-      c.font = '700 ' + u * 0.38 + 'px Heebo, sans-serif'; c.textAlign = 'right'; c.fillText('גיליון מיוחד', w - u * 0.6, h - u * 2.2); c.fillText('כל העיניים על החשיפה', w - u * 0.6, h - u * 1.6);
-      c.fillStyle = '#e8213b'; c.fillRect(w - u * 3.4, h - u * 1.15, u * 2.8, u * 0.5); c.fillStyle = '#fff'; c.font = '800 ' + u * 0.3 + 'px Heebo'; c.textAlign = 'center'; c.fillText('בלעדי', w - u * 2, h - u * 0.8);
+      c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = u * 0.3; c.fillText((window.FS_T || String)('סטודיו'), w / 2, u * 2.2); c.restore();
+      c.font = '700 ' + u * 0.38 + 'px Heebo, sans-serif'; c.textAlign = 'right'; c.fillText((window.FS_T || String)('גיליון מיוחד'), w - u * 0.6, h - u * 2.2); c.fillText((window.FS_T || String)('כל העיניים על החשיפה'), w - u * 0.6, h - u * 1.6);
+      c.fillStyle = '#e8213b'; c.fillRect(w - u * 3.4, h - u * 1.15, u * 2.8, u * 0.5); c.fillStyle = '#fff'; c.font = '800 ' + u * 0.3 + 'px Heebo'; c.textAlign = 'center'; c.fillText((window.FS_T || String)('בלעדי'), w - u * 2, h - u * 0.8);
       return rectHole(0, 0, w, h); } }
   ];
 

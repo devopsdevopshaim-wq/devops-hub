@@ -60,14 +60,14 @@
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = Math.max(mm * 0.6, fs * 0.045);
     var y = m + mm * 44 + fs / 2;
     L.forEach(function (l) { x.fillStyle = '#fff'; x.fillText(l, W / 2, y); x.strokeText(l, W / 2, y); y += fs * 1.15; });
-    x.fillStyle = '#000'; x.font = '700 ' + mm * 8 + 'px ' + FONT; x.fillText('חוברת צביעה', W / 2, y + mm * 2);
+    x.fillStyle = '#000'; x.font = '700 ' + mm * 8 + 'px ' + FONT; x.fillText((window.FS_T || String)('חוברת צביעה'), W / 2, y + mm * 2);
     if (sub) { x.font = '400 ' + mm * 5.5 + 'px ' + FONT; x.fillText(sub, W / 2, y + mm * 12); y += mm * 10; }
     var top = y + mm * 14, bottom = H - m - mm * 30;
     if (first && bottom - top > mm * 40) {
       var f = fit(first, W - 2 * m - mm * 40, bottom - top), fx = Math.round((W - f[0]) / 2), fy = Math.round(top);
       inkInto(x, first, fx, fy, f[0], f[1]); x.lineWidth = mm * 0.8; rr(x, fx - mm * 3, fy - mm * 3, f[0] + mm * 6, f[1] + mm * 6, mm * 5); x.stroke();
     }
-    x.font = '700 ' + mm * 7 + 'px ' + FONT; x.textAlign = 'right'; x.fillText('השם שלי:', W - m - mm * 14, H - m - mm * 14);
+    x.font = '700 ' + mm * 7 + 'px ' + FONT; x.textAlign = 'right'; x.fillText((window.FS_T || String)('השם שלי:'), W - m - mm * 14, H - m - mm * 14);
     x.lineWidth = mm * 0.5; x.beginPath(); x.moveTo(W - m - mm * 54, H - m - mm * 11); x.lineTo(m + mm * 14, H - m - mm * 11); x.stroke();
     return P.c;
   }
@@ -75,7 +75,7 @@
     var P = page(W, H), x = P.x, m = mm * 10, band = mm * 12;
     x.lineWidth = mm * 0.9; rr(x, m, m, W - 2 * m, H - 2 * m - band, mm * 6); x.stroke();
     if (im) { var pad = mm * 5, f = fit(im, W - 2 * m - 2 * pad, H - 2 * m - band - 2 * pad); inkInto(x, im, Math.round((W - f[0]) / 2), Math.round(m + (H - 2 * m - band - f[1]) / 2), f[0], f[1]); }
-    else { x.font = '700 ' + mm * 9 + 'px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText('הציור שלי מהאירוע', W / 2, m + mm * 8); }
+    else { x.font = '700 ' + mm * 9 + 'px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText((window.FS_T || String)('הציור שלי מהאירוע'), W / 2, m + mm * 8); }
     x.font = '400 ' + mm * 4.2 + 'px ' + FONT; x.textBaseline = 'middle';
     x.textAlign = 'right'; x.fillText(foot || '', W - m - mm * 2, H - m - band / 2 + mm * 1);
     x.textAlign = 'left'; x.fillText(String(n), m + mm * 2, H - m - band / 2 + mm * 1);

@@ -43,7 +43,7 @@
         var f = fc[i] || { x: 0.5, y: 0.45 }, sx = Math.max(0, Math.min(iw - sw, f.x * iw - sw / 2)), sy = Math.max(0, Math.min(ih - sh, f.y * ih - sh / 2));
         x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(im, sx, sy, sw, sh, X, Y, w, h); x.restore();
       });
-      var t = o.text, d = new Date().toLocaleDateString('he-IL'), col = ink(o.bg);
+      var t = o.text, d = new Date().toLocaleDateString((window.FS && FS.locale || 'he-IL')), col = ink(o.bg);
       x.fillStyle = col; x.textAlign = 'center'; x.direction = 'rtl';
       x.font = '600 ' + Math.round(7 * k) + 'px "Assistant","Heebo",sans-serif'; x.fillText(t || ' ', c.width / 2, (H - foot + 11) * k, (W - 8) * k);
       x.globalAlpha = 0.75; x.font = Math.round(4 * k) + 'px "Assistant","Heebo",sans-serif'; x.fillText(d, c.width / 2, (H - foot + 18.5) * k); x.globalAlpha = 1;

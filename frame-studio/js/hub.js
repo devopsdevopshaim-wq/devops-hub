@@ -16,8 +16,8 @@
   function lsj(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
   function lss(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } }
   function cp(p) { return p.copies == null ? 1 : p.copies; }
-  function hhmm(t) { return new Date(t).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); }
-  function nf(n) { return Math.round(n).toLocaleString('he-IL'); }
+  function hhmm(t) { return new Date(t).toLocaleTimeString((window.FS && FS.locale || 'he-IL'), { hour: '2-digit', minute: '2-digit' }); }
+  function nf(n) { return Math.round(n).toLocaleString((window.FS && FS.locale || 'he-IL')); }
   var IMG = /\.(jpe?g|png|webp|heic|heif|avif)$/i;
   function isImg(n) { return IMG.test(n) || (FS.RAW_EXT && FS.RAW_EXT.test(n)); }
   var IC = {

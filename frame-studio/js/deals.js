@@ -8,9 +8,9 @@
 
   /* ---------- money, numbers, settings ---------- */
   function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : 0; }
-  function money(n) { return '₪' + (Math.round(num(n) * 100) / 100).toLocaleString('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+  function money(n) { return '₪' + (Math.round(num(n) * 100) / 100).toLocaleString((window.FS && FS.locale || 'he-IL'), { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function today() { return new Date().toISOString().slice(0, 10); }
-  function heDate(iso) { if (!iso) return '—'; var d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+  function heDate(iso) { if (!iso) return '—'; var d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString((window.FS && FS.locale || 'he-IL'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
   function nextNo(kind, start) { var k = 'fs-no-' + kind, n = 0; try { n = Number(localStorage.getItem(k) || 0); } catch (e) { /* ignore */ } n = Math.max(n + 1, start); try { localStorage.setItem(k, n); } catch (e) { /* ignore */ } return n; }
   var METHODS = [['bit', 'ביט'], ['paybox', 'פייבוקס'], ['card', 'כרטיס אשראי'], ['transfer', 'העברה בנקאית'], ['cash', 'מזומן'], ['check', 'צ׳ק'], ['paypal', 'PayPal'], ['other', 'אחר']];
   function methodName(id) { var m = METHODS.filter(function (x) { return x[0] === id; })[0]; return m ? m[1] : id; }
@@ -80,7 +80,7 @@
         var v = $('#dl-view', body);
         v.innerHTML = (online() ? '<p class="dl-cloud ok">☁️ העסקאות נשמרות בשרת המאובטח</p>' : '<p class="dl-cloud">🔒 העסקאות נשמרות כרגע רק בדפדפן הזה. <a href="admin.html" target="_blank" rel="noopener">כניסה לניהול</a> שומרת אותן בשרת, כך שלא יאבדו.</p>') + (ds.length ? '<div class="dl-bar"><span class="hint">תאריכים של עסקאות סגורות יכולים להופיע באתר כ"תפוס", בלי שמות.</span><button class="btn small" id="dl-busy">📢 עדכון תאריכים תפוסים באתר</button></div>' : '') + '<div class="dl-sum"><div><b>' + ds.length + '</b><small>עסקאות</small></div><div><b>' + upcoming + '</b><small>אירועים קרובים</small></div><div><b>' + money(open) + '</b><small>יתרה פתוחה</small></div></div>' +
           (ds.length ? '<div class="dl-list">' + ds.map(function (d) { var t = totals(d), st = status(d), ev = FS.event(d.type);
-            return '<button class="dl-row" data-id="' + d.id + '"><span class="dl-date"><b>' + (d.date ? new Date(d.date + 'T12:00:00').getDate() : '?') + '</b><small>' + (d.date ? new Date(d.date + 'T12:00:00').toLocaleDateString('he-IL', { month: 'short', year: '2-digit' }) : 'ללא תאריך') + '</small></span>' +
+            return '<button class="dl-row" data-id="' + d.id + '"><span class="dl-date"><b>' + (d.date ? new Date(d.date + 'T12:00:00').getDate() : '?') + '</b><small>' + (d.date ? new Date(d.date + 'T12:00:00').toLocaleDateString((window.FS && FS.locale || 'he-IL'), { month: 'short', year: '2-digit' }) : 'ללא תאריך') + '</small></span>' +
               '<span class="dl-who"><b>' + esc(d.client.name || 'לקוח/ה חדש/ה') + '</b><small>' + ev.icon + ' ' + esc(ev.name) + (d.venue ? ' · ' + esc(d.venue) : '') + (d.no ? ' · עסקה ' + d.no : '') + '</small></span>' +
               '<span class="dl-money"><b>' + money(t.total) + '</b><small>' + (t.balance > 0 ? 'יתרה ' + money(t.balance) : 'שולם') + '</small></span><span class="st st-' + st[0] + '">' + st[1] + '</span></button>'; }).join('') + '</div>'
             : '<div class="dl-empty"><b>עוד אין עסקאות</b><p>כשלקוח סוגר תאריך, פותחים כאן עסקה, ומשם יוצאים מסמך הסגירה, בקשת התשלום והאישורים.</p><button class="btn primary" id="dl-first">＋ עסקה ראשונה</button></div>');
@@ -130,7 +130,7 @@
       function pays() {
         var t = totals(d);
         $('#dl-pays', v).innerHTML = (d.payments || []).length ? '<div class="dl-plist">' + d.payments.map(function (p, i) {
-          return '<div class="dl-p"><span><b>' + money(p.amount) + '</b><small>' + methodName(p.method) + ' · ' + new Date(p.date + 'T12:00:00').toLocaleDateString('he-IL') + (p.ref ? ' · ' + esc(p.ref) : '') + ' · מס׳ ' + p.no + '</small></span><button class="btn small" data-rc="' + i + '">📄 אישור</button><button class="btn small" data-rs="' + i + '">💬</button>' + (pay().invoiceUrl ? '<button class="btn small" data-ri="' + i + '" title="הפקת קבלה בתוכנת הקבלות שלך">🧾</button>' : '') + '<button class="link" data-rd="' + i + '">✕</button></div>';
+          return '<div class="dl-p"><span><b>' + money(p.amount) + '</b><small>' + methodName(p.method) + ' · ' + new Date(p.date + 'T12:00:00').toLocaleDateString((window.FS && FS.locale || 'he-IL')) + (p.ref ? ' · ' + esc(p.ref) : '') + ' · מס׳ ' + p.no + '</small></span><button class="btn small" data-rc="' + i + '">📄 אישור</button><button class="btn small" data-rs="' + i + '">💬</button>' + (pay().invoiceUrl ? '<button class="btn small" data-ri="' + i + '" title="הפקת קבלה בתוכנת הקבלות שלך">🧾</button>' : '') + '<button class="link" data-rd="' + i + '">✕</button></div>';
         }).join('') + '</div>' : '<p class="hint">עוד לא נרשמו תשלומים.' + (t.total ? ' מקדמה מומלצת: ' + money(d.deposit || Math.round(t.total * 0.3)) + '.' : '') + '</p>';
         $('#np-amount', v).placeholder = t.balance ? 'סכום ₪ (יתרה ' + money(t.balance) + ')' : 'סכום ₪';
         $$('[data-rc]', v).forEach(function (b) { b.addEventListener('click', function () { printDoc(receiptDoc(d, d.payments[Number(b.dataset.rc)])); }); });
@@ -243,7 +243,7 @@
   function head(title, no, date) {
     var B = FS.BIZ, p = pay();
     return '<header class="doc-head"><div class="doc-biz"><b>' + esc(B.name) + '</b><span>' + [B.owner, p.bizType === 'חברה' ? 'ח.פ ' + p.bizId : p.bizId ? 'עוסק ' + p.bizType + ' ' + p.bizId : ''].filter(Boolean).map(esc).join(' · ') + '</span><span>' + [B.phone, B.email].filter(Boolean).map(esc).join(' · ') + '</span>' + (p.address ? '<span>' + esc(p.address) + '</span>' : '') + '</div>' +
-      '<div class="doc-title"><h1>' + title + '</h1><span>מס׳ ' + (no || '—') + '</span><span>' + new Date(date || Date.now()).toLocaleDateString('he-IL') + '</span></div></header>';
+      '<div class="doc-title"><h1>' + title + '</h1><span>מס׳ ' + (no || '—') + '</span><span>' + new Date(date || Date.now()).toLocaleDateString((window.FS && FS.locale || 'he-IL')) + '</span></div></header>';
   }
   function payOptions() {
     var p = pay(), o = [];
@@ -268,7 +268,7 @@
       '<div><h2>האירוע</h2><p><b>' + ev.icon + ' ' + esc(ev.name) + '</b><br>' + heDate(d.date) + (d.time ? ' · ' + esc(d.time) : '') + (d.venue ? '<br>' + esc(d.venue) : '') + (d.guests ? '<br>כ־' + esc(d.guests) + ' אורחים' : '') + '</p></div></section>' +
       (pk && pk.features && pk.features.length ? '<section><h2>מה כלול</h2><ul class="doc-inc">' + pk.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + (pk.hours ? '<li>' + esc(pk.hours) + '</li>' : '') + (pk.magnets ? '<li>' + esc(pk.magnets) + '</li>' : '') + '</ul></section>' : '') +
       '<section><h2>התמורה</h2><table class="doc-tbl">' + rows + '<tr class="tot"><td>סה״כ לתשלום' + (d.vatMode === 'incl' ? ' (כולל מע״מ ' + r + '%)' : d.vatMode === 'none' ? '' : '') + '</td><td>' + money(t.total) + '</td></tr></table>' +
-      '<div class="doc-sched"><div><span>מקדמה לסגירת התאריך</span><b>' + money(t.deposit || 0) + '</b></div><div><span>יתרה' + (d.balanceDue ? ' עד ' + new Date(d.balanceDue + 'T12:00:00').toLocaleDateString('he-IL') : ' עד יום האירוע') + '</span><b>' + money(Math.max(0, t.total - (t.deposit || 0))) + '</b></div>' + (t.paid ? '<div><span>שולם עד היום</span><b>' + money(t.paid) + '</b></div><div class="bal"><span>נותר לתשלום</span><b>' + money(t.balance) + '</b></div>' : '') + '</div></section>' +
+      '<div class="doc-sched"><div><span>מקדמה לסגירת התאריך</span><b>' + money(t.deposit || 0) + '</b></div><div><span>יתרה' + (d.balanceDue ? ' עד ' + new Date(d.balanceDue + 'T12:00:00').toLocaleDateString((window.FS && FS.locale || 'he-IL')) : ' עד יום האירוע') + '</span><b>' + money(Math.max(0, t.total - (t.deposit || 0))) + '</b></div>' + (t.paid ? '<div><span>שולם עד היום</span><b>' + money(t.paid) + '</b></div><div class="bal"><span>נותר לתשלום</span><b>' + money(t.balance) + '</b></div>' : '') + '</div></section>' +
       '<section><h2>אפשרויות תשלום</h2>' + payOptions() + '</section>' +
       (d.terms ? '<section><h2>תנאים</h2><ol class="doc-terms">' + d.terms.split('\n').filter(function (x) { return x.trim(); }).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></section>' : '') +
       '<p class="doc-agree">בחתימתם מאשרים הצדדים את פרטי ההזמנה, התמורה והתנאים שלמעלה.</p>' + sigs(d) + '<footer class="doc-foot">' + esc(FS.BIZ.name) + ' · ' + esc(FS.BIZ.phone || '') + ' · תודה שבחרתם בנו 🧲</footer>';
@@ -278,7 +278,7 @@
     var before = (d.payments || []).slice(0, d.payments.indexOf(p) + 1).reduce(function (s, x) { return s + num(x.amount); }, 0);
     return head(esc(label), p.no, p.date + 'T12:00:00') +
       '<section class="doc-rc"><p>התקבל מאת <b>' + esc(d.client.name) + '</b>' + (d.client.idNo ? ' (' + esc(d.client.idNo) + ')' : '') + '</p><div class="doc-amount">' + money(p.amount) + '</div>' +
-      '<table class="doc-tbl"><tr><td>אמצעי תשלום</td><td>' + methodName(p.method) + '</td></tr>' + (p.ref ? '<tr><td>אסמכתא</td><td>' + esc(p.ref) + '</td></tr>' : '') + '<tr><td>תאריך התשלום</td><td>' + new Date(p.date + 'T12:00:00').toLocaleDateString('he-IL') + '</td></tr>' +
+      '<table class="doc-tbl"><tr><td>אמצעי תשלום</td><td>' + methodName(p.method) + '</td></tr>' + (p.ref ? '<tr><td>אסמכתא</td><td>' + esc(p.ref) + '</td></tr>' : '') + '<tr><td>תאריך התשלום</td><td>' + new Date(p.date + 'T12:00:00').toLocaleDateString((window.FS && FS.locale || 'he-IL')) + '</td></tr>' +
       '<tr><td>עבור</td><td>' + ev.name + ' · ' + heDate(d.date) + (d.no ? ' · עסקה מס׳ ' + d.no : '') + '</td></tr><tr><td>סה״כ העסקה</td><td>' + money(t.total) + '</td></tr><tr><td>שולם עד כה</td><td>' + money(before) + '</td></tr><tr class="tot"><td>יתרה לתשלום</td><td>' + money(Math.max(0, t.total - before)) + '</td></tr></table></section>' +
       '<div class="doc-sigs one"><div>' + (d.sign.me ? '<img src="' + d.sign.me + '" alt="">' : '<i></i>') + '<span>' + esc(FS.BIZ.owner || FS.BIZ.name) + ' · ' + esc(FS.BIZ.name) + '</span></div></div>' +
       '<p class="doc-small">מסמך זה מאשר את קבלת התשלום ואינו מהווה חשבונית מס או קבלה לצורכי מס.</p><footer class="doc-foot">' + esc(FS.BIZ.name) + ' · ' + esc(FS.BIZ.phone || '') + '</footer>';

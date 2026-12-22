@@ -98,7 +98,7 @@
     x.fillStyle = '#fff'; x.fillRect(0, 0, g.W, g.H); x.strokeStyle = '#111'; x.lineWidth = Math.max(2, r.lw * 0.6); x.lineJoin = 'round';
     x.stroke(edgesPath(g)); x.strokeRect(1, 1, g.W - 2, g.H - 2);
     x.lineWidth = 2; [[0, 0], [g.W, 0], [0, g.H], [g.W, g.H]].forEach(function (p) { var sx = p[0] ? -1 : 1, sy = p[1] ? -1 : 1; x.beginPath(); x.moveTo(p[0] + sx * m, p[1]); x.lineTo(p[0] + sx * m * 2, p[1]); x.moveTo(p[0], p[1] + sy * m); x.lineTo(p[0], p[1] + sy * m * 2); x.stroke(); });
-    x.fillStyle = '#666'; x.font = Math.round(4 * MM) + 'px Assistant, Arial'; x.textAlign = 'center'; x.fillText('תבנית חיתוך · ' + g.cols * g.rows + ' חלקים', g.W / 2, g.H - 3 * MM);
+    x.fillStyle = '#666'; x.font = Math.round(4 * MM) + 'px Assistant, Arial'; x.textAlign = 'center'; x.fillText((window.FS_T || String)('תבנית חיתוך · ') + g.cols * g.rows + (window.FS_T || String)(' חלקים'), g.W / 2, g.H - 3 * MM);
     return c;
   }
 
@@ -142,7 +142,7 @@
         if (faces.label) { var lx = ox + 0.06 * e, ly = oy + (best.rot ? 3.25 * e : 0.3 * e); x.save(); x.textAlign = 'left'; x.fillStyle = '#555'; x.font = '700 ' + Math.round(e * 0.22) + 'px Assistant, Arial'; x.fillText(faces.label[0], lx, ly); x.fillStyle = '#888'; x.font = Math.round(e * 0.09) + 'px Assistant, Arial'; x.fillText(faces.label[1], lx, ly + e * 0.15); x.restore(); }
       });
       x.fillStyle = '#777'; x.font = Math.round(3.4 * MM) + 'px Assistant, Arial'; x.textAlign = 'center';
-      x.fillText('גוזרים בקו הרציף · מקפלים בקו המקווקו · מדביקים את הלשוניות האפורות מבפנים', best.W / 2, best.H - 3 * MM);
+      x.fillText((window.FS_T || String)('גוזרים בקו הרציף · מקפלים בקו המקווקו · מדביקים את הלשוניות האפורות מבפנים'), best.W / 2, best.H - 3 * MM);
       pages.push({ canvas: c, wmm: best.W / MM, hmm: best.H / MM });
     }
     return { pages: pages, perPage: best.n };

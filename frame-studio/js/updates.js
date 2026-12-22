@@ -139,7 +139,7 @@
     var h;
     if (!RUN) h = '<p>הסטודיו באתר תמיד בגרסה העדכנית. עדכוני גרסה הם לתוכנה שמותקנת במחשב.</p>';
     else if (!u) h = '<p>גרסה מותקנת: <b dir="ltr">' + esc(RUN) + '</b>.</p><p>עוד לא נבדק מול השרת. מתחברים לאינטרנט ולוחצים "בדיקה שוב".</p><div class="upd-acts"><button class="btn" data-u="again">🔄 בדיקה שוב</button></div>';
-    else if (!newer(u)) h = '<p>✔ מותקנת הגרסה העדכנית: <b dir="ltr">' + esc(RUN) + '</b>.</p><p class="hint">נבדק ' + new Date(s.at).toLocaleString('he-IL') + '</p><div class="upd-acts"><button class="btn" data-u="again">🔄 בדיקה שוב</button></div>';
+    else if (!newer(u)) h = '<p>✔ מותקנת הגרסה העדכנית: <b dir="ltr">' + esc(RUN) + '</b>.</p><p class="hint">נבדק ' + new Date(s.at).toLocaleString((window.FS && FS.locale || 'he-IL')) + '</p><div class="upd-acts"><button class="btn" data-u="again">🔄 בדיקה שוב</button></div>';
     else {
       var L = u.latest, req = u.req && u.req.ver === L.ver ? u.req : null, pay = null;
       try { pay = JSON.parse(ls('fs-upd-pay') || 'null'); } catch (e) { pay = null; }

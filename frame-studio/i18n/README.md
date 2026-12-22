@@ -15,9 +15,31 @@ The screens' texts live in this folder, one JSON file per language:
 
 ## Which screens are translated
 
-- Translated: the guest app (`live.html`), including the lead form, the install help and the error messages.
-- Hebrew only for now: every other page. They are marked `<html data-i18n-fixed="he">`.
+- Translated with keys: the guest app (`live.html`), including the lead form, the install help and the error messages.
+- Translated in auto mode: the studio (`studio.html`, `<html data-i18n-auto="studio">`). See below.
+- Hebrew only for now: every other page (admin, album, wall, tv, mirror and more). They are marked `<html data-i18n-fixed="he">`.
   To translate a page, move its texts to keys, then remove that attribute.
+
+## The studio: auto mode
+
+The studio has about 4,600 texts spread over 100 scripts. Moving each one to a key would touch almost every line,
+so the studio code stays in Hebrew and a dictionary translates what reaches the screen:
+
+- `studio/<lang>.json`: key → text. `studio/he.json` holds the Hebrew text of each key, exactly as it is in the code.
+- In Hebrew nothing loads and nothing changes. In any other language the page loads `dist/studio-he.js`,
+  `dist/studio-en.js` and its own language, and translates text nodes and the attributes
+  `placeholder`, `title`, `aria-label`, `alt` and `label`, also when scripts add them later.
+  `alert`, `confirm` and `prompt` are translated too. `dir="rtl"` becomes `ltr`; `css/i18n-ltr.css` fixes the places that set `direction` in CSS.
+- A text the scripts build from pieces (`'איפוס ' + name`, a size with numbers) is translated piece by piece.
+  A piece it cannot translate stays Hebrew, so half-translated sentences never appear.
+- A language without a text shows English. `FS.i18n.missing()` lists the texts still in Hebrew on screen,
+  and each one is written once to the console as `[i18n] missing text`.
+- Texts the program draws on a photo or a page (sample names, wishes, booklet titles) pass through `FS_T('...')`.
+  They follow the language the studio opened in. What the user types is never translated.
+- Not translated: anything inside `translate="no"` or `.notranslate`, text areas, and editable text.
+
+The build lists every Hebrew text in the studio's code that has no key in `i18n/studio/todo.txt`.
+After changing a studio text in the code, run the build and add the new text to `studio/he.json` and the other files.
 
 ## Keys and values
 
@@ -47,7 +69,8 @@ A missing key shows English (then Hebrew), and writes `[i18n] missing xx:key` to
 1. Copy `en.json` to `xx.json` and translate every value. Keep the keys and `{variables}`.
 2. Add `{ id: 'xx', name: 'native name', dir: 'ltr', locale: 'xx-XX' }` to `LANGS` in `js/i18n.js`.
 3. Add `'xx'` to `LANGS` in `tools/i18n-build.py`.
-4. Add `'i18n/dist/xx.js'` to `FILES` in `sw.js`.
+4. Add `'i18n/dist/xx.js'` and `'i18n/dist/studio-xx.js'` to `FILES` in `sw.js`.
+   Add `studio/xx.json` too (it may start empty: the studio then shows English).
 5. Run `python3 tools/i18n-build.py`. It must say `0 errors`.
 
 ## Add or change a text

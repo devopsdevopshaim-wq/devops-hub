@@ -5,30 +5,30 @@
   var FS = window.FS;
 
   FS.EVENTS = [
-    { id: 'wedding', name: 'חתונה', icon: '💍', frame: 'classic', color: '#c9a45c', font: 'Amatic SC', ink: '#5b4a2e', names: 'נועה & דניאל', scene: 'couple',
+    { id: 'wedding', name: 'חתונה', icon: '💍', frame: 'classic', color: '#c9a45c', font: 'Amatic SC', ink: '#5b4a2e', names: (window.FS_T || String)('נועה & דניאל'), scene: 'couple',
       palette: ['#c9a45c', '#e9a8a6', '#a3b18a', '#1d2d6e', '#ffffff'], frames: ['classic', 'floral', 'wedding', 'boho', 'gold', 'arch'],
-      greet: ['מזל טוב לזוג המאושר', 'אהבה אחת, אינסוף רגעים', 'באנו לשמוח איתכם', 'תודה שחגגתם איתנו', 'ביחד זה הכי טוב'] },
-    { id: 'barmitzvah', name: 'בר/בת מצווה', icon: '✡️', frame: 'stars', color: '#1d2d6e', font: 'Suez One', ink: '#e6c25a', names: 'יונתן', scene: 'party',
+      greet: [(window.FS_T || String)('מזל טוב לזוג המאושר'), (window.FS_T || String)('אהבה אחת, אינסוף רגעים'), (window.FS_T || String)('באנו לשמוח איתכם'), (window.FS_T || String)('תודה שחגגתם איתנו'), (window.FS_T || String)('ביחד זה הכי טוב')] },
+    { id: 'barmitzvah', name: 'בר/בת מצווה', icon: '✡️', frame: 'stars', color: '#1d2d6e', font: 'Suez One', ink: '#e6c25a', names: (window.FS_T || String)('יונתן'), scene: 'party',
       palette: ['#1d2d6e', '#c9a45c', '#7b5cff', '#0f766e', '#be185d'], frames: ['stars', 'classic', 'neon', 'gold', 'magazine'],
-      greet: ['מזל טוב לבר המצווה', 'גדלת ואנחנו כל כך גאים', 'יום של שמחה גדולה', 'עלה והצלח', 'מצווה גוררת מצווה'] },
-    { id: 'brit', name: 'ברית / בריתה', icon: '👶', frame: 'floral', color: '#9cc3e6', font: 'Varela Round', ink: '#35577a', names: 'ברוך הבא אריאל', scene: 'family',
+      greet: [(window.FS_T || String)('מזל טוב לבר המצווה'), (window.FS_T || String)('גדלת ואנחנו כל כך גאים'), (window.FS_T || String)('יום של שמחה גדולה'), (window.FS_T || String)('עלה והצלח'), (window.FS_T || String)('מצווה גוררת מצווה')] },
+    { id: 'brit', name: 'ברית / בריתה', icon: '👶', frame: 'floral', color: '#9cc3e6', font: 'Varela Round', ink: '#35577a', names: (window.FS_T || String)('ברוך הבא אריאל'), scene: 'family',
       palette: ['#9cc3e6', '#e9a8a6', '#f2d27a', '#a3b18a'], frames: ['floral', 'classic', 'circle', 'deckle', 'boho'],
-      greet: ['ברוך הבא לעולם', 'שמחה גדולה במשפחה', 'בשעה טובה', 'קטן שעשה שמחה גדולה'] },
-    { id: 'birthday', name: 'יום הולדת', icon: '🎂', frame: 'birthday', color: '#ff4f8b', font: 'Secular One', ink: '#ff4f8b', names: 'מאיה חוגגת 30', scene: 'party',
+      greet: [(window.FS_T || String)('ברוך הבא לעולם'), (window.FS_T || String)('שמחה גדולה במשפחה'), (window.FS_T || String)('בשעה טובה'), (window.FS_T || String)('קטן שעשה שמחה גדולה')] },
+    { id: 'birthday', name: 'יום הולדת', icon: '🎂', frame: 'birthday', color: '#ff4f8b', font: 'Secular One', ink: '#ff4f8b', names: (window.FS_T || String)('מאיה חוגגת 30'), scene: 'party',
       palette: ['#ff4f8b', '#3cc3ff', '#ffc93c', '#7b5cff', '#2fd38a'], frames: ['birthday', 'polaroid', 'neon', 'insta', 'film'],
-      greet: ['מזל טוב ועד 120', 'שנה של אור ושמחה', 'החגיגה של השנה', 'הגיל הוא רק מספר'] },
-    { id: 'henna', name: 'חינה', icon: '🪔', frame: 'gold', color: '#b91c1c', font: 'Frank Ruhl Libre', ink: '#7a1414', names: 'החינה של שירה', scene: 'couple',
+      greet: [(window.FS_T || String)('מזל טוב ועד 120'), (window.FS_T || String)('שנה של אור ושמחה'), (window.FS_T || String)('החגיגה של השנה'), (window.FS_T || String)('הגיל הוא רק מספר')] },
+    { id: 'henna', name: 'חינה', icon: '🪔', frame: 'gold', color: '#b91c1c', font: 'Frank Ruhl Libre', ink: '#7a1414', names: (window.FS_T || String)('החינה של שירה'), scene: 'couple',
       palette: ['#b91c1c', '#c9a45c', '#7c2d12', '#065f46'], frames: ['gold', 'arch', 'deckle', 'classic'],
-      greet: ['בשעה טובה ומוצלחת', 'מסורת, שמחה ואהבה', 'שתחגגו תמיד ככה'] },
-    { id: 'company', name: 'אירוע חברה', icon: '🏢', frame: 'simple', color: '#0f172a', font: 'Rubik', ink: '#ffffff', names: 'כנס השנתי 2026', scene: 'party',
+      greet: [(window.FS_T || String)('בשעה טובה ומוצלחת'), (window.FS_T || String)('מסורת, שמחה ואהבה'), (window.FS_T || String)('שתחגגו תמיד ככה')] },
+    { id: 'company', name: 'אירוע חברה', icon: '🏢', frame: 'simple', color: '#0f172a', font: 'Rubik', ink: '#ffffff', names: (window.FS_T || String)('כנס השנתי 2026'), scene: 'party',
       palette: ['#0f172a', '#2563eb', '#16a34a', '#f59e0b', '#ffffff'], frames: ['simple', 'magazine', 'insta', 'film', 'mat'],
-      greet: ['ביחד מצליחים', 'תודה שהייתם חלק', 'הצוות הכי טוב'] },
-    { id: 'engagement', name: 'אירוסין', icon: '💞', frame: 'hearts', color: '#e8355a', font: 'Amatic SC', ink: '#a1123a', names: 'שירה ❤ עומר', scene: 'couple',
+      greet: [(window.FS_T || String)('ביחד מצליחים'), (window.FS_T || String)('תודה שהייתם חלק'), (window.FS_T || String)('הצוות הכי טוב')] },
+    { id: 'engagement', name: 'אירוסין', icon: '💞', frame: 'hearts', color: '#e8355a', font: 'Amatic SC', ink: '#a1123a', names: (window.FS_T || String)('שירה ❤ עומר'), scene: 'couple',
       palette: ['#e8355a', '#e9a8a6', '#c9a45c', '#ffffff'], frames: ['hearts', 'floral', 'polaroid', 'classic'],
-      greet: ['היא אמרה כן!', 'ההתחלה של לנצח', 'מזל טוב לזוג'] },
-    { id: 'holiday', name: 'חג', icon: '🕎', frame: 'deckle', color: '#c9a45c', font: 'David Libre', ink: '#4a3b1d', names: 'חג שמח', scene: 'family',
+      greet: [(window.FS_T || String)('היא אמרה כן!'), (window.FS_T || String)('ההתחלה של לנצח'), (window.FS_T || String)('מזל טוב לזוג')] },
+    { id: 'holiday', name: 'חג', icon: '🕎', frame: 'deckle', color: '#c9a45c', font: 'David Libre', ink: '#4a3b1d', names: (window.FS_T || String)('חג שמח'), scene: 'family',
       palette: ['#c9a45c', '#1d4ed8', '#b91c1c', '#15803d'], frames: ['deckle', 'stars', 'classic', 'circle'],
-      greet: ['חג שמח למשפחה', 'שנה טובה ומתוקה', 'חג אורים שמח', 'חג פסח כשר ושמח'] }
+      greet: [(window.FS_T || String)('חג שמח למשפחה'), (window.FS_T || String)('שנה טובה ומתוקה'), (window.FS_T || String)('חג אורים שמח'), (window.FS_T || String)('חג פסח כשר ושמח')] }
   ];
   FS.event = function (id) { for (var i = 0; i < FS.EVENTS.length; i++) if (FS.EVENTS[i].id === id) return FS.EVENTS[i]; return FS.EVENTS[0]; };
   FS.fmtDate = function (iso) { if (!iso) return ''; var p = String(iso).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : iso; };
@@ -162,13 +162,13 @@
     });
   };
   FS.SHOWCASE = [
-    { type: 'wedding', names: 'נועה & דניאל', date: '2026-06-12', frame: 'classic', seed: 3 },
-    { type: 'barmitzvah', names: 'יונתן', date: '2026-03-20', frame: 'stars', seed: 5 },
-    { type: 'wedding', names: 'שירה & עומר', date: '2026-08-04', frame: 'floral', color: '#e9a8a6', seed: 9 },
-    { type: 'birthday', names: 'מאיה 30', date: '2026-05-02', frame: 'polaroid', fmt: 'm66', seed: 4 },
-    { type: 'brit', names: 'ברוך הבא אריאל', date: '2026-01-15', frame: 'boho', color: '#a3b18a', seed: 6 },
-    { type: 'engagement', names: 'היא אמרה כן!', date: '2026-02-14', frame: 'hearts', seed: 8 },
-    { type: 'company', names: 'כנס השנתי 2026', date: '2026-09-10', frame: 'neon', color: '#35c8ff', seed: 11 }
+    { type: 'wedding', names: (window.FS_T || String)('נועה & דניאל'), date: '2026-06-12', frame: 'classic', seed: 3 },
+    { type: 'barmitzvah', names: (window.FS_T || String)('יונתן'), date: '2026-03-20', frame: 'stars', seed: 5 },
+    { type: 'wedding', names: (window.FS_T || String)('שירה & עומר'), date: '2026-08-04', frame: 'floral', color: '#e9a8a6', seed: 9 },
+    { type: 'birthday', names: (window.FS_T || String)('מאיה 30'), date: '2026-05-02', frame: 'polaroid', fmt: 'm66', seed: 4 },
+    { type: 'brit', names: (window.FS_T || String)('ברוך הבא אריאל'), date: '2026-01-15', frame: 'boho', color: '#a3b18a', seed: 6 },
+    { type: 'engagement', names: (window.FS_T || String)('היא אמרה כן!'), date: '2026-02-14', frame: 'hearts', seed: 8 },
+    { type: 'company', names: (window.FS_T || String)('כנס השנתי 2026'), date: '2026-09-10', frame: 'neon', color: '#35c8ff', seed: 11 }
   ];
 
   /* a photo object around a drawn scene (or a real picture) */

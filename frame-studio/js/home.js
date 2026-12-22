@@ -154,7 +154,8 @@
       ['ai', '🤖', 'מנוע AI ועבודה בלי אינטרנט', 'מנוע מקומי, המחשב בעמדה'],
       ['studio', '🎨', 'הסטודיו המלא', 'כל הכלים, כמו קודם']
     ];
-    var body = FS.dialog('⚙️ הגדרות', '<div class="hm-set">' + items.map(function (t) { return '<button type="button" class="hm-st" data-st="' + t[0] + '"><span>' + t[1] + '</span><b>' + t[2] + '</b><small>' + t[3] + '</small></button>'; }).join('') + '</div>');
+    var body = FS.dialog('⚙️ הגדרות', '<div class="i18n-row" id="hm-lang"><b>🌐 שפה · Language</b></div><div class="hm-set">' + items.map(function (t) { return '<button type="button" class="hm-st" data-st="' + t[0] + '"><span>' + t[1] + '</span><b>' + t[2] + '</b><small>' + t[3] + '</small></button>'; }).join('') + '</div>');
+    var lr = body.querySelector('#hm-lang'); if (lr && FS.i18n && FS.i18n.picker) lr.appendChild(FS.i18n.picker());
     body.addEventListener('click', function (e) {
       var b = e.target.closest('[data-st]'); if (!b) return; var k = b.dataset.st; FS.closeDialog();
       var bar = function (name) { FS.mate.show('main'); var t = document.querySelector('#mt .mt-sub [data-bar="' + name + '"]'); if (t) t.click(); };
