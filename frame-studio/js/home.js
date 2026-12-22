@@ -76,7 +76,10 @@
     function close() { mpop.hidden = true; mpill.setAttribute('aria-expanded', 'false'); }
     mpill.addEventListener('click', function (e) {
       e.stopPropagation(); mpop.hidden = !mpop.hidden; mpill.setAttribute('aria-expanded', String(!mpop.hidden));
-      if (!mpop.hidden) { var r = mpill.getBoundingClientRect(); mpop.style.top = (r.bottom + 6) + 'px'; mpop.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; }
+      if (!mpop.hidden) { var r = mpill.getBoundingClientRect(); mpop.style.top = (r.bottom + 6) + 'px';
+        /* a left-to-right language: the pill is on the left, so the menu opens from its left edge (and stays on screen) */
+        if (document.documentElement.dir === 'ltr') { mpop.style.right = 'auto'; mpop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - (mpop.offsetWidth || 240) - 8)) + 'px'; }
+        else mpop.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; }
     });
     mpop.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (!b) return; close(); if (b.dataset.go === 'home') show(); else go(b.dataset.go); });
     document.addEventListener('click', function (e) { if (mpop && !mpop.hidden && !mpop.contains(e.target) && e.target !== mpill) close(); });

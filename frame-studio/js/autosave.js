@@ -208,7 +208,7 @@
     if (document.getElementById('as-btn')) return;
     var bt = document.createElement('button'); bt.id = 'as-btn'; bt.type = 'button'; bt.className = 'mt-btn primary'; bt.textContent = '💾 שמירה'; bt.title = 'שמירת התמונות הערוכות (או המסומנות) לתיקייה שבוחרים, קובץ לכל הדפסה';
     bt.addEventListener('click', function () { FS.saveEditedByClick(); });
-    var gs = document.createElement('button'); gs.id = 'as-set-btn'; gs.type = 'button'; gs.className = 'mt-btn'; gs.textContent = '⚙'; gs.title = 'הגדרות השמירה (גם שמירה אוטומטית)';
+    var gs = document.createElement('button'); gs.id = 'as-set-btn'; gs.type = 'button'; gs.className = 'mt-btn'; gs.textContent = '⚙'; gs.setAttribute('data-lbl', 'הגדרות שמירה'); gs.title = 'הגדרות השמירה (גם שמירה אוטומטית)';
     gs.addEventListener('click', function () { FS.editedSettings(); });
     host.insertBefore(gs, host.firstChild); host.insertBefore(bt, host.firstChild);
   }

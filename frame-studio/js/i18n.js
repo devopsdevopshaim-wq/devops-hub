@@ -145,7 +145,7 @@
 
   /* ---- auto mode: translate the Hebrew a page writes, by its wording ---- */
   var HE = /[\u0590-\u05FF]/;
-  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'label'];
+  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'label', 'data-lbl'];   /* data-lbl: words that css shows with attr() */
   var rev = null, crev = null, origT = new WeakMap(), origA = new WeakMap(), missing = {}, obs = null, busy = false;
   function norm(x) { return String(x).replace(/\s+/g, ' ').trim(); }
   /* the words of a text without the emoji, arrows and punctuation around them */
