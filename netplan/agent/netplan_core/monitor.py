@@ -1,10 +1,11 @@
 """The engine: watches the cable/link, runs scans automatically, samples quality."""
 import collections
+import concurrent.futures as cf
 import threading
 import time
 import traceback
 
-from . import diagnostics, discovery, oui, security, sysinfo, trace, util
+from . import __version__, diagnostics, discovery, oui, security, sysinfo, trace, util
 from .store import Store
 
 
@@ -16,6 +17,8 @@ class Engine:
         self.snap = None
         self.lan = None
         self.network = None
+        self.extra = []  # other live connections: {"lan", "network", "scan", "covered_by"}
+        self.rescan_due = False
         self.scan_info = None
         self.security = None
         self.trace = None
@@ -35,8 +38,8 @@ class Engine:
         self.started = time.time()
 
     # ------------------------------------------------------------ helpers
-    def ev(self, level, kind, text, data=None):
-        nid = self.network["id"] if self.network else None
+    def ev(self, level, kind, text, data=None, nid=None):
+        nid = nid or (self.network["id"] if self.network else None)
         self.log(f"[{level}] {text}")
         return self.store.event(nid, level, kind, text, data)
 
@@ -48,18 +51,35 @@ class Engine:
     def _identify_network(self):
         if not self.lan or not self.lan.get("network"):
             self.network = None
+            self.extra = []
             return None
+        lans = [self.lan] + [x for x in sysinfo.other_lans(self.snap) if x["network"]]
+        covered = discovery.plan_scans(lans, self.settings.get("custom_range", ""))
+        subnets = [x["network"] for x, c in zip(lans, covered) if not c]
+        prev = self.network["id"] if self.network else None
+        self.network = self._network_of(self.lan, subnets)
+        if self.network["id"] != prev:
+            self._load_last()
+        extra = []
+        for lan, by in list(zip(lans, covered))[1:]:
+            net = None if by else self._network_of(lan, subnets)
+            extra.append({"lan": lan, "network": net, "covered_by": by,
+                          "scan": self.store.last_scan(net["id"], "devices")[0] if net else None})
+        self.extra = extra
+        return self.network
+
+    def _network_of(self, lan, subnets):
         arp = discovery.arp_table()
-        gw = self.lan.get("gateway")
+        gw = lan.get("gateway")
         if gw and gw not in arp:
             discovery.latency(gw)
             arp = discovery.arp_table()
         gw_mac = (arp.get(gw) or {}).get("mac", "") if gw else ""
-        prev = self.network["id"] if self.network else None
-        self.network = self.store.network(self.lan, gw_mac)
-        if self.network["id"] != prev:
-            self._load_last()
-        return self.network
+        return self.store.network(lan, gw_mac, [s for s in subnets if s != lan["network"]])
+
+    def _active_ids(self):
+        ids = {x["network"]["id"] for x in self.extra if x["network"]}
+        return ids | ({self.network["id"]} if self.network else set())
 
     def _load_last(self):
         nid = self.network["id"]
@@ -107,7 +127,7 @@ class Engine:
         p(90, "בדיקת תקלות")
         self._diag(False)
         p(100, "הסריקה המלאה הושלמה")
-        n = len([d for d in self.devices() if d["online"]])
+        n = len([d for d in self.all_devices() if d["online"]])
         self.ev("ok", "scan", f"סריקה מלאה הושלמה: {n} מכשירים פעילים, ציון אבטחה {self.security['score'] if self.security else '?'}")
 
     def job_devices(self):
@@ -119,23 +139,51 @@ class Engine:
         self._security(light=True)
 
     def _scan_devices(self, prog):
-        res = discovery.scan(self.lan, self.snap, self.settings, prog)
-        nid = self.network["id"]
+        """Scan every active connection (cable and Wi-Fi) at the same time."""
+        extra = [x for x in self.extra if x["network"]]
+        jobs = [(self.lan, self.network, self.settings)]
+        jobs += [(x["lan"], x["network"], dict(self.settings, custom_range="")) for x in extra]
+        pcts = [0] * len(jobs)
+
+        def one(i):
+            lan, net, settings = jobs[i]
+
+            def cb(pct, msg):
+                pcts[i] = pct
+                prog(sum(pcts) / len(pcts), f"{self._kind(lan['iface'])}: {msg}" if len(jobs) > 1 else msg)
+            res = discovery.scan(lan, self.snap, settings, cb)
+            pcts[i] = 100
+            return self._save_devices(net["id"], res)
+
+        with cf.ThreadPoolExecutor(min(3, len(jobs))) as ex:
+            futs = [ex.submit(one, i) for i in range(len(jobs))]
+        for x, f in zip(extra, futs[1:]):
+            if f.exception():
+                self.ev("bad", "error", f"סריקת {x['lan']['network']} נכשלה: {f.exception()}")
+            else:
+                for cur in self.extra:  # the list may have been rebuilt while scanning
+                    if cur["network"] and cur["network"]["id"] == x["network"]["id"]:
+                        cur["scan"] = f.result()
+        self.last_rescan = time.time()
+        res = futs[0].result()
+        if self.network and self.network["id"] == jobs[0][1]["id"]:
+            self.scan_info = res
+
+    def _save_devices(self, nid, res):
         new, changed = self.store.upsert_devices(nid, res["devices"])
         res["devices_count"] = len(res["devices"])
         res.pop("devices")
         res["t"] = time.time()
-        self.scan_info = res
         self.store.save_scan(nid, "devices", res)
-        self.last_rescan = time.time()
         for d in new:
             label = d.get("name") or d.get("vendor") or ""
             label = f"{label} ({d.get('type_label')})" if label else d.get("type_label")
             self.ev("warn" if not d.get("is_gateway") else "info", "new_device",
                     f"מכשיר חדש ברשת: {d['ip']} – {label}",
-                    {"ip": d["ip"], "mac": d.get("mac")})
+                    {"ip": d["ip"], "mac": d.get("mac")}, nid=nid)
         for c in changed:
-            self.ev("info", "ip_change", f"{c['device'].get('name') or c['device'].get('mac')}: הכתובת השתנתה {c['old']} ← {c['new']}")
+            self.ev("info", "ip_change", f"{c['device'].get('name') or c['device'].get('mac')}: הכתובת השתנתה {c['old']} ← {c['new']}", nid=nid)
+        return res
 
     def _trace(self):
         pub = trace.public_ip_info() if self.settings.get("public_ip_lookup") else {}
@@ -147,8 +195,11 @@ class Engine:
             self.store.save_scan(self.network["id"], "trace", self.trace)
 
     def _security(self, light=False):
-        devs = self.devices()
+        devs = self.all_devices()
         arp = discovery.arp_table()
+        # one router serving both connections has the same MAC on each side; that is not spoofing
+        other_gws = {x["lan"].get("gateway") for x in self.extra} - {self.lan.get("gateway")}
+        arp = {ip: v for ip, v in arp.items() if ip not in other_gws}
         known = ""
         if self.network:
             known = self.network.get("gateway_mac") or ""
@@ -206,6 +257,24 @@ class Engine:
             return []
         return self.store.devices(self.network["id"])
 
+    def all_devices(self):
+        """Devices on every live connection; the main network comes first."""
+        out = self.devices()
+        for x in self.extra:
+            if x["network"]:
+                out += self.store.devices(x["network"]["id"])
+        return out
+
+    def connections(self):
+        """All live cable / Wi-Fi connections. Devices are listed here only for the extra ones."""
+        if not self.lan:
+            return []
+        main = {"primary": True, "covered_by": "", "lan": self._lan_public(), "network": self.network,
+                "scan": self.scan_info}
+        return [main] + [{"primary": False, "covered_by": x["covered_by"], "lan": x["lan"], "network": x["network"],
+                          "scan": x["scan"], "devices": self.store.devices(x["network"]["id"]) if x["network"] else []}
+                         for x in self.extra]
+
     # ------------------------------------------------------------ loops
     def _link_watch(self):
         """Fast loop: detects cable plug/unplug and network changes."""
@@ -249,12 +318,14 @@ class Engine:
                         self._identify_network()
                         self.ev("ok", "connected", f"התקבלה כתובת {st[1]} ב־{nm}. " + self._summary())
                         if self.settings.get("auto_scan_on_connect"):
-                            if not self.start_job("full", self.job_full, "cable"):
-                                self.ev("info", "scan", "סריקה כבר רצה – הסריקה האוטומטית תדלג.")
+                            self.rescan_due = True
                 elif self.pending_connect:
                     self.ev("bad", "dhcp", f"{self.pending_connect['iface']}: מחובר פיזית אך לא התקבלה כתובת IP תוך דקה (בעיית DHCP?)")
                     self.pending_connect = None
                     self.refresh(force=True)
+                # a connection made while another job was running is scanned right after it
+                if self.rescan_due and self.lan and self.start_job("full", self.job_full, "connect"):
+                    self.rescan_due = False
                 # periodic rescan
                 mins = float(self.settings.get("rescan_minutes") or 0)
                 if mins > 0 and self.lan and time.time() - self.last_rescan > mins * 60 and not self.progress["running"]:
@@ -265,11 +336,15 @@ class Engine:
                 self.log(traceback.format_exc())
             self.stop.wait(2.5)
 
+    @staticmethod
+    def _kind(iface):
+        return {"ethernet": "כבל", "wifi": "Wi-Fi"}.get(iface["kind"], iface["kind"])
+
     def _summary(self):
         if not self.lan:
             return "אין חיבור רשת."
         d = self.lan["iface"]
-        kind = {"ethernet": "כבל", "wifi": "Wi-Fi"}.get(d["kind"], d["kind"])
+        kind = self._kind(d)
         sp = f" {d['speed']} Mbps" if d.get("speed") else ""
         return f"{kind}{sp} · IP {self.lan['ip']}/{self.lan['prefix']} · ראוטר {self.lan.get('gateway') or '—'}"
 
@@ -280,9 +355,8 @@ class Engine:
             if old is None:
                 if up:
                     self.ev("info", "iface", f"ממשק חדש זוהה: {name} ({label})")
-                    if ip:
-                        self.refresh(force=True)
-                        self._identify_network()
+                    if kind != "vpn":
+                        self.pending_connect = {"iface": name, "t": time.time()}
                 continue
             was_up, old_ip, _ = old
             if up and not was_up:
@@ -306,17 +380,18 @@ class Engine:
             elif up and ip and old_ip and ip != old_ip:
                 self.ev("warn", "ip_changed", f"כתובת ה־IP השתנתה ב־{name}: {old_ip} ← {ip}")
                 self.refresh(force=True)
-                prev = self.network["id"] if self.network else None
+                prev = self._active_ids()
                 self._identify_network()
-                if self.network and self.network["id"] != prev:
-                    self.ev("info", "network", f"עברת לרשת אחרת: {self.network['name']}")
+                if self._active_ids() - prev:
+                    self.ev("info", "network", f"{name}: עברת לרשת אחרת")
                     if self.settings.get("auto_scan_on_connect"):
-                        self.start_job("full", self.job_full, "network-change")
+                        self.rescan_due = True
             elif up and ip and not old_ip and kind != "vpn" and not self.pending_connect:
                 self.pending_connect = {"iface": name, "t": time.time()}
         for name in set(self.link_state) - set(state):
             self.ev("warn", "iface_gone", f"הממשק {name} הוסר (מתאם נותק?)")
             self.refresh(force=True)
+            self._identify_network()
 
     def _sampler(self):
         last_issue_check = 0
@@ -398,7 +473,7 @@ class Engine:
         devs = self.devices()
         samples = list(self.samples)[-180:]
         return {
-            "app": {"version": "1.1.0", "os": util.OS_NAME, "started": self.started, "psutil": sysinfo.psutil is not None,
+            "app": {"version": __version__, "os": util.OS_NAME, "started": self.started, "psutil": sysinfo.psutil is not None,
                     "ping": bool(util.which("ping")), "oui_vendors": oui.count(), "hostname": util.machine_name()},
             "progress": self.progress,
             "snapshot": self.snap,
@@ -406,6 +481,7 @@ class Engine:
             "network": self.network,
             "networks": self.store.networks(),
             "devices": devs,
+            "connections": self.connections(),
             "scan": self.scan_info,
             "security": self.security,
             "trace": self.trace,

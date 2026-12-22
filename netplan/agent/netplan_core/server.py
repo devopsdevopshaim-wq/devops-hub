@@ -10,7 +10,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import diagnostics, util
+from . import __version__, diagnostics, util
 
 WEB = util.resource_path("web")
 
@@ -93,7 +93,7 @@ def make_handler(engine, port):
                 since = int((q.get("since") or ["0"])[0] or 0)
                 return self._send(200, engine.state(since))
             if p == "/api/ping":
-                return self._send(200, {"ok": True, "app": "netplan-agent", "version": "1.1.0"})
+                return self._send(200, {"ok": True, "app": "netplan-agent", "version": __version__})
             if p in ("/api/traffic.json", "/api/traffic"):
                 return self._send(200, engine.traffic())
             if p.startswith("/api/device/"):
@@ -101,11 +101,11 @@ def make_handler(engine, port):
                 d = engine.store.device(did)
                 return self._send(200 if d else 404, d or {"error": "not found"})
             if p == "/api/export.json":
-                data = {"network": engine.network, "lan": engine._lan_public(), "devices": engine.devices(),
+                data = {"network": engine.network, "lan": engine._lan_public(), "connections": engine.connections(), "devices": engine.all_devices(),
                         "security": engine.security, "trace": engine.trace, "exported": time.time()}
                 return self._send(200, data, extra={"Content-Disposition": 'attachment; filename="netplan.json"'})
             if p == "/api/export.csv":
-                return self._send(200, "﻿" + devices_csv(engine.devices()), "text/csv; charset=utf-8",
+                return self._send(200, "﻿" + devices_csv(engine.all_devices()), "text/csv; charset=utf-8",
                                   {"Content-Disposition": 'attachment; filename="netplan-devices.csv"'})
             if p == "/report":
                 return self._send(200, report_html(engine), "text/html; charset=utf-8")
@@ -157,7 +157,7 @@ def make_handler(engine, port):
                 engine.store.update_device(did, body)
                 return self._send(200, engine.store.device(did) or {})
             if p == "/api/devices/approve_all":
-                for d in engine.devices():
+                for d in engine.all_devices():
                     if d["online"] and not d["approved"]:
                         engine.store.update_device(d["id"], {"approved": 1})
                 return self._send(200, {"ok": True})
@@ -191,7 +191,7 @@ def report_html(engine):
     lan = engine.lan or {}
     net = engine.network or {}
     sec = engine.security or {"checks": [], "score": "—"}
-    devs = engine.devices()
+    devs = engine.all_devices()
     rows = "".join(
         f"<tr><td>{e(d['ip'])}</td><td>{e(d.get('alias') or d.get('name') or '')}</td><td>{e(d.get('type_label', ''))}</td>"
         f"<td>{e(d.get('vendor', ''))}</td><td dir=ltr>{e(d.get('mac', ''))}</td>"

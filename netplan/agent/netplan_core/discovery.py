@@ -437,6 +437,19 @@ def targets_for(lan, custom_range=""):
     return [str(h) for h in net.hosts()], note
 
 
+def plan_scans(lans, custom_range=""):
+    """Decide which connections need their own scan. lans[0] is the main one (the custom range
+    applies to it). Returns the name of the connection that already covers each one, or ""."""
+    covered, res = [], []
+    for i, lan in enumerate(lans):
+        hosts = set(targets_for(lan, custom_range if i == 0 else "")[0])
+        name = next((n for n, net, h in covered if net == lan["network"] or h & hosts), "")
+        res.append(name)
+        if not name:
+            covered.append((lan["iface"]["name"], lan["network"], hosts))
+    return res
+
+
 def scan(lan, snap, settings=None, progress=None):
     settings = settings or {}
     t0 = time.time()

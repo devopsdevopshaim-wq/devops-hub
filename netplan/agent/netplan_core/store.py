@@ -26,6 +26,7 @@ CREATE INDEX IF NOT EXISTS ev_t ON events(t);
 
 DEFAULT_SETTINGS = {
     "auto_scan_on_connect": True,
+    "scan_on_open": True,
     "rescan_minutes": 15,
     "sample_seconds": 5,
     "public_ip_lookup": True,
@@ -66,13 +67,22 @@ class Store:
         return self.settings()
 
     # ---------------------------------------------------------- networks
-    def network(self, lan, gw_mac):
+    def network(self, lan, gw_mac, others=()):
+        """Find or create the network record. `others` are the subnets of the other live
+        connections: one router can serve several of them (VLANs, guest Wi-Fi) with one MAC."""
         subnet = lan["network"]
         gw = lan.get("gateway", "")
         key = f"mac:{gw_mac}" if gw_mac else f"net:{subnet}|{gw}"
         t = time.time()
         with self.lock:
-            r = self.db.execute("SELECT * FROM networks WHERE key=?", (key,)).fetchone()
+            r = None
+            if gw_mac:
+                own = f"{key}|{subnet}"
+                r = self.db.execute("SELECT * FROM networks WHERE key=?", (own,)).fetchone()
+            if not r:
+                r = self.db.execute("SELECT * FROM networks WHERE key=?", (key,)).fetchone()
+                if r and gw_mac and r["subnet"] != subnet and r["subnet"] in others:
+                    r, key = None, own
             if not r and gw_mac:
                 # first time we learn the router MAC for a network seen before without it
                 r = self.db.execute("SELECT * FROM networks WHERE key=?", (f"net:{subnet}|{gw}",)).fetchone()

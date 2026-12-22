@@ -133,6 +133,11 @@ const NP = (() => {
     ['security', 'אבטחה וזליגה'], ['diag', 'תקלות ופתרונות'], ['events', 'יומן אירועים'], ['settings', 'הגדרות'],
   ];
 
+  // Live connections besides the main one (cable and Wi-Fi together); each carries its own devices.
+  const extraConns = () => (S.connections || []).filter((c) => !c.primary);
+  const connLabel = (c) => { const i = c.lan.iface; return i.kind === 'ethernet' ? 'כבל' : i.kind === 'wifi' ? 'Wi-Fi' + (i.ssid ? ' ' + i.ssid : '') : i.name; };
+  const allDevs = () => (S.devices || []).concat(...extraConns().map((c) => (c.devices || []).map((d) => ({ ...d, via: connLabel(c) }))));
+
   function issues() {
     const q = S.quick || [];
     const full = ((S.diag || {}).findings || []).filter((f) => !q.some((x) => x.id === f.id));
@@ -140,7 +145,7 @@ const NP = (() => {
   }
 
   function renderChrome() {
-    const devs = S.devices || [];
+    const devs = allDevs();
     const online = devs.filter((d) => d.online);
     const unapproved = online.filter((d) => !d.approved).length;
     const iss = issues();
@@ -229,7 +234,7 @@ const NP = (() => {
         <div><label>IP ציבורי</label><span>${pub.ip ? ltr(pub.ip) : '—'}</span></div>
         <div><label>ספק אינטרנט</label><span>${esc(pub.isp || '—')}${pub.city ? ' · ' + esc(pub.city) : ''}</span></div>
         <div><label>כתובות בטווח</label><span>${lan.hosts}</span></div>
-      </div></div></div>`;
+      </div>${extraConns().map((c) => `<p class="muted" style="margin-bottom:0"><b>חיבור נוסף: ${esc(connLabel(c))}</b> · ${ltr(c.lan.ip + '/' + c.lan.prefix)} · ${c.covered_by ? `הכתובות שלו כבר נכללות בסריקה של ${esc(c.covered_by)}` : `${(c.devices || []).filter((d) => d.online).length} מכשירים פעילים · ${c.scan ? 'סריקה ' + ago(c.scan.t) : 'טרם נסרק'}${c.scan && c.scan.note ? ' · ' + esc(c.scan.note) : ''}`}</p>`).join('')}</div></div>`;
   }
 
   function chart(samples) {
@@ -273,7 +278,7 @@ const NP = (() => {
   }
 
   function vOverview() {
-    const devs = S.devices || [];
+    const devs = allDevs();
     const online = devs.filter((d) => d.online);
     const newc = online.filter((d) => !d.approved).length;
     const sec = S.security;
@@ -319,7 +324,7 @@ const NP = (() => {
   }
 
   function vDevices() {
-    const devs = S.devices || [];
+    const devs = allDevs();
     const f = devFilter;
     const types = [...new Set(devs.map((d) => d.type_label))];
     const list = devs.filter((d) => (f.status === 'all' || (f.status === 'online' ? d.online : f.status === 'new' ? !d.approved : !d.online)) &&
@@ -328,7 +333,7 @@ const NP = (() => {
     const chip = (k, v, t) => `<button class="chip ${f[k] === v ? 'on' : ''}" onclick="NP.filter('${k}','${esc(v)}')">${esc(t)}</button>`;
     const rows = list.map((d) => `<tr class="click ${d.online ? '' : 'off'}" onclick="NP.open(${d.id})">
       <td><i class="sdot ${d.online ? 'on' : ''}" title="${d.online ? 'פעיל' : 'לא פעיל'}"></i></td>
-      <td><div class="dev">${devIcon(d)}<div style="min-width:0"><div class="nm">${esc(devName(d))} ${!d.approved ? '<span class="badge new">חדש</span>' : ''}</div><div class="ty">${esc(d.type_label)}${d.self ? '' : ` · ${d.confidence}%`}</div></div></div></td>
+      <td><div class="dev">${devIcon(d)}<div style="min-width:0"><div class="nm">${esc(devName(d))} ${!d.approved ? '<span class="badge new">חדש</span>' : ''}</div><div class="ty">${esc(d.type_label)}${d.self ? '' : ` · ${d.confidence}%`}${d.via ? ' · דרך ' + esc(d.via) : ''}</div></div></div></td>
       <td>${ltr(d.ip)}</td><td class="mono">${ltr(d.mac || '—')}${d.random_mac ? ' <span class="badge" title="כתובת MAC אקראית (פרטיות)">אקראי</span>' : ''}</td>
       <td>${esc(d.vendor || '—')}</td><td>${portsHtml(d)}</td>
       <td>${(d.risks || []).some((r) => r.severity === 'bad') ? '<span class="badge bad">סיכון</span>' : (d.risks || []).some((r) => r.severity === 'warn') ? '<span class="badge warn">לבדיקה</span>' : '<span class="badge ok">תקין</span>'}</td>
@@ -344,11 +349,11 @@ const NP = (() => {
     </div>
     <div class="card"><div class="tw"><table class="t"><thead><tr><th></th><th>מכשיר</th><th>IP</th><th>MAC</th><th>יצרן</th><th>פורטים פתוחים</th><th>אבטחה</th><th>השהיה / נראה</th></tr></thead>
     <tbody>${rows || `<tr><td colspan="8"><div class="empty">${devs.length ? 'אין תוצאות לסינון' : 'טרם נסרק – לחץ "סריקה מלאה"'}</div></td></tr>`}</tbody></table></div></div>
-    <p class="dim" style="font-size:12px">${list.length} מתוך ${devs.length} מכשירים במלאי של רשת זו. לחיצה על שורה פותחת כרטיס מכשיר עם כל המידע, עריכת שם והערות וסריקת פורטים מעמיקה.</p>`;
+    <p class="dim" style="font-size:12px">${list.length} מתוך ${devs.length} מכשירים במלאי של הרשתות המחוברות. לחיצה על שורה פותחת כרטיס מכשיר עם כל המידע, עריכת שם והערות וסריקת פורטים מעמיקה.</p>`;
   }
 
   function renderDrawer(force) {
-    const d = (S.devices || []).find((x) => x.id === drawerId);
+    const d = allDevs().find((x) => x.id === drawerId);
     if (!d) return;
     const sig = JSON.stringify(d);
     if (!force && (sig === drawerSig || drawerDirty)) return;
@@ -412,12 +417,11 @@ const NP = (() => {
     ['לא מזוהים', ['unknown']],
   ];
 
-  function topology() {
-    const lan = S.lan;
-    const devs = (S.devices || []).filter((d) => d.online);
+  function topology(lan, all, main = true) {
+    const devs = all.filter((d) => d.online);
     const router = devs.find((d) => d.is_gateway);
-    const hops = ((S.trace || {}).hops || []);
-    const pub = S.public || {};
+    const hops = main ? ((S.trace || {}).hops || []) : [];
+    const pub = main ? S.public || {} : {};
     const groups = GROUPS.map(([t, types]) => [t, devs.filter((d) => !d.is_gateway && types.includes(d.type))]).filter((g) => g[1].length);
     const colW = 178, nodeH = 44, gap = 10, maxRows = 10;
     const W = Math.max(900, groups.length * colW + 40);
@@ -477,8 +481,7 @@ const NP = (() => {
   function ipToInt(ip) { return ip.split('.').reduce((a, b) => a * 256 + +b, 0); }
   function intToIp(n) { return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.'); }
 
-  function ipGrid() {
-    const lan = S.lan;
+  function ipGrid(lan, devs) {
     if (!lan) return '<div class="empty">אין רשת פעילה</div>';
     let prefix = lan.prefix, base;
     if (prefix < 23) prefix = 24;
@@ -486,7 +489,7 @@ const NP = (() => {
     base = (ipToInt(lan.ip) & mask) >>> 0;
     const size = Math.min(512, 2 ** (32 - prefix));
     const byIp = {};
-    (S.devices || []).forEach((d) => { if (!byIp[d.ip] || d.online) byIp[d.ip] = d; });
+    devs.forEach((d) => { if (!byIp[d.ip] || d.online) byIp[d.ip] = d; });
     let cells = '', used = 0, risky = 0;
     for (let i = 0; i < size; i++) {
       const ip = intToIp(base + i);
@@ -512,8 +515,9 @@ const NP = (() => {
     const net = S.network;
     return `<div class="card"><div class="hd"><h3>מפת הרשת (טופולוגיה)</h3><div class="sp"></div>
         ${net ? `<button class="btn sm ghost" onclick="NP.renameNet()">שינוי שם הרשת</button>` : ''}<a class="btn sm" href="/report" target="_blank">דוח להדפסה / PDF</a></div>
-      <div class="bd" style="overflow:auto">${S.lan ? topology() : '<div class="empty">אין רשת פעילה</div>'}</div></div>
-      <div class="card" style="margin-top:16px"><div class="hd"><h3>תוכנית כתובות (IP Address Plan)</h3><div class="sp"></div><span class="muted" style="font-size:12px">ריחוף על משבצת מציג פרטים · לחיצה פותחת את המכשיר</span></div><div class="bd">${ipGrid()}</div></div>
+      <div class="bd" style="overflow:auto">${S.lan ? topology(S.lan, S.devices || []) : '<div class="empty">אין רשת פעילה</div>'}</div></div>
+      <div class="card" style="margin-top:16px"><div class="hd"><h3>תוכנית כתובות (IP Address Plan)</h3><div class="sp"></div><span class="muted" style="font-size:12px">ריחוף על משבצת מציג פרטים · לחיצה פותחת את המכשיר</span></div><div class="bd">${ipGrid(S.lan, S.devices || [])}</div></div>
+      ${extraConns().filter((c) => !c.covered_by).map((c) => `<div class="card" style="margin-top:16px"><div class="hd"><h3>חיבור נוסף: ${esc(connLabel(c))} · ${ltr(c.lan.network)}</h3></div><div class="bd" style="overflow:auto">${topology(c.lan, c.devices || [], false)}${ipGrid(c.lan, c.devices || [])}</div></div>`).join('')}
       ${(S.networks || []).length > 1 ? `<div class="card" style="margin-top:16px"><div class="hd"><h3>רשתות שהמחשב התחבר אליהן</h3></div><div class="bd"><table class="t"><thead><tr><th>שם</th><th>רשת</th><th>ראוטר</th><th>MAC ראוטר</th><th>מכשירים</th><th>נראתה לאחרונה</th></tr></thead><tbody>${S.networks.map((n) => `<tr><td>${esc(n.name)} ${S.network && n.id === S.network.id ? '<span class="badge ok">נוכחית</span>' : ''}</td><td>${ltr(n.subnet)}</td><td>${ltr(n.gateway)}</td><td class="mono">${ltr(n.gateway_mac || '—')}</td><td>${n.devices}</td><td>${ago(n.last_seen)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
   }
 
@@ -617,7 +621,8 @@ const NP = (() => {
       : os === 'mac' ? 'הפעל: <code>python3 netplan.py --install-autostart</code> (LaunchAgent).' : 'הפעל: <code>python3 netplan.py --install-autostart</code> (~/.config/autostart).';
     const perm = 'Notification' in window ? Notification.permission : 'unsupported';
     return `<div class="grid g2"><div class="card"><div class="hd"><h3>ניטור וסריקה</h3></div><div class="bd">
-      ${tg('auto_scan_on_connect', 'סריקה אוטומטית בחיבור כבל', 'כשמחברים כבל/רשת חדשה – NetPlan מזהה, ממתין לכתובת ומריץ סריקה מלאה')}
+      ${tg('auto_scan_on_connect', 'סריקה אוטומטית בחיבור לרשת', 'כשמתחברים בכבל או ב־Wi-Fi – NetPlan מזהה, ממתין לכתובת ומריץ סריקה מלאה')}
+      ${tg('scan_on_open', 'סריקה בכניסה לאתר', 'כשפותחים את אתר נט־פלאן והסריקה האחרונה ישנה מ־5 דקות – סריקת המכשירים מתחילה לבד')}
       ${tg('public_ip_lookup', 'בדיקת IP ציבורי וספק', 'פנייה ל־ipinfo.io כדי לזהות את הכתובת החיצונית והספק')}
       ${tg('notify_new_device', 'התראה על מכשיר חדש', 'הודעה כשמכשיר שלא נראה קודם מצטרף לרשת')}
       ${tg('notify_issues', 'התראה על תקלות ואבטחה', 'הודעה על ניתוק, תקלה או ממצא אבטחה')}

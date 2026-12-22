@@ -81,7 +81,7 @@ window.NETPLAN_DEMO = (() => {
     quick: [],
     public: { ip: '203.0.113.88', isp: 'ספק אינטרנט לדוגמה', asn: 'AS64500', city: 'Tel Aviv', country: 'IL' },
     events,
-    settings: { auto_scan_on_connect: true, rescan_minutes: 15, sample_seconds: 5, public_ip_lookup: true, trace_target: '1.1.1.1', custom_range: '', notify_new_device: true, notify_issues: true },
+    settings: { auto_scan_on_connect: true, scan_on_open: true, rescan_minutes: 15, sample_seconds: 5, public_ip_lookup: true, trace_target: '1.1.1.1', custom_range: '', notify_new_device: true, notify_issues: true },
   };
   return {
     tick() {

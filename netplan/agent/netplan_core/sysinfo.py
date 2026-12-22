@@ -31,6 +31,7 @@ ETH_WORDS = ("ethernet", "eth", "en", "lan", "gbe", "realtek pcie", "intel(r) et
              "thunderbolt ethernet", "אתרנט", "local area connection")
 
 _win_cache = {"t": 0, "data": None}
+_win_names = set()  # interface names already seen, so a new adapter refreshes the cached details
 _win_lock = threading.Lock()
 
 
@@ -151,9 +152,15 @@ def _mac_gateway():
     out = util.run(["route", "-n", "get", "default"], timeout=5)
     gw = re.search(r"gateway:\s*(\S+)", out)
     ifc = re.search(r"interface:\s*(\S+)", out)
+    res = []
     if gw:
-        return [{"ip": gw.group(1), "iface": ifc.group(1) if ifc else "", "metric": 0}]
-    return []
+        res.append({"ip": gw.group(1), "iface": ifc.group(1) if ifc else "", "metric": 0})
+    # cable and Wi-Fi together: each has its own default route
+    for ip, name in re.findall(r"^default\s+(\d+\.\d+\.\d+\.\d+)\s+\S+\s+(\S+)",
+                               util.run(["netstat", "-rn", "-f", "inet"], timeout=5), re.M):
+        if not any(g["iface"] == name for g in res):
+            res.append({"ip": ip, "iface": name, "metric": len(res)})
+    return res
 
 
 def _linux_dns(iface=""):
@@ -313,7 +320,15 @@ def snapshot(force=False, light=False):
     extra = {}
 
     if IS_WIN:
-        b = windows_bundle(force=force) if not light or force else (_win_cache["data"] or {})
+        # The light snapshot reuses cached adapter details, so link state and addresses must come
+        # from psutil (live); a name we have never seen (USB adapter, dock) forces a fresh read.
+        live = bool(psutil) and light and not force
+        new_names = set(ifs) - _win_names
+        _win_names.update(ifs)
+        if light and not force and not new_names:
+            b = _win_cache["data"] or {}
+        else:
+            b = windows_bundle(force=force or light)
         by_idx_cfg = {c.get("InterfaceIndex"): c for c in _as_list(b.get("cfg"))}
         by_idx_metric = {m.get("ifIndex"): m for m in _as_list(b.get("metrics"))}
         by_idx_prof = {p.get("InterfaceIndex"): p for p in _as_list(b.get("profiles"))}
@@ -325,7 +340,8 @@ def snapshot(force=False, light=False):
             d["description"] = a.get("InterfaceDescription") or ""
             d["media"] = a.get("Media") or ""
             d["hardware"] = bool(a.get("HardwareInterface"))
-            d["is_up"] = a.get("Status") == "Up"
+            if not live:
+                d["is_up"] = a.get("Status") == "Up"
             d["status_text"] = a.get("Status") or ""
             sp = a.get("Speed") or 0
             if sp:
@@ -343,7 +359,7 @@ def snapshot(force=False, light=False):
                 d["domain"] = c.get("DNSDomain") or ""
                 ips = _as_list(c.get("IPAddress"))
                 masks = _as_list(c.get("IPSubnet"))
-                if not d["ipv4"]:
+                if not d["ipv4"] and not live:
                     for ip, mk in zip(ips, masks):
                         if "." in ip:
                             d["ipv4"].append({"ip": ip, "netmask": mk, "prefix": util.prefix_from_mask(mk)})
@@ -435,8 +451,9 @@ def snapshot(force=False, light=False):
                     m = re.search(r":\s*(.+)$", out.strip())
                     d["ssid"] = m.group(1) if m and "not associated" not in out.lower() else ""
         elif IS_WIN:
-            if lan and ifs.get(lan, {}).get("kind") == "wifi":
-                ifs[lan]["ssid"] = _win_ssid()
+            wifi = [d for d in ifs.values() if d["kind"] == "wifi" and d["is_up"] and d["ipv4"]]
+            if wifi:
+                (ifs[lan] if ifs.get(lan) in wifi else wifi[0])["ssid"] = _win_ssid()
         if IS_WIN:
             dns_global = list(ifs.get(lan, {}).get("dns") or [])
             if primary and primary != lan:
@@ -478,11 +495,22 @@ def lan_info(snap):
     d = next((i for i in snap["interfaces"] if i["name"] == name), None)
     if not d or not d["ipv4"]:
         return None
+    return _lan_of(d, snap.get("lan_gateway") or d.get("gateway") or "")
+
+
+def other_lans(snap):
+    """Every other connected cable / Wi-Fi interface that has a real address."""
+    return [_lan_of(d, d.get("gateway") or "") for d in snap["interfaces"]
+            if d["name"] != snap.get("lan") and d["kind"] in ("ethernet", "wifi") and d["is_up"]
+            and any(not util.is_apipa(a["ip"]) for a in d["ipv4"])]
+
+
+def _lan_of(d, gateway):
     a = next((x for x in d["ipv4"] if not util.is_apipa(x["ip"])), d["ipv4"][0])
     net = util.network_of(a["ip"], a["prefix"])
     return {
         "iface": d, "ip": a["ip"], "netmask": a["netmask"], "prefix": a["prefix"],
-        "network": str(net) if net else "", "gateway": snap.get("lan_gateway") or d.get("gateway") or "",
+        "network": str(net) if net else "", "gateway": gateway,
         "broadcast": str(net.broadcast_address) if net else "",
         "hosts": max(0, (net.num_addresses - 2)) if net else 0,
     }

@@ -7,6 +7,8 @@ const ip = (v) => `<span class="ip">${esc(v)}</span>`;
 const ms = (v) => (v === null || v === undefined ? '—' : `<span class="ip">${v < 10 ? Number(v).toFixed(1) : Math.round(v)} ms</span>`);
 const SEV = { bad: ['bad', 'קריטי'], warn: ['warn', 'אזהרה'], info: ['info', 'מידע'], ok: ['ok', 'תקין'] };
 const PORT_KEY = 'netplan.agentPort';
+const SEEN_KEY = 'netplan.agentSeen';
+const OPEN_SCAN_AGE = 5 * 60; // seconds; an older scan is refreshed when the site is opened
 const ZIP = 'agent/netplan-agent.zip';
 
 function ipInt(s) {
@@ -48,8 +50,31 @@ export function planIndex(plan) {
   return { byIp, byMac, outlets, subnets };
 }
 
-// Compare live devices with the plan. Exported for tests.
-export function compare(devices, plan, lan) {
+const connLabel = (c) => { const i = c.lan.iface; return i.kind === 'ethernet' ? 'כבל' : i.kind === 'wifi' ? `Wi-Fi${i.ssid ? ' ' + i.ssid : ''}` : i.name; };
+
+// Cable and Wi-Fi can be connected together: one list of devices and networks out of the agent state.
+// Agents before 1.2 have no `connections` and report the main one only.
+export function liveView(state) {
+  const extra = (state.connections || []).filter((c) => !c.primary);
+  const scanned = extra.filter((c) => !c.covered_by);
+  return {
+    extra,
+    lans: [state.lan, ...scanned.map((c) => c.lan)].filter(Boolean),
+    scans: state.lan ? [state.scan, ...scanned.map((c) => c.scan)] : [],
+    devices: (state.devices || []).concat(...scanned.map((c) => (c.devices || []).map((d) => ({ ...d, via: connLabel(c) })))),
+  };
+}
+
+// What to do when the site is opened: 'scan', 'skip', or 'wait' (another job is running).
+export function openAction(state, now = Date.now() / 1000) {
+  if (!state.lan || (state.settings || {}).scan_on_open === false) return 'skip';
+  const p = state.progress || {};
+  if (p.running) return ['full', 'devices'].includes(p.kind) ? 'skip' : 'wait';
+  return liveView(state).scans.some((s) => !s || !s.t || now - s.t > OPEN_SCAN_AGE) ? 'scan' : 'skip';
+}
+
+// Compare live devices with the plan. `lans` is one network or a list. Exported for tests.
+export function compare(devices, plan, lans) {
   const idx = planIndex(plan);
   const rows = [];
   const seenIps = new Set();
@@ -67,15 +92,13 @@ export function compare(devices, plan, lan) {
     else status = 'unplanned';
     rows.push({ d, p: p || elsewhere || null, status });
   }
-  let net = null;
-  if (lan && lan.network) {
-    const [b, pre] = lan.network.split('/');
-    const base = ipInt(b);
-    if (base !== null) net = { base, size: 2 ** (32 - Number(pre)) };
-  }
-  const inLan = (s) => { const n = ipInt(s); return net && n !== null && n >= net.base && n < net.base + net.size; };
-  const overlaps = net ? idx.subnets.filter((s) => s.base < net.base + net.size && net.base < s.base + s.size) : [];
-  const missing = net ? idx.outlets.filter((o) => o.ip && inLan(o.ip) && !seenIps.has(o.ip)) : [];
+  const nets = [lans].flat().filter((l) => l && l.network).map((l) => {
+    const [b, pre] = l.network.split('/');
+    return { base: ipInt(b), size: 2 ** (32 - Number(pre)) };
+  }).filter((n) => n.base !== null);
+  const inLan = (s) => { const n = ipInt(s); return n !== null && nets.some((net) => n >= net.base && n < net.base + net.size); };
+  const overlaps = idx.subnets.filter((s) => nets.some((net) => s.base < net.base + net.size && net.base < s.base + s.size));
+  const missing = idx.outlets.filter((o) => o.ip && inLan(o.ip) && !seenIps.has(o.ip));
   const count = (k) => rows.filter((r) => r.status === k).length;
   return { rows, overlaps, missing, counts: { match: count('match'), mac: count('mac'), moved: count('moved'), unplanned: count('unplanned') } };
 }
@@ -89,6 +112,7 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
   let busy = false;
   let filter = 'all';
   let lastHtml = '';
+  let openCheck = false; // refresh an old scan once per visit
   const base = () => `http://127.0.0.1:${port}`;
 
   async function call(path, body) {
@@ -110,6 +134,7 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
       S = await call('/api/state?since=0');
       connected = true;
       lastErr = '';
+      try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* ignore */ }
     } catch (e) {
       connected = false;
       lastErr = e.message;
@@ -117,6 +142,11 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
       busy = false;
     }
     render();
+    if (connected && openCheck) {
+      const todo = openAction(S);
+      if (todo !== 'wait') openCheck = false;
+      if (todo === 'scan') act('/api/scan/devices', {}, 'הסריקה האחרונה ישנה – סריקת מכשירים התחילה');
+    }
   }
 
   async function act(path, body = {}, msg = 'הפעולה התחילה') {
@@ -141,7 +171,7 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
       <ol class="live-steps">
         <li><b>הורדה:</b> <a class="btn sm" href="${ZIP}" download>הורדת הסוכן (ZIP)</a> ופריסה לתיקייה.</li>
         <li><b>Python:</b> ${isWin ? 'התקנת Python 3.10+ מ-<a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> (לסמן "Add python.exe to PATH").' : isMac ? 'macOS: <code>brew install python</code> או מ-python.org.' : 'Python 3.10 ומעלה (בדרך כלל כבר מותקן).'}</li>
-        <li><b>הפעלה:</b> ${isWin ? 'לחיצה כפולה על <code>start.bat</code>' : '<code>./start.sh</code>'}. כדי שהסוכן יעלה עם המחשב ויזהה כל חיבור כבל: ${isWin ? '<code>start.bat --install-autostart</code>' : '<code>./start.sh --install-autostart</code>'}.</li>
+        <li><b>הפעלה:</b> ${isWin ? 'לחיצה כפולה על <code>start.bat</code>' : '<code>./start.sh</code>'}. כדי שהסוכן יעלה עם המחשב ויזהה כל חיבור לרשת: ${isWin ? '<code>start.bat --install-autostart</code>' : '<code>./start.sh --install-autostart</code>'}.</li>
         <li><b>אישור בדפדפן:</b> Chrome ו-Edge שואלים פעם אחת אם לאפשר לאתר גישה ל"מכשירים ברשת המקומית" – יש לאשר. ב-Safari המסך הזה לא נתמך; אפשר להשתמש בלוח המלא של הסוכן.</li>
       </ol>
       <div class="toolbar" style="margin-top:12px">
@@ -174,14 +204,15 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
   function online() {
     const lan = S.lan;
     const plan = getPlan();
-    const devs = S.devices || [];
+    const view = liveView(S);
+    const devs = view.devices;
     const on = devs.filter((d) => d.online);
     const sec = S.security;
     const iss = (S.quick || []).concat(((S.diag || {}).findings || []).filter((f) => !(S.quick || []).some((q) => q.id === f.id)));
     const st = S.stats || {};
     const pub = S.public || {};
     const p = S.progress || {};
-    const cmp = compare(devs, plan, lan);
+    const cmp = compare(devs, plan, view.lans);
     const i = lan ? lan.iface : null;
     const kind = !i ? 'אין חיבור' : i.kind === 'ethernet' ? 'כבל רשת' : i.kind === 'wifi' ? `Wi-Fi ${esc(i.ssid || '')}` : esc(i.kind);
     const rows = cmp.rows.filter((r) => filter === 'all' || r.status === filter);
@@ -198,7 +229,7 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
       <button class="btn" data-live="monitor">חיבור לניטור התעבורה</button>
       ${p.running ? `<span class="live-prog" role="status"><i style="width:${p.pct || 0}%"></i><span>${esc(p.msg || '')}</span></span>` : ''}
     </div>
-    ${!lan ? `<div class="alert bad"><div><b>המחשב לא מחובר לרשת.</b> חבר כבל – הסוכן יזהה את החיבור ויסרוק אוטומטית.</div></div>` : ''}
+    ${!lan ? `<div class="alert bad"><div><b>המחשב לא מחובר לרשת.</b> חבר כבל או Wi-Fi – הסוכן יזהה את החיבור ויסרוק אוטומטית.</div></div>` : ''}
     <div class="kpis">
       ${kpi('חיבור', kind, i && i.speed ? `<span class="ip">${i.speed >= 1000 ? i.speed / 1000 + ' Gbps' : i.speed + ' Mbps'}</span>` : '')}
       ${kpi('כתובת המחשב', lan ? ip(`${lan.ip}/${lan.prefix}`) : '—', lan ? `ראוטר ${ip(lan.gateway || '—')}` : '')}
@@ -218,6 +249,7 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
           <tr><th>הקצאה</th><td>${i.dhcp === true ? 'DHCP' : i.dhcp === false ? 'כתובת קבועה' : 'לא ידוע'}${i.dhcp_server ? ' · שרת ' + ip(i.dhcp_server) : ''}</td></tr>
           <tr><th>IP ציבורי</th><td>${ip(pub.ip || '—')} ${esc(pub.isp || '')}</td></tr>
           <tr><th>VPN</th><td>${(S.snapshot || {}).vpn_active ? 'פעיל' : 'לא פעיל'}</td></tr>
+          ${view.extra.map((c) => `<tr><th>חיבור נוסף</th><td><b>${esc(connLabel(c))}</b> · ${ip(`${c.lan.ip}/${c.lan.prefix}`)}<div class="small muted">${c.covered_by ? `הכתובות שלו כבר נכללות בסריקה של ${esc(c.covered_by)}` : `${(c.devices || []).filter((d) => d.online).length} מכשירים פעילים · ${c.scan ? `סריקה ${ago(c.scan.t)}` : 'טרם נסרק'}`}</div></td></tr>`).join('')}
         </tbody></table></div>` : '<p class="muted">אין חיבור פעיל</p>'}
       </div>
       <div class="card"><h3>תקלות ופתרונות</h3>${findings(iss, 4)}</div>
@@ -225,7 +257,7 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
 
     <div class="card">
       <h3>השוואה לתכנית: ${esc(planName)}</h3>
-      ${lan && !cmp.overlaps.length ? `<div class="alert info"><div>הרשת שהמחשב מחובר אליה (${ip(lan.network)}) לא מופיעה בתכנית של הפרויקט הפעיל. כל המכשירים יסומנו "לא בתכנית". אם זו רשת של פרויקט אחר – בחר אותו בבורר הפרויקטים.</div></div>` : ''}
+      ${lan && !cmp.overlaps.length ? `<div class="alert info"><div>הרשת שהמחשב מחובר אליה (${view.lans.map((l) => ip(l.network)).join(', ')}) לא מופיעה בתכנית של הפרויקט הפעיל. כל המכשירים יסומנו "לא בתכנית". אם זו רשת של פרויקט אחר – בחר אותו בבורר הפרויקטים.</div></div>` : ''}
       ${cmp.overlaps.length ? `<p class="small muted">רשתות בתכנית שחופפות לרשת הנוכחית: ${cmp.overlaps.slice(0, 6).map((s) => `${esc(s.name)} ${ip(s.cidr)}`).join(' · ')}</p>` : ''}
       <div class="chips live-chips" role="group" aria-label="סינון">
         ${chip('all', 'הכול', cmp.rows.length)}${chip('match', 'תואמים', cmp.counts.match)}${chip('unplanned', 'לא בתכנית', cmp.counts.unplanned)}${chip('moved', 'בכתובת אחרת', cmp.counts.moved)}${chip('mac', 'MAC שונה', cmp.counts.mac)}
@@ -238,7 +270,7 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
           const risk = (d.risks || []).filter((r) => r.severity !== 'info');
           return `<tr>
             <td class="ip">${esc(d.ip)}</td>
-            <td><b>${esc(d.alias || d.name || d.type_label)}</b><div class="small muted">${esc(d.type_label)}${d.self ? ' · המחשב הזה' : ''}${d.is_gateway ? ' · ראוטר' : ''}</div></td>
+            <td><b>${esc(d.alias || d.name || d.type_label)}</b><div class="small muted">${esc(d.type_label)}${d.self ? ' · המחשב הזה' : ''}${d.is_gateway ? ' · ראוטר' : ''}${d.via ? ` · דרך ${esc(d.via)}` : ''}</div></td>
             <td>${esc(d.vendor || (d.random_mac ? 'MAC אקראי' : '—'))}</td>
             <td class="ip">${esc(d.mac || '—')}</td>
             <td class="small">${(d.ports || []).slice(0, 8).join(', ') || '—'}${risk.length ? `<div><span class="chip st-warn" title="${esc(risk.map((r) => r.text).join(' | '))}">${risk.length} ממצאים</span></div>` : ''}</td>
@@ -312,7 +344,14 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
   });
 
   return {
-    show() { lastHtml = ''; poll(); clearInterval(timer); timer = setInterval(poll, 3000); },
+    // On page load: only browsers that already used the agent, so other visitors never see
+    // the browser's local-network permission prompt.
+    open() {
+      let seen = null;
+      try { seen = localStorage.getItem(SEEN_KEY); } catch { /* ignore */ }
+      if (seen && !timer) { openCheck = true; poll(); }
+    },
+    show() { lastHtml = ''; openCheck = true; poll(); clearInterval(timer); timer = setInterval(poll, 3000); },
     hide() { clearInterval(timer); timer = null; },
     refresh() { lastHtml = ''; render(); },
   };

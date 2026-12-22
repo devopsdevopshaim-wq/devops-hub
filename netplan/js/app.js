@@ -1461,4 +1461,5 @@ recompute({ save: false });
 renderForm();
 state.rendered.add('plan');
 activate(location.hash.slice(1) || 'overview', { push: false });
+live.open();
 window.scrollTo(0, 0);
