@@ -3595,3 +3595,10 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `i18n/studio/pt.json`: all 4,708 texts, in Brazilian Portuguese (você) with photo-booth terms (ímã, cabine de fotos, impressão, moldura, dedicatória, contrato). The AI prompts (1332, 1369) stay in English, as in en and es. The WhatsApp quick-reply shortcuts are translated (/obrigado, /precos, /pagamento, /data, /reserva).
 - `css/i18n-ltr.css`: the other slider lists get wider label columns in LTR too: `.mt-sl:has(> .mt-sli:empty)` (its own 70px rule beat the v266 one) and the full editor's `.mt-dsl` side panel ("Temperatu|ra").
 - The audit's intro-skip regex needs each language's "To the studio" label (pt "Para o estúdio"), or the audit stays on the intro screen and reports nav 0.
+
+## v269: languages: the studio in French
+
+- `i18n/studio/fr.json`: all 4,708 texts, in formal French (vous) with photo-booth terms (aimant, photobooth, impression, cadre, retouche, faire-part, contrat). French spacing before `: ; ? !` inside a text; guillemets « » for quoted names. A fragment that starts with `?` or `!` (it follows a name or number) keeps no leading space.
+- The AI prompts (1332, 1369) stay in English. WhatsApp shortcuts: /merci, /prix, /paiement, /date, /reservation.
+- A label that does not fit its button gets a shorter translation, not a CSS change: "Auto level" is "Redressement auto" (the long form ran past the full editor's side panel).
+- Audit regexes need the French labels: intro "Au studio" / "C'est parti", full editor "Éditeur complet".
