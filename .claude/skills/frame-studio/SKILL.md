@@ -3589,3 +3589,9 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - The mode menu (`.mb-pop`, home.js) opened from the pill's right edge and went off screen in LTR. In LTR (`html[dir=ltr]`) it now opens from the pill's left edge, clamped to the screen. Hebrew keeps the old code path.
 - Never put words in CSS `content: '...'`: the language layer cannot reach them. Put the words in a `data-lbl` attribute and use `content: attr(data-lbl)`. `data-lbl` is in `ATTRS` (js/i18n.js) and in the extractor. Done for: the save-settings item in the ⋯ menu, `.side-orig` ("מקור"), and the split view's "עריכה ←".
 - The browser audit also opens `#mb-pill` and the ⋯ menu, flags `::before/::after` content with Hebrew, and flags a menu that sticks out of the screen.
+
+## v268: languages: the studio in Portuguese
+
+- `i18n/studio/pt.json`: all 4,708 texts, in Brazilian Portuguese (você) with photo-booth terms (ímã, cabine de fotos, impressão, moldura, dedicatória, contrato). The AI prompts (1332, 1369) stay in English, as in en and es. The WhatsApp quick-reply shortcuts are translated (/obrigado, /precos, /pagamento, /data, /reserva).
+- `css/i18n-ltr.css`: the other slider lists get wider label columns in LTR too: `.mt-sl:has(> .mt-sli:empty)` (its own 70px rule beat the v266 one) and the full editor's `.mt-dsl` side panel ("Temperatu|ra").
+- The audit's intro-skip regex needs each language's "To the studio" label (pt "Para o estúdio"), or the audit stays on the intro screen and reports nav 0.

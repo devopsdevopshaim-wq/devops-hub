@@ -14,3 +14,8 @@ html.i18n-ltr .doc, html.i18n-ltr .pl-test { text-align: left; }
    instead of breaking a word in the middle ("Temperatu|ra") */
 html.i18n-ltr .mt-sl { grid-template-columns: 26px 84px 1fr 58px 30px; }
 html.i18n-ltr .mt-sl label { overflow-wrap: normal; hyphens: auto; }
+/* v268: the same for the other slider lists. "Temperatura" broke as "Temperatu|ra" in the full editor's side panel (70px). */
+html.i18n-ltr .mt-sl:has(> .mt-sli:empty) { grid-template-columns: 84px minmax(0, 1fr) 54px 30px; }
+html.i18n-ltr .mt-dsl label { grid-template-columns: 84px 1fr; }
+html.i18n-ltr #mt .mt-dside .mt-dsl label { grid-template-columns: 96px 1fr; }
+html.i18n-ltr .mt-dsl label span, html.i18n-ltr [data-pane=adjust] .sr label { overflow-wrap: normal; hyphens: auto; }
