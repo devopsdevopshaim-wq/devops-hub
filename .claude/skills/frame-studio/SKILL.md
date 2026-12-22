@@ -3644,3 +3644,11 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Kept as is: AI prompts 1332/1369 (English), `? Scorciatoie` (4285), file prefixes `frame-` / `our_event` / `event-summary-`, "Frame Magnets", the "Edited in Optimus" print strip, sizes with a dot (7.5). WhatsApp shortcuts: /grazie /prezzi /pagamento /data /prenotazione. Haim is "Haim".
 - Fragments: 3454/3488 follow "🗑 Rimuovi N" ("foto deboli dal progetto…"); 3025 is lowercase "solo per il repository" mid-sentence, then 3014 ". Creala su"; 3203 + N + 3212 reads "(visto l'ultima volta N minuti fa)"; 2565 is the counter label "con un loro evento a breve".
 - Audit regexes include the Italian intro labels "Allo studio" / "Iniziamo" / "Salta" / "Ho capito"; "Editor completo" already matched. Audit: 0 errors, 0 missing, 0 visible Hebrew; clipping only on intro cards.
+
+## v275: languages: the studio and guest app in Turkish
+- New language `tr` (Türkçe, LTR, locale `tr-TR`): `i18n/tr.json` (guest app) and `i18n/studio/tr.json` (all 4,708 studio keys), registered in `js/i18n.js` LANGS, `sw.js`, `tools/i18n-build.py` and the README table.
+- Terms: magnet magnet, booth fotoğraf kabini, station istasyon, frame çerçeve, deal anlaşma, invitation davetiye, wish dilek, package paket, AI YZ, Undo/Redo Geri al/Yinele, before/after Önce/Sonra, hosts ev sahipleri, marked seçili, guest konuk, full editor Tam editör. Straight `"` quotes. Percent reads "%{pct} indirim".
+- Turkish word order is verb-last, so many fragments that end with a value use a colon ("… şuna uygulandı:", "Gönderiliyor:", "Kaldırılsın mı: \"").
+- Kept as is: AI prompts 1332/1369 (English), `? Kısayollar` (4285), file prefixes, "Frame Magnets", the "Edited in Optimus" print strip (4238 keeps it plus "ücretsiz sürüm"), sizes with a dot (7.5). WhatsApp shortcuts: /tesekkurler /fiyatlar /odeme /tarih /rezervasyon (ASCII, easy to type). Haim is "Haim".
+- Fragments: 2964 "Toplam" + N + 2979; 3007 is the tail of "Yayınla N fotoğraf … altında: \"title\"? …"; 3025 "yalnızca depo için" then 3014 ". Şurada oluşturun:"; 2598 "Duyduğumuza çok sevindik:" + event type + "çok yakında!".
+- Audit regexes include the Turkish intro labels "Stüdyoya" / "Başlayalım" / "Atla" / "Anladım" and "Tam editör". Audit: 0 errors, 0 missing, 0 visible Hebrew; clipping only on intro cards.
