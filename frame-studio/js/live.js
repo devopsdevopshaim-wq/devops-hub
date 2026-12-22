@@ -38,8 +38,8 @@
   function imgUrl(id) { return (FS.account && FS.account.apiBase ? FS.account.apiBase() : Promise.resolve('')).then(function (u) { return u + '/frame-live-img?e=' + ev.id + '&p=' + id + '&v=' + ev.v; }); }
   function copy(t, msg) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { FS.toast(msg); }, function () { window.prompt('העתקה:', t); }); }
   function wa(phone, text) { var p = String(phone || '').replace(/\D/g, '').replace(/^0/, '972'); window.open('https://wa.me/' + p + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); }
-  function money(n) { return '₪' + Math.round(Number(n) || 0).toLocaleString('he-IL'); }
-  function heDate(iso) { var d = new Date(String(iso) + 'T12:00:00Z'); return isNaN(d) ? '' : d.toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+  function money(n) { return '₪' + Math.round(Number(n) || 0).toLocaleString((window.FS && FS.locale || 'he-IL')); }
+  function heDate(iso) { var d = new Date(String(iso) + 'T12:00:00Z'); return isNaN(d) ? '' : d.toLocaleDateString((window.FS && FS.locale || 'he-IL'), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
   var today = function () { return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
   /* ---------- the panel ---------- */
@@ -403,7 +403,7 @@
       var list = r.designs || [];
       var body = FS.dialog('🎨 עיצובים שלקוחות אישרו (' + list.length + ')', list.length ? '<p class="hint">לקוחות מעצבים באתר (עיצוב המסגרת שלכם) ולוחצים "אישור ושליחה". העיצוב מגיע לכאן בגודל הדפסה.</p><div class="lv-grid">' + list.map(function (d, i) {
         return '<figure data-i="' + i + '"><img alt="" src="' + esc(d.thumb || '') + '"><figcaption><b>' + esc(d.names || d.name || '') + '</b><small>' + esc(d.email) + (d.phone ? ' · ' + esc(d.phone) : '') + '</small>' +
-          (d.eventDate ? '<small>📅 ' + esc(heDate(d.eventDate)) + '</small>' : '') + (d.note ? '<small>💬 ' + esc(d.note) + '</small>' : '') + '<small>אושר ' + esc(new Date(d.at).toLocaleDateString('he-IL')) + '</small>' +
+          (d.eventDate ? '<small>📅 ' + esc(heDate(d.eventDate)) + '</small>' : '') + (d.note ? '<small>💬 ' + esc(d.note) + '</small>' : '') + '<small>אושר ' + esc(new Date(d.at).toLocaleDateString((window.FS && FS.locale || 'he-IL'))) + '</small>' +
           (ev ? '<button class="btn small primary" data-act="event">🎯 המגנט של "' + esc(ev.title.slice(0, 18)) + '"</button>' : '') +
           '<button class="btn small" data-act="photo">🖼️ על התמונה שעל המסך</button><button class="btn small" data-act="png">⬇️ PNG להדפסה</button>' +
           '<a class="btn small" target="_blank" rel="noopener" href="design.html?owner&open=' + encodeURIComponent(d.email + ':' + d.id) + '">✏️ פתיחה בעורך</a><button class="btn small danger" data-act="del">🗑</button></figcaption></figure>';
@@ -643,7 +643,7 @@
   /* 🗂️ the event's photos: who sent each one and in what order. Two views: by send order (numbered, with the time it came
      in) or by guest (one group per sender, in the order they sent); a guest filter, a status filter and a search */
   var mp = { view: 'order', who: '', st: 'all', q: '' };
-  function hm(t) { return t ? new Date(t).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : ''; }
+  function hm(t) { return t ? new Date(t).toLocaleTimeString((window.FS && FS.locale || 'he-IL'), { hour: '2-digit', minute: '2-digit' }) : ''; }
   function managePhotos() {
     api('ev-get', { e: ev.id }).then(function (r) {
       if (!r.ok) return FS.toast(err(r));
@@ -729,7 +729,7 @@
   function eventLog() {
     if (!events.length) return FS.toast('עוד אין אירועים');
     var tab = 'ev', q = '', leads = null, SOON = { wedding: '💍 חתונה', engagement: '💞 אירוסין', henna: '🌿 חינה', barmitzvah: '✡️ בר מצווה', batmitzvah: '🎀 בת מצווה', brit: '👶 ברית / בריתה', birthday: '🎂 יום הולדת', company: '🏢 אירוע חברה', other: '✨ אחר' };
-    function monthHe(w) { if (!w) return ''; var d = new Date(w + '-01T12:00:00'); return isNaN(d) ? w : d.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }); }
+    function monthHe(w) { if (!w) return ''; var d = new Date(w + '-01T12:00:00'); return isNaN(d) ? w : d.toLocaleDateString((window.FS && FS.locale || 'he-IL'), { month: 'long', year: 'numeric' }); }
     api('leads').then(function (r) { leads = r && r.ok ? r.leads : []; var t = $('[data-t="ld"]', body); if (t) t.textContent = '📞 פוטנציאל (' + leads.length + ')'; if (tab === 'ld') draw2(); });
     var body = FS.dialog('📒 תיעוד האירועים והלקוחות', '<div class="lg"><div class="lg-top"><div class="lg-tabs"><button class="on" data-t="ev">🎉 אירועים (' + events.length + ')</button><button data-t="cl">👥 לקוחות (' + clientsOf(events).length + ')</button><button data-t="ld">📞 פוטנציאל</button></div>' +
       '<input id="lg-q" placeholder="חיפוש: שם, טלפון, תאריך…"><button class="btn primary" id="lg-xlsx">⬇️ הכול לאקסל</button></div><div id="lg-body"></div>' +
@@ -756,7 +756,7 @@
           '<table class="lv-table lg-t"><thead><tr><th>שם</th><th>טלפון</th><th>האירוע שלהם</th><th>מתי</th><th>הגיעו מ־</th><th>נכנסו</th><th></th></tr></thead><tbody>' +
           ll.map(function (x) {
             return '<tr' + (x.soon ? ' class="lg-hotrow"' : '') + '><td>' + esc(x.name || '—') + '</td><td dir="ltr"><a href="tel:' + esc(x.phone) + '">' + esc(x.phone) + '</a></td><td>' + esc(SOON[x.soon] || '') + '</td><td>' + esc(monthHe(x.when)) + '</td>' +
-              '<td>' + esc(x.title) + '<br><small>' + (x.from === 'album' ? 'מהאלבום' : 'מהקוד בשולחן') + '</small></td><td>' + esc(new Date(x.at).toLocaleDateString('he-IL')) + '</td>' +
+              '<td>' + esc(x.title) + '<br><small>' + (x.from === 'album' ? 'מהאלבום' : 'מהקוד בשולחן') + '</small></td><td>' + esc(new Date(x.at).toLocaleDateString((window.FS && FS.locale || 'he-IL'))) + '</td>' +
               '<td class="lg-act"><button class="btn small" data-wa="' + esc(x.phone) + '" data-wn="' + esc(x.name || '') + '" data-ws="' + esc(x.soon || '') + '">💬</button><button class="btn small" data-wg="' + esc(x.phone) + '" data-wn="' + esc(x.name || '') + '" data-we="' + esc(x.e) + '" title="התמונות שלו מהאירוע וההטבות, בוואטסאפ">🎁</button><button class="btn small" data-ldel="' + esc(x.e) + '|' + esc(x.phone) + '" title="מחיקה (לבקשת האורח)">🗑</button></td></tr>';
           }).join('') + '</tbody></table>' + (ll.length ? '' : '<p class="hint">עוד אין. אורחים שסורקים את הקוד בשולחן או נכנסים לאלבום יכולים להשאיר טלפון ולספר על אירוע משלהם (רק אם הם מאשרים).</p>');
       } else {

@@ -8,10 +8,10 @@
   document.body.classList.add('intro-on');
 
   var d = new Date();
-  $('#intro-today').textContent = 'מוכן לאירוע · ' + d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#intro-today').textContent = 'מוכן לאירוע · ' + d.toLocaleDateString((window.FS && FS.locale || 'he-IL'), { weekday: 'long', day: 'numeric', month: 'long' });
 
   /* real numbers from this browser only; a number that is zero is left out */
-  function stat(n, label) { return n ? '<li><b>' + n.toLocaleString('he-IL') + '</b><span>' + label + '</span></li>' : ''; }
+  function stat(n, label) { return n ? '<li><b>' + n.toLocaleString((window.FS && FS.locale || 'he-IL')) + '</b><span>' + label + '</span></li>' : ''; }
   var events = 0, printed = 0; try { events = JSON.parse(localStorage.getItem('frame-studio-events') || '[]').length; printed = Number(localStorage.getItem('frame-studio-printed') || 0); } catch (e) { /* private mode */ }
   FS.loadUserFrames().then(function () {
     var html = stat(events, 'אירועים שמורים') + stat(printed, 'מגנטים הודפסו') + stat(Object.keys(FS.USER_FRAMES).length, 'מסגרות שלי');

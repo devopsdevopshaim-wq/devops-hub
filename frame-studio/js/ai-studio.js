@@ -290,7 +290,7 @@
   FS.aiLogAdd = function (o) { try { localStorage.setItem(LOGK, JSON.stringify([o].concat(logAll()).slice(0, 80))); } catch (e) { /* storage full */ } };
   function logText(o) {
     var d = new Date(o.at), r = Object.keys(o.why || {}).map(function (k) { return k + ' ×' + o.why[k]; }).join(', ');
-    return d.toLocaleDateString('he-IL') + ' ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) + ' · ' + o.label + ' · ' + o.done + ' מתוך ' + o.n + ' יצאו · ' + o.sec + ' שניות' +
+    return d.toLocaleDateString((window.FS && FS.locale || 'he-IL')) + ' ' + d.toLocaleTimeString((window.FS && FS.locale || 'he-IL'), { hour: '2-digit', minute: '2-digit' }) + ' · ' + o.label + ' · ' + o.done + ' מתוך ' + o.n + ' יצאו · ' + o.sec + ' שניות' +
       (o.kept ? ' · ' + o.kept + ' לא יצאו' + (r ? ' (' + r + ')' : '') : '') + (o.stop ? ' · נעצר ביד' : '') + (o.fail ? ' · עצר: ' + o.fail : '') + (o.net === false ? ' · בלי אינטרנט' : '') + (o.eng ? ' · מנוע: ' + o.eng : '');
   }
   FS.aiLogShow = function () {

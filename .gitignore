@@ -16,6 +16,8 @@
 !.vscode/extensions.json
 coverage
 dist
+# frame-studio's language bundles are served as they are (no build step on deploy)
+!frame-studio/i18n/dist/
 hint-report
 node_modules
 npm-debug.log

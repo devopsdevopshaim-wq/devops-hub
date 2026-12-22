@@ -55,7 +55,7 @@
       ctx.save(); ctx.scale(k, k); ctx.beginPath(); ctx.rect(-d.w, -d.h, d.w * 3, hb.y + hb.h + d.h); ctx.clip(); layer(S.person, pz, pdx, pdy); ctx.restore();
     }
     ctx.save(); ctx.scale(k, k); dots(true); ctx.restore();
-    if (FS.planTier && FS.planTier() === 'free') { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, H - Math.round(H * 0.045), W, Math.round(H * 0.045)); ctx.fillStyle = '#fff'; ctx.font = '600 ' + Math.round(H * 0.024) + 'px Heebo, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('נוצר באופטימוס', W / 2, H - Math.round(H * 0.014)); ctx.restore(); }
+    if (FS.planTier && FS.planTier() === 'free') { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, H - Math.round(H * 0.045), W, Math.round(H * 0.045)); ctx.fillStyle = '#fff'; ctx.font = '600 ' + Math.round(H * 0.024) + 'px Heebo, sans-serif'; ctx.textAlign = 'center'; ctx.fillText((window.FS_T || String)('נוצר באופטימוס'), W / 2, H - Math.round(H * 0.014)); ctx.restore(); }
   }
 
   /* the full-screen viewer */

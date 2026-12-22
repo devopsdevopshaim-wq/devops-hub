@@ -114,7 +114,7 @@
       var cv = FS.canvas(v.videoWidth, v.videoHeight), x = cv.getContext('2d'); x.drawImage(v, 0, 0);
       tell({ t: 'shot', thumb: thumbData(cv), w: cv.width, h: cv.height });
       root.classList.add('bo-flash'); setTimeout(function () { root.classList.remove('bo-flash'); c.hidden = true; }, 350);
-      cv.toBlob(function (b) { take(new File([b], 'עמדת צילום ' + new Date().toLocaleTimeString('he-IL').replace(/:/g, '.') + '.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.95);
+      cv.toBlob(function (b) { take(new File([b], 'עמדת צילום ' + new Date().toLocaleTimeString((window.FS && FS.locale || 'he-IL')).replace(/:/g, '.') + '.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.95);
     }, 900);
   });
   $('#bo-file').addEventListener('change', function () { if (this.files[0]) take(this.files[0]); this.value = ''; });

@@ -39,7 +39,7 @@
     w = w || 1200; h = h || 1800;
     var c = FS.canvas(w, h), x = c.getContext('2d'), m = w * 0.05, cw = w - m * 2;
     x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#222'; x.font = '700 ' + Math.round(w * 0.045) + 'px Heebo, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('דף בדיקת צבע · אופטימוס', w / 2, m + w * 0.04);
+    x.fillStyle = '#222'; x.font = '700 ' + Math.round(w * 0.045) + 'px Heebo, Arial, sans-serif'; x.textAlign = 'center'; x.fillText((window.FS_T || String)('דף בדיקת צבע · אופטימוס'), w / 2, m + w * 0.04);
     var y = m + w * 0.08, row = (h - y - m) / 6;
     for (var i = 0; i <= 10; i++) { var g = Math.round(i * 25.5); x.fillStyle = 'rgb(' + g + ',' + g + ',' + g + ')'; x.fillRect(m + i * cw / 11, y, cw / 11 + 1, row * 0.8); }
     y += row;
@@ -103,7 +103,7 @@
       '<p class="mt-hint">מתחילים כאן: כיול המסך של Windows (בהירות, ניגודיות, איזון צבע). אחר כך מתאימים את המדפסת למסך.</p>' +
       '<h5>🖨️ התאמה למדפסת <small>' + esc(prn || 'חלון ההדפסה של המחשב') + '</small></h5>' +
       '<div class="cc-row"><div class="cc-sls">' + sliders(PS, pv, 'data-pc', -50, 50) + '</div><canvas class="cc-sample" width="180" height="270" aria-label="דוגמה עם התיקון"></canvas></div>' +
-      '<div class="mp-tools"><button type="button" class="mt-btn" data-cc="ptest">🧪 הדפסת דף בדיקה</button><button type="button" class="mt-btn" data-cc="preset">🌗 המדפסת מדפיסה כהה</button><button type="button" class="mt-btn" data-cc="preset2">🔥 המדפסת מדפיסה חם מדי</button><button type="button" class="mt-btn" data-cc="preset3">💧 המדפסת מדפיסה דהוי</button><button type="button" class="mt-btn" data-cc="preset">↺ איפוס</button></div>' +
+      '<div class="mp-tools"><button type="button" class="mt-btn" data-cc="ptest">🧪 הדפסת דף בדיקה</button><button type="button" class="mt-btn" data-cc="preset">🌗 המדפסת מדפיסה כהה</button><button type="button" class="mt-btn" data-cc="preset2">🔥 המדפסת מדפיסה חם מדי</button><button type="button" class="mt-btn" data-cc="preset3">💧 המדפסת מדפיסה דהוי</button><button type="button" class="mt-btn" data-cc="preset" data-reset="1">↺ איפוס</button></div>' +
       '<p class="mt-hint">מדפיסים דף בדיקה ומשווים למסך. אם ההדפסה כהה מוסיפים בהירות, אם היא צהבהבה מורידים חום. התיקון נשמר לכל מדפסת בנפרד וחל על כל הדפסה.</p>' +
       '<h5>📷 המצלמה</h5><label class="mt-chk-l"><input type="checkbox" data-cc="camon"' + (cv.on ? ' checked' : '') + '> להחיל על כל תמונה חדשה</label>' +
       '<div class="cc-sls">' + sliders(CS, cv, 'data-cm', -60, 60) + '</div>' +
@@ -121,7 +121,7 @@
       var t = e.target.closest('[data-cc]'); if (!t) return; var k = t.dataset.cc;
       if (k === 'chart') { var big = FS.colorChart(800, 1200); FS.dialog('👁️ דף בדיקה על המסך', '<p class="mt-hint">בפסי האפור צריך לראות 11 מדרגות נפרדות, גם הכהות וגם הבהירות. אם לא: כיול המסך של Windows.</p><img src="' + big.toDataURL('image/png') + '" style="display:block;max-width:100%;max-height:70vh;margin:auto;border-radius:6px" alt="דף בדיקת צבע">', true); }
       else if (k === 'ptest') { var paper = window.__mpPaper || null; FS.printChart(prn, paper); }
-      else if (k === 'preset') setP(t.textContent.indexOf('איפוס') >= 0 ? P0 : { b: 12, c: -4, s: 4, w: 0, t: 0 });
+      else if (k === 'preset') setP(t.getAttribute('data-reset') ? P0 : { b: 12, c: -4, s: 4, w: 0, t: 0 });
       else if (k === 'preset2') setP({ b: pv.b, c: pv.c, s: pv.s, w: -14, t: pv.t });
       else if (k === 'preset3') setP({ b: pv.b, c: 10, s: 14, w: pv.w, t: pv.t });
       else if (k === 'camreset') { FS.cameraCal.reset(); cv = FS.cameraCal.get(); box.querySelectorAll('[data-cm]').forEach(function (r) { r.value = 0; r.nextElementSibling.textContent = '0'; }); var cb = box.querySelector('[data-cc=camon]'); if (cb) cb.checked = false; FS.toast('↺ תיקון המצלמה אופס'); }

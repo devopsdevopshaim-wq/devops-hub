@@ -53,7 +53,7 @@
         ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 30 * pop; ctx.shadowOffsetY = 12 * pop;
         ctx.translate(ax, ay - mh * 0.04 * pop); ctx.scale(z, z); ctx.translate(-ax, -ay); ctx.drawImage(L.person, px, py, mw, mh); ctx.restore();
         ctx.save(); ctx.translate(px, py); MC.sheen(ctx, mw, mh, ((t - 2) / 4) % 1); ctx.restore();
-        ctx.fillStyle = '#8a6d36'; ctx.font = '700 ' + Math.round(b * 0.9) + 'px "Amatic SC", Heebo, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('נועה & דניאל', cx, fy + fh - b * 0.9);
+        ctx.fillStyle = '#8a6d36'; ctx.font = '700 ' + Math.round(b * 0.9) + 'px "Amatic SC", Heebo, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((window.FS_T || String)('נועה & דניאל'), cx, fy + fh - b * 0.9);
         ctx.restore();
       }
       box.classList.toggle('s2', t > 3.2); box.classList.toggle('s3', t > 4.6); box.classList.toggle('s4', t > 7.2);

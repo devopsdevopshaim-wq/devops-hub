@@ -114,7 +114,7 @@
       LIC.moveCode(e, c).then(function (r) {
         b.disabled = false;
         if (r.ok && r.already) { gn.textContent = 'המחשב הזה כבר רשום. נכנסים שוב.'; return; }
-        if (!r.ok) { gn.textContent = r.error === 'move-limit' ? ACC.msg(r) + (r.next ? ' (העברה עצמית אפשרית מ־' + new Date(r.next).toLocaleDateString('he-IL') + ')' : '') : ACC.msg(r); return; }
+        if (!r.ok) { gn.textContent = r.error === 'move-limit' ? ACC.msg(r) + (r.next ? ' (העברה עצמית אפשרית מ־' + new Date(r.next).toLocaleDateString((window.FS && FS.locale || 'he-IL')) + ')' : '') : ACC.msg(r); return; }
         gn.textContent = '📩 הקוד נשלח ל־' + e + '. תקף ל־15 דקות.'; b.hidden = true; document.getElementById('gm-step').hidden = false; document.getElementById('gm-code').focus();
       });
     });

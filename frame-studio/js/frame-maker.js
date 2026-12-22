@@ -377,7 +377,7 @@
   $('#fm-tadd', root).addEventListener('click', function () { sel = null; addText($('#fm-tt', root).value.trim()); });
   $('.fm-quick', root).addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-q]'); if (!b) return; sel = null; var q = b.dataset.q, nm = $('#fm-names', root).value.trim();
-    addText(q === 'names' ? nm || 'נועה ודניאל' : q === 'date' ? $('#fm-date', root).value.trim() || '12.12.2026' : q === 'thanks' ? 'תודה שבאתם לשמוח איתנו' : q === 'mazal' ? 'מזל טוב!' : '#' + (nm.replace(/\s+/g, '_') || 'האירוע_שלנו'));
+    addText(q === 'names' ? nm || (window.FS_T || String)('נועה ודניאל') : q === 'date' ? $('#fm-date', root).value.trim() || '12.12.2026' : q === 'thanks' ? (window.FS_T || String)('תודה שבאתם לשמוח איתנו') : q === 'mazal' ? (window.FS_T || String)('מזל טוב!') : '#' + (nm.replace(/\s+/g, '_') || (window.FS_T || String)('האירוע_שלנו')));
   });
   /* every text on the frame, to change in place, pick or delete */
   function tlist() {

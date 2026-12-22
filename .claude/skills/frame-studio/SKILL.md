@@ -3559,3 +3559,17 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `live-guest.js` keeps a `redraw` function for the current screen; on language change it keeps the typed name/text.
 - Every other page has `<html data-i18n-fixed="he">`: Hebrew, RTL, as before. Next stage: the studio (studio.html + its JS), then the settings picker there.
 - LTR CSS only under `html.i18n-ltr` (e.g. the step pills wrap for long German/Portuguese). Hebrew layout is unchanged.
+
+## v265: languages (i18n), stage 2: the studio in auto mode
+
+- Fix for v264: the root `.gitignore` rule `dist` kept `frame-studio/i18n/dist/` out of git, so the live guest app showed raw keys. `.gitignore` now has `!frame-studio/i18n/dist/`, and `i18n-build.py` fails when git ignores dist. After a build, commit dist.
+- `studio.html` is `<html data-i18n-auto="studio">`. The studio code stays in Hebrew. In Hebrew nothing loads and nothing changes (checked: the same text in all 6 modes as v264).
+  - In any other language `js/i18n.js` loads `i18n/dist/studio-{he,en,<lang>}.js` (from `i18n/studio/<lang>.json`) and translates text nodes plus placeholder/title/aria-label/alt/label, with a MutationObserver for what scripts add later. It also handles alert/confirm/prompt and `dir="rtl"` → ltr.
+  - Lookup: the whole text, then without trailing punctuation, then its words alone (emoji in their own tag). Next the longest known run of pieces split at `· : ( ) , /`, then digits, then short runs of known words. A piece that is not fully known stays Hebrew. There are no half-translated sentences.
+  - `FS.i18n.missing()` lists what stayed Hebrew; each one is warned once (`[i18n] missing text`). A language without a text shows English.
+- Texts drawn on photos/pages (sample names, wishes, booklet and cube titles, the free version's strip) are wrapped `(window.FS_T || String)('...')`. They follow the language the studio opened in. Never wrap what the user typed.
+- Logic that read Hebrew screen text now reads data: colorcal reset (`data-reset`), local-ai stop (`FS.i18n.tx('עוצר…')`). 33 `'he-IL'` became `(window.FS && FS.locale || 'he-IL')`.
+- `css/i18n-ltr.css`: direction fixes under `html.i18n-ltr` only. Settings (⚙️ on home) starts with the language picker (`#hm-lang`).
+- `tools/i18n_extract.py` lists every Hebrew text in studio.html and its scripts. It blanks regex literals; it matches an acorn parse of all studio JS. The build writes `i18n/studio/todo.txt` (texts without a key).
+- Status: `studio/en.json` is full (4,703 keys). es/pt/fr/de are empty, so the studio shows English in them; their translation comes next.
+- After changing a studio text in the code: run the build, then add the new Hebrew text and its translations to `i18n/studio/*.json` (`todo.txt` lists them).

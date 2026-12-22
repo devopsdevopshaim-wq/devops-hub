@@ -79,7 +79,7 @@
         '<button class="btn small primary" data-who-all="' + esc(k) + '">📥 כל התמונות של הלקוח</button></header>' + g.map(card).join('') + '</section>';
     }).join('');
   }
-  function when(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  function when(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString((window.FS && FS.locale || 'he-IL'), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function wa(it) { var p = String(it.phone || '').replace(/\D/g, '').replace(/^0/, '972'); return p ? 'https://wa.me/' + p + '?text=' + encodeURIComponent('שלום ' + it.name + ', ') : ''; }
 
   /* v218: the live event's guests too (the QR on the tables, js/live.js), on top of this tab: is the station taking photos,

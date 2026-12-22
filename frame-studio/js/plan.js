@@ -54,7 +54,7 @@
   /* the AI design packages a month (cloud designs), as the owner set them */
   function aiPackLine(pr) {
     var P = (pr && pr.aiPacks) || [{ name: 'בסיסי', designs: 1500, price: 0 }, { name: 'פרו', designs: 4000, price: 49 }, { name: 'עסקי', designs: 10000, price: 119 }], cur = (pr && pr.currency) || '₪';
-    return P.map(function (x) { return FS.esc(x.name) + ': ' + Number(x.designs).toLocaleString('he-IL') + ' עיצובי AI בענן בחודש' + (x.price ? ' (+' + x.price + ' ' + cur + ')' : ' (כלול)'); }).join(' · ');
+    return P.map(function (x) { return FS.esc(x.name) + ': ' + Number(x.designs).toLocaleString((window.FS && FS.locale || 'he-IL')) + ' עיצובי AI בענן בחודש' + (x.price ? ' (+' + x.price + ' ' + cur + ')' : ' (כלול)'); }).join(' · ');
   }
   FS.upgrade = function (why) {
     if (Date.now() - upOpen < 1500) return; upOpen = Date.now();
@@ -106,7 +106,7 @@
     var x = c.getContext('2d'), h = Math.max(12, Math.round(Math.min(c.width, c.height) * 0.028)), bh = Math.round(h * 1.7);
     x.save(); x.fillStyle = 'rgba(12,12,14,.62)'; x.fillRect(0, c.height - bh, c.width, bh);
     x.fillStyle = '#F3DDA6'; x.font = '600 ' + h + 'px Heebo, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-    x.fillText('נערך באופטימוס · פריים מגנטים · גרסה חינמית', c.width / 2, c.height - bh / 2); x.restore();
+    x.fillText((window.FS_T || String)('נערך באופטימוס · פריים מגנטים · גרסה חינמית'), c.width / 2, c.height - bh / 2); x.restore();
     return c;
   };
   /* the cloud AI: a few photos a day */
@@ -203,7 +203,7 @@
     if (fresh.length) {
       ls('fs-offers-seen', JSON.stringify(seen.concat(fresh.map(function (o) { return o.id; })).slice(-50)));
       var o = fresh[0], PNm = { month: 'מנוי חודשי', year: 'מנוי שנתי', pass: 'כרטיס אירוע', full: 'רישיון מלא', any: 'כל התוכניות' };
-      if (FS.toast) FS.toast('🏷️ מבצע בשבילך: ' + (o.title ? o.title + ' · ' : '') + (o.kind === '1+1' ? '1+1 על ' + PNm[o.plan] : o.pct + '% הנחה על ' + PNm[o.plan]) + (o.until ? ' (עד ' + new Date(o.until).toLocaleDateString('he-IL') + ')' : '') + '. ⭐ שדרוג לפרטים', 12000);
+      if (FS.toast) FS.toast('🏷️ מבצע בשבילך: ' + (o.title ? o.title + ' · ' : '') + (o.kind === '1+1' ? '1+1 על ' + PNm[o.plan] : o.pct + '% הנחה על ' + PNm[o.plan]) + (o.until ? ' (עד ' + new Date(o.until).toLocaleDateString((window.FS && FS.locale || 'he-IL')) + ')' : '') + '. ⭐ שדרוג לפרטים', 12000);
     }
   }
   FS.usageSend = sendUse;
@@ -255,7 +255,7 @@
       var cards = [['pass', '🎟️ כרטיס אירוע', P.pass, 'הכל פתוח ל־' + h + ' שעות'], ['month', '📅 מנוי חודשי', P.month, 'הכל פתוח לחודש'], ['year', '📆 מנוי שנתי', P.year, 'הכי משתלם'], ['full', '💎 רישיון מלא', P.full, 'פעם אחת, לתמיד']];
       el.innerHTML = '<button class="plo-tab" data-pl-toggle title="מבצעים לרכישה">💎 מבצעים</button><div class="plo-in"><div class="plo-head"><b>💎 אופטימוס המלא</b><button data-pl-toggle title="הסתרה">✕</button></div>' +
         (pr.promo ? '<p class="plo-promo">🏷️ ' + FS.esc(pr.promo) + '</p>' : '') +
-        cards.map(function (c) { return '<div class="plo-card' + (c[0] === 'year' ? ' best' : '') + '"><h4>' + c[1] + '</h4><b>' + Number(c[2]).toLocaleString('he-IL') + cur + '</b><small>' + c[3] + '</small>' + '<button data-pl-want="' + c[0] + '">אני מעוניין/ת</button></div>'; }).join('') +
+        cards.map(function (c) { return '<div class="plo-card' + (c[0] === 'year' ? ' best' : '') + '"><h4>' + c[1] + '</h4><b>' + Number(c[2]).toLocaleString((window.FS && FS.locale || 'he-IL')) + cur + '</b><small>' + c[3] + '</small>' + '<button data-pl-want="' + c[0] + '">אני מעוניין/ת</button></div>'; }).join('') +
         '<ul class="plo-inc"><li>כל עיצובי ה־AI בלי הגבלה</li><li>הדפסות בלי סימן</li><li>קולאז׳ ועורך מסגרות מקצועי</li><li>AI גם בלי אינטרנט</li></ul>' +
         (pr.terms ? '<p class="plo-terms">💳 ' + FS.esc(pr.terms) + '</p>' : '<p class="plo-terms">🏦 תשלום בהעברה בנקאית או בהוראת קבע: לוחצים "אני מעוניין/ת", וחיים שולח את הפרטים. מיד אחרי התשלום הכל נפתח, וקבלה נשלחת למייל.</p>') +
         '<p class="plo-note"></p></div>';

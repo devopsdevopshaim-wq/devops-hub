@@ -267,7 +267,7 @@
   }
   function draw() {
     var cv = $('#cl-canvas'), o = opts(), l = chosen(), box = $('.cl-preview'), k = Math.min(box.clientWidth || 300, 420) / o.W;
-    if (!layouts.length) { cv.width = Math.round(o.W * k); cv.height = Math.round(o.H * k); var x = cv.getContext('2d'); x.fillStyle = '#2a2a30'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#aaa'; x.font = '15px Assistant, sans-serif'; x.textAlign = 'center'; x.fillText('בוחרים לפחות 2 תמונות', cv.width / 2, cv.height / 2); return; }
+    if (!layouts.length) { cv.width = Math.round(o.W * k); cv.height = Math.round(o.H * k); var x = cv.getContext('2d'); x.fillStyle = '#2a2a30'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#aaa'; x.font = '15px Assistant, sans-serif'; x.textAlign = 'center'; x.fillText((window.FS_T || String)('בוחרים לפחות 2 תמונות'), cv.width / 2, cv.height / 2); return; }
     var c = FS.drawCollage(l, layouts[li], o, k * 2); cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0);
   }
   function thumbs() {
