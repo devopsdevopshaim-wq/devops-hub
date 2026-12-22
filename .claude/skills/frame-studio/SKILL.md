@@ -3573,3 +3573,13 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `tools/i18n_extract.py` lists every Hebrew text in studio.html and its scripts. It blanks regex literals; it matches an acorn parse of all studio JS. The build writes `i18n/studio/todo.txt` (texts without a key).
 - Status: `studio/en.json` is full (4,703 keys). es/pt/fr/de are empty, so the studio shows English in them; their translation comes next.
 - After changing a studio text in the code: run the build, then add the new Hebrew text and its translations to `i18n/studio/*.json` (`todo.txt` lists them).
+
+## v266: languages (i18n), stage 3: the studio in Spanish
+
+- `i18n/studio/es.json` is full (4,706 keys, the same keys as en). Event and photo-booth terms: imán, fotomatón, impresión, marco, dedicatoria, contrato (a deal), estación; informal "tú".
+- A Hebrew word with two meanings gets one translation. Make the two texts differ in the Hebrew source, not in the translation. Example: the vibrance slider is now `'חיוּת'` (with a dot in the vav) in `mate.js` and `ui.js`; plain `'חיות'` stays the AI "animals" style.
+- A Hebrew text joined to a number with a maqaf (`'נכנסות ב־' + size`) has no space before the number. Its translation ends with a space instead.
+- Do not build a sentence around a number with words on both sides (`'כל ' + n + ' העיצובים'`): it translates word by word. Write `'כל העיצובים (' + n + ')'`.
+- `css/i18n-ltr.css`: the slider label column is 84px wide in LTR languages, with `hyphens: auto` (no "Temperatu|ra"). Hebrew keeps 64px.
+- Checked in a browser: es and en have 0 visible Hebrew and 0 missing in all 6 modes and their tabs. Hebrew is unchanged except the two texts above.
+- Next: pt, fr, de, one language per version.
