@@ -1,7 +1,7 @@
 /* Languages (i18n) for Optimus. One file per language in i18n/<lang>.json (the source); tools/i18n-build.py turns them
    into i18n/dist/<lang>.js, which this script loads before the page's own scripts (document.write while the page is being
    read, so FS.t works in every script after it, also offline and inside the desktop program).
-   - Languages: he (right to left), en, es, pt (Brazil), fr, de, ar (right to left, Western digits), zh (Simplified Chinese), ru.
+   - Languages: he (right to left), en, es, pt (Brazil), fr, de, ar (right to left, Western digits), zh (Simplified Chinese), ru, it.
    - Which one: ?lang=xx in the link (saved), else the saved choice ('fs-lang'), else the phone's / computer's language when
      it is one of these, else English.
    - A page that is not translated yet keeps Hebrew: <html data-i18n-fixed="he"> (its shared modules still use FS.t).
@@ -12,7 +12,7 @@
      data-i18n-attr="placeholder:key;aria-label:key" (attributes).
    - FS.i18n.set(lang): saved, <html lang/dir> changed, the HTML texts redone and FS.i18n.onChange listeners called, so a
      page that draws itself redraws in the new language without a reload. FS.i18n.picker() gives the language menu.
-   - FS.locale (he-IL, en-US, es-ES, pt-BR, fr-FR, de-DE, ar-u-nu-latn, zh-CN, ru-RU) for dates, times and numbers: FS.i18n.date / time / num.
+   - FS.locale (he-IL, en-US, es-ES, pt-BR, fr-FR, de-DE, ar-u-nu-latn, zh-CN, ru-RU, it-IT) for dates, times and numbers: FS.i18n.date / time / num.
    - A big page written in Hebrew (the studio) uses <html data-i18n-auto="studio">: in Hebrew nothing changes; in another
      language the files i18n/dist/studio-<lang>.js come in too, and every Hebrew text on the page (text, placeholder, title,
      aria-label, alt, alert / confirm / prompt) is looked up by its Hebrew wording in studio's he file and shown in the
@@ -31,7 +31,8 @@
     { id: 'de', name: 'Deutsch', dir: 'ltr', locale: 'de-DE' },
     { id: 'ar', name: 'العربية', dir: 'rtl', locale: 'ar-u-nu-latn' },
     { id: 'zh', name: '简体中文', dir: 'ltr', locale: 'zh-CN' },
-    { id: 'ru', name: 'Русский', dir: 'ltr', locale: 'ru-RU' }
+    { id: 'ru', name: 'Русский', dir: 'ltr', locale: 'ru-RU' },
+    { id: 'it', name: 'Italiano', dir: 'ltr', locale: 'it-IT' }
   ];
   var KEY = 'fs-lang', FALLBACK = 'en';
   var byId = {}; LANGS.forEach(function (l) { byId[l.id] = l; });
