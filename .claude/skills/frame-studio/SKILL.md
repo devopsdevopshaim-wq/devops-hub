@@ -3623,3 +3623,10 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Bug fixed in `i18n.js` `core()`: it trimmed every character that was not Hebrew/A-Z/0-9 from the ends. When a page swaps a leading emoji for an icon after translation (mate.js `iconize`), the text comes back through `core()` and an Arabic label became empty (home "اختيار صور", the mode menu). It now keeps accented Latin, Greek, Cyrillic, Hebrew, Arabic and CJK letters, so German "Ü…"/French "…é" at a word's edge are safe too, and Chinese/Russian are ready.
 - `st_undo_2` (Hebrew "חזרה" = Ctrl+Y and the ↷ button) means Redo, not Undo: fixed in every language. An ambiguous short Hebrew word needs its call sites checked before translating.
 
+
+## v272: languages: the studio and guest app in Simplified Chinese
+- New language `zh` (简体中文, LTR, locale `zh-CN`): `i18n/zh.json` (guest app) and `i18n/studio/zh.json` (all 4,708 studio keys), registered in `js/i18n.js` LANGS, `sw.js`, `tools/i18n-build.py` and the README table.
+- Terms: magnet 冰箱贴, booth 拍照亭, station 打印站, frame 相框, deal 成交, invitation 请柬, wish 祝福, package 套餐, Redo 重做. Full-width punctuation （）：，。？！ and “” quotes; straight `"` stays where a fragment opens or closes an HTML attribute or a quoted variable.
+- Kept as is: AI prompts 1332/1369 (English), `? 快捷键` (4285, the ASCII `?` key), the LRM before ".fstudio.json" (175), file prefixes `frame-` / `our_event` / `event-summary-`, "Frame Magnets". WhatsApp shortcuts: /谢谢 /价格 /付款 /日期 /预订. "Pixar style" became "3D 动画风格" (no trademark).
+- Chinese has no spaces, so fragments that the code glues to a number read as counter words (张/个/份). Where Hebrew word order puts the verb first ("להסיר N …"), the fragment was rephrased so the sentence still reads.
+- Audit regexes need the Chinese labels: intro "进入工作室" / "开始吧" / "跳过" / "知道了", full editor "完整编辑器". Audit: 0 errors, 0 missing, 0 visible Hebrew; clipping only on intro cards (as in every language).
