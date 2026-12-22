@@ -71,6 +71,9 @@ jobs:
           if [ -d netplan ]; then
             mkdir -p /tmp/site/netplan
             cp -r netplan/index.html netplan/css netplan/js /tmp/site/netplan/
+            # the local agent offered for download on the live-scan tab
+            mkdir -p /tmp/site/netplan/agent
+            cp netplan/agent/netplan-agent.zip /tmp/site/netplan/agent/
           fi
           if [ -d automation ]; then
             mkdir -p /tmp/site/automation
