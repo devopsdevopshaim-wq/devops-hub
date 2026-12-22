@@ -14,6 +14,7 @@ The screens' texts live in this folder, one JSON file per language:
 | `zh.json` | 简体中文 | LTR (locale `zh-CN`) |
 | `ru.json` | Русский | LTR (locale `ru-RU`) |
 | `it.json` | Italiano | LTR (locale `it-IT`) |
+| `tr.json` | Türkçe | LTR (locale `tr-TR`) |
 
 `dist/*.js` is generated from the JSON. Never edit it by hand.
 

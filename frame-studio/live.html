@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <script>/* self-heal: if the server has a newer version than this page, clear the old offline copy once and reload; any script error offers a full refresh */
-window.FS_V='274';(function(){
+window.FS_V='275';(function(){
 window.FS_HEAL=function(){var a=[];try{if(navigator.serviceWorker)a.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));if(window.caches)a.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('frame-studio-ai')<0;}).map(function(k){return caches.delete(k);}));}));}catch(e){}
 Promise.all(a).catch(function(){}).then(function(){var u=location.href.replace(/([?&])fresh=\d+&?/,'$1').replace(/[?&]$/,'');location.replace(u+(u.indexOf('?')<0?'?':'&')+'fresh='+Date.now());});};
 try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.FS_V){var k='fs-heal-'+j.v;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');window.FS_HEAL();}}}).catch(function(){});}catch(e){}
@@ -12,7 +12,7 @@ var shown=0;window.addEventListener('error',function(ev){if(shown||!ev.filename|
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#1d1633" />
 <meta name="robots" content="noindex" />
-<script src="js/i18n.js?v=274"></script>
+<script src="js/i18n.js?v=275"></script>
 <title data-i18n="guest_page_title"></title>
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="manifest" href="guest.webmanifest" />
@@ -21,8 +21,8 @@ var shown=0;window.addEventListener('error',function(ev){if(shown||!ev.filename|
 <meta name="apple-mobile-web-app-title" content="" data-i18n-attr="content:guest_app_name" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" />
-<link rel="stylesheet" href="css/pay.css?v=274" />
-<link rel="stylesheet" href="css/live.css?v=274" />
+<link rel="stylesheet" href="css/pay.css?v=275" />
+<link rel="stylesheet" href="css/live.css?v=275" />
 </head>
 <body>
 <main class="wrap lv" id="app" aria-live="polite"><div class="card load" data-i18n="common_loading"></div></main>
@@ -30,10 +30,10 @@ var shown=0;window.addEventListener('error',function(ev){if(shown||!ev.filename|
 <p class="lv-lang" id="lang-pick"><span aria-hidden="true">🌐</span> </p>
 <script>document.getElementById('lang-pick').appendChild(FS.i18n.picker({ className: 'lv-lang-sel' }));</script>
 <div class="toast" id="toast" role="status"></div>
-<script src="js/live-common.js?v=274"></script>
-<script src="js/install-help.js?v=274"></script>
-<script src="js/live-app.js?v=274"></script>
-<script src="js/live-guest.js?v=274"></script>
-<script src="js/a11y.js?v=274" defer></script>
+<script src="js/live-common.js?v=275"></script>
+<script src="js/install-help.js?v=275"></script>
+<script src="js/live-app.js?v=275"></script>
+<script src="js/live-guest.js?v=275"></script>
+<script src="js/a11y.js?v=275" defer></script>
 </body>
 </html>
