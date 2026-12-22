@@ -10,3 +10,7 @@ html.i18n-ltr .doc, html.i18n-ltr .pl-test { text-align: left; }
 .i18n-row b { font-weight: 600; }
 .i18n-pick { min-height: 40px; padding: 6px 12px; border-radius: 10px; font: inherit; font-size: 16px; background: rgba(255,255,255,.08); color: inherit; border: 1px solid rgba(255,255,255,.25); }
 .i18n-pick option { color: #111; background: #fff; }
+/* slider labels: Spanish, French and German words are longer than the Hebrew ones; a wider label column and hyphenation
+   instead of breaking a word in the middle ("Temperatu|ra") */
+html.i18n-ltr .mt-sl { grid-template-columns: 26px 84px 1fr 58px 30px; }
+html.i18n-ltr .mt-sl label { overflow-wrap: normal; hyphens: auto; }
