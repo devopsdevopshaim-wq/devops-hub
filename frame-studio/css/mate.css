@@ -640,7 +640,7 @@ body.gated #wa-fab, body.printing #wa-fab { display: none; }
 #mt .mt-more-pop { position: fixed; z-index: 200; overflow-y: auto; min-width: 220px; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 14px; background: var(--g1, #fff); box-shadow: 0 18px 44px -18px rgba(0,0,0,.45), inset 0 0 0 1px var(--hair, rgba(0,0,0,.12)); }
 #mt .mt-more-pop[hidden] { display: none; }
 #mt .mt-more-pop > * { width: 100%; flex: none; justify-content: flex-start; text-align: start; }
-#mt .mt-more-pop #as-set-btn::after { content: ' הגדרות שמירה'; }
+#mt .mt-more-pop #as-set-btn::after { content: ' ' attr(data-lbl); }   /* data-lbl: the language layer translates it */
 #mt .mt-acts { flex-wrap: nowrap; }
 
 /* v252: the edit screen's photos as big as the screen allows */

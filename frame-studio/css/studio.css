@@ -235,9 +235,9 @@ input[type=date], input[type=time] { color-scheme: dark; }
 .canvas-wrap.split { display: flex; direction: ltr; align-items: center; justify-content: center; gap: 22px; }
 .side-orig { display: none; margin: 0; position: relative; }
 .canvas-wrap.split .side-orig { display: block; }
-.side-orig::after { content: 'מקור'; position: absolute; top: -22px; left: 0; font-size: 12px; color: var(--dim); }
+.side-orig::after { content: attr(data-lbl); position: absolute; top: -22px; left: 0; font-size: 12px; color: var(--dim); }
 .canvas-wrap.split #view { position: relative; }
-.canvas-wrap.split::after { content: 'עריכה ←'; position: absolute; top: 6px; right: 14px; font-size: 12px; color: var(--gold); }
+.canvas-wrap.split::after { content: attr(data-lbl); position: absolute; top: 6px; right: 14px; font-size: 12px; color: var(--gold); }
 .canvas-wrap.zoomed { display: block; overflow: auto; }
 .canvas-wrap.zoomed #view { display: block; margin: 16px auto; }
 #view, #view-orig { box-shadow: 0 10px 40px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06); }

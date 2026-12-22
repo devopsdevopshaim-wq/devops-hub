@@ -3583,3 +3583,9 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `css/i18n-ltr.css`: the slider label column is 84px wide in LTR languages, with `hyphens: auto` (no "Temperatu|ra"). Hebrew keeps 64px.
 - Checked in a browser: es and en have 0 visible Hebrew and 0 missing in all 6 modes and their tabs. Hebrew is unchanged except the two texts above.
 - Next: pt, fr, de, one language per version.
+
+## v267: languages: menus in left-to-right languages
+
+- The mode menu (`.mb-pop`, home.js) opened from the pill's right edge and went off screen in LTR. In LTR (`html[dir=ltr]`) it now opens from the pill's left edge, clamped to the screen. Hebrew keeps the old code path.
+- Never put words in CSS `content: '...'`: the language layer cannot reach them. Put the words in a `data-lbl` attribute and use `content: attr(data-lbl)`. `data-lbl` is in `ATTRS` (js/i18n.js) and in the extractor. Done for: the save-settings item in the ⋯ menu, `.side-orig` ("מקור"), and the split view's "עריכה ←".
+- The browser audit also opens `#mb-pill` and the ⋯ menu, flags `::before/::after` content with Hebrew, and flags a menu that sticks out of the screen.

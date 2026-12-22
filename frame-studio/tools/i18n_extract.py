@@ -1,7 +1,7 @@
 import re, sys, json, os
 from html.parser import HTMLParser
 HE = re.compile(r'[\u0590-\u05FF]')
-ATTRS = {'placeholder','title','aria-label','alt','data-tip','label'}
+ATTRS = {'placeholder','title','aria-label','alt','data-tip','label','data-lbl'}
 def norm(s): return re.sub(r'\s+', ' ', s).strip()
 class P(HTMLParser):
     def __init__(s): super().__init__(convert_charrefs=True); s.out=[]; s.skip=0
