@@ -335,7 +335,8 @@ def snapshot(force=False, light=False):
         for a in _as_list(b.get("adapters")):
             name = a.get("Name")
             idx = a.get("ifIndex")
-            d = ifs.setdefault(name, {"name": name, "is_up": a.get("Status") == "Up", "mac": "", "ipv4": [],
+            # missing from the live list = disabled or removed, whatever the cache says
+            d = ifs.setdefault(name, {"name": name, "is_up": not live and a.get("Status") == "Up", "mac": "", "ipv4": [],
                                       "ipv6": [], "speed": 0, "duplex": "", "mtu": a.get("MtuSize") or 0})
             d["description"] = a.get("InterfaceDescription") or ""
             d["media"] = a.get("Media") or ""

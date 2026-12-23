@@ -47,11 +47,11 @@ class Networks(unittest.TestCase):
 class WindowsLight(unittest.TestCase):
     """The link watcher must see live state, not the cached adapter list."""
 
-    def snap(self, up, ips, cached_status):
+    def snap(self, up, ips, cached_status, present=True):
         cached = {"adapters": [{"Name": "Ethernet", "ifIndex": 5, "Status": cached_status, "HardwareInterface": True}],
                   "cfg": [{"InterfaceIndex": 5, "IPAddress": ["10.0.0.9"], "IPSubnet": ["255.255.255.0"]}]}
         ifs = {"Ethernet": {"name": "Ethernet", "is_up": up, "mac": "", "ipv6": [], "speed": 0, "duplex": "", "mtu": 0,
-                            "ipv4": [{"ip": i, "netmask": "255.255.255.0", "prefix": 24} for i in ips]}}
+                            "ipv4": [{"ip": i, "netmask": "255.255.255.0", "prefix": 24} for i in ips]}} if present else {}
         with mock.patch.multiple(sysinfo, IS_WIN=True, IS_LINUX=False, IS_MAC=False, psutil=object(),
                                  _psutil_interfaces=lambda: ifs, _win_cache={"t": 0, "data": cached},
                                  _win_names={"Ethernet"}):
@@ -66,6 +66,9 @@ class WindowsLight(unittest.TestCase):
         d = self.snap(False, [], "Up")
         self.assertFalse(d["is_up"])
         self.assertEqual(d["ipv4"], [])
+
+    def test_adapter_removed(self):
+        self.assertFalse(self.snap(False, [], "Up", present=False)["is_up"])
 
 
 if __name__ == "__main__":

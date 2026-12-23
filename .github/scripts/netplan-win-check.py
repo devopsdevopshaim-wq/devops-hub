@@ -83,6 +83,8 @@ def check_link():
         kinds = lambda: [x["kind"] for x in store.events()]  # noqa: E731
         try:
             util.powershell(f"Disable-NetAdapter -Name '{name}' -Confirm:$false")
+            print("after disable:", util.powershell(f"(Get-NetAdapter -Name '{name}').Status").strip(),
+                  "| psutil sees it:", name in sysinfo.psutil.net_if_stats())
             wait(lambda: {"link_down", "iface_gone"} & set(kinds()), 20, "unplug not noticed")
             util.powershell(f"Enable-NetAdapter -Name '{name}' -Confirm:$false")
             t = time.time()
