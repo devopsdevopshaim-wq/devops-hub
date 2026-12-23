@@ -1,0 +1,178 @@
+{
+ "_note": "v280: the new Optimus guide film (all updates to v279), Hebrew and English. he/en = the captions; say.he = what is spoken (acronyms spelled out). Spoken by .github/workflows/frame-tts.yml with Gemini.",
+ "slug": "optimus-guide-3",
+ "langs": [
+  "he",
+  "en"
+ ],
+ "providers": [
+  "gemini"
+ ],
+ "voices": {
+  "gemini": {
+   "he": "Sulafat",
+   "en": "Sulafat"
+  }
+ },
+ "style": {
+  "he": "את מדריכה ישראלית חמה, ברורה ומקצועית, מסבירה לחבר שיושב לידך מול המחשב. דברי בעברית ישראלית טבעית ושוטפת, במבטא ישראלי, עם הדגשים והאינטונציה של שיחה אמיתית: חיוך בקול, הפסקה קצרה אחרי נקודה. קצב רגוע, לא מהיר. הנה הטקסט: ",
+  "en": "You are a warm, clear and professional presenter of a software tutorial, explaining to a friend sitting next to you at the computer. Speak natural, fluent American English with real conversational intonation: a smile in the voice, a short pause after each full stop. Calm pace, not fast. Here is the text: "
+ },
+ "scenes": [
+  {
+   "id": "intro",
+   "he": "שלום, וברוכים הבאים לאופטימוס, הסטודיו המלא לעסקי מגנטים ותמונות באירועים. בסרטון הזה נעבור על כל התוכנה, כולל כל החידושים האחרונים: מהרגע שהתמונה נכנסת, דרך העריכה וה־AI, ועד שהמגנט יוצא מהמדפסת.",
+   "en": "Hello, and welcome to Optimus, the complete studio for event magnet and photo businesses. In this film we will go through the whole program, including all the latest additions: from the moment a photo comes in, through editing and AI, to the moment the magnet comes out of the printer.",
+   "say": {
+    "he": "שלום, וברוכים הבאים לאופטימוס, הסטודיו המלא לעסקי מגנטים ותמונות באירועים. בסרטון הזה נעבור על כל התוכנה, כולל כל החידושים האחרונים: מהרגע שהתמונה נכנסת, דרך העריכה והבינה המלאכותית, ועד שהמגנט יוצא מהמדפסת."
+   }
+  },
+  {
+   "id": "home",
+   "he": "כשפותחים את התוכנה, מגיעים למסך הבית, עם שישה מצבי עבודה: מגנטים, עיצובי AI, עמדת צילום, קוד QR לאורחים, סטריפים, והגדרות. בוחרים מצב בלחיצה, או במקשים אחת עד שש, ובכל רגע חוזרים לכאן מהכפתור למעלה.",
+   "en": "When you open the program, you arrive at the home screen, with six working modes: magnets, AI designs, photo booth, a QR code for guests, photo strips, and settings. Pick a mode with a click, or with the keys one to six, and come back here at any moment from the button at the top.",
+   "say": {
+    "he": "כשפותחים את התוכנה, מגיעים למסך הבית, עם שישה מצבי עבודה: מגנטים, עיצובי בינה מלאכותית, עמדת צילום, קוד קיו־אר לאורחים, סטריפים, והגדרות. בוחרים מצב בלחיצה, או במקשים אחת עד שש, ובכל רגע חוזרים לכאן מהכפתור למעלה."
+   }
+  },
+  {
+   "id": "main",
+   "he": "זה המסך שתעבדו בו הכי הרבה. מכניסים תמונות, או תיקייה שלמה, וכל תמונה נכנסת בכיוון הנכון. התוכנה סופרת את האנשים בכל תמונה, ומציעה לבד כמה עותקים להדפיס. ובשורה העליונה, כל מה שצריך: גודל, שליחה, שמירה, והדפסה.",
+   "en": "This is the screen you will work in most. Add photos, or a whole folder, and each photo comes in the right way up. The program counts the people in every photo and suggests by itself how many copies to print. And the top row holds everything you need: size, send, save and print."
+  },
+  {
+   "id": "frames",
+   "he": "מסגרות: בוחרים מסגרת אחת לתמונות לאורך, ואחרת לתמונות לרוחב, והתוכנה שמה כל אחת על התמונות שמתאימות לה. אפשר להכין מסגרת אישית לאירוע, עם השמות והתאריך, או להעלות קובץ PNG משלכם.",
+   "en": "Frames: choose one frame for portrait photos and another for landscape ones, and the program puts each frame on the photos that fit it. You can make a personal frame for the event, with the names and the date, or upload a PNG file of your own.",
+   "say": {
+    "he": "מסגרות: בוחרים מסגרת אחת לתמונות לאורך, ואחרת לתמונות לרוחב, והתוכנה שמה כל אחת על התמונות שמתאימות לה. אפשר להכין מסגרת אישית לאירוע, עם השמות והתאריך, או להעלות קובץ פי־אן־ג׳י משלכם."
+   }
+  },
+  {
+   "id": "edit",
+   "he": "בערוך תמונה רואים את התמונות בגדול: אחת, שתיים, ארבע, שש או תשע ביחד. העריכה האוטומטית המקצועית מאזנת אור, צבע ופנים, בלי לשרוף את התמונה. ואם התחרטתם, יש ביטול וחזרה לכל פעולה.",
+   "en": "In Edit photo you see the photos large: one, two, four, six or nine at a time. The professional automatic edit balances light, colour and faces without burning the photo. And if you change your mind, every action has undo and redo."
+  },
+  {
+   "id": "design",
+   "he": "בעורך המלא, התמונה מקבלת את כל המסך. מוסיפים טקסט, אימוג׳י והלוגו שלכם, חותכים ומסובבים, וגוררים כל דבר למקום. וחדש: סימנתם כמה תמונות? העורך המלא עורך את כולן ביחד.",
+   "en": "In the full editor, the photo gets the whole screen. Add text, emoji and your logo, crop and rotate, and drag anything into place. And new: marked several photos? The full editor edits all of them together."
+  },
+  {
+   "id": "ai",
+   "he": "ועכשיו ה־AI. מסמנים תמונות, ובוחרים עיצוב: גיבורי על, תחפושות, פנטזיה, ילדים, ציור שמן, אנימה, וקריקטורה משפחתית. האנשים האמיתיים נשמרים: הפנים שלהם, וכמה אנשים יש בתמונה. אף אחד לא נעלם, ואף אחד לא נוסף.",
+   "en": "And now, AI. Mark photos and pick a design: superheroes, costumes, fantasy, kids, oil painting, anime and family caricature. The real people are kept: their faces, and how many people are in the photo. Nobody disappears, and nobody is added.",
+   "say": {
+    "he": "ועכשיו הבינה המלאכותית. מסמנים תמונות, ובוחרים עיצוב: גיבורי על, תחפושות, פנטזיה, ילדים, ציור שמן, אנימה, וקריקטורה משפחתית. האנשים האמיתיים נשמרים: הפנים שלהם, וכמה אנשים יש בתמונה. אף אחד לא נעלם, ואף אחד לא נוסף."
+   }
+  },
+  {
+   "id": "local",
+   "he": "בתוכנה למחשב יש גם מנוע AI מקומי, שעובד בלי אינטרנט. הוא יורד ומותקן לבד בפתיחה הראשונה, נשאר טעון בין תמונה לתמונה כדי לעבוד מהר, וכשיש אינטרנט, העבודה עוברת לענן המהיר, כך שאף תמונה לא נתקעת באירוע.",
+   "en": "The desktop program also has a local AI engine that works without internet. It downloads and installs itself the first time you open the program, stays loaded between photos so it works fast, and when there is internet the work goes to the fast cloud, so no photo gets stuck at an event.",
+   "say": {
+    "he": "בתוכנה למחשב יש גם מנוע בינה מלאכותית מקומי, שעובד בלי אינטרנט. הוא יורד ומותקן לבד בפתיחה הראשונה, נשאר טעון בין תמונה לתמונה כדי לעבוד מהר, וכשיש אינטרנט, העבודה עוברת לענן המהיר, כך שאף תמונה לא נתקעת באירוע."
+   }
+  },
+  {
+   "id": "print",
+   "he": "הגענו להדפסה. מדפסת שמחברים נבחרת לבד. בוחרים נייר, ורואים בדיוק איך הדף ייצא: אחת, שתיים או ארבע תמונות על דף 15 על 20, כל תמונה מסובבת נכון, בשלוש מאות DPI. והתוכנה לומדת כמה דפים יש בכל ערכת נייר ודיו, ומזהירה לפני שנגמר.",
+   "en": "Now, printing. A printer you plug in is chosen by itself. Choose the paper and see exactly how the sheet will come out: one, two or four photos on a 15 by 20 sheet, each photo turned the right way, at 300 DPI. And the program learns how many sheets each paper and ink kit holds, and warns you before it runs out.",
+   "say": {
+    "he": "הגענו להדפסה. מדפסת שמחברים נבחרת לבד. בוחרים נייר, ורואים בדיוק איך הדף ייצא: אחת, שתיים או ארבע תמונות על דף חמש עשרה על עשרים, כל תמונה מסובבת נכון, בשלוש מאות די־פי־איי. והתוכנה לומדת כמה דפים יש בכל ערכת נייר ודיו, ומזהירה לפני שנגמר."
+   }
+  },
+  {
+   "id": "save",
+   "he": "שמירה ושליחה: לחיצה אחת שומרת את התמונות הערוכות בתיקייה שבחרתם, קובץ לכל עותק. ואפשר לשלוח כמה תמונות ביחד ללקוח, בוואטסאפ או במייל, מכל מקום בתוכנה.",
+   "en": "Save and send: one click saves the edited photos in the folder you chose, one file for each copy. And you can send several photos at once to a customer, by WhatsApp or email, from anywhere in the program."
+  },
+  {
+   "id": "hub",
+   "he": "במרכז האירוע העבודה כמעט עושה את עצמה. מחברים את התיקייה של המצלמה, וכל תמונה חדשה נכנסת, נבדקת, מקבלת מסגרת ויוצאת להדפסה, אוטומטית או אחרי שאתם מאשרים. ולוח הבקרה מראה בזמן אמת כמה הודפסו, ואת מצב הנייר והדיו.",
+   "en": "In the event hub the work almost does itself. Connect the camera folder, and every new photo comes in, is checked, gets its frame and goes to print, automatically or after you approve. And the dashboard shows live how many were printed, and the state of the paper and ink."
+  },
+  {
+   "id": "booth",
+   "he": "עמדת הצילום: האורחים מצטלמים לבד, במצלמה של המחשב או במצלמה חיצונית, עם ספירה לאחור. הם בוחרים עיצוב AI, גודל וכמה עותקים, רואים בדיוק מה יודפס, ומדפיסים. ואתם רואים הכול במסך הצלם.",
+   "en": "The photo booth: guests take their own photos, with the computer camera or an external camera, with a countdown. They choose an AI design, a size and how many copies, see exactly what will print, and print it. And you follow it all on the photographer's monitor.",
+   "say": {
+    "he": "עמדת הצילום: האורחים מצטלמים לבד, במצלמה של המחשב או במצלמה חיצונית, עם ספירה לאחור. הם בוחרים עיצוב בינה מלאכותית, גודל וכמה עותקים, רואים בדיוק מה יודפס, ומדפיסים. ואתם רואים הכול במסך הצלם."
+   }
+  },
+  {
+   "id": "strips",
+   "he": "סטריפים: רצועות צילום קלאסיות, של שתיים או שלוש תמונות, כל תמונה ממורכזת על הפנים, עם שם האירוע והתאריך. שתי רצועות על כל דף, מוכנות לחיתוך.",
+   "en": "Strips: classic photo strips of two or three photos, each photo centred on the faces, with the event name and the date. Two strips on every sheet, ready to cut."
+  },
+  {
+   "id": "qr",
+   "he": "האורחים סורקים קוד QR, ובשלושה צעדים פשוטים שולחים תמונה מהטלפון, בוחרים מוצר, ורואים את ההדפסה שלהם מתקדמת בזמן אמת. כל התמונות מגיעות אליכם, לאישור ולהדפסה.",
+   "en": "Guests scan a QR code and, in three simple steps, send a photo from their phone, choose a product, and watch their print progress live. Every photo comes to you, for approval and printing.",
+   "say": {
+    "he": "האורחים סורקים קוד קיו־אר, ובשלושה צעדים פשוטים שולחים תמונה מהטלפון, בוחרים מוצר, ורואים את ההדפסה שלהם מתקדמת בזמן אמת. כל התמונות מגיעות אליכם, לאישור ולהדפסה."
+   }
+  },
+  {
+   "id": "screen",
+   "he": "מסך האולם: כל טלוויזיה, מקרן או מחשב הופכים למסך האירוע, בעזרת קוד בן שש ספרות. בחלק העליון רצות התמונות של בעלי השמחה, ולמטה עוברות תמונות האורחים. ואתם שולטים במסך ישר מאופטימוס: הודעות, תמונה בגדול, ומעבר בין תצוגות.",
+   "en": "The hall screen: any TV, projector or computer becomes the event screen with a six-digit code. The top shows the photos of the hosts, and the guests' photos travel along the bottom. And you control the screen straight from Optimus: messages, a photo shown large, and switching between views."
+  },
+  {
+   "id": "coloring",
+   "he": "ולילדים: דפי צביעה מהתמונות של האירוע. ה־AI הופך כל תמונה לדף צביעה עם קווים עבים וברורים, ובלחיצה אחת מקבלים חוברת צביעה מקצועית, עם שער בשם האירוע, ועם משחקים מהתמונות.",
+   "en": "And for the kids: coloring pages from the event's photos. AI turns each photo into a coloring page with bold, clear lines, and with one click you get a professional coloring book, with a cover in the event's name and games made from the photos.",
+   "say": {
+    "he": "ולילדים: דפי צביעה מהתמונות של האירוע. הבינה המלאכותית הופכת כל תמונה לדף צביעה עם קווים עבים וברורים, ובלחיצה אחת מקבלים חוברת צביעה מקצועית, עם שער בשם האירוע, ועם משחקים מהתמונות."
+   }
+  },
+  {
+   "id": "studio",
+   "he": "לעבודה מעמיקה יש את סטודיו העיצוב, עם לשוניות בצד. בלשונית עריכה יש שליטה מלאה: חשיפה, צבע, חדות ויישור, עם היסטוגרמה, ולחיצה אחת מעבירה את העריכה לכל התמונות. ובפילטרים בוחרים מראה מוכן, ומכוונים את העוצמה.",
+   "en": "For deeper work there is the design studio, with tabs on the side. The edit tab gives full control: exposure, colour, sharpness and straightening, with a histogram, and one click copies the edit to every photo. In filters you pick a ready-made look and set its strength."
+  },
+  {
+   "id": "tools",
+   "he": "בכלים החכמים מסירים רקע, מטשטשים אותו כמו במצלמה מקצועית, מוסיפים תאורת אולם, ומשפרים פנים. ושיפור החדות מגדיל תמונות קטנות מהטלפון, כך שגם הן ייצאו חדות בהדפסה.",
+   "en": "The smart tools remove the background, blur it like a professional camera, add hall lighting and enhance faces. And the sharpening upscales small phone photos, so they also come out sharp in print."
+  },
+  {
+   "id": "collage",
+   "he": "בקולאז׳ בונים לוח אחד מכמה תמונות, בצורת לב, עיגול או פולארויד, ומדפיסים אותו כמו כל תמונה.",
+   "en": "In collage you build one board from several photos, in the shape of a heart, a circle or a polaroid, and print it like any photo."
+  },
+  {
+   "id": "curate",
+   "he": "בבחירה ומצגת, התוכנה עוזרת לבחור: היא מסמנת תמונות עם עיניים עצומות או טשטוש, ותופסת תמונה רכה מדי עוד לפני ההדפסה. מהטובות מכינים מצגת לסיום הערב.",
+   "en": "In select and slideshow the program helps you choose: it marks photos with closed eyes or blur, and catches a photo that is too soft before it is printed. From the best ones you make a slideshow for the end of the evening."
+  },
+  {
+   "id": "customers",
+   "he": "בתמונות לקוחות מגיעות התמונות והמוצרים שהאורחים הזמינו, עם השם וההקדשה, והכול מסודר לעריכה ולהדפסה.",
+   "en": "In customer photos you find the photos and products the guests ordered, with the name and the greeting, all ready to edit and print."
+  },
+  {
+   "id": "output",
+   "he": "ולסיום הערב: שומרים כקבצים או כ־PDF, ומקבלים קובץ ZIP אחד עם כל התמונות של האירוע.",
+   "en": "And at the end of the evening: save as files or as a PDF, and get one ZIP file with all the photos of the event.",
+   "say": {
+    "he": "ולסיום הערב: שומרים כקבצים או כפי־די־אף, ומקבלים קובץ זיפּ אחד עם כל התמונות של האירוע."
+   }
+  },
+  {
+   "id": "langs",
+   "he": "אופטימוס מדבר עכשיו אחת עשרה שפות: עברית, אנגלית, ספרדית, פורטוגזית, צרפתית, גרמנית, ערבית, סינית, רוסית, איטלקית וטורקית. התוכנה בוחרת לבד את שפת המחשב, ומחליפים שפה בהגדרות בכל רגע.",
+   "en": "Optimus now speaks eleven languages: Hebrew, English, Spanish, Portuguese, French, German, Arabic, Chinese, Russian, Italian and Turkish. The program picks your computer's language by itself, and you can switch language in the settings at any time."
+  },
+  {
+   "id": "tips",
+   "he": "שלושה טיפים לסיום: עומדים עם העכבר על כפתור, ומקבלים הסבר קצר. קונטרול וקיי פותח חיפוש של כל הפעולות. והכפתור עם סימן השאלה מחזיר אתכם למדריך בכל רגע.",
+   "en": "Three tips to finish: hold the mouse over a button for a short explanation. Control K opens a search of every action. And the question mark button takes you back to the guide at any moment."
+  },
+  {
+   "id": "end",
+   "he": "וזהו, אתם מוכנים לאירוע הבא. יש שאלה? אני כאן בשבילכם. שלחו הודעה בוואטסאפ, ונעבוד על זה ביחד.",
+   "en": "That's it, you're ready for your next event. Any question? I'm here for you. Send a WhatsApp message, and we'll work on it together."
+  }
+ ]
+}
