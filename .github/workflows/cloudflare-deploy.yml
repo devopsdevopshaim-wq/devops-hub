@@ -50,6 +50,7 @@ jobs:
           node test/ai-quota.test.mjs
           node test/license.test.mjs
           node test/partners.test.mjs
+          node test/trial-phone.test.mjs
           node test/notify.test.mjs
           node test/magic.test.mjs
           node test/live.test.mjs

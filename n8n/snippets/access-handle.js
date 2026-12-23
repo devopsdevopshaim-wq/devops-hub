@@ -61,6 +61,10 @@ const out = (body, code, mail) => [{ json: { code: code || 200, body, mail: mail
 const line = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n);
 const email = (e) => String(e || '').replace(/[\u0000-\u001f\u007f\s]+/g, '').toLowerCase().slice(0, 120);
 const phone = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('972')) d = '0' + d.slice(3); return d.slice(0, 15); };
+// v277: the free trial also takes numbers from abroad, in international form (+39 333…, 0090 532…): kept as +<digits>.
+// Israeli numbers (0…, +972…, 00972…) stay as before (0…), so the one-trial-per-phone check is unchanged for them.
+const trialPhone = (p) => { const s = String(p || '').trim(); if (!/^(\+|00)/.test(s)) return phone(s); const d = s.replace(/\D/g, '').replace(/^00/, ''); return d.startsWith('972') ? phone(d) : '+' + d.slice(0, 16); };   // 16: one digit too many still fails trialPhoneOk instead of being cut to fit
+const trialPhoneOk = (ph) => /^0\d{8,11}$/.test(ph) || /^\+[1-9]\d{7,14}$/.test(ph);
 // an initial password: 12 characters without look-alikes (about 68 bits)
 const PW_CHARS = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rndPassword = () => { const h = rnd(12); let o = ''; for (let i = 0; i < 12; i++) o += PW_CHARS[parseInt(h.substr(i * 2, 2), 16) % PW_CHARS.length]; return o.slice(0, 4) + '-' + o.slice(4, 8) + '-' + o.slice(8); };
@@ -379,8 +383,8 @@ ${link}
     return [{ json: { code: 200, body: { ok: true, code: P.code, link }, mail: toPartner, mail2: toOwner } }];
   }
   case 'trial-code': {
-    const e = email(b.email), nm = line(b.name, 60), ph = phone(b.phone), where = b.where === 'app' ? 'app' : 'download';
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || nm.split(/\s+/).filter((w) => w.length > 1).length < 2 || !/^0\d{8,11}$/.test(ph)) return out({ ok: false, error: 'bad-details' }, 400);
+    const e = email(b.email), nm = line(b.name, 60), ph = trialPhone(b.phone), where = b.where === 'app' ? 'app' : 'download';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || nm.split(/\s+/).filter((w) => w.length > 1).length < 2 || !trialPhoneOk(ph)) return out({ ok: false, error: 'bad-details' }, 400);
     if (e === ADMIN_EMAIL) return out({ ok: false, error: 'admin-use-password' }, 400);
     if (!hit('tc-ip', IPK, 10, HOUR) || !hit('tc-all', 'all', 1500, DAY) || !hit('tc-mail', e, 5, HOUR)) return out({ ok: false, error: 'rate-limited' }, 429);
     sd.trialLeads = sd.trialLeads || {};

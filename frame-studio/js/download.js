@@ -95,7 +95,7 @@
     ev.preventDefault();
     who.n = $('dl-name').value.trim().replace(/\s+/g, ' '); who.p = $('dl-phone').value.trim(); who.e = $('dl-email').value.trim();
     if (who.n.split(' ').filter(function (w) { return w.length > 1; }).length < 2) return err('שם מלא: שם פרטי ושם משפחה.');
-    if (!/^0\d{8,11}$/.test(who.p.replace(/\D/g, '').replace(/^972/, '0'))) return err('מספר טלפון מלא.');
+    if (!(function (v) { v = String(v || '').trim(); if (/^(\+|00)/.test(v)) { var d = v.replace(/\D/g, '').replace(/^00/, ''); if (!/^972/.test(d)) return /^[1-9]\d{7,14}$/.test(d); v = d; } return /^0\d{8,11}$/.test(v.replace(/\D/g, '').replace(/^972/, '0')); })(who.p)) return err('מספר טלפון מלא.');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(who.e)) return err('כתובת מייל תקינה.');
     send();
   });
