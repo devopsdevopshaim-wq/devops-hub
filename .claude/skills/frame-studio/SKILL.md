@@ -3652,3 +3652,8 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Kept as is: AI prompts 1332/1369 (English), `? Kısayollar` (4285), file prefixes, "Frame Magnets", the "Edited in Optimus" print strip (4238 keeps it plus "ücretsiz sürüm"), sizes with a dot (7.5). WhatsApp shortcuts: /tesekkurler /fiyatlar /odeme /tarih /rezervasyon (ASCII, easy to type). Haim is "Haim".
 - Fragments: 2964 "Toplam" + N + 2979; 3007 is the tail of "Yayınla N fotoğraf … altında: \"title\"? …"; 3025 "yalnızca depo için" then 3014 ". Şurada oluşturun:"; 2598 "Duyduğumuza çok sevindik:" + event type + "çok yakında!".
 - Audit regexes include the Turkish intro labels "Stüdyoya" / "Başlayalım" / "Atla" / "Anladım" and "Tam editör". Audit: 0 errors, 0 missing, 0 visible Hebrew; clipping only on intro cards.
+
+## v276: phone sign-in gate fits long tab names
+- `css/gate.css`: the gate tabs (free trial / activation code / admin) may shrink and wrap (`min-width:0`, `overflow-wrap:anywhere`, `hyphens:auto`), and under 420px they get smaller padding and 14px text. Before this, Russian and Italian tab names pushed the whole sign-in card past a phone screen's right edge.
+- Checked on a Pixel 7 view with the phone's own language (no `?lang=`), all 11 languages: no overflow, no stray Hebrew, no JS errors. The full studio audit removes the gate, so the gate needs its own phone check.
+- Known limit, not changed (sign-up rule, owner's call): the trial phone check in `js/gate.js` and the worker accepts only numbers that start with 0 (or 972), so most international numbers are refused.
