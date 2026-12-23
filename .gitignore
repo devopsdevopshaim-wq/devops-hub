@@ -58,3 +58,5 @@ __pycache__/
 
 # built films (videos/promo-src/guide3.py writes them; rebuilt from the sources)
 videos/promo-optimus-guide3-*/
+# the flyer's fonts for Arabic, Chinese and Cyrillic (render.cjs installs them from npm @fontsource)
+videos/promo-src/flyer/fonts/
