@@ -215,3 +215,5 @@ body.host.idle .hw-ctl { opacity: 0; pointer-events: none; }
 .hw-slide .hw-pic::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: calc(1.5 * var(--vh, 1vh)); height: calc(5 * var(--vh, 1vh)); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); opacity: 0; }
 .hw-pic.cut::after { opacity: 1; }   /* a class, not :has(), which old TV browsers do not know */
 @media (prefers-reduced-motion: reduce) { .hw-live i, .hw-aiimg { animation: none !important; } }
+/* a left-to-right language (js/i18n.js, data-i18n-auto="screen"): the texts read from the left */
+html.i18n-ltr .hw-set, html.i18n-ltr .hw-qr2, html.i18n-ltr .hw-newb { direction: ltr; }

@@ -3676,3 +3676,10 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - The language: `preload.js` sends `<html lang>` on load and on every switch (`ipcRenderer.send('ui:lang')`, accepted only from the app's own pages); before that, `app.getLocale()`. Unknown languages → English.
 - Not translated on purpose: the folder name `ערוכות` and the default file name `תמונה` the program writes, because existing photos are already in those folders.
 - Test: `desktop/test/dialogs-i18n.test.js` (every key in every language, no Hebrew outside he, no Hebrew dialog text left in main.js), run by the desktop build workflow before building. Checked live: Electron under xvfb, `--lang=de` → German, switching the studio's lang to tr/it/he switched the dialogs.
+
+## v280: the hall's screens (tv.html, wall.html) in 11 languages
+- A second auto-mode set, "screen" (`<html data-i18n-auto="screen">` on tv.html and wall.html): `i18n/screen/<lang>.json` → `i18n/dist/screen-<lang>.js` (about 5 KB each; the studio's 300 KB set is not loaded on a TV). The pages' code stays in Hebrew; the set translates by the Hebrew wording, like the studio.
+- `tools/i18n-build.py`: `BUNDLES = {'studio': ..., 'screen': ...}`, each with its own coverage list (`i18n/<name>/todo.txt`). The screen's todo lists only extractor pieces of HTML strings; every text on screen is covered (checked in the browser in en, ar, zh, tr: no Hebrew left).
+- The language is the TV's (its browser's), or `?lang=`. LTR fixes in each page's own css (`html.i18n-ltr .tv`, `.mz-bar`, `.hw-set`, `.hw-qr2`, `.hw-newb`; the arrow in tv.html's steps is mirrored, `.tv-arr`).
+- host-wall.js: the "new photo" toast puts the sender's name after " · " so the sentence translates whole (it was "מ" + name in the middle).
+- After changing a text in these pages: run the build and add the new text to `i18n/screen/*.json`.

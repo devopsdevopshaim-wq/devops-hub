@@ -22,10 +22,14 @@ The screens' texts live in this folder, one JSON file per language:
 
 - Translated with keys: the guest app (`live.html`), including the lead form, the install help and the error messages.
 - Translated in auto mode: the studio (`studio.html`, `<html data-i18n-auto="studio">`). See below.
-- Hebrew only for now: every other page (admin, album, wall, tv, mirror and more). They are marked `<html data-i18n-fixed="he">`.
+- Translated in auto mode, set "screen": the hall's screens, `tv.html` (the TV's pairing code) and `wall.html` (the event
+  screen, the hosts' screen and the mosaic), `<html data-i18n-auto="screen">`. Their texts are in `screen/<lang>.json`.
+  The set is small (about 5 KB a language), so a weak TV does not load the studio's. The language is the TV's own
+  (its browser's language), or `?lang=` in the address.
+- Hebrew only for now: every other page (admin, album, mirror and more). They are marked `<html data-i18n-fixed="he">`.
   To translate a page, move its texts to keys, then remove that attribute.
 
-## The studio: auto mode
+## The studio (and the screens): auto mode
 
 The studio has about 4,600 texts spread over 100 scripts. Moving each one to a key would touch almost every line,
 so the studio code stays in Hebrew and a dictionary translates what reaches the screen:

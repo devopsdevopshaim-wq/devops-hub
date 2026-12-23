@@ -44,6 +44,18 @@ def studio_files():
     return ['studio.html'] + [m for m in js if os.path.exists(os.path.join(ROOT, m))]
 
 
+# the auto-mode bundles (js/i18n.js): <html data-i18n-auto="<name>"> loads i18n/dist/<name>-<lang>.js. Each lists its pages.
+SCREEN_FILES = ['tv.html', 'wall.html', 'js/tv-pair.js', 'js/wall.js', 'js/mosaic.js', 'js/host-wall.js']
+
+
+def screen_files():
+    """the hall's screens: the TV pairing page and the event / hosts' screen (tv-remote.js only sends data)"""
+    return list(SCREEN_FILES)
+
+
+BUNDLES = {'studio': studio_files, 'screen': screen_files}
+
+
 def tags(s):
     out = {}
     for close, name in TAG.findall(s):
@@ -65,26 +77,29 @@ def main():
     he, data = check('', errors, warnings)
     for lang in LANGS:
         files[lang + '.js'] = render(lang, data[lang], 'i18n/%s.json' % lang, '')
-    she, sdata = check('studio', errors, warnings)
-    for lang in LANGS:
-        files['studio-%s.js' % lang] = render(lang, sdata[lang], 'i18n/studio/%s.json' % lang, 'studio-' + lang)
-    # coverage: the studio's Hebrew texts with no key yet
-    have = set(re.sub(r'\s+', ' ', v).strip() for v in she.values()) | set(re.sub(r'\s+', ' ', v).strip() for v in he.values())
-    cwd = os.getcwd(); os.chdir(ROOT)
-    try:
-        found = i18n_extract.run(studio_files())
-    finally:
-        os.chdir(cwd)
-    todo = sorted(t for t in found if t not in have)
-    if not check_only:
-        with open(os.path.join(SRC, 'studio', 'todo.txt'), 'w', encoding='utf8') as f:
-            f.write(''.join('%s\t%s\n' % (found[t], t) for t in sorted(todo, key=lambda t: (found[t], t))))
-    print('studio: %d keys, %d of %d Hebrew texts covered (%d%%), %d still Hebrew (i18n/studio/todo.txt)' % (
-        len(she), len(found) - len(todo), len(found), round(100 * (len(found) - len(todo)) / max(1, len(found))), len(todo)))
-    for lang in LANGS[1:]:
-        miss = [k for k in she if k not in sdata[lang]]
-        if miss:
-            print('studio: %s is missing %d keys (English is shown)' % (lang, len(miss)))
+    she = {}
+    for name, listing in BUNDLES.items():
+        bhe, bdata = check(name, errors, warnings)
+        she.update(bhe)
+        for lang in LANGS:
+            files['%s-%s.js' % (name, lang)] = render(lang, bdata[lang], 'i18n/%s/%s.json' % (name, lang), name + '-' + lang)
+        # coverage: the bundle's Hebrew texts with no key yet
+        have = set(re.sub(r'\s+', ' ', v).strip() for v in bhe.values()) | set(re.sub(r'\s+', ' ', v).strip() for v in he.values())
+        cwd = os.getcwd(); os.chdir(ROOT)
+        try:
+            found = i18n_extract.run(listing())
+        finally:
+            os.chdir(cwd)
+        todo = sorted(t for t in found if t not in have)
+        if not check_only:
+            with open(os.path.join(SRC, name, 'todo.txt'), 'w', encoding='utf8') as f:
+                f.write(''.join('%s\t%s\n' % (found[t], t) for t in sorted(todo, key=lambda t: (found[t], t))))
+        print('%s: %d keys, %d of %d Hebrew texts covered (%d%%), %d still Hebrew (i18n/%s/todo.txt)' % (
+            name, len(bhe), len(found) - len(todo), len(found), round(100 * (len(found) - len(todo)) / max(1, len(found))), len(todo), name))
+        for lang in LANGS[1:]:
+            miss = [k for k in bhe if k not in bdata[lang]]
+            if miss:
+                print('%s: %s is missing %d keys (English is shown)' % (name, lang, len(miss)))
     return finish(check_only, errors, warnings, files, he, she)
 
 
@@ -168,7 +183,7 @@ def finish(check_only, errors, warnings, files, he, she):
                 with open(os.path.join(DIST, name), 'w', encoding='utf8') as f:
                     f.write(body)
         ok = not errors
-    print('%s: %d keys + %d studio keys, %d languages, %d warnings, %d errors' % ('ok' if ok else 'FAILED', len(he), len(she), len(LANGS), len(warnings), len(errors)))
+    print('%s: %d keys + %d bundle keys, %d languages, %d warnings, %d errors' % ('ok' if ok else 'FAILED', len(he), len(she), len(LANGS), len(warnings), len(errors)))
     sys.exit(0 if ok else 1)
 
 
