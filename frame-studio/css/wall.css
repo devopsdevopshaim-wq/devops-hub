@@ -44,3 +44,5 @@ body.mosaic .w-stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
 .mz-cv { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: block; }
 .mz-bar { position: fixed; bottom: 18px; right: 18px; z-index: 5; display: flex; gap: 10px; align-items: center; background: rgba(0,0,0,.55); color: #f3ecdc; padding: 8px 12px; border-radius: 999px; font: 600 18px 'Heebo', sans-serif; direction: rtl; }
 .mz-bar button { border: 0; border-radius: 999px; padding: 8px 16px; font: 800 17px 'Heebo', sans-serif; background: linear-gradient(135deg, #F3DDA6, #B8904F); color: #1A140B; cursor: pointer; }
+/* a left-to-right language (js/i18n.js, data-i18n-auto="screen"): the texts read from the left */
+html.i18n-ltr .mz-bar { direction: ltr; }

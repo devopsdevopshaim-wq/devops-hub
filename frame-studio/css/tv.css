@@ -11,3 +11,6 @@ html, body { margin: 0; height: 100%; background: radial-gradient(ellipse at 50%
 .tv-last { justify-self: center; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.4); color: #fff; border-radius: 999px; padding: 12px 26px; font: 700 1.6vw 'Heebo', sans-serif; font: 700 clamp(15px, 1.6vw, 26px) 'Heebo', sans-serif; cursor: pointer; }
 .tv-last:focus-visible { outline: 4px solid #F3DDA6; outline-offset: 3px; }
 .tv-foot { margin: 0; color: #8f86a0; font-size: 1.2vw; font-size: clamp(12px, 1.2vw, 20px); }
+/* a left-to-right language (js/i18n.js, data-i18n-auto="screen"): the texts read from the left */
+html.i18n-ltr .tv { direction: ltr; }
+html.i18n-ltr .tv-arr { display: inline-block; transform: scaleX(-1); }   /* the steps' arrow points the way the language reads */

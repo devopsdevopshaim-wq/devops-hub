@@ -209,7 +209,7 @@
         it.src = src; it.ar = Math.max(0.5, Math.min(2.2, im.naturalWidth / im.naturalHeight)); it.ok = true;
         total++; count();
         (isNew ? newQ : loopQ).push(it);
-        if (isNew) { layoutNew(it); toast('📸 תמונה חדשה' + (p.name ? ' מ' + p.name : '') + (curLay === 'strip' ? ' בדרך לפס' : ' על המסך'), 3000); }
+        if (isNew) { layoutNew(it); toast((curLay === 'strip' ? '📸 תמונה חדשה בדרך לפס' : '📸 תמונה חדשה על המסך') + (p.name ? ' · ' + p.name : ''), 3000); }
       };
       im.onerror = function () { delete items[p.id]; };   /* hidden by the studio, or gone */
       im.src = src;
