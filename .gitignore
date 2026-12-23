@@ -40,6 +40,8 @@ cloudflare/src/gen/
 desktop/app/
 desktop/dist/
 desktop/node_modules/
+# the installer licence pages, copied from frame-studio/legal/ by desktop/scripts/copy-app.mjs
+desktop/build/license_*.txt
 !desktop/package-lock.json
 # Harat CAD desktop app (cad-desktop/): same layout
 cad-desktop/app/

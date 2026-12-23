@@ -49,6 +49,14 @@ for (const f of PORTFOLIO) {
   cpSync(from, join(out, 'portfolio', f));
 }
 
+// v278: the installer's licence page, one per language (electron-builder reads build/license_<lang_REGION>.txt, the region is needed; the English one is
+// shown in every language that has none of its own). The single source stays frame-studio/legal/, the files the program shows.
+for (const l of ['he', 'en']) {
+  const from = join(src, 'legal', 'eula-' + l + '.txt');
+  if (!existsSync(from)) throw new Error('missing frame-studio/legal/eula-' + l + '.txt');
+  cpSync(from, join(desktop, 'build', 'license_' + (l === 'he' ? 'he_IL' : 'en_US') + '.txt'));
+}
+
 // Record what was bundled (version of the site) for diagnostics.
 let siteVersion = '';
 try { siteVersion = JSON.parse(readFileSync(join(src, 'version.json'), 'utf8')).v || ''; } catch { /* optional */ }
