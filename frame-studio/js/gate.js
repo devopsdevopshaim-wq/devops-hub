@@ -36,7 +36,7 @@
           (mailFailed ? '<p class="gate-lead small">📵 המייל לא יצא כרגע. <a target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('שלום, נרשמתי לניסיון של אופטימוס ולא קיבלתי קוד. ' + typed.n + ' · ' + typed.p + ' · ' + typed.e) + '">שולחים לחיים בוואטסאפ</a> והוא שולח את הקוד בוואטסאפ.</p>' : '<p class="gate-lead small">לא הגיע? <a href="#" id="tr-again">שליחה מחדש</a> · <a href="#" id="tr-back">תיקון הפרטים</a> · <a target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('שלום, נרשמתי לניסיון של אופטימוס ולא קיבלתי קוד. ' + typed.n + ' · ' + typed.p + ' · ' + typed.e) + '">קבלת הקוד בוואטסאפ</a></p>')
         : tab === 'trial'
         ? '<p class="gate-lead">כל האפשרויות פתוחות ל־2 אירועים או 30 יום, מה שמגיע אחרון. בלי סיסמה ובלי כרטיס אשראי: נרשמים עם הפרטים, מאמתים בקוד שמגיע למייל ונכנסים.</p><div class="acc">' +
-          '<label>שם מלא<input id="tr-name" autocomplete="name" placeholder="שם פרטי ושם משפחה"></label><label>טלפון<input id="tr-phone" type="tel" dir="ltr" autocomplete="tel" placeholder="05X-XXXXXXX"></label><label>מייל<input id="tr-email" type="email" dir="ltr" autocomplete="email"></label>' +
+          '<label>שם מלא<input id="tr-name" autocomplete="name" placeholder="שם פרטי ושם משפחה"></label><label>טלפון<input id="tr-phone" type="tel" dir="ltr" autocomplete="tel" placeholder="' + ((document.documentElement.lang || 'he') === 'he' ? '05X-XXXXXXX' : '+XX XXX XXX XXXX') + '"></label><label>מייל<input id="tr-email" type="email" dir="ltr" autocomplete="email"></label>' +
           '<button class="btn" id="tr-go">📩 שליחת קוד אימות</button><p class="acc-note" id="tr-note" role="status">' + esc(note || '') + '</p></div>' +
           '<p class="gate-lead small">ניסיון אחד לכל מחשב. כבר קניתם? עוברים ל"🔑 קוד הפעלה".</p>'
         : tab === 'license'
@@ -81,7 +81,7 @@
       var details = function () {
         var n = String(tn.value || '').trim().replace(/\s+/g, ' '), e = String(te.value || '').trim(), ph = String(tp.value || '').trim(); typed.n = n; typed.e = e; typed.p = ph;
         if (n.split(' ').filter(function (w) { return w.length > 1; }).length < 2) { document.getElementById('tr-note').textContent = 'שם מלא: שם פרטי ושם משפחה.'; return; }
-        if (!/^0\d{8,11}$/.test(ph.replace(/\D/g, '').replace(/^972/, '0'))) { document.getElementById('tr-note').textContent = 'מספר טלפון מלא.'; return; }
+        if (!(function (v) { v = String(v || '').trim(); if (/^(\+|00)/.test(v)) { var d = v.replace(/\D/g, '').replace(/^00/, ''); if (!/^972/.test(d)) return /^[1-9]\d{7,14}$/.test(d); v = d; } return /^0\d{8,11}$/.test(v.replace(/\D/g, '').replace(/^972/, '0')); })(ph)) { document.getElementById('tr-note').textContent = 'מספר טלפון מלא.'; return; }
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { document.getElementById('tr-note').textContent = 'כתובת מייל תקינה.'; return; }
         tg.disabled = true; tg.textContent = '…'; sendCode();
       };
