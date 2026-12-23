@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>Optimus · flyer</title>
+<!-- The Optimus flyer, one A4 page, in the program's 11 languages: optimus.html?lang=xx (texts in optimus-texts.js).
+     On top the promise and an AI before / after; then everything the program does, each with a real example; then the
+     program itself in several languages (its real home screen and guests' app, cap/); at the foot the phone and two codes.
+     render-all.cjs writes the PDF and a 300 dpi PNG per language. Every picture is the program's own output or screen. -->
+<link rel="stylesheet" href="fonts/playfair-display/700.css" />
+<link rel="stylesheet" href="fonts/playfair-display/900.css" />
+<link rel="stylesheet" href="fonts/noto-sans/400.css" />
+<link rel="stylesheet" href="fonts/noto-sans/600.css" />
+<link rel="stylesheet" href="fonts/noto-sans/800.css" />
+<link rel="stylesheet" href="fonts/noto-sans-arabic/400.css" />
+<link rel="stylesheet" href="fonts/noto-sans-arabic/700.css" />
+<link rel="stylesheet" href="fonts/noto-kufi-arabic/800.css" />
+<link rel="stylesheet" href="fonts/noto-sans-sc/400.css" />
+<link rel="stylesheet" href="fonts/noto-sans-sc/700.css" />
+<link rel="stylesheet" href="fonts/noto-sans-sc/900.css" />
+<style>
+@font-face { font-family: 'Heebo'; font-weight: 400; src: url('../../frame-explainer/assets/fonts/Heebo-400-hebrew.woff2') format('woff2'); unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+@font-face { font-family: 'Heebo'; font-weight: 600; src: url('../../frame-explainer/assets/fonts/Heebo-700-hebrew.woff2') format('woff2'); unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+@font-face { font-family: 'Heebo'; font-weight: 800; src: url('../../frame-explainer/assets/fonts/Heebo-800-hebrew.woff2') format('woff2'); unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+@font-face { font-family: 'Frank'; font-weight: 900; src: url('../../frame-explainer/assets/fonts/FrankRuhlLibre-900-hebrew.woff2') format('woff2'); unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+:root { --ink: #110E14; --ink2: #1B1620; --gold: #D6B77E; --gold2: #F3DDA6; --gold3: #A9864C; --cream: #F5EFE4; --dim: #b4aa9c;
+  --disp: 'Playfair Display', serif; --body: 'Noto Sans', sans-serif; }
+html[lang="he"] { --disp: 'Frank', 'Playfair Display', serif; --body: 'Heebo', 'Noto Sans', sans-serif; }
+html[lang="ar"] { --disp: 'Noto Kufi Arabic', 'Playfair Display', sans-serif; --body: 'Noto Sans Arabic', 'Noto Sans', sans-serif; }
+html[lang="zh"] { --disp: 'Noto Sans SC', 'Playfair Display', sans-serif; --body: 'Noto Sans SC', 'Noto Sans', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@page { size: A4; margin: 0; }
+body { font-family: var(--body); background: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; color: var(--cream); padding: 10mm 12mm 0;
+  background: radial-gradient(120mm 90mm at 100% 0%, rgba(214,183,126,.22), transparent 70%), radial-gradient(130mm 90mm at 0% 48%, rgba(214,183,126,.10), transparent 70%), linear-gradient(180deg, #17121C, var(--ink) 40%); }
+.page::after { content: ''; position: absolute; inset: 5mm; border: .3mm solid rgba(214,183,126,.28); border-radius: 4mm; pointer-events: none; }
+.gold { background: linear-gradient(100deg, var(--gold3), var(--gold2) 40%, var(--gold) 65%, var(--gold2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* top */
+.top { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+.logo { display: flex; align-items: center; gap: 2.4mm; }
+.logo img { width: 10mm; height: 10mm; }
+.logo b { font: 900 7mm/1 var(--disp); letter-spacing: .2mm; }
+.chips { display: flex; gap: 1.4mm; }
+.chips span { font-size: 2.7mm; font-weight: 600; padding: 1.1mm 2.6mm; border-radius: 99px; border: .3mm solid rgba(214,183,126,.45); color: #efe3cc; white-space: nowrap; }
+/* hero */
+.hero { display: grid; grid-template-columns: 1fr 78mm; gap: 6mm; align-items: center; margin-top: 4mm; }
+h1 { font: 900 10.2mm/1.08 var(--disp); letter-spacing: -.2mm; }
+html[lang="zh"] h1, html[lang="ar"] h1 { line-height: 1.3; font-size: 9.4mm; }
+.hero p { margin-top: 3mm; font-size: calc(3.4mm * var(--fit, 1)); line-height: 1.5; color: var(--dim); }
+.art { position: relative; height: 55mm; }
+.split { position: absolute; inset: 0 7mm 0 0; border-radius: 4mm; overflow: hidden; box-shadow: 0 9mm 24mm rgba(0,0,0,.65), 0 0 0 .5mm rgba(243,221,166,.6); transform: rotate(-2deg); }
+.split img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.split .after { clip-path: inset(0 50% 0 0); }
+.split .line { position: absolute; top: 0; bottom: 0; left: 50%; width: .8mm; margin-left: -.4mm; background: #fff; box-shadow: 0 0 5mm rgba(255,255,255,.8); }
+.split .knob { position: absolute; top: 50%; left: 50%; width: 9mm; height: 9mm; margin: -4.5mm 0 0 -4.5mm; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; font: 800 4mm/1 'Noto Sans'; }
+.lab { position: absolute; bottom: 3mm; font-size: 2.8mm; font-weight: 800; padding: 1mm 2.6mm; border-radius: 99px; background: rgba(0,0,0,.62); white-space: nowrap; }
+.lab.l { left: 3mm; } .lab.r { right: 3mm; top: 3mm; bottom: auto; }
+.pol { position: absolute; width: 21mm; background: #fff; padding: 1.4mm 1.4mm 0; border-radius: 1mm; box-shadow: 0 5mm 12mm rgba(0,0,0,.6); color: #2a2230; text-align: center; font-size: 2.4mm; font-weight: 800; }
+.pol img { display: block; width: 100%; height: 20mm; object-fit: cover; object-position: 50% 22%; }
+.pol span { display: block; padding: 1mm 0 1.2mm; line-height: 1.15; }
+.pol.a { left: -4mm; top: -5mm; transform: rotate(-8deg); z-index: 2; }
+.pol.b { right: -1mm; bottom: -5mm; transform: rotate(-6deg); }
+/* sections */
+.sec { display: flex; align-items: baseline; justify-content: space-between; margin: 5mm 0 2.6mm; }
+.sec h2 { font: 900 5.4mm/1 var(--disp); }
+.sec span { font-size: 2.9mm; color: var(--dim); }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4mm; }
+.card { border-radius: 3mm; overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.015)); border: .3mm solid rgba(214,183,126,.22); }
+.ex { height: calc(17.5mm * var(--fitH, 1)); position: relative; background: #241d28 center / cover no-repeat; overflow: hidden; }
+.ex i { position: absolute; top: 1.6mm; inset-inline-start: 1.6mm; width: 6.4mm; height: 6.4mm; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 3.3mm; background: rgba(17,14,20,.78); box-shadow: 0 0 0 .3mm rgba(214,183,126,.7); z-index: 2; }
+.card .t { padding: 1.6mm 2.2mm 2mm; }
+.card b { display: block; font-size: 3.15mm; font-weight: 800; line-height: 1.2; color: #fff; }
+.card .t span { display: block; margin-top: .5mm; font-size: calc(2.45mm * var(--fit, 1)); line-height: 1.35; color: var(--dim); }
+/* little illustrations made of real photos */
+.sheet { position: absolute; inset: 1.4mm 0; margin: auto; width: 11.4mm; background: #fff; padding: .8mm; display: grid; grid-template-columns: 1fr 1fr; gap: .6mm; box-shadow: 0 2mm 5mm rgba(0,0,0,.5); transform: rotate(-4deg); }
+.sheet img { width: 100%; height: 6.6mm; object-fit: cover; display: block; }
+.sheet.b { transform: translateX(10mm) rotate(5deg); grid-template-columns: 1fr; }
+.sheet.b img { height: 14mm; }
+.sheet.c { transform: translateX(-10mm) rotate(-9deg); grid-template-columns: 1fr; }
+.sheet.c img { height: 14mm; }
+.strip { position: absolute; top: 1.6mm; width: 8.6mm; background: #fff; padding: .7mm; display: grid; gap: .6mm; box-shadow: 0 2mm 5mm rgba(0,0,0,.5); }
+.strip img { width: 100%; height: 4.4mm; object-fit: cover; display: block; }
+.strip.a { inset-inline-start: 10mm; transform: rotate(-6deg); } .strip.b { inset-inline-start: 20mm; transform: rotate(4deg); }
+.coll { position: absolute; inset-inline-end: 2mm; top: 2mm; width: 15mm; height: 13mm; object-fit: cover; border: .7mm solid #fff; transform: rotate(5deg); box-shadow: 0 2mm 5mm rgba(0,0,0,.5); }
+.cam { position: absolute; inset: 0; border: .6mm solid rgba(255,255,255,.85); margin: 2.4mm; border-radius: 1.4mm; }
+.cam::before { content: '3'; position: absolute; inset: 0; display: grid; place-items: center; font: 900 7.4mm/1 'Noto Sans'; color: #fff; text-shadow: 0 1mm 4mm rgba(0,0,0,.7); }
+.cam::after { content: ''; position: absolute; top: 1.4mm; inset-inline-end: 1.4mm; width: 2mm; height: 2mm; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 2mm #ff4d4d; }
+.phone { position: absolute; inset-inline-end: 3mm; top: 1.4mm; width: 10mm; height: 19mm; border-radius: 2mm; border: .7mm solid #0b0910; background: #000 top / cover no-repeat; box-shadow: 0 2mm 6mm rgba(0,0,0,.6); transform: rotate(4deg); }
+.qrmini { position: absolute; inset-inline-start: 4mm; top: 2.6mm; width: 12mm; height: 12mm; background: #fff; padding: .8mm; border-radius: 1mm; }
+.qrmini svg { width: 100%; height: 100%; display: block; }
+.tv { position: absolute; inset: 2mm 3mm 3.4mm; border: .8mm solid #0b0910; border-radius: 1mm; background: #000 center / cover no-repeat; box-shadow: 0 2mm 6mm rgba(0,0,0,.6); }
+.tv::after { content: ''; position: absolute; left: 40%; right: 40%; bottom: -3.2mm; height: 2mm; background: #0b0910; border-radius: 0 0 1mm 1mm; }
+.off { position: absolute; inset-inline-end: 2mm; bottom: 2mm; font-size: 2.3mm; font-weight: 800; padding: .7mm 1.8mm; border-radius: 99px; background: var(--gold); color: var(--ink); white-space: nowrap; }
+.thumbs { position: absolute; inset: 2mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: .8mm; }
+.thumbs img { width: 100%; height: 6.4mm; object-fit: cover; border-radius: .6mm; display: block; }
+.thumbs img:nth-child(3n) { outline: .5mm solid var(--gold2); }
+.more { margin-top: 2.6mm; display: flex; flex-wrap: wrap; gap: 1.5mm 1.8mm; }
+.more span { font-size: calc(2.75mm * var(--fit, 1)); font-weight: 600; padding: 1.1mm 2.6mm; border-radius: 99px; background: rgba(214,183,126,.13); color: #f1e4cb; }
+/* the program in your language */
+.langs { display: grid; grid-template-columns: 1fr 64mm; gap: 5mm; align-items: center; margin-top: 1mm; }
+.shots { position: relative; height: 36mm; }
+.shot { position: absolute; width: 58mm; height: 27mm; border-radius: 2mm; overflow: hidden; background: #f6efe3 center / cover no-repeat; box-shadow: 0 4mm 12mm rgba(0,0,0,.55), 0 0 0 .4mm rgba(214,183,126,.5); }
+.shot em { position: absolute; bottom: 1.2mm; inset-inline-start: 1.2mm; font-style: normal; font-size: 2.3mm; font-weight: 800; padding: .5mm 1.8mm; border-radius: 99px; background: var(--ink); color: var(--gold2); }
+.shot.s0 { inset-inline-start: 0; top: 0; z-index: 3; transform: rotate(-2deg); width: 66mm; height: 31mm; }
+.shot.s1 { inset-inline-start: 50mm; top: 2mm; z-index: 2; transform: rotate(3deg); }
+.shot.s2 { inset-inline-start: 16mm; top: 18mm; z-index: 4; transform: rotate(2deg); width: 50mm; height: 23mm; }
+.shot.s3 { inset-inline-start: 63mm; top: 17mm; z-index: 1; transform: rotate(-3deg); width: 52mm; height: 22mm; }
+.phn { position: absolute; top: -2mm; width: 18mm; height: 21mm; border-radius: 2.2mm; border: .8mm solid #0b0910; background: #fff top / cover no-repeat; box-shadow: 0 3mm 9mm rgba(0,0,0,.6); z-index: 5; }
+.phn.p0 { inset-inline-end: 10mm; transform: rotate(6deg); }
+.phn.p1 { inset-inline-end: 0; top: 15mm; transform: rotate(-4deg); }
+.ltxt h2 { font: 900 6mm/1.15 var(--disp); }
+.ltxt p { margin-top: 1.8mm; font-size: calc(3mm * var(--fit, 1)); line-height: 1.45; color: var(--dim); }
+.lnames { margin-top: 2.4mm; display: flex; flex-wrap: wrap; gap: 1.1mm; }
+.lnames span { font-size: 2.6mm; font-weight: 600; padding: .8mm 2.2mm; border-radius: 99px; border: .3mm solid rgba(214,183,126,.4); color: #efe3cc; }
+.lnames span.me { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+/* foot */
+.foot { position: absolute; left: 0; right: 0; bottom: 0; height: 30mm; display: flex; align-items: center; justify-content: space-between; padding: 0 13mm;
+  background: linear-gradient(100deg, var(--gold3), var(--gold2) 45%, var(--gold)); color: #1a130b; }
+.foot b { display: block; font: 900 7.4mm/1.05 var(--disp); }
+.foot .tel { display: block; margin-top: 2mm; font: 800 6.2mm/1 'Noto Sans'; letter-spacing: .3mm; direction: ltr; text-align: start; unicode-bidi: isolate; }
+.foot small { display: block; margin-top: 1.4mm; font-size: 2.8mm; font-weight: 600; opacity: .85; }
+.qrs { display: flex; gap: 4mm; }
+.qrs figure { text-align: center; font-size: 2.7mm; font-weight: 800; }
+.qr { width: 19mm; height: 19mm; background: #fff; padding: 1.3mm; border-radius: 1.6mm; margin-bottom: 1.1mm; }
+.qr svg { width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="logo"><img src="../../../frame-studio/optimus.svg" alt=""><b data-t="brand"></b></div>
+    <div class="chips" data-list="chips"></div>
+  </div>
+  <div class="hero">
+    <div><h1 data-html="h1"></h1><p data-t="sub"></p></div>
+    <div class="art">
+      <div class="split"><img src="../e2e/original.jpg" alt=""><img class="after" src="../e2e/anime.png" alt=""><div class="line"></div><div class="knob">⟷</div><span class="lab l" data-t="after"></span><span class="lab r" data-t="before"></span></div>
+      <div class="pol a"><img src="../e2e/oil.png" alt=""><span data-t="st_oil"></span></div>
+      <div class="pol b"><img src="../cap/fun-bighead.jpg" alt=""><span data-t="st_fun"></span></div>
+    </div>
+  </div>
+
+  <div class="sec"><h2 data-t="what"></h2><span data-t="real"></span></div>
+  <div class="grid">
+    <div class="card"><div class="ex" style="background-image:url('../../../frame-studio/show/p-candy.webp');background-position:50% 30%"><i>🎨</i></div><div class="t"><b data-t="c_ai"></b><span data-t="c_ai_s"></span></div></div>
+    <div class="card"><div class="ex" style="background-image:url('../../../frame-studio/media/real/wedding-2.webp');background-position:50% 25%"><i>📸</i><div class="cam"></div></div><div class="t"><b data-t="c_booth"></b><span data-t="c_booth_s"></span></div></div>
+    <div class="card"><div class="ex" style="background:linear-gradient(135deg,#2a2130,#151118)"><i>📲</i><div class="qrmini" data-qr="dl"></div><div class="phone" data-guest="me"></div></div><div class="t"><b data-t="c_qr"></b><span data-t="c_qr_s"></span></div></div>
+    <div class="card"><div class="ex" style="background:linear-gradient(135deg,#2a2130,#151118)"><i>📺</i><div class="tv" style="background-image:url('cap/hall.webp')"></div></div><div class="t"><b data-t="c_tv"></b><span data-t="c_tv_s"></span></div></div>
+    <div class="card"><div class="ex" style="background:linear-gradient(135deg,#2c2432,#17121a)"><i>🖨️</i><div class="sheet c"><img src="../../../frame-studio/media/real/engagement-1.webp" alt=""></div><div class="sheet"><img src="../../../frame-studio/media/real/wedding-1.webp" alt=""><img src="../../../frame-studio/media/real/wedding-3.webp" alt=""><img src="../../../frame-studio/media/real/birthday-2.webp" alt=""><img src="../../../frame-studio/media/real/barmitzvah-1.webp" alt=""></div><div class="sheet b"><img src="../../../frame-studio/media/real/henna-3.webp" alt=""></div></div><div class="t"><b data-t="c_print"></b><span data-t="c_print_s"></span></div></div>
+    <div class="card"><div class="ex" style="background:linear-gradient(135deg,#2c2432,#17121a)"><i>🎞️</i><div class="strip a"><img src="../../../frame-studio/media/real/wedding-1.webp" alt=""><img src="../../../frame-studio/media/real/wedding-2.webp" alt=""><img src="../../../frame-studio/media/real/wedding-3.webp" alt=""></div><div class="strip b"><img src="../../../frame-studio/media/real/birthday-1.webp" alt=""><img src="../../../frame-studio/media/real/birthday-2.webp" alt=""><img src="../../../frame-studio/media/real/birthday-3.webp" alt=""></div><img class="coll" src="../cap/collage-2.jpg" alt=""></div><div class="t"><b data-t="c_strips"></b><span data-t="c_strips_s"></span></div></div>
+    <div class="card"><div class="ex" style="background-image:url('../../../frame-studio/show/p-sketch.webp');background-position:50% 20%"><i>🖍️</i></div><div class="t"><b data-t="c_color"></b><span data-t="c_color_s"></span></div></div>
+    <div class="card"><div class="ex" style="background-image:url('../../../frame-studio/show/m1.webp');background-size:100% auto;background-position:50% 18%"><i>🖼️</i></div><div class="t"><b data-t="c_frames"></b><span data-t="c_frames_s"></span></div></div>
+    <div class="card"><div class="ex" style="background-image:url('../cap/ai-bokeh.jpg');background-position:50% 25%"><i>✨</i></div><div class="t"><b data-t="c_tools"></b><span data-t="c_tools_s"></span></div></div>
+    <div class="card"><div class="ex" style="background-image:url('../e2e/3d.png');background-position:50% 22%"><i>📴</i><span class="off" data-t="offline_chip"></span></div><div class="t"><b data-t="c_off"></b><span data-t="c_off_s"></span></div></div>
+    <div class="card"><div class="ex" style="background:linear-gradient(135deg,#2a2130,#151118)"><i>⚡</i><div class="thumbs"><img src="../../../frame-studio/media/real/wedding-1.webp" alt=""><img src="../../../frame-studio/media/real/wedding-2.webp" alt=""><img src="../../../frame-studio/media/real/wedding-3.webp" alt=""><img src="../../../frame-studio/media/real/engagement-1.webp" alt=""><img src="../../../frame-studio/media/real/engagement-2.webp" alt=""><img src="../../../frame-studio/media/real/brit-1.webp" alt=""><img src="../../../frame-studio/media/real/brit-2.webp" alt=""><img src="../../../frame-studio/media/real/company-1.webp" alt=""></div></div><div class="t"><b data-t="c_hub"></b><span data-t="c_hub_s"></span></div></div>
+    <div class="card"><div class="ex" style="background-image:url('../cap/fun-crown.jpg');background-position:50% 20%"><i>😜</i></div><div class="t"><b data-t="c_fun"></b><span data-t="c_fun_s"></span></div></div>
+  </div>
+  <div class="more" data-list="more"></div>
+
+  <div class="sec"><h2 data-t="lang_h"></h2><span data-t="lang_note"></span></div>
+  <div class="langs">
+    <div class="shots" id="shots"></div>
+    <div class="ltxt"><p data-t="lang_p"></p><div class="lnames" id="lnames"></div></div>
+  </div>
+
+  <div class="foot">
+    <div><b data-t="try"></b><span class="tel" data-t="tel"></span><small data-t="support"></small></div>
+    <div class="qrs"><figure><div class="qr" data-qr="dl"></div><span data-t="qr_dl"></span></figure><figure><div class="qr" data-qr="film"></div><span data-t="qr_film"></span></figure></div>
+  </div>
+</div>
+<script src="../../../frame-studio/vendor/qrcode.js"></script>
+<script src="optimus-texts.js"></script>
+<script>
+(function () {
+  var lang = (new URLSearchParams(location.search).get('lang') || 'he').replace(/[^a-z]/g, '');
+  var T = window.FLYER[lang] || window.FLYER.en, NAMES = window.FLYER_NAMES;
+  var html = document.documentElement; html.lang = lang; html.dir = lang === 'he' || lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T[e.getAttribute('data-t')]; });
+  document.querySelectorAll('[data-html]').forEach(function (e) { e.innerHTML = T[e.getAttribute('data-html')]; });
+  document.querySelectorAll('[data-list]').forEach(function (e) { e.innerHTML = T[e.getAttribute('data-list')].map(function (s) { return '<span>' + s + '</span>'; }).join(''); });
+  document.querySelectorAll('[data-guest="me"]').forEach(function (e) { e.style.backgroundImage = "url('cap/" + lang + "-guest.webp')"; });
+  /* the program in this language first, then three others (and two phones) */
+  var others = { he: ['en', 'ar', 'es'], en: ['es', 'zh', 'he'], ar: ['en', 'he', 'fr'], zh: ['en', 'ru', 'es'], ru: ['en', 'zh', 'de'] }[lang] || ['en', 'ar', 'zh'];
+  if (others.indexOf(lang) >= 0) others = ['he', 'ar', 'zh'].filter(function (x) { return x !== lang; }).concat(['en']).slice(0, 3);
+  var set = [lang].concat(others), box = document.getElementById('shots');
+  set.forEach(function (l, i) { box.insertAdjacentHTML('beforeend', '<div class="shot s' + i + '" style="background-image:url(\'cap/' + l + '-home.webp\')"><em>' + NAMES[l] + '</em></div>'); });
+  [set[1], set[2]].forEach(function (l, i) { box.insertAdjacentHTML('beforeend', '<div class="phn p' + i + '" style="background-image:url(\'cap/' + l + '-guest.webp\')"></div>'); });
+  document.getElementById('lnames').innerHTML = ['he', 'en', 'es', 'pt', 'fr', 'de', 'ar', 'zh', 'ru', 'it', 'tr'].map(function (l) { return '<span class="' + (l === lang ? 'me' : '') + '" lang="' + l + '">' + NAMES[l] + '</span>'; }).join('');
+  var BASE = 'https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/';
+  var REL = 'https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/';
+  /* Hebrew: the download page and the guide film. Other languages: the installer and the Android app straight away
+     (the program opens in the computer's language; the download page and the site are in Hebrew only) */
+  [['dl', BASE + 'download.html?' + (lang === 'he' ? '' : 'lang=' + lang + '&') + 'src=flyer'], ['film', lang === 'he' ? BASE + 'media/promo/guide.mp4' : REL + 'android-latest/Optimus.apk']].forEach(function (x) {
+    var q = qrcode(0, 'M'); q.addData(x[1]); q.make(); var svg = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    document.querySelectorAll('[data-qr="' + x[0] + '"]').forEach(function (e) { e.innerHTML = svg; });
+  });
+  document.title = 'Optimus · ' + NAMES[lang];
+  /* a longer language: the small texts a little smaller, then the example pictures a little lower, until it all fits above the foot */
+  window.FLYER_FIT = document.fonts.ready.then(function () {
+    var st = document.documentElement.style, f = 1, h = 1;
+    var gap = function () { return document.querySelector('.foot').getBoundingClientRect().top - document.querySelector('.langs').getBoundingClientRect().bottom; };
+    while (gap() < 4 && f > 0.86) { f -= 0.02; st.setProperty('--fit', f); }
+    while (gap() < 4 && h > 0.8) { h -= 0.03; st.setProperty('--fitH', h); }
+    return { fit: f, fitH: h, gap: gap() };
+  });
+})();
+</script>
+</body>
+</html>

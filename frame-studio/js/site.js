@@ -195,7 +195,7 @@
       }
       var who = String(BIZ.owner || '').split(' ')[0] || 'אנחנו', done = $('#c-done');
       done.innerHTML = '<span class="big-ic">' + (r.free ? '🎉' : '📨') + '</span><h3>הבקשה נשלחה!</h3><span class="ref">מספר בקשה ' + esc(r.ref) + '</span>' +
-        '<p>' + (r.free ? '✔ התאריך פנוי ביומן. ' : '⚠️ התאריך מופיע אצלנו כתפוס, אבל הבקשה נשמרה ונבדוק אם אפשר לתאם. ') + esc(who) + ' יאשר סופית ויחזור אליכם' + (f.get('email') ? ' (גם במייל)' : '') + '.</p>' +
+        '<p>' + (r.free ? '✔ התאריך פנוי ביומן. ' : '⚠️ התאריך מופיע אצלנו כתפוס, אבל הבקשה נשמרה ונבדוק אם אפשר לתאם. ') + esc(FS.lang && FS.lang !== 'he' && FS.t ? FS.t('site_will_confirm', { o: window.FS_T ? FS_T(who) : who }) : who + ' יאשר סופית ויחזור אליכם') + (f.get('email') ? ' (גם במייל)' : '') + '.</p>' +
         '<div class="row"><button class="btn gold" type="button" id="c-wa">💬 לשלוח גם בוואטסאפ</button><button class="btn line" type="button" id="c-again">בקשה נוספת</button></div>';
       form.hidden = true; done.hidden = false;
       $('#c-wa').addEventListener('click', function () { openWa(bookText(f, r.ref)); });

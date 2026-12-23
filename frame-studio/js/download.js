@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var WA = '972544979771', who = { n: '', p: '', e: '' };
+  var WA = '972544979771', who = { n: '', p: '', e: '' }, FS = window.FS || {};   /* FS: the language (js/i18n.js), when the page has it */
   /* v256 🤝 a partner's personal link (download.html?ref=CODE): kept for 60 days, sent with the registration, so the customer is his */
   var REF = '';
   try {
@@ -70,7 +70,7 @@
   call('lic-info').then(function (r) {
     if (!r || !r.ok) return;
     var cur = ' ' + (r.currency || '₪');
-    Array.prototype.forEach.call(document.querySelectorAll('[data-p]'), function (b) { var v = r[b.dataset.p]; if (v) b.textContent = Number(v).toLocaleString('he-IL') + cur; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-p]'), function (b) { var v = r[b.dataset.p]; if (v) b.textContent = Number(v).toLocaleString(FS.locale || 'he-IL') + cur; });
     if (r.promo) { $('dl-promo').textContent = '🏷️ ' + r.promo; $('dl-promo').hidden = false; }
     if (r.terms) $('dl-terms').textContent = r.terms;
   });
@@ -88,7 +88,7 @@
         var bb = $('dl-sent').querySelector('b'); if (bb) bb.textContent = who.e;
         setTimeout(function () { $('dl-code').focus(); }, 30); return;
       }
-      err(MSG[r.error] || 'משהו השתבש (' + (r.error || '') + '). נסו שוב, או בוואטסאפ 054-4979771.');
+      err(MSG[r.error] || (FS.lang && FS.lang !== 'he' && FS.t ? FS.t('dl_err_wa', { e: r.error || '' }) : 'משהו השתבש (' + (r.error || '') + '). נסו שוב, או בוואטסאפ 054-4979771.'));
     });
   }
   form.addEventListener('submit', function (ev) {
