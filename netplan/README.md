@@ -47,7 +47,7 @@
 
 ## הסוכן המקומי (NetPlan Agent)
 
-הדפדפן לא יכול לסרוק רשת, ולכן יש סוכן קטן ב-Python שרץ במחשב: `agent/` (להורדה: `agent/netplan-agent.zip`, נבנה מחדש עם `python3 agent/make_zip.py`).
+הדפדפן לא יכול לסרוק רשת, ולכן יש סוכן קטן ב-Python שרץ במחשב: `agent/` (להורדה: `agent/netplan-agent.zip`, נבנה מחדש עם `python3 agent/make_zip.py`). ל-Windows יש גם `NetPlan.exe` בלי Python, שנבנה, נבדק ומתפרסם ב-Release בשם `netplan-latest` על ידי `.github/workflows/netplan-exe.yml`.
 
 - כשמתחברים בכבל או ב-Wi-Fi, הסוכן מזהה את החיבור, ממתין לכתובת מה-DHCP וסורק אוטומטית: מכשירים (IP, ‏MAC, יצרן, סוג, פורטים), נתבים בדרך לאינטרנט, בדיקות אבטחה וזליגה, ותקלות עם פתרונות.
 - האתר מציג את התוצאות בלשונית "סריקה חיה", ולסוכן יש גם לוח מלא משלו בכתובת `http://127.0.0.1:8765`.

@@ -23,7 +23,10 @@
 
 ## התקנה והפעלה
 
-### Windows
+### Windows – בלי Python
+מורידים את [NetPlan.exe](https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/netplan-latest/NetPlan.exe) ולוחצים עליו פעמיים. אין לתוכנה חלון: לחיצה כפולה נוספת פותחת שוב את הלוח, וסוגרים אותה במנהל המשימות. הקובץ לא חתום, ולכן Windows עשוי להציג אזהרה.
+
+### Windows – עם Python
 1. התקן Python 3.10 ומעלה מ-https://www.python.org/downloads/ (סמן **Add python.exe to PATH**).
 2. הורד את התיקייה `netplan` ולחץ פעמיים על **`start.bat`**. הממשק נפתח בדפדפן בכתובת `http://127.0.0.1:8765`.
 3. כדי שהתוכנה תעלה לבד עם המחשב ותזהה כל חיבור לרשת: `start.bat --install-autostart` (ביטול: `python netplan.py --remove-autostart`).

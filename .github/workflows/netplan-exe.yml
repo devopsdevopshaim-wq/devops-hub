@@ -1,7 +1,8 @@
 name: Build NetPlan.exe
 
 # Packages netplan/agent as one Windows program (no Python needed) and checks it on Windows.
-# The file is kept as the run's artifact "NetPlan-exe".
+# The file is kept as the run's artifact "NetPlan-exe". On main it is also published, for the button on the site:
+#   https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/netplan-latest/NetPlan.exe
 on:
   workflow_dispatch:
   push:
@@ -49,3 +50,26 @@ jobs:
           name: NetPlan-exe
           path: netplan/agent/dist/NetPlan.exe
           if-no-files-found: error
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: NetPlan-exe
+      - name: Publish the release asset
+        run: |
+          NOTES="NetPlan for Windows, no Python needed. Built from $GITHUB_SHA. SHA-256: $(sha256sum NetPlan.exe | cut -d' ' -f1)"
+          if gh release view netplan-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload netplan-latest NetPlan.exe --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit netplan-latest --repo "$GITHUB_REPOSITORY" --notes "$NOTES"
+          else
+            gh release create netplan-latest NetPlan.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "NetPlan for Windows" --notes "$NOTES" --latest=false
+          fi
