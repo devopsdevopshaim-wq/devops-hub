@@ -79,20 +79,17 @@ def check_link():
         import threading
         threading.Thread(target=e._link_watch, daemon=True).start()
         assert e.ready.wait(60)
-        time.sleep(3)
+        time.sleep(6)
+        assert e.link_state[name][0], e.link_state
         kinds = lambda: [x["kind"] for x in store.events()]  # noqa: E731
+        assert "link_down" not in kinds(), "false disconnect right after start"
         try:
             util.powershell(f"Disable-NetAdapter -Name '{name}' -Confirm:$false")
             print("after disable:", util.powershell(f"(Get-NetAdapter -Name '{name}').Status").strip(),
                   "| psutil sees it:", name in sysinfo.psutil.net_if_stats())
-            wait(lambda: {"link_down", "iface_gone"} & set(kinds()), 20, "unplug not noticed")
+            wait(lambda: not e.link_state[name][0], 20, "unplug not noticed")
             util.powershell(f"Enable-NetAdapter -Name '{name}' -Confirm:$false")
             t = time.time()
-            for _ in range(5):
-                st = sysinfo.psutil.net_if_stats().get(name)
-                print(f"+{time.time() - t:.0f}s", util.powershell(f"(Get-NetAdapter -Name '{name}').Status").strip(), "| psutil:",
-                      st and st.isup, [a.address for a in sysinfo.psutil.net_if_addrs().get(name, [])], "| watcher:", e.link_state)
-                time.sleep(3)
             wait(lambda: "connected" in kinds(), 30, "reconnect not noticed: " + str(kinds()))
             print(f"OK reconnect of '{name}' noticed after {time.time() - t:.0f}s")
         finally:

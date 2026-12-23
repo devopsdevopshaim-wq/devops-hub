@@ -281,7 +281,11 @@ class Engine:
         first = True
         while not self.stop.is_set():
             try:
-                snap = sysinfo.snapshot(light=not first)
+                if first:
+                    sysinfo.snapshot()  # fills the cached adapter details
+                # always compare light snapshots: on Windows the full one can also list adapters
+                # that carry no address of their own (bridged, virtual functions)
+                snap = sysinfo.snapshot(light=True)
                 state = {}
                 for d in snap["interfaces"]:
                     if d["kind"] in ("ethernet", "wifi", "vpn"):
