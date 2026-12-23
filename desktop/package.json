@@ -59,16 +59,26 @@
       "createStartMenuShortcut": true,
       "shortcutName": "אופטימוס",
       "installerLanguages": [
-        "he_IL"
+        "he_IL",
+        "en_US",
+        "es_ES",
+        "pt_BR",
+        "fr_FR",
+        "de_DE",
+        "ar_SA",
+        "zh_CN",
+        "ru_RU",
+        "it_IT",
+        "tr_TR"
       ],
-      "language": "1037",
+      "language": "1033",
+      "displayLanguageSelector": true,
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "artifactName": "FrameStudio-Setup-${version}.${ext}",
       "include": "build/installer.nsh",
       "uninstallDisplayName": "אופטימוס (Optimus)",
-      "runAfterFinish": true,
-      "license": "app/devops-hub/frame-studio/legal/eula-he.txt"
+      "runAfterFinish": true
     },
     "linux": {
       "target": [
