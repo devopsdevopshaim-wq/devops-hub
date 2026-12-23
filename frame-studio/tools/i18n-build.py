@@ -53,7 +53,18 @@ def screen_files():
     return list(SCREEN_FILES)
 
 
-BUNDLES = {'studio': studio_files, 'screen': screen_files}
+def page_files(page):
+    """a page and the scripts it loads (the site, the download page)"""
+    def listing():
+        with open(os.path.join(ROOT, page), encoding='utf8') as f:
+            src = f.read()
+        js = [m for m in re.findall(r'src="(js/[^"?]+)', src) if m != 'js/i18n.js']
+        return [page] + [m for m in js if os.path.exists(os.path.join(ROOT, m))]
+    return listing
+
+
+# site: the business's website (index.html), download: the download page of Optimus (download.html), each small and its own
+BUNDLES = {'studio': studio_files, 'screen': screen_files, 'site': page_files('index.html'), 'download': page_files('download.html')}
 
 
 def tags(s):

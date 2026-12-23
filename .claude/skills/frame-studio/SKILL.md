@@ -3683,3 +3683,13 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - The language is the TV's (its browser's), or `?lang=`. LTR fixes in each page's own css (`html.i18n-ltr .tv`, `.mz-bar`, `.hw-set`, `.hw-qr2`, `.hw-newb`; the arrow in tv.html's steps is mirrored, `.tv-arr`).
 - host-wall.js: the "new photo" toast puts the sender's name after " · " so the sentence translates whole (it was "מ" + name in the middle).
 - After changing a text in these pages: run the build and add the new text to `i18n/screen/*.json`.
+
+## v281: the business site (index.html) and the download page in 11 languages
+- Two more auto-mode sets, "site" and "download" (`<html data-i18n-auto="site|download" data-i18n-local="he">`): `i18n/site/<lang>.json`, `i18n/download/<lang>.json` → `i18n/dist/site-<lang>.js`, `download-<lang>.js`. `tools/i18n-build.py` builds them from the page and its js/ scripts (`page_files()`). Keys `dl_###` / `site_###` are page texts, `biz_*` are business.json values (packages, FAQ, hours), `site_w_*` are names and words the site builds at run time.
+- `data-i18n-local="he"` (js/i18n.js): a supported browser language other than English wins; else Hebrew in the browser's languages or the Israel time zone → Hebrew; else the first match, or English. `?lang=` and the new language menus (`[data-i18n-picker]`: `.nav-pick` in the site's nav, `.dl-pick` in the download header) override it.
+- js/chat.js: sentences with the owner's name or a date inside are keys (`L(key, he, vars)`, `site_chat_*`); in Hebrew the output is exactly as before. The AI chat answers in the customer's language. WhatsApp messages and booking requests sent TO the owner stay in Hebrew on purpose. Dates use `FS.locale`.
+- LTR: the ticker and the magnet wall run the other way (`tick-ltr`, `mw-move-ltr`); download cards align left. Phones in other languages get a smaller hero title (long words).
+- i18n.js now also translates a TEXTAREA's placeholder (it used to skip it with the element's text).
+- Not translated: the promo videos and the guide video (Hebrew burned into the picture), the license/agreement/privacy pages.
+- The flyers' first QR code now leads to `download.html?lang=<xx>&src=flyer` (Hebrew: `?src=flyer`).
+- After changing a text on these pages: run the build, then add the new text to `i18n/site/*.json` or `i18n/download/*.json` (todo.txt lists what is left; the rest there are prompt or WhatsApp texts that stay Hebrew).

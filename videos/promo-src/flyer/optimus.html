@@ -190,7 +190,7 @@ html[lang="zh"] h1, html[lang="ar"] h1 { line-height: 1.3; font-size: 9.4mm; }
   var REL = 'https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/';
   /* Hebrew: the download page and the guide film. Other languages: the installer and the Android app straight away
      (the program opens in the computer's language; the download page and the site are in Hebrew only) */
-  [['dl', lang === 'he' ? BASE + 'download.html' : REL + 'desktop-latest/FrameStudio-Setup.exe'], ['film', lang === 'he' ? BASE + 'media/promo/guide.mp4' : REL + 'android-latest/Optimus.apk']].forEach(function (x) {
+  [['dl', BASE + 'download.html?' + (lang === 'he' ? '' : 'lang=' + lang + '&') + 'src=flyer'], ['film', lang === 'he' ? BASE + 'media/promo/guide.mp4' : REL + 'android-latest/Optimus.apk']].forEach(function (x) {
     var q = qrcode(0, 'M'); q.addData(x[1]); q.make(); var svg = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
     document.querySelectorAll('[data-qr="' + x[0] + '"]').forEach(function (e) { e.innerHTML = svg; });
   });

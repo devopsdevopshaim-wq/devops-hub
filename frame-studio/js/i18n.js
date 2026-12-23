@@ -44,10 +44,20 @@
 
   function ls(v) { try { if (v === undefined) return localStorage.getItem(KEY); localStorage.setItem(KEY, v); } catch (e) { return null; } return null; }
   function pick(tag) { var p = String(tag || '').toLowerCase().split(/[-_]/)[0]; return byId[p] ? p : ''; }
+  /* v281 <html data-i18n-local="he">: a page for customers in Israel (the site, the download page). Many computers there
+     are set to English, so English alone does not decide: Hebrew anywhere in the browser's languages, or the Israeli time
+     zone, keeps the page in Hebrew. Any other language the browser puts first (Arabic, Russian…) still wins. */
+  var local = pick(html.getAttribute('data-i18n-local'));
   function detect() {
     var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || navigator.userLanguage || ''];
-    for (var i = 0; i < list.length; i++) { var p = pick(list[i]); if (p) return p; }
-    return FALLBACK;
+    var first = '';
+    for (var i = 0; i < list.length; i++) {
+      var p = pick(list[i]); if (!p) continue;
+      if (!local || p !== FALLBACK) return p;
+      first = first || p;
+    }
+    if (local) { try { if (/^Asia\/(Jerusalem|Tel_Aviv)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) return local; } catch (e) { /* no Intl */ } }
+    return first || FALLBACK;
   }
   var fixed = pick(html.getAttribute('data-i18n-fixed'));
   var auto = !fixed && (html.getAttribute('data-i18n-auto') || '').replace(/[^a-z]/g, '');
@@ -239,7 +249,8 @@
     var r = tx(v); if (r != null && r !== v) node.nodeValue = r;
   }
   function doAttrs(el) {
-    if (el.nodeType !== 1 || skip(el)) return;
+    /* a text area's own text is what the user typed; its placeholder is the page's */
+    if (el.nodeType !== 1 || skip(el.nodeName === 'TEXTAREA' ? el.parentNode : el)) return;
     var o = origA.get(el);
     for (var i = 0; i < ATTRS.length; i++) {
       var a = ATTRS[i], v = el.getAttribute(a);
@@ -327,8 +338,10 @@
     time: function (v, o) { return fmt('time', v, o); },
     num: function (v, o) { return fmt('num', v, o); }
   };
-  if (loading) document.addEventListener('DOMContentLoaded', function () { apply(document); });
-  else apply(document);
+  /* v281 a page puts the language menu where it wants it: <span data-i18n-picker></span> */
+  function pickers() { document.querySelectorAll('[data-i18n-picker]').forEach(function (el) { if (!el.firstChild) el.appendChild(picker({ className: el.getAttribute('data-i18n-picker') || 'i18n-pick' })); }); }
+  if (loading) document.addEventListener('DOMContentLoaded', function () { apply(document); pickers(); });
+  else { apply(document); pickers(); }
   /* each studio file calls this when it is in; the translating starts once all of them are */
   FS.i18n._more = function () {
     var b = D.__b || {}, all = Object.keys(got).every(function (f) { return b[f]; });

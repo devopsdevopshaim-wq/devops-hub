@@ -26,7 +26,14 @@ The screens' texts live in this folder, one JSON file per language:
   screen, the hosts' screen and the mosaic), `<html data-i18n-auto="screen">`. Their texts are in `screen/<lang>.json`.
   The set is small (about 5 KB a language), so a weak TV does not load the studio's. The language is the TV's own
   (its browser's language), or `?lang=` in the address.
-- Hebrew only for now: every other page (admin, album, mirror and more). They are marked `<html data-i18n-fixed="he">`.
+- Translated in auto mode, sets "site" and "download": the business site (`index.html`) and the download page
+  (`download.html`), `<html data-i18n-auto="site" data-i18n-local="he">`. Their texts are in `site/<lang>.json` and
+  `download/<lang>.json`. `data-i18n-local="he"` picks the language for a local business: a browser language we
+  support (other than English) wins; otherwise a browser in Hebrew, or the Israel time zone, stays in Hebrew;
+  otherwise English. `?lang=` in the address (the flyers' QR codes use it) and the page's language menu override it.
+  Sentences with the owner's name or a date inside them are keys `site_chat_*` (js/chat.js, `L()`); messages sent
+  to the owner on WhatsApp stay in Hebrew on purpose, and the AI chat answers in the customer's language.
+- Hebrew only for now: every other page (admin, album, mirror, the agreements and more). They are marked `<html data-i18n-fixed="he">`.
   To translate a page, move its texts to keys, then remove that attribute.
 
 ## The studio (and the screens): auto mode

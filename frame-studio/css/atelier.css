@@ -170,3 +170,6 @@ h1, h2 { font-family: var(--display); font-weight: 700; letter-spacing: 0; }
 @media (max-width: 600px) and (orientation: portrait) {
   .vid.feature video { aspect-ratio: 9 / 16; max-height: 82vh; margin: 0 auto; }
 }
+/* v281 left-to-right languages: the magnet wall runs the other way (its row starts at the left edge) */
+html.i18n-ltr .mw-track { animation-name: mw-move-ltr; }
+@keyframes mw-move-ltr { from { transform: translateX(-50%); } to { transform: none; } }

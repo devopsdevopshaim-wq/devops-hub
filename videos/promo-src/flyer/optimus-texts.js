@@ -48,7 +48,7 @@ window.FLYER = {
     more: ['🧮 Copies by the number of people', '😑 Closed eyes caught', '🎬 A slideshow for the end', '💌 WhatsApp and email', '🗂️ One ZIP at the end', '🧩 Live mosaic', '↩️ Undo and redo', '⌨️ Ctrl+K for every action'],
     lang_h: 'The program in your language', lang_note: 'Real screens from the program',
     lang_p: 'The whole program, the guests\' app, the hall screens and the installer in 11 languages. The language is picked by itself from the computer.',
-    try: 'Try Optimus', tel: '+972 54-497-9771', support: 'Demo and support · Phone / WhatsApp', qr_dl: '⬇ Windows', qr_film: '📱 Android'
+    try: 'Try Optimus', tel: '+972 54-497-9771', support: 'Demo and support · Phone / WhatsApp', qr_dl: '⬇ Download', qr_film: '📱 Android'
   },
   es: {
     brand: 'Optimus',
@@ -72,7 +72,7 @@ window.FLYER = {
     more: ['🧮 Copias según el número de personas', '😑 Detecta ojos cerrados', '🎬 Presentación para el final', '💌 WhatsApp y correo', '🗂️ Un ZIP al final', '🧩 Mosaico en vivo', '↩️ Deshacer y rehacer', '⌨️ Ctrl+K para todo'],
     lang_h: 'El programa en tu idioma', lang_note: 'Pantallas reales del programa',
     lang_p: 'Todo el programa, la app de los invitados, las pantallas del salón y el instalador en 11 idiomas. El idioma se elige solo según el ordenador.',
-    try: 'Prueba Optimus', tel: '+972 54-497-9771', support: 'Demostración y soporte · Teléfono / WhatsApp', qr_dl: '⬇ Windows', qr_film: '📱 Android'
+    try: 'Prueba Optimus', tel: '+972 54-497-9771', support: 'Demostración y soporte · Teléfono / WhatsApp', qr_dl: '⬇ Descargar', qr_film: '📱 Android'
   },
   pt: {
     brand: 'Optimus',
@@ -96,7 +96,7 @@ window.FLYER = {
     more: ['🧮 Cópias pelo número de pessoas', '😑 Olhos fechados detectados', '🎬 Slideshow para o final', '💌 WhatsApp e e-mail', '🗂️ Um ZIP no final', '🧩 Mosaico ao vivo', '↩️ Desfazer e refazer', '⌨️ Ctrl+K para tudo'],
     lang_h: 'O programa no seu idioma', lang_note: 'Telas reais do programa',
     lang_p: 'O programa inteiro, o app dos convidados, as telas do salão e o instalador em 11 idiomas. O idioma é escolhido sozinho pelo computador.',
-    try: 'Experimente o Optimus', tel: '+972 54-497-9771', support: 'Demonstração e suporte · Telefone / WhatsApp', qr_dl: '⬇ Windows', qr_film: '📱 Android'
+    try: 'Experimente o Optimus', tel: '+972 54-497-9771', support: 'Demonstração e suporte · Telefone / WhatsApp', qr_dl: '⬇ Baixar', qr_film: '📱 Android'
   },
   fr: {
     brand: 'Optimus',
@@ -120,7 +120,7 @@ window.FLYER = {
     more: ['🧮 Copies selon le nombre de personnes', '😑 Yeux fermés repérés', '🎬 Diaporama de fin', '💌 WhatsApp et e-mail', '🗂️ Un ZIP à la fin', '🧩 Mosaïque en direct', '↩️ Annuler et rétablir', '⌨️ Ctrl+K pour tout'],
     lang_h: 'Le logiciel dans votre langue', lang_note: 'Vrais écrans du logiciel',
     lang_p: 'Tout le logiciel, l\'appli des invités, les écrans de la salle et l\'installation en 11 langues. La langue est choisie seule selon l\'ordinateur.',
-    try: 'Essayez Optimus', tel: '+972 54-497-9771', support: 'Démo et assistance · Téléphone / WhatsApp', qr_dl: '⬇ Windows', qr_film: '📱 Android'
+    try: 'Essayez Optimus', tel: '+972 54-497-9771', support: 'Démo et assistance · Téléphone / WhatsApp', qr_dl: '⬇ Télécharger', qr_film: '📱 Android'
   },
   de: {
     brand: 'Optimus',
@@ -144,7 +144,7 @@ window.FLYER = {
     more: ['🧮 Kopien nach Personenzahl', '😑 Geschlossene Augen erkannt', '🎬 Diashow zum Schluss', '💌 WhatsApp und E-Mail', '🗂️ Ein ZIP am Ende', '🧩 Live-Mosaik', '↩️ Rückgängig und wiederholen', '⌨️ Strg+K für alles'],
     lang_h: 'Das Programm in Ihrer Sprache', lang_note: 'Echte Bildschirme aus dem Programm',
     lang_p: 'Das ganze Programm, die Gäste-App, die Saalbildschirme und die Installation in 11 Sprachen. Die Sprache wird automatisch nach dem Computer gewählt.',
-    try: 'Optimus ausprobieren', tel: '+972 54-497-9771', support: 'Demo und Support · Telefon / WhatsApp', qr_dl: '⬇ Windows', qr_film: '📱 Android'
+    try: 'Optimus ausprobieren', tel: '+972 54-497-9771', support: 'Demo und Support · Telefon / WhatsApp', qr_dl: '⬇ Download', qr_film: '📱 Android'
   },
   ar: {
     brand: 'Optimus',
@@ -168,7 +168,7 @@ window.FLYER = {
     more: ['🧮 نسخ حسب عدد الأشخاص', '😑 كشف العيون المغمضة', '🎬 عرض شرائح للختام', '💌 واتساب وبريد إلكتروني', '🗂️ ملف ZIP واحد في النهاية', '🧩 فسيفساء مباشرة', '↩️ تراجع وإعادة', '⌨️ Ctrl+K لكل إجراء'],
     lang_h: 'البرنامج بلغتكم', lang_note: 'شاشات حقيقية من البرنامج',
     lang_p: 'البرنامج كله، وتطبيق الضيوف، وشاشات القاعة، والتثبيت بـ11 لغة. تُختار اللغة تلقائيًا حسب الحاسوب.',
-    try: 'جرّبوا Optimus', tel: '+972 54-497-9771', support: 'عرض ودعم · هاتف / واتساب', qr_dl: '⬇ Windows', qr_film: '📱 أندرويد'
+    try: 'جرّبوا Optimus', tel: '+972 54-497-9771', support: 'عرض ودعم · هاتف / واتساب', qr_dl: '⬇ تنزيل', qr_film: '📱 أندرويد'
   },
   zh: {
     brand: 'Optimus',
@@ -192,7 +192,7 @@ window.FLYER = {
     more: ['🧮 按人数设定份数', '😑 识别闭眼', '🎬 结尾幻灯片', '💌 WhatsApp 和邮件', '🗂️ 结束时一个 ZIP', '🧩 实时马赛克', '↩️ 撤销与重做', '⌨️ Ctrl+K 执行任何操作'],
     lang_h: '用你的语言使用软件', lang_note: '软件的真实界面',
     lang_p: '整个软件、宾客应用、大厅屏幕和安装程序均支持 11 种语言，并会根据电脑自动选择语言。',
-    try: '试用 Optimus', tel: '+972 54-497-9771', support: '演示与支持 · 电话 / WhatsApp', qr_dl: '⬇ Windows', qr_film: '📱 安卓'
+    try: '试用 Optimus', tel: '+972 54-497-9771', support: '演示与支持 · 电话 / WhatsApp', qr_dl: '⬇ 下载', qr_film: '📱 安卓'
   },
   ru: {
     brand: 'Optimus',
@@ -216,7 +216,7 @@ window.FLYER = {
     more: ['🧮 Копии по числу людей', '😑 Закрытые глаза замечаются', '🎬 Слайд-шоу в конце', '💌 WhatsApp и почта', '🗂️ Один ZIP в конце', '🧩 Живая мозаика', '↩️ Отмена и повтор', '⌨️ Ctrl+K для любого действия'],
     lang_h: 'Программа на вашем языке', lang_note: 'Настоящие экраны программы',
     lang_p: 'Вся программа, приложение для гостей, экраны зала и установка на 11 языках. Язык выбирается сам по компьютеру.',
-    try: 'Попробуйте Optimus', tel: '+972 54-497-9771', support: 'Демо и поддержка · Телефон / WhatsApp', qr_dl: '⬇ Windows', qr_film: '📱 Android'
+    try: 'Попробуйте Optimus', tel: '+972 54-497-9771', support: 'Демо и поддержка · Телефон / WhatsApp', qr_dl: '⬇ Скачать', qr_film: '📱 Android'
   },
   it: {
     brand: 'Optimus',
@@ -240,7 +240,7 @@ window.FLYER = {
     more: ['🧮 Copie in base alle persone', '😑 Occhi chiusi rilevati', '🎬 Slideshow finale', '💌 WhatsApp ed e-mail', '🗂️ Un unico ZIP alla fine', '🧩 Mosaico live', '↩️ Annulla e ripristina', '⌨️ Ctrl+K per tutto'],
     lang_h: 'Il programma nella tua lingua', lang_note: 'Schermate reali del programma',
     lang_p: 'Tutto il programma, l\'app degli ospiti, gli schermi della sala e l\'installazione in 11 lingue. La lingua si sceglie da sola in base al computer.',
-    try: 'Prova Optimus', tel: '+972 54-497-9771', support: 'Demo e assistenza · Telefono / WhatsApp', qr_dl: '⬇ Windows', qr_film: '📱 Android'
+    try: 'Prova Optimus', tel: '+972 54-497-9771', support: 'Demo e assistenza · Telefono / WhatsApp', qr_dl: '⬇ Scarica', qr_film: '📱 Android'
   },
   tr: {
     brand: 'Optimus',
@@ -264,6 +264,6 @@ window.FLYER = {
     more: ['🧮 Kişi sayısına göre kopya', '😑 Kapalı gözler yakalanır', '🎬 Kapanış slayt gösterisi', '💌 WhatsApp ve e-posta', '🗂️ Sonda tek bir ZIP', '🧩 Canlı mozaik', '↩️ Geri al ve yinele', '⌨️ Her işlem için Ctrl+K'],
     lang_h: 'Program sizin dilinizde', lang_note: 'Programdan gerçek ekranlar',
     lang_p: 'Programın tamamı, misafir uygulaması, salon ekranları ve kurulum 11 dilde. Dil, bilgisayara göre kendiliğinden seçilir.',
-    try: 'Optimus\'u deneyin', tel: '+972 54-497-9771', support: 'Tanıtım ve destek · Telefon / WhatsApp', qr_dl: '⬇ Windows', qr_film: '📱 Android'
+    try: 'Optimus\'u deneyin', tel: '+972 54-497-9771', support: 'Tanıtım ve destek · Telefon / WhatsApp', qr_dl: '⬇ İndir', qr_film: '📱 Android'
   }
 };

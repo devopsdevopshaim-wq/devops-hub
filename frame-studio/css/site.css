@@ -319,3 +319,16 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold2); bor
 .vid figcaption { color: #f3e6c8; padding: 12px 16px; font-weight: 600; font-size: 15px; }
 .vid-grid.four { grid-template-columns: 1fr 1fr; }
 @media (max-width: 860px) { .vid-grid, .vid-grid.four { grid-template-columns: 1fr; } }
+/* v281 the language menu (js/i18n.js) */
+.nav-lang { display: inline-flex; }
+.nav-pick { min-height: 38px; padding: 4px 8px; border-radius: 999px; font: inherit; font-size: 14px; background: rgba(255,255,255,.06); color: inherit; border: 1px solid rgba(255,255,255,.22); cursor: pointer; max-width: 120px; }
+.nav-pick option { color: #111; background: #fff; }
+/* v281 left-to-right languages: the marquees run the other way (their row starts at the left edge) */
+html.i18n-ltr .ticker div { animation-name: tick-ltr; }
+@keyframes tick-ltr { from { transform: translateX(-50%); } to { transform: none; } }
+/* v281 other languages on a phone: their words are longer than the Hebrew ones ("мероприятия", "événement"), so the
+   big title is a little smaller and breaks between words, not inside one */
+@media (max-width: 700px) {
+  html:not([lang="he"]) .hero h1 { font-size: clamp(36px, 10.4vw, 58px); overflow-wrap: normal; hyphens: auto; }
+  .nav-pick { max-width: 96px; }
+}
