@@ -55,3 +55,6 @@ cad-desktop/test/smoke.png
 
 # Python bytecode cache
 __pycache__/
+
+# built films (videos/promo-src/guide3.py writes them; rebuilt from the sources)
+videos/promo-optimus-guide3-*/

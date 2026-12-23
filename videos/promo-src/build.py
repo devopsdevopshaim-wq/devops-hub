@@ -15,6 +15,8 @@ FS = os.path.join(REPO, 'frame-studio')
 CAP = os.path.join(ROOT, 'cap')          # screenshots (cap.cjs / cap2.cjs)
 FONTS = os.path.join(VID, 'frame-explainer', 'assets', 'fonts')
 SFX = '/root/.claude/skills/media-use/audio/assets/sfx'
+if not os.path.isdir(SFX):   # the repository's own copy of the skill
+    SFX = os.path.join(os.path.dirname(VID), '.claude', 'skills', 'media-use', 'audio', 'assets', 'sfx')
 
 GOLD = '#D6B77E'
 INK = '#1b1714'
