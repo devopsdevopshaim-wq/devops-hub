@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>NetPlan</title>
+<style>
+:root{--bg:#0e1620;--card:#16212e;--line:#2a3a4c;--text:#eaf1f8;--muted:#9db0c3;--accent:#58b4ff;--btn:#1f78c8;--warn:#ffc35c;--ok:#5bd6a0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 sans-serif;padding:0 16px 32px}
+header{position:sticky;top:0;z-index:1;background:var(--bg);margin:0 -16px;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px}
+h1{font-size:20px;margin:0;flex:1}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 16px}
+button.main{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
+button:disabled{opacity:.6}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.muted{color:var(--muted);font-size:14px}
+.ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.net{margin:16px 0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+.net dt{color:var(--muted)}.net dd{margin:0}
+.count{font-size:32px;font-weight:700;line-height:1.1}
+.list{list-style:none;margin:12px 0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.list li+li{border-top:1px solid var(--line)}
+summary{list-style:none;padding:12px 14px;display:flex;align-items:center;gap:12px;min-height:64px}
+summary::-webkit-details-marker{display:none}
+summary svg{flex:none;color:var(--accent)}
+.who{flex:1;min-width:0}.who b{display:block;overflow-wrap:anywhere}
+.ip{font-size:17px;font-weight:700}
+.more{padding:0 14px 14px 14px}
+.more p{margin:4px 0;overflow-wrap:anywhere}
+.warn{color:var(--warn)}
+.empty{text-align:center;padding:56px 8px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div class="row"><h1>NetPlan</h1><button class="main" id="scan">סריקה</button></div>
+<div id="prog" hidden><div class="bar" role="progressbar" aria-label="התקדמות הסריקה" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="muted" id="step"></div></div></header>
+<main id="main"></main>
+<script>
+const $ = (id) => document.getElementById(id);
+// names come from other devices on the network: always escaped
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const ltr = (v) => `<span class="ltr">${esc(v)}</span>`;
+const IC = {
+  router: '<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M8 13 6 6M16 13l2-7"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+  pc: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20.5h8M12 16v4"/>',
+  server: '<rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01"/>',
+  printer: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M7 14h10v7H7z"/>',
+  camera: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3v8l-6-3"/>',
+  tv: '<rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8"/>',
+  speaker: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3"/>',
+  iot: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  unknown: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/>',
+};
+const svg = (n) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || IC.unknown}</svg>`;
+const PORT = { 21: 'FTP', 22: 'SSH', 23: 'Telnet', 53: 'DNS', 80: 'HTTP', 135: 'RPC', 139: 'NetBIOS', 443: 'HTTPS', 445: 'SMB', 515: 'LPD', 548: 'AFP', 554: 'RTSP', 631: 'IPP', 1883: 'MQTT', 3389: 'RDP', 5900: 'VNC', 8080: 'HTTP', 8443: 'HTTPS', 9100: 'הדפסה' };
+let S = null, last = '';
+const opened = new Set();
+
+function device(d) {
+  const web = d.ports.filter((p) => [80, 443, 5000, 8080, 8123, 8443].includes(p));
+  const line = (t, v) => (v ? `<p><span class="muted">${t}:</span> ${v}</p>` : '');
+  return `<li><details data-ip="${esc(d.ip)}" ${opened.has(d.ip) ? 'open' : ''}><summary>${svg(d.icon)}<span class="who"><b>${esc(d.name || d.type)}</b>
+    <span class="muted">${esc(d.name ? d.type : d.why)}${d.risks.length ? ' <span class="warn">· לבדיקה</span>' : ''}</span></span><span class="ip ltr">${esc(d.ip)}</span></summary>
+    <div class="more">${line('זוהה לפי', esc(d.why || 'ענה לסריקה, בלי סימן לסוג המכשיר'))}${line('דגם', esc(d.model))}${line('כותרת הממשק', esc(d.title))}${line('שם ברשת', esc(d.dns))}${line('MAC', d.mac && ltr(d.mac))}
+    ${line('פורטים פתוחים', d.self ? '' : d.ports.map((p) => ltr(p + (PORT[p] ? ' ' + PORT[p] : ''))).join(', ') || 'לא נמצאו')}${line('שירותים', d.services.map(ltr).join(', '))}
+    ${d.risks.map((r) => `<p class="warn">${esc(r)}</p>`).join('')}
+    ${web.length ? `<div class="acts">${web.map((p) => `<button data-web="${p}" data-host="${esc(d.ip)}">פתיחת הממשק ${ltr(p)}</button>`).join('')}</div>` : ''}</div></details></li>`;
+}
+
+function render() {
+  $('scan').disabled = !S.connected || S.running;
+  $('scan').textContent = S.running ? 'סורק…' : 'סריקה';
+  $('prog').hidden = !S.running;
+  if (S.running) {
+    document.querySelector('.bar i').style.width = S.pct + '%';
+    document.querySelector('.bar').setAttribute('aria-valuenow', S.pct);
+    $('step').textContent = S.step;
+  }
+  let html;
+  if (!S.connected) {
+    html = `<div class="empty">${svg('router')}<h2>הטלפון לא מחובר ל-Wi-Fi</h2><p class="muted">התחבר לרשת שרוצים לבדוק. הסריקה תתחיל לבד.</p><button class="main" data-wifi>הגדרות Wi-Fi</button></div>`;
+  } else {
+    html = `<dl class="net"><dt>חיבור</dt><dd>${esc(S.kind)}</dd><dt>הטלפון</dt><dd>${ltr(S.ip)}</dd><dt>ראוטר</dt><dd>${ltr(S.gateway || '—')}</dd><dt>רשת</dt><dd>${ltr(S.network)}</dd></dl>
+      <div class="row"><div style="flex:1"><span class="count">${S.devices.length}</span> כתובות חיות${S.finished ? `<div class="muted">נסרק ב-${new Date(S.finished).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</div>` : ''}</div>
+      <button data-share ${S.running ? 'disabled' : ''}>שיתוף</button></div>
+      <ul class="list">${S.devices.map(device).join('')}</ul>
+      ${S.partial ? '<p class="muted">הרשת גדולה, ולכן נסרק רק הטווח שסביב הטלפון.</p>' : ''}
+      ${!S.running && S.devices.length <= 2 ? '<p class="warn">נמצאו מעט מכשירים. ייתכן שזו רשת אורחים, או שהראוטר מפריד בין מכשירים ולא מאפשר לראות אותם.</p>' : ''}
+      <p class="muted">מכשיר ישן או כזה שלא עונה לאף פנייה עלול לא להופיע. אפשר לסרוק שוב. יש לסרוק רק רשתות שלך או שקיבלת אישור לסרוק.</p>`;
+  }
+  if (html !== last) { last = html; $('main').innerHTML = html; }
+}
+
+function tick() {
+  S = JSON.parse(Native.state());
+  render();
+  setTimeout(tick, S.running ? 500 : 1500);
+}
+document.addEventListener('toggle', (e) => { const ip = e.target.dataset.ip; if (ip) { if (e.target.open) opened.add(ip); else opened.delete(ip); } }, true);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'scan') Native.scan();
+  else if (b.dataset.web) Native.openWeb(b.dataset.host, Number(b.dataset.web));
+  else if ('wifi' in b.dataset) Native.wifiSettings();
+  else if ('share' in b.dataset) Native.share(`NetPlan – ${S.network}, ${S.devices.length} כתובות חיות\n` + S.devices.map((d) => [d.ip, d.name, d.type, d.ports.length ? 'פורטים ' + d.ports.join(' ') : ''].filter(Boolean).join(' | ')).join('\n'));
+});
+tick();
+</script>
+</body>
+</html>

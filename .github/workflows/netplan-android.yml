@@ -1,0 +1,102 @@
+name: Build NetPlan for Android
+
+# Builds netplan-android/, runs it on an Android emulator, and on main publishes the APK for the button on the site:
+#   https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/netplan-android-latest/NetPlan.apk
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'netplan-android/**'
+      - '.github/workflows/netplan-android.yml'
+
+concurrency:
+  group: netplan-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NETPLAN_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: netplan-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: A signing key from the NETPLAN_KEYSTORE secret, when set
+        env:
+          KS: ${{ secrets.NETPLAN_KEYSTORE }}
+          KS_PASS: ${{ secrets.NETPLAN_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/netplan.keystore"
+            echo "NETPLAN_KEYSTORE_FILE=$RUNNER_TEMP/netplan.keystore" >> "$GITHUB_ENV"
+            echo "NETPLAN_KEYSTORE_PASS=$KS_PASS" >> "$GITHUB_ENV"
+          else
+            echo "::notice::Signing with the key kept in the repository"
+          fi
+      - name: Build
+        working-directory: netplan-android
+        run: gradle --no-daemon assembleRelease
+      - name: Check the APK
+        run: |
+          cp netplan-android/app/build/outputs/apk/release/app-release.apk NetPlan.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs NetPlan.apk | head -3
+          "$BT/aapt2" dump badging NetPlan.apk | grep -E "^package:|^uses-permission|^sdkVersion|^targetSdk"
+          ls -l NetPlan.apk; sha256sum NetPlan.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NetPlan-apk
+          path: NetPlan.apk
+          if-no-files-found: error
+
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # the emulator's own virtual Wi-Fi (10.0.2.0/24): the runner is its router, with a web page on 8080
+      - name: Install, open and scan on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash netplan-android/emulator-check.sh
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: NetPlan-apk
+      - name: Publish the release asset
+        run: |
+          T=netplan-android-latest
+          NOTES="NetPlan 1.0.${{ github.run_number }} for Android 7 and later. Built from $GITHUB_SHA. SHA-256: $(sha256sum NetPlan.apk | cut -d' ' -f1)"
+          if gh release view $T --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload $T NetPlan.apk --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit $T --repo "$GITHUB_REPOSITORY" --notes "$NOTES"
+          else
+            gh release create $T NetPlan.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "NetPlan for Android" --notes "$NOTES" --latest=false
+          fi

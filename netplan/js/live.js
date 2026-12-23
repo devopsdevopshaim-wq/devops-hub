@@ -12,6 +12,8 @@ const OPEN_SCAN_AGE = 5 * 60; // seconds; an older scan is refreshed when the si
 const ZIP = 'agent/netplan-agent.zip';
 // built and checked by .github/workflows/netplan-exe.yml
 const EXE = 'https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/netplan-latest/NetPlan.exe';
+// built and checked by .github/workflows/netplan-android.yml
+const APK = 'https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/netplan-android-latest/NetPlan.apk';
 
 function ipInt(s) {
   const p = String(s).split('.').map(Number);
@@ -167,6 +169,7 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
   function offline() {
     const isMac = /Mac/.test(navigator.platform);
     const isWin = /Win/.test(navigator.platform);
+    const isAndroid = /Android/.test(navigator.userAgent);
     return `<div class="card">
       <h3>הסוכן המקומי לא מחובר</h3>
       <p class="muted">אתר הדפדפן לא יכול לסרוק את הרשת בעצמו. סוכן קטן במחשב (NetPlan Agent) סורק אותה, וזה המסך שמציג את התוצאות ומשווה אותן לתכנית. ${lastErr ? `<span class="small">(${esc(lastErr)})</span>` : ''}</p>
@@ -175,14 +178,20 @@ export function createLive({ root, getPlan, applyToPlan, goMonitor, toast }) {
         <li><b>הפעלה:</b> לחיצה כפולה על הקובץ. הלוח נפתח בדפדפן והסריקה מתחילה, בכבל או ב-Wi-Fi. הקובץ לא חתום, ולכן Windows עשוי להציג אזהרה: "מידע נוסף" ואז "הפעל בכל זאת".</li>
         <li><b>אישור בדפדפן:</b> Chrome ו-Edge שואלים פעם אחת אם לאפשר לאתר גישה ל"מכשירים ברשת המקומית" – יש לאשר, ואז ללחוץ "התחברות".</li>
       </ol>
-      <details><summary>הפעלה עם Python במקום EXE</summary>` : ''}
+      <details><summary>הפעלה עם Python במקום EXE</summary>` : isAndroid ? `<div class="alert info"><div><b>בטלפון סורקים עם האפליקציה.</b> היא מוצאת את הכתובות החיות ב-Wi-Fi בעצמה, בלי מחשב.</div></div>
+      <ol class="live-steps">
+        <li><b>הורדה:</b> <a class="btn sm primary" href="${APK}">הורדת NetPlan לאנדרואיד</a></li>
+        <li><b>התקנה:</b> פותחים את הקובץ שירד. אנדרואיד יבקש לאשר התקנה ממקור לא ידוע, כי האפליקציה לא מחנות Google Play.</li>
+        <li><b>סריקה:</b> מתחברים ל-Wi-Fi ופותחים את האפליקציה. הסריקה מתחילה לבד והתוצאות מופיעות באפליקציה עצמה.</li>
+      </ol>
+      <details><summary>סריקה ממחשב</summary>` : ''}
       <ol class="live-steps">
         <li><b>הורדה:</b> <a class="btn sm" href="${ZIP}" download>הורדת הסוכן (ZIP)</a> ופריסה לתיקייה.</li>
         <li><b>Python:</b> ${isWin ? 'התקנת Python 3.10+ מ-<a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> (לסמן "Add python.exe to PATH").' : isMac ? 'macOS: <code>brew install python</code> או מ-python.org.' : 'Python 3.10 ומעלה (בדרך כלל כבר מותקן).'}</li>
         <li><b>הפעלה:</b> ${isWin ? 'לחיצה כפולה על <code>start.bat</code>' : '<code>./start.sh</code>'}. כדי שהסוכן יעלה עם המחשב ויזהה כל חיבור לרשת: ${isWin ? '<code>start.bat --install-autostart</code>' : '<code>./start.sh --install-autostart</code>'}.</li>
         <li><b>אישור בדפדפן:</b> Chrome ו-Edge שואלים פעם אחת אם לאפשר לאתר גישה ל"מכשירים ברשת המקומית" – יש לאשר. ב-Safari המסך הזה לא נתמך; אפשר להשתמש בלוח המלא של הסוכן.</li>
       </ol>
-      ${isWin ? '</details>' : /Android|iPhone|iPad/.test(navigator.userAgent) ? `<div class="alert info"><div>הסריקה פועלת רק ממחשב. במחשב Windows אפשר להוריד את <a href="${EXE}">NetPlan.exe</a>, בלי להתקין כלום.</div></div>` : `<p class="small muted">למחשב Windows: <a href="${EXE}">NetPlan.exe</a>, בלי להתקין Python.</p>`}
+      ${isWin ? '</details>' : isAndroid ? '</details>' : /iPhone|iPad/.test(navigator.userAgent) ? `<div class="alert info"><div>באייפון הסריקה לא זמינה. אפשר לסרוק ממחשב Windows עם <a href="${EXE}">NetPlan.exe</a> או מטלפון אנדרואיד עם <a href="${APK}">אפליקציית NetPlan</a>.</div></div>` : `<p class="small muted">למחשב Windows: <a href="${EXE}">NetPlan.exe</a>, בלי להתקין Python.</p>`}
       <div class="toolbar" style="margin-top:12px">
         <div class="field"><label for="liveAgentPort">פורט הסוכן</label><input id="liveAgentPort" type="number" min="1024" max="65535" value="${port}" dir="ltr" style="width:110px"></div>
         <button class="btn primary" data-live="retry">התחברות</button>
