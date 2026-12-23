@@ -37,6 +37,13 @@ const localAI = Object.freeze({
   release: () => ipcRenderer.invoke('local-ai:release'),
 });
 
+// v279: tell the main process which language the studio shows, so its own dialogs (close, uninstall, save folder) match
+window.addEventListener('DOMContentLoaded', () => {
+  const root = document.documentElement; let sent = '';
+  const send = () => { const l = root.getAttribute('lang') || ''; if (l && l !== sent) { sent = l; ipcRenderer.send('ui:lang', l); } };
+  send(); new MutationObserver(send).observe(root, { attributes: true, attributeFilter: ['lang'] });
+});
+
 contextBridge.exposeInMainWorld('FSDesktop', Object.freeze({
   isDesktop: true,
   version,

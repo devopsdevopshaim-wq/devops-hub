@@ -3670,3 +3670,9 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `frame-studio/legal/eula-en.txt`: an English translation whose opening says the Hebrew version binds. `js/license.js` shows it for every UI language but Hebrew; the agreement text keeps its own direction (LTR English inside an Arabic screen), the checkbox and buttons follow the UI language.
 - Checked locally: a full `electron-builder --win` on Linux (wine64 installed, the uninstaller step stubbed in node_modules only, since wine crashes in the sandbox) builds the installer with -WX.
 - Not translated: the desktop program's own Windows dialogs in `desktop/main.js` (close with unsaved photos, uninstall, save folder) and the shortcut name אופטימוס.
+
+## v279: the desktop program's own Windows dialogs in 11 languages
+- `desktop/dialogs-i18n.js` (new, in package.json `build.files`): the texts of main.js's own dialogs (close with unsaved photos, uninstall, Save as title, driver file picker, edited-photos folder picker, window title "Optimus") in the 11 languages; `L.t(key)` falls back to English with one warning.
+- The language: `preload.js` sends `<html lang>` on load and on every switch (`ipcRenderer.send('ui:lang')`, accepted only from the app's own pages); before that, `app.getLocale()`. Unknown languages → English.
+- Not translated on purpose: the folder name `ערוכות` and the default file name `תמונה` the program writes, because existing photos are already in those folders.
+- Test: `desktop/test/dialogs-i18n.test.js` (every key in every language, no Hebrew outside he, no Hebrew dialog text left in main.js), run by the desktop build workflow before building. Checked live: Electron under xvfb, `--lang=de` → German, switching the studio's lang to tr/it/he switched the dialogs.

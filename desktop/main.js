@@ -7,6 +7,7 @@
 'use strict';
 
 const { app, BrowserWindow, Menu, protocol, net, session, shell, ipcMain, dialog, safeStorage, Notification } = require('electron');
+const L = require('./dialogs-i18n');   // v279: the program's own dialogs in the studio's language
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
@@ -315,7 +316,7 @@ function windowOptions() {
     height: 900,
     minWidth: 1100,
     minHeight: 700,
-    title: 'אופטימוס',
+    title: L.t('appName'),
     backgroundColor: '#1d1633',
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,
@@ -339,12 +340,12 @@ app.on('web-contents-created', (_e, contents) => {
     const w = BrowserWindow.fromWebContents(contents);
     const choice = dialog.showMessageBoxSync(w || undefined, {
       type: 'question',
-      buttons: ['יציאה', 'ביטול'],
+      buttons: [L.t('exit'), L.t('cancel')],
       defaultId: 0,
       cancelId: 1,
-      title: 'אופטימוס',
-      message: 'לסגור את התוכנה?',
-      detail: 'יש תמונות שעוד לא נשמרו. שמירה: כפתור "💾 שמירה" או "שמירת פרויקט".',
+      title: L.t('appName'),
+      message: L.t('closeQ'),
+      detail: L.t('closeDetail'),
       noLink: true,
     });
     if (choice === 0) event.preventDefault();
@@ -367,7 +368,7 @@ app.on('web-contents-created', (_e, contents) => {
     if (contents.getType() === 'window') {
       event.preventDefault();
       const w = BrowserWindow.fromWebContents(contents);
-      if (w) w.setTitle('אופטימוס');
+      if (w) w.setTitle(L.t('appName'));
     }
   });
 });
@@ -391,6 +392,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  L.setLang(app.getLocale());   // until the studio says which language it shows
   // Windows shows notifications only for a program with its app id (the installer registers the same one)
   if (process.platform === 'win32') app.setAppUserModelId('il.frame-magnets.studio');
   Menu.setApplicationMenu(null);
@@ -399,7 +401,7 @@ app.whenReady().then(() => {
 
   // Files the studio saves (PNG, PDF, ZIP): no save path is set, so Electron shows the normal "Save as" dialog.
   session.defaultSession.on('will-download', (_event, item) => {
-    item.setSaveDialogOptions({ title: 'שמירת קובץ', defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });
+    item.setSaveDialogOptions({ title: L.t('saveFile'), defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });
   });
 
   ipcMain.handle('machine-id', (event) => {
@@ -583,7 +585,7 @@ app.whenReady().then(() => {
     if (kind === 'file') {
       // a driver the owner downloaded: an .inf is installed with pnputil (Windows asks for permission), an installer is opened
       const w = BrowserWindow.fromWebContents(event.sender);
-      const pick = await dialog.showOpenDialog(w || undefined, { title: 'בחירת קובץ דרייבר', properties: ['openFile'], filters: [{ name: 'דרייבר או התקנה', extensions: ['inf', 'exe', 'msi'] }] });
+      const pick = await dialog.showOpenDialog(w || undefined, { title: L.t('pickDriver'), properties: ['openFile'], filters: [{ name: L.t('driverFilter'), extensions: ['inf', 'exe', 'msi'] }] });
       if (pick.canceled || !pick.filePaths[0]) return { ok: false, error: 'cancelled' };
       const f = pick.filePaths[0];
       if (/\.inf$/i.test(f)) {
@@ -605,6 +607,8 @@ app.whenReady().then(() => {
   });
 
   // the local AI engine's download, shown on the program's taskbar button (a number 0..1, or -1 to clear it)
+  // the language the studio shows (preload.js, on load and on every switch)
+  ipcMain.on('ui:lang', (event, l) => { if (isAppUrl(event.senderFrame ? event.senderFrame.url : '')) L.setLang(l); });
   ipcMain.on('app:progress', (event, f) => {
     const frameUrl = event.senderFrame ? event.senderFrame.url : '';
     if (!isAppUrl(frameUrl)) return;
@@ -634,9 +638,9 @@ app.whenReady().then(() => {
     if (!exe) return { ok: false, error: 'no-uninstaller' };
     const w = BrowserWindow.fromWebContents(event.sender);
     const { response } = await dialog.showMessageBox(w || undefined, {
-      type: 'warning', buttons: ['הסרה', 'ביטול'], defaultId: 1, cancelId: 1, noLink: true, title: 'אופטימוס',
-      message: 'להסיר את אופטימוס מהמחשב?',
-      detail: 'התוכנה תיסגר ותוכנית ההסרה של Windows תיפתח. תמונות ופרויקטים ששמרתם בתיקיות שלכם לא נמחקים.',
+      type: 'warning', buttons: [L.t('remove'), L.t('cancel')], defaultId: 1, cancelId: 1, noLink: true, title: L.t('appName'),
+      message: L.t('removeQ'),
+      detail: L.t('removeDetail'),
     });
     if (response !== 0) return { ok: false, error: 'cancelled' };
     spawn(path.join(dir, exe), [], { detached: true, stdio: 'ignore', cwd: app.getPath('temp') }).unref();
@@ -721,7 +725,7 @@ app.whenReady().then(() => {
     const want = o && typeof o.defaultPath === 'string' && path.isAbsolute(o.defaultPath) && fs.existsSync(o.defaultPath) ? o.defaultPath : '';
     const w = BrowserWindow.fromWebContents(event.sender);
     const last = chosenDir();
-    const r = await dialog.showOpenDialog(w || undefined, { title: 'איפה לשמור את התמונות הערוכות', buttonLabel: 'שמירה כאן', properties: ['openDirectory', 'createDirectory'], ...(want ? { defaultPath: want } : last && fs.existsSync(last) ? { defaultPath: last } : {}) });
+    const r = await dialog.showOpenDialog(w || undefined, { title: L.t('pickSaveDir'), buttonLabel: L.t('saveHere'), properties: ['openDirectory', 'createDirectory'], ...(want ? { defaultPath: want } : last && fs.existsSync(last) ? { defaultPath: last } : {}) });
     if (r.canceled || !r.filePaths[0]) return { ok: false };
     try { fs.writeFileSync(editedPref(), JSON.stringify({ dir: r.filePaths[0] })); } catch { /* kept for this run only */ }
     return { ok: true, dir: r.filePaths[0], name: path.basename(r.filePaths[0]) };

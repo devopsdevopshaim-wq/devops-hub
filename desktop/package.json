@@ -35,6 +35,7 @@
       "main.js",
       "preload.js",
       "local-ai.js",
+      "dialogs-i18n.js",
       "package.json",
       "build/icon.png",
       "app/**/*"
