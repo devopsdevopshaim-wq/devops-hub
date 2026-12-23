@@ -1,0 +1,51 @@
+name: Build NetPlan.exe
+
+# Packages netplan/agent as one Windows program (no Python needed) and checks it on Windows.
+# The file is kept as the run's artifact "NetPlan-exe".
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'netplan/agent/**'
+      - '.github/workflows/netplan-exe.yml'
+      - '.github/scripts/netplan-win-check.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: netplan-exe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            netplan
+            .github
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pyinstaller psutil
+      - name: Unit tests
+        working-directory: netplan/agent
+        run: python -m unittest test_agent
+      - name: Build
+        working-directory: netplan/agent
+        run: python -m PyInstaller --noconfirm --onefile --noconsole --name NetPlan --icon NONE --add-data "web;web" netplan.py
+      - name: Check on Windows
+        run: python .github/scripts/netplan-win-check.py netplan/agent/dist/NetPlan.exe
+      - name: Checksum
+        shell: bash
+        run: sha256sum netplan/agent/dist/NetPlan.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NetPlan-exe
+          path: netplan/agent/dist/NetPlan.exe
+          if-no-files-found: error

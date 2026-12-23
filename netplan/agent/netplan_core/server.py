@@ -223,11 +223,16 @@ table{{border-collapse:collapse;width:100%;font-size:13px}}td,th{{border:1px sol
 <script>window.onload=()=>setTimeout(()=>window.print(),300)</script></body></html>"""
 
 
+class Server(ThreadingHTTPServer):
+    # On Windows "reuse address" lets two programs listen on the same port at once
+    allow_reuse_address = not util.IS_WIN
+
+
 def serve(engine, port=8765):
     httpd = None
     for p in range(port, port + 10):
         try:
-            httpd = ThreadingHTTPServer(("127.0.0.1", p), make_handler(engine, p))
+            httpd = Server(("127.0.0.1", p), make_handler(engine, p))
             port = p
             break
         except OSError:

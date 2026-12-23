@@ -12,6 +12,7 @@ import os
 import sys
 import threading
 import time
+import urllib.request
 import webbrowser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -77,6 +78,16 @@ def remove_autostart():
             print("הוסר:", p)
 
 
+def already_running(port):
+    """True when a NetPlan agent already answers on this port."""
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(f"http://127.0.0.1:{port}/api/ping", timeout=2) as r:
+            return json.load(r).get("app") == "netplan-agent"
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def cli_scan():
     from netplan_core import discovery, sysinfo
     snap = sysinfo.snapshot(force=True)
@@ -124,6 +135,12 @@ def main():
     from netplan_core.server import serve
 
     log = log_to_file()
+    if already_running(a.port):
+        # NetPlan.exe has no window, so a second double-click should just show the dashboard
+        log("NetPlan כבר פועל – פותח את הלוח הקיים.")
+        if not a.no_browser:
+            webbrowser.open(f"http://127.0.0.1:{a.port}/")
+        return
     engine = Engine(log=log)
     httpd, port = serve(engine, a.port)
     url = f"http://127.0.0.1:{port}/"
