@@ -5,6 +5,16 @@
   var $ = function (id) { return document.getElementById(id); };
   var WA = '972544979771', who = { n: '', p: '', e: '' }, FS = window.FS || {};   /* FS: the language (js/i18n.js), when the page has it */
   /* v256 🤝 a partner's personal link (download.html?ref=CODE): kept for 60 days, sent with the registration, so the customer is his */
+  /* v283 🎬 the guide film in the page's language (media/promo/guide-<lang>.mp4, 11 languages; Hebrew when the page has no language) */
+  var FILM_LANGS = ['he', 'en', 'es', 'pt', 'fr', 'de', 'ar', 'zh', 'ru', 'it', 'tr'];
+  function film() {
+    var v = document.querySelector('.dl-film video'); if (!v) return;
+    var l = FILM_LANGS.indexOf(FS.lang) >= 0 ? FS.lang : 'he', src = 'media/promo/guide-' + l + '.mp4?v=3';
+    if (v.getAttribute('src') === src) return;
+    v.setAttribute('src', src); v.setAttribute('poster', 'media/promo/guide-' + l + '.jpg?v=3');
+  }
+  film();
+  if (FS.i18n && FS.i18n.onChange) FS.i18n.onChange(film);
   var REF = '';
   try {
     var q = (/[?&]ref=([0-9a-fA-F]{6})\b/.exec(location.search) || [])[1];

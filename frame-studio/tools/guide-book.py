@@ -89,7 +89,9 @@ def page(lang, T, have):
                      f'<h2><span class="ic" aria-hidden="true">{ICON[k]}</span>{e(s["t"])}</h2></header>'
                      f'<div class="txt">{body}</div>{fig}</section>')
     pick = ''.join(f'<option value="{l}.html"{" selected" if l == lang else ""}>{NAMES[l]}</option>' for l in LANGS)
-    film = f'<a class="btn" href="../media/promo/guide.mp4">{e(ui["film"])}</a>' if lang == 'he' else ''
+    # v283: the narrated guide film in this language (videos/promo-src/guide3.py), above the written parts
+    film = (f'<section class="film" aria-label="{e(ui["film"])}"><video src="../media/promo/guide-{lang}.mp4?v=3" poster="../media/promo/guide-{lang}.jpg?v=3" '
+            f'controls playsinline preload="none"></video></section>')
     font = FONT.get(lang, "'Noto Sans'")
     return f'''<!DOCTYPE html>
 <html lang="{lang}" dir="{d}" data-i18n-fixed="{lang}">
@@ -110,7 +112,8 @@ def page(lang, T, have):
 <main>
 <section class="hero"><p class="eyebrow">Optimus</p><h1>{e(ui["title"])}</h1><p class="sub">{e(ui["sub"])}</p>
 <p class="cta"><a class="btn gold" href="../media/guide/optimus-guide-{lang}.pdf" download>{e(ui["pdf"])}</a>
-<a class="btn" href="../download.html?lang={lang}">{e(ui["dl"])}</a>{film}</p></section>
+<a class="btn" href="../download.html?lang={lang}">{e(ui["dl"])}</a></p></section>
+{film}
 <nav class="toc" aria-label="{e(ui["toc"])}"><h2>{e(ui["toc"])}</h2><ol>{''.join(toc)}</ol></nav>
 {''.join(parts)}
 </main>

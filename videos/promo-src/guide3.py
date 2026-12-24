@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the new guide film "אופטימוס · המדריך" / "Optimus · The guide" (all updates to v279), in Hebrew and English.
+"""Builds the new guide film "אופטימוס · המדריך" / "Optimus · The guide" (all updates to v279), in the program's 11 languages.
 
   python3 videos/promo-src/guide3.py he en     -> videos/promo-optimus-guide3-<lang>/   (then: npx hyperframes render)
   python3 videos/promo-src/guide3.py --dry he  (durations guessed from the text, for a look before the voice is ready)
@@ -122,7 +122,7 @@ def examples(sc, lang, ex, voice_t, secs):
         sc.add(f'<div id="{cid}" style="position:absolute;left:{x0:.0f}px;top:360px;width:{ws[i]}px;height:{ch}px;border-radius:14px;overflow:hidden;background:#000;'
                f'box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 4px #fff;transform:rotate({rot}deg);opacity:0">'
                f'<img class="full" src="{img}" alt="" style="object-fit:cover;object-position:50% 0%">'
-               f'<div class="chip" style="left:50%;bottom:12px;transform:translateX(-50%);font-size:24px;background:{GOLD};color:{INK};white-space:nowrap">{esc(label[lang])}</div></div>')
+               f'<div class="chip" style="left:50%;bottom:12px;transform:translateX(-50%);font-size:24px;background:{GOLD};color:{INK};white-space:nowrap{T.WRAP(ws[i]) if lang in MORE else ""}">{esc(label[lang])}</div></div>')
         t = voice_t + secs * 0.38 + i * 0.75
         sc.tw(f'tl.fromTo("#{cid}", {{opacity:0, y:80, scale:0.85}}, {{opacity:1, y:0, scale:1, duration:0.6, ease:"back.out(1.5)"}}, {t:.2f});')
 
@@ -185,15 +185,75 @@ def s_langs(sc, lang, f, voice_t, secs):
 
 KIND = dict(title=T.s_title, end=T.s_end, screen=s_screen, tips=s_tips, langs=s_langs)
 
+# ---------- the 9 other languages: texts from frame-studio/guide/text/<lang>.json and optimus-guide-3/film-i18n.json ----------
+MORE = ['es', 'pt', 'fr', 'de', 'ar', 'zh', 'ru', 'it', 'tr']
+EXTRA = json.load(open(os.path.join(G, 'film-i18n.json'), encoding='utf-8'))
+GUIDE_TEXT = os.path.join(B.FS, 'guide', 'text')
+
+
+def add_langs():
+    order = [s['id'] for s in json.load(open(os.path.join(G, 'script.json'), encoding='utf-8'))['scenes']]
+    for lang in MORE:
+        tx = json.load(open(os.path.join(GUIDE_TEXT, lang + '.json'), encoding='utf-8')); ex = EXTRA[lang]
+        T.WIPE[lang] = ex['wipe']
+        for k, f in SCENES.items():
+            t = tx[k]
+            kind = f.get('kind')
+            if kind == 'title':
+                f[lang] = tuple(ex['title'])
+            elif kind == 'langs':
+                f[lang] = (t['t'], ex['langs_sub'])
+            elif kind == 'tips':
+                f[lang] = (t['t'], [(ic, b) for (ic, _), b in zip(f['en'][1], t['b'])])
+            elif kind == 'end':
+                f[lang] = tuple(ex['end'])
+            else:
+                f[lang] = (t['t'], t['b'])
+                f['chip'][lang] = ex['part'].format(n=order.index(k) + 1)
+            for _src, label, _r in f.get('ex', []):
+                label[lang] = ex['ex'][label['en']]
+
+
+add_langs()
+# Heebo and Frank Ruhl Libre have Hebrew and basic Latin only: other scripts get Noto Sans (Latin+, Cyrillic), Noto Sans
+# Arabic, and the system's WenQuanYi Zen Hei for Chinese (the film is rendered on this machine)
+NOTO = '\n'.join("@font-face{font-family:'%s';font-weight:%d;font-display:block;src:url('assets/fonts/%s-%d-%s.woff2') format('woff2');unicode-range:%s}" % (fam, w, ff, w, sub, rng)
+                 for fam, ff, subs in (('Noto Sans', 'NotoSans', (('cyrillic', 'U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116'), ('latin-ext', 'U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20C0'))),
+                                       ('Noto Sans Arabic', 'NotoSansArabic', (('arabic', 'U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E'),)))
+                 for w in (400, 500, 700, 900) for sub, rng in subs)
+STACK = "'Noto Sans','Noto Sans Arabic','WenQuanYi Zen Hei',sans-serif"
+
+
+class Sc(T.Sc):
+    def html(self):
+        h = super().html()
+        if self.lang in ('he', 'en'):
+            return h
+        h = h.replace("font-family:'Frank Ruhl Libre',serif", 'font-family:' + STACK).replace("font-family:'Heebo',sans-serif", 'font-family:' + STACK)
+        h = h.replace('font-family:Heebo,', 'font-family:').replace('font-family:Heebo"', 'font-family:' + STACK.replace("'", '&#39;') + '"')
+        return h.replace('<style>', '<style>\n' + NOTO, 1)
+
+
+def voices(lang):
+    """The Gemini voice (voice/<lang>/, frame-tts.yml) when every scene has one, else the Edge voice (voice_edge.py)."""
+    script = json.load(open(os.path.join(G, 'script.json'), encoding='utf-8'))
+    ids = [s['id'] for s in script['scenes']]
+    for rep_name, sub in (('report.json', lang), ('report-edge.json', lang + '-edge')):
+        f = os.path.join(G, 'voice', rep_name)
+        rep = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else {'langs': {}}
+        secs = {s['id']: s['seconds'] for s in rep['langs'].get(lang, {}).get('scenes', []) if s.get('seconds')}
+        if all(i in secs and os.path.exists(os.path.join(G, 'voice', sub, i + '.m4a')) for i in ids):
+            return secs, os.path.join(G, 'voice', sub)
+    return {}, os.path.join(G, 'voice', lang)
+
 
 def build(lang, dry=False):
     script = json.load(open(os.path.join(G, 'script.json'), encoding='utf-8'))
-    rep_f = os.path.join(G, 'voice', 'report.json')
-    rep = json.load(open(rep_f, encoding='utf-8')) if os.path.exists(rep_f) else {'langs': {}}
-    secs = {s['id']: s['seconds'] for s in rep['langs'].get(lang, {}).get('scenes', []) if s.get('seconds')}
+    secs, vdir = voices(lang)
+    T.PHONE = '054-4979771' if lang == 'he' else '+972 54-497-9771'
     missing = [s['id'] for s in script['scenes'] if s['id'] not in secs]
     if missing and not dry:
-        sys.exit(f'{lang}: no voice yet for {len(missing)} scenes: {", ".join(missing)} (run frame-tts.yml again, or --dry)')
+        sys.exit(f'{lang}: no voice yet for {len(missing)} scenes: {", ".join(missing)} (run frame-tts.yml or voice_edge.py, or --dry)')
     for s in script['scenes']:
         secs.setdefault(s['id'], round(len(s[lang]) / (13.0 if lang == 'he' else 15.0), 2))
     dst = os.path.join(B.VID, f'promo-optimus-guide3-{lang}')
@@ -216,7 +276,7 @@ def build(lang, dry=False):
         sid_ = sc_['id']; f = SCENES[sid_]; v = secs[sid_]
         dur = LEAD + v + TAIL + (1.6 if f.get('kind') == 'end' else 0)
         sid = f's{i + 1}-{sid_}'
-        sc = T.Sc(sid, dur, lang)
+        sc = Sc(sid, dur, lang)
         if i > 0:
             B.enter(sc, ['wipe', 'zoom', 'iris'][i % 3] if f.get('kind') else 'zoom')
         KIND[f.get('kind', 'screen')](sc, lang, f, LEAD, v)
@@ -225,7 +285,7 @@ def build(lang, dry=False):
         with open(os.path.join(dst, 'compositions', sid + '.html'), 'w', encoding='utf-8') as fh:
             fh.write(sc.html())
         hosts.append(f'      <div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" data-start="{t:.2f}" data-duration="{dur:.2f}" data-track-index="{1 + i % 2}" data-track-kind="graphics" data-width="{W}" data-height="{H}"></div>')
-        clip = os.path.join(G, 'voice', lang, sid_ + '.m4a')
+        clip = os.path.join(vdir, sid_ + '.m4a')
         if os.path.exists(clip):
             shutil.copy2(clip, os.path.join(a, 'voice', sid_ + '.m4a'))
             audio.append(f'      <audio id="vo-{sid_}" class="clip" src="assets/voice/{sid_}.m4a" data-start="{t + LEAD:.2f}" data-duration="{v:.2f}" data-track-index="{20 + i % 2}" data-volume="1"></audio>')
@@ -269,7 +329,7 @@ def build(lang, dry=False):
     with open(os.path.join(dst, 'package.json'), 'w') as fh:
         json.dump({"name": f"promo-optimus-guide3-{lang}", "private": True, "type": "module",
                    "scripts": {"check": "npx --yes hyperframes@0.8.185 check", "render": "npx --yes hyperframes@0.8.185 render"}}, fh, indent=2)
-    print(f'promo-optimus-guide3-{lang}: {W}x{H}, {total}s, {len(script["scenes"])} scenes' + (f', {len(missing)} without voice (dry)' if missing else ''))
+    print(f'promo-optimus-guide3-{lang}: {W}x{H}, {total}s, {len(script["scenes"])} scenes, voice {os.path.basename(vdir)}' + (f', {len(missing)} without voice (dry)' if missing else ''))
     return dst
 
 

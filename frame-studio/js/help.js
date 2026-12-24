@@ -88,10 +88,12 @@
     var f = document.getElementById('hp-film'); if (f) f.addEventListener('click', function () { FS.helpFilm(); });
     try { localStorage.setItem('fs-guide-seen', '1'); } catch (e) { /* private mode */ }
   };
-  /* the tutorial film (videos/promo-src/guide.py → media/promo/guide.mp4): every part of the program, with examples */
+  /* the guide film in the program's language (videos/promo-src/guide3.py → media/promo/guide-<lang>.mp4, 11 languages) */
+  var FILM_LANGS = ['he', 'en', 'es', 'pt', 'fr', 'de', 'ar', 'zh', 'ru', 'it', 'tr'];
+  FS.filmSrc = function (ext) { var l = FILM_LANGS.indexOf(FS.lang) >= 0 ? FS.lang : (FS.lang ? 'en' : 'he'); return 'media/promo/guide-' + l + '.' + ext + '?v=3'; };
   FS.helpFilm = function () {
     if (!FS.dialog) return;
-    FS.dialog('🎬 סרטון הדרכה · אופטימוס', '<video class="hp-video" src="media/promo/guide.mp4?v=2" poster="media/promo/guide.jpg?v=2" controls autoplay playsinline preload="auto"></video>' +
+    FS.dialog('🎬 סרטון הדרכה · אופטימוס', '<video class="hp-video" src="' + FS.filmSrc('mp4') + '" poster="' + FS.filmSrc('jpg') + '" controls autoplay playsinline preload="auto"></video>' +
       '<p class="hp-f">עוצרים בכל רגע ומנסים בתוכנה. הסרטון תמיד זמין בכפתור 🎬 סרטון הדרכה למעלה, ליד ❓ עזרה.</p>', true);
   };
   FS.helpWelcome = function () { var seen = null; try { seen = localStorage.getItem('fs-guide-seen'); } catch (e) { /* private mode */ } if (!seen && !document.body.classList.contains('gated')) FS.helpGuide(); };
