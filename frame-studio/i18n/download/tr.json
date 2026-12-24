@@ -114,5 +114,8 @@
  "st_tries": "deneme",
  "st_verification_code": "Doğrulama kodu",
  "st_we_sent_a_6_digit": "Şuraya 6 rakamlı bir kod gönderdik:",
- "st_yearly_subscription_2": "📆 Yıllık abonelik"
+ "st_yearly_subscription_2": "📆 Yıllık abonelik",
+ "dl_guide_h": "📘 Eksiksiz yazılı kılavuz",
+ "dl_guide_p": "Tüm program, bölüm bölüm, her ekranın görüntüsü ve tüm yeniliklerle. 11 dilde; sitede okuyun ya da yazdırmak için PDF olarak indirin.",
+ "dl_guide_btn": "📘 Kılavuzu aç"
 }

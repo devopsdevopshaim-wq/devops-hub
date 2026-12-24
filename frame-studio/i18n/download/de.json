@@ -114,5 +114,8 @@
  "st_tries": "Versuche",
  "st_verification_code": "Bestätigungscode",
  "st_we_sent_a_6_digit": "Wir haben einen 6-stelligen Code gesendet an",
- "st_yearly_subscription_2": "📆 Jahresabo"
+ "st_yearly_subscription_2": "📆 Jahresabo",
+ "dl_guide_h": "📘 Das komplette Handbuch",
+ "dl_guide_p": "Das ganze Programm, Teil für Teil, mit einem Screenshot jedes Bildschirms und allen Neuerungen. In 11 Sprachen, zum Lesen auf der Website oder als PDF zum Drucken.",
+ "dl_guide_btn": "📘 Handbuch öffnen"
 }

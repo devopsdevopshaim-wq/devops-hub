@@ -114,5 +114,8 @@
  "st_tries": "次尝试",
  "st_verification_code": "验证码",
  "st_we_sent_a_6_digit": "我们已将 6 位代码发送到",
- "st_yearly_subscription_2": "📆 年度订阅"
+ "st_yearly_subscription_2": "📆 年度订阅",
+ "dl_guide_h": "📘 完整图文指南",
+ "dl_guide_p": "整个软件，逐部分讲解，每个界面都有截图，并包含全部新功能。共 11 种语言，可在网站上阅读，也可下载 PDF 打印。",
+ "dl_guide_btn": "📘 打开指南"
 }

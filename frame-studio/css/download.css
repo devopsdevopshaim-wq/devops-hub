@@ -83,3 +83,5 @@ a:focus-visible { outline: 2px solid var(--champ); outline-offset: 3px; }
 .dl-pick option { color: #111; background: #fff; }
 /* v281 left-to-right languages (html.i18n-ltr, js/i18n.js): the page was written right to left */
 html.i18n-ltr .dl-two, html.i18n-ltr .dl-btn span { text-align: left; }
+/* v282: the link to the written guide (guide/) */
+.dl-btn2 { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 12px 22px; border-radius: 999px; background: var(--foil); background-size: 200% 100%; color: var(--ink); font-weight: 700; text-decoration: none; }

@@ -114,5 +114,8 @@
  "st_tries": "intentos",
  "st_verification_code": "Código de verificación",
  "st_we_sent_a_6_digit": "Enviamos un código de 6 dígitos a",
- "st_yearly_subscription_2": "📆 Suscripción anual"
+ "st_yearly_subscription_2": "📆 Suscripción anual",
+ "dl_guide_h": "📘 La guía completa por escrito",
+ "dl_guide_p": "Todo el programa, parte por parte, con una captura de cada pantalla y todas las novedades. En 11 idiomas, para leer en la web o en PDF para imprimir.",
+ "dl_guide_btn": "📘 Abrir la guía"
 }
