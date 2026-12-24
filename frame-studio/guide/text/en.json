@@ -1,0 +1,224 @@
+{
+"ui": {
+"title": "Optimus · The complete guide",
+"sub": "The whole program, with every new feature: from the moment a photo comes in, through editing and AI, to the moment the magnet comes out of the printer.",
+"toc": "Contents",
+"pdf": "⬇ Download the guide as PDF",
+"dl": "⬇ Download Optimus",
+"film": "▶ Tutorial video",
+"contact": "Questions? Haim is here for you · Phone / WhatsApp",
+"lang": "Language",
+"top": "Top",
+"step": "Part"
+},
+"intro": {
+"p": "Hello, and welcome to Optimus, the complete studio for event magnet and photo businesses. In this film we will go through the whole program, including all the latest additions: from the moment a photo comes in, through editing and AI, to the moment the magnet comes out of the printer.",
+"t": "Welcome to Optimus"
+},
+"home": {
+"p": "When you open the program, you arrive at the home screen, with six working modes: magnets, AI designs, photo booth, a QR code for guests, photo strips, and settings. Pick a mode with a click, or with the keys one to six, and come back here at any moment from the button at the top.",
+"t": "Six working modes",
+"b": [
+"Magnets and AI designs",
+"Photo booth, QR and strips",
+"Keys 1 to 6"
+]
+},
+"main": {
+"p": "This is the screen you will work in most. Add photos, or a whole folder, and each photo comes in the right way up. The program counts the people in every photo and suggests by itself how many copies to print. And the top row holds everything you need: size, send, save and print.",
+"t": "The quick workspace",
+"b": [
+"Photos or a whole folder",
+"Copies by the number of people",
+"Everything in one top row"
+]
+},
+"frames": {
+"p": "Frames: choose one frame for portrait photos and another for landscape ones, and the program puts each frame on the photos that fit it. You can make a personal frame for the event, with the names and the date, or upload a PNG file of your own.",
+"t": "Frames",
+"b": [
+"Portrait and landscape frames",
+"A personal frame for the event",
+"Your own PNG"
+]
+},
+"edit": {
+"p": "In Edit photo you see the photos large: one, two, four, six or nine at a time. The professional automatic edit balances light, colour and faces without burning the photo. And if you change your mind, every action has undo and redo.",
+"t": "Edit photo",
+"b": [
+"1, 2, 4, 6 or 9 at a time",
+"Professional auto edit",
+"Undo and redo"
+]
+},
+"design": {
+"p": "In the full editor, the photo gets the whole screen. Add text, emoji and your logo, crop and rotate, and drag anything into place. And new: marked several photos? The full editor edits all of them together.",
+"t": "The full editor",
+"b": [
+"Text, emoji and logo",
+"Crop, rotate and drag",
+"All marked photos at once"
+]
+},
+"ai": {
+"p": "And now, AI. Mark photos and pick a design: superheroes, costumes, fantasy, kids, oil painting, anime and family caricature. The real people are kept: their faces, and how many people are in the photo. Nobody disappears, and nobody is added.",
+"t": "AI designs",
+"b": [
+"Superheroes, costumes, fantasy",
+"Oil painting, anime, caricature",
+"The real people are kept"
+]
+},
+"local": {
+"p": "The desktop program also has a local AI engine that works without internet. It downloads and installs itself the first time you open the program, stays loaded between photos so it works fast, and when there is internet the work goes to the fast cloud, so no photo gets stuck at an event.",
+"t": "AI without internet",
+"b": [
+"Downloads and installs itself",
+"Stays loaded: faster",
+"Online: the fast cloud"
+]
+},
+"print": {
+"p": "Now, printing. A printer you plug in is chosen by itself. Choose the paper and see exactly how the sheet will come out: one, two or four photos on a 15 by 20 sheet, each photo turned the right way, at 300 DPI. And the program learns how many sheets each paper and ink kit holds, and warns you before it runs out.",
+"t": "Printing",
+"b": [
+"The printer is chosen by itself",
+"1, 2 or 4 on a 15×20 sheet",
+"Paper and ink kits learnt"
+]
+},
+"save": {
+"p": "Save and send: one click saves the edited photos in the folder you chose, one file for each copy. And you can send several photos at once to a customer, by WhatsApp or email, from anywhere in the program.",
+"t": "Save and send",
+"b": [
+"One file for each copy",
+"In the folder you chose",
+"WhatsApp and email"
+]
+},
+"hub": {
+"p": "In the event hub the work almost does itself. Connect the camera folder, and every new photo comes in, is checked, gets its frame and goes to print, automatically or after you approve. And the dashboard shows live how many were printed, and the state of the paper and ink.",
+"t": "The event hub",
+"b": [
+"The camera folder",
+"Checked, framed and printed",
+"A live dashboard"
+]
+},
+"booth": {
+"p": "The photo booth: guests take their own photos, with the computer camera or an external camera, with a countdown. They choose an AI design, a size and how many copies, see exactly what will print, and print it. And you follow it all on the photographer's monitor.",
+"t": "Photo booth",
+"b": [
+"Built-in or external camera",
+"Design, size and copies",
+"See what will print"
+]
+},
+"strips": {
+"p": "Strips: classic photo strips of two or three photos, each photo centred on the faces, with the event name and the date. Two strips on every sheet, ready to cut.",
+"t": "Photo strips",
+"b": [
+"2 or 3 photos",
+"Centred on the faces",
+"Two strips per sheet"
+]
+},
+"qr": {
+"p": "Guests scan a QR code and, in three simple steps, send a photo from their phone, choose a product, and watch their print progress live. Every photo comes to you, for approval and printing.",
+"t": "Guests send photos",
+"b": [
+"They scan a QR code",
+"Choose a product and a photo",
+"Watch their print live"
+]
+},
+"screen": {
+"p": "The hall screen: any TV, projector or computer becomes the event screen with a six-digit code. The top shows the photos of the hosts, and the guests' photos travel along the bottom. And you control the screen straight from Optimus: messages, a photo shown large, and switching between views.",
+"t": "The hall screen",
+"b": [
+"Any TV or projector",
+"The hosts' photos",
+"Controlled from Optimus"
+]
+},
+"coloring": {
+"p": "And for the kids: coloring pages from the event's photos. AI turns each photo into a coloring page with bold, clear lines, and with one click you get a professional coloring book, with a cover in the event's name and games made from the photos.",
+"t": "Coloring pages",
+"b": [
+"Every photo a coloring page",
+"A booklet with a cover",
+"Games from the photos"
+]
+},
+"studio": {
+"p": "For deeper work there is the design studio, with tabs on the side. The edit tab gives full control: exposure, colour, sharpness and straightening, with a histogram, and one click copies the edit to every photo. In filters you pick a ready-made look and set its strength.",
+"t": "The design studio",
+"b": [
+"Exposure, colour, sharpness",
+"Histogram and straightening",
+"To every photo in one click"
+]
+},
+"tools": {
+"p": "The smart tools remove the background, blur it like a professional camera, add hall lighting and enhance faces. And the sharpening upscales small phone photos, so they also come out sharp in print.",
+"t": "Smart tools",
+"b": [
+"Background removal and blur",
+"Hall light and face enhance",
+"Sharp phone photos"
+]
+},
+"collage": {
+"p": "In collage you build one board from several photos, in the shape of a heart, a circle or a polaroid, and print it like any photo.",
+"t": "Collage",
+"b": [
+"One board, many photos",
+"Heart, circle, polaroid",
+"Print like any photo"
+]
+},
+"curate": {
+"p": "In select and slideshow the program helps you choose: it marks photos with closed eyes or blur, and catches a photo that is too soft before it is printed. From the best ones you make a slideshow for the end of the evening.",
+"t": "Select and slideshow",
+"b": [
+"Closed eyes and blur",
+"Soft photos caught before print",
+"A slideshow for the end"
+]
+},
+"customers": {
+"p": "In customer photos you find the photos and products the guests ordered, with the name and the greeting, all ready to edit and print.",
+"t": "Customer photos",
+"b": [
+"What the guests ordered",
+"With the name and greeting",
+"Ready to edit and print"
+]
+},
+"output": {
+"p": "And at the end of the evening: save as files or as a PDF, and get one ZIP file with all the photos of the event.",
+"t": "End of the evening",
+"b": [
+"Files or a PDF",
+"One ZIP with everything",
+"An event folder"
+]
+},
+"langs": {
+"p": "Optimus now speaks eleven languages: Hebrew, English, Spanish, Portuguese, French, German, Arabic, Chinese, Russian, Italian and Turkish. The program picks your computer's language by itself, and you can switch language in the settings at any time.",
+"t": "11 languages"
+},
+"tips": {
+"p": "Three tips to finish: hold the mouse over a button for a short explanation. Control K opens a search of every action. And the question mark button takes you back to the guide at any moment.",
+"t": "Three tips",
+"b": [
+"Mouse on a button: a short tip",
+"Ctrl+K: search every action",
+"Question mark: the guide"
+]
+},
+"end": {
+"p": "That's it, you're ready for your next event. Any question? I'm here for you. Send a WhatsApp message, and we'll work on it together.",
+"t": "Ready for your next event!"
+}
+}

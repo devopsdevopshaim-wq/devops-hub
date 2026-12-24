@@ -3693,3 +3693,9 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Not translated: the promo videos and the guide video (Hebrew burned into the picture), the license/agreement/privacy pages.
 - The flyers' first QR code now leads to `download.html?lang=<xx>&src=flyer` (Hebrew: `?src=flyer`).
 - After changing a text on these pages: run the build, then add the new text to `i18n/site/*.json` or `i18n/download/*.json` (todo.txt lists what is left; the rest there are prompt or WhatsApp texts that stay Hebrew).
+
+## v282: the complete written guide in 11 languages (guide/)
+- `guide/<lang>.html` (25 parts: text, key points and the program's own screen in that language) and `media/guide/optimus-guide-<lang>.pdf` (A4, about 2.5 MB). `guide/index.html` sends the visitor to their language: `?lang=`, then the language chosen on the site (`fs-lang`), then the browser's (Hebrew in Israel).
+- Texts: `guide/text/<lang>.json` (he/en from the guide film's script; the other 9 written for it). The same 9 translations are now in `videos/promo-src/optimus-guide-3/script.json` as narration for future films; `langs` is still he, en, so nothing new is spoken.
+- Build: `node videos/promo-src/capture/cap-guide3.cjs <langs>` (the screens, ~8 min a language; now with each language's locale), then `python3 frame-studio/tools/guide-book.py`, then `node frame-studio/tools/guide-pdf.cjs` (server on :8765). The PDF tool redraws every image as JPEG first: Chromium stores a webp raw and the PDF was 26 MB.
+- download.html: a "📘 the complete written guide" section above the film (keys `dl_guide_*` in `i18n/download/*.json`).

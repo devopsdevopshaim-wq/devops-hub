@@ -1,13 +1,14 @@
 // The screens of the new guide film (videos/promo-src/optimus-guide-3/cap/<lang>/*.png), in the studio's own language.
 // Run from the repo root with a static server on :8765:   node videos/promo-src/capture/cap-guide3.cjs he en
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const URL = 'http://localhost:8765/frame-studio/';
+const URL = 'http://127.0.0.1:8765/frame-studio/';
+const LOC = { he: 'he-IL', en: 'en-US', es: 'es-ES', pt: 'pt-BR', fr: 'fr-FR', de: 'de-DE', ar: 'ar', zh: 'zh-CN', ru: 'ru-RU', it: 'it-IT', tr: 'tr-TR' };
 (async () => {
   const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   for (const lang of process.argv.slice(2).length ? process.argv.slice(2) : ['he', 'en']) {
     const OUT = path.join(__dirname, '..', 'optimus-guide-3', 'cap', lang); fs.mkdirSync(OUT, { recursive: true });
     const errs = [];
-    const ctx = await b.newContext({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 2400 / 1440, locale: lang === 'he' ? 'he-IL' : 'en-US', permissions: ['camera'] });
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 2400 / 1440, locale: LOC[lang] || 'en-US', permissions: ['camera'] });
     const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
     await p.route(/n8n|workers\.dev|pollinations|aihorde/, (r) => r.fulfill({ contentType: 'application/json', body: '{"ok":false}' }));
     const now = Date.now();

@@ -1,5 +1,5 @@
 {
- "_note": "v280: the new Optimus guide film (all updates to v279), Hebrew and English. he/en = the captions; say.he = what is spoken (acronyms spelled out). Spoken by .github/workflows/frame-tts.yml with Gemini.",
+ "_note": "v280: the new Optimus guide film (all updates to v279), Hebrew and English. he/en = the captions; say.he = what is spoken (acronyms spelled out). Spoken by .github/workflows/frame-tts.yml with Gemini. The other 9 languages (es pt fr de ar zh ru it tr) are written, from frame-studio/guide/text/<lang>.json; add one to \"langs\" to have it spoken.",
  "slug": "optimus-guide-3",
  "langs": [
   "he",
@@ -25,7 +25,16 @@
    "en": "Hello, and welcome to Optimus, the complete studio for event magnet and photo businesses. In this film we will go through the whole program, including all the latest additions: from the moment a photo comes in, through editing and AI, to the moment the magnet comes out of the printer.",
    "say": {
     "he": "שלום, וברוכים הבאים לאופטימוס, הסטודיו המלא לעסקי מגנטים ותמונות באירועים. בסרטון הזה נעבור על כל התוכנה, כולל כל החידושים האחרונים: מהרגע שהתמונה נכנסת, דרך העריכה והבינה המלאכותית, ועד שהמגנט יוצא מהמדפסת."
-   }
+   },
+   "es": "Hola, y bienvenidos a Optimus, el estudio completo para negocios de imanes y fotos en eventos. En esta guía recorremos todo el programa, con todas las novedades: desde que entra una foto, pasando por la edición y la IA, hasta que el imán sale de la impresora.",
+   "pt": "Olá, e bem-vindo ao Optimus, o estúdio completo para negócios de ímãs e fotos em eventos. Neste guia vamos percorrer todo o programa, com todas as novidades: desde a entrada de uma foto, passando pela edição e pela IA, até o ímã sair da impressora.",
+   "fr": "Bonjour, et bienvenue dans Optimus, le studio complet pour les entreprises de magnets et de photos d'événements. Dans ce guide, nous parcourons tout le logiciel, avec toutes les nouveautés : de l'arrivée d'une photo, en passant par la retouche et l'IA, jusqu'à la sortie du magnet de l'imprimante.",
+   "de": "Hallo und willkommen bei Optimus, dem kompletten Studio für Unternehmen mit Event-Magneten und Event-Fotos. In diesem Handbuch gehen wir das ganze Programm durch, mit allen Neuerungen: vom Moment, in dem ein Foto hereinkommt, über Bearbeitung und KI bis zu dem Moment, in dem der Magnet aus dem Drucker kommt.",
+   "ar": "مرحبًا، وأهلًا بكم في أوبتيموس، الاستوديو الكامل لأعمال المغناطيس والصور في المناسبات. في هذا الدليل نمر على البرنامج كله، مع كل الإضافات الجديدة: من لحظة دخول الصورة، مرورًا بالتحرير والذكاء الاصطناعي، حتى لحظة خروج المغناطيس من الطابعة.",
+   "zh": "您好，欢迎使用 Optimus——为活动磁贴和照片业务打造的完整工作室。在这份指南中，我们将介绍整个软件及全部新功能：从照片导入，到编辑和 AI，再到磁贴从打印机中出来。",
+   "ru": "Здравствуйте и добро пожаловать в Optimus — полную студию для бизнеса магнитов и фотографий на мероприятиях. В этом руководстве мы пройдём по всей программе со всеми новинками: от момента, когда приходит фото, через обработку и ИИ, до момента, когда магнит выходит из принтера.",
+   "it": "Ciao, e benvenuti in Optimus, lo studio completo per le attività di magneti e foto per eventi. In questa guida percorriamo tutto il programma, con tutte le novità: da quando entra una foto, passando per il ritocco e l'IA, fino a quando il magnete esce dalla stampante.",
+   "tr": "Merhaba, Optimus'a hoş geldiniz: etkinlik magnetleri ve fotoğrafları işletmeleri için eksiksiz stüdyo. Bu kılavuzda tüm programı, tüm yeniliklerle birlikte ele alıyoruz: bir fotoğrafın girdiği andan, düzenleme ve yapay zekâdan geçerek, magnetin yazıcıdan çıktığı ana kadar."
   },
   {
    "id": "home",
@@ -33,12 +42,30 @@
    "en": "When you open the program, you arrive at the home screen, with six working modes: magnets, AI designs, photo booth, a QR code for guests, photo strips, and settings. Pick a mode with a click, or with the keys one to six, and come back here at any moment from the button at the top.",
    "say": {
     "he": "כשפותחים את התוכנה, מגיעים למסך הבית, עם שישה מצבי עבודה: מגנטים, עיצובי בינה מלאכותית, עמדת צילום, קוד קיו־אר לאורחים, סטריפים, והגדרות. בוחרים מצב בלחיצה, או במקשים אחת עד שש, ובכל רגע חוזרים לכאן מהכפתור למעלה."
-   }
+   },
+   "es": "Al abrir el programa llegas a la pantalla de inicio, con seis modos de trabajo: imanes, diseños con IA, fotomatón, un código QR para los invitados, tiras de fotos y ajustes. Elige un modo con un clic o con las teclas del uno al seis, y vuelve aquí en cualquier momento con el botón de arriba.",
+   "pt": "Ao abrir o programa, você chega à tela inicial, com seis modos de trabalho: ímãs, designs com IA, cabine de fotos, um código QR para os convidados, tiras de fotos e configurações. Escolha um modo com um clique ou com as teclas de um a seis, e volte aqui a qualquer momento pelo botão no topo.",
+   "fr": "À l'ouverture du logiciel, vous arrivez sur l'écran d'accueil, avec six modes de travail : magnets, designs IA, photobooth, un code QR pour les invités, bandes photo et réglages. Choisissez un mode d'un clic ou avec les touches un à six, et revenez ici à tout moment avec le bouton en haut.",
+   "de": "Wenn Sie das Programm öffnen, landen Sie auf dem Startbildschirm mit sechs Arbeitsmodi: Magnete, KI-Designs, Fotobox, ein QR-Code für die Gäste, Fotostreifen und Einstellungen. Wählen Sie einen Modus per Klick oder mit den Tasten eins bis sechs, und kehren Sie jederzeit über die Schaltfläche oben hierher zurück.",
+   "ar": "عند فتح البرنامج تصلون إلى الشاشة الرئيسية، وفيها ستة أوضاع عمل: المغناطيس، تصاميم الذكاء الاصطناعي، كشك التصوير، رمز QR للضيوف، شرائط الصور، والإعدادات. اختاروا وضعًا بنقرة أو بالمفاتيح من واحد إلى ستة، وعودوا إلى هنا في أي لحظة من الزر في الأعلى.",
+   "zh": "打开软件后，您会来到主屏幕，这里有六种工作模式：磁贴、AI 设计、拍照亭、宾客二维码、照片条和设置。点击即可选择模式，也可以使用数字键一到六；随时可以通过顶部的按钮回到这里。",
+   "ru": "Открыв программу, вы попадаете на главный экран с шестью режимами работы: магниты, ИИ-дизайны, фотобудка, QR-код для гостей, фотополоски и настройки. Выберите режим щелчком или клавишами от одного до шести и в любой момент возвращайтесь сюда кнопкой вверху.",
+   "it": "Quando apri il programma arrivi alla schermata iniziale, con sei modalità di lavoro: magneti, design IA, cabina fotografica, un codice QR per gli ospiti, strisce fotografiche e impostazioni. Scegli una modalità con un clic o con i tasti da uno a sei, e torna qui in qualsiasi momento con il pulsante in alto.",
+   "tr": "Programı açtığınızda altı çalışma modu olan ana ekrana gelirsiniz: magnetler, yapay zekâ tasarımları, fotoğraf kabini, misafirler için QR kodu, fotoğraf şeritleri ve ayarlar. Bir modu tıklayarak ya da bir ile altı arasındaki tuşlarla seçin; üstteki düğmeyle istediğiniz an buraya dönün."
   },
   {
    "id": "main",
    "he": "זה המסך שתעבדו בו הכי הרבה. מכניסים תמונות, או תיקייה שלמה, וכל תמונה נכנסת בכיוון הנכון. התוכנה סופרת את האנשים בכל תמונה, ומציעה לבד כמה עותקים להדפיס. ובשורה העליונה, כל מה שצריך: גודל, שליחה, שמירה, והדפסה.",
-   "en": "This is the screen you will work in most. Add photos, or a whole folder, and each photo comes in the right way up. The program counts the people in every photo and suggests by itself how many copies to print. And the top row holds everything you need: size, send, save and print."
+   "en": "This is the screen you will work in most. Add photos, or a whole folder, and each photo comes in the right way up. The program counts the people in every photo and suggests by itself how many copies to print. And the top row holds everything you need: size, send, save and print.",
+   "es": "Esta es la pantalla en la que más trabajarás. Añade fotos, o una carpeta entera, y cada foto entra en la orientación correcta. El programa cuenta las personas de cada foto y propone por sí solo cuántas copias imprimir. Y la fila superior tiene todo lo que necesitas: tamaño, enviar, guardar e imprimir.",
+   "pt": "Esta é a tela em que você mais vai trabalhar. Adicione fotos, ou uma pasta inteira, e cada foto entra na orientação certa. O programa conta as pessoas em cada foto e sugere sozinho quantas cópias imprimir. E a linha superior tem tudo o que você precisa: tamanho, enviar, salvar e imprimir.",
+   "fr": "C'est l'écran où vous travaillerez le plus. Ajoutez des photos, ou un dossier entier, et chaque photo arrive dans le bon sens. Le logiciel compte les personnes sur chaque photo et propose de lui-même le nombre de copies à imprimer. Et la ligne du haut contient tout ce qu'il faut : format, envoyer, enregistrer et imprimer.",
+   "de": "Auf diesem Bildschirm arbeiten Sie am meisten. Fügen Sie Fotos oder einen ganzen Ordner hinzu, und jedes Foto kommt richtig herum herein. Das Programm zählt die Personen auf jedem Foto und schlägt von selbst vor, wie viele Kopien gedruckt werden sollen. Und die obere Leiste enthält alles, was Sie brauchen: Format, Senden, Speichern und Drucken.",
+   "ar": "هذه هي الشاشة التي ستعملون فيها أكثر من غيرها. أضيفوا صورًا أو مجلدًا كاملًا، فتدخل كل صورة بالاتجاه الصحيح. يعدّ البرنامج الأشخاص في كل صورة ويقترح بنفسه عدد النسخ التي تُطبع. وفي الصف العلوي كل ما تحتاجونه: المقاس، الإرسال، الحفظ والطباعة.",
+   "zh": "这是您最常使用的界面。添加照片或整个文件夹，每张照片都会以正确的方向导入。软件会数出每张照片中的人数，并自动建议打印几份。顶部一行包含您需要的一切：尺寸、发送、保存和打印。",
+   "ru": "На этом экране вы будете работать чаще всего. Добавьте фото или целую папку, и каждое фото встанет правильной стороной. Программа считает людей на каждом снимке и сама предлагает, сколько копий напечатать. А в верхней строке есть всё нужное: размер, отправка, сохранение и печать.",
+   "it": "Questa è la schermata in cui lavorerai di più. Aggiungi foto, o un'intera cartella, e ogni foto entra nel verso giusto. Il programma conta le persone in ogni foto e suggerisce da solo quante copie stampare. E la riga in alto contiene tutto ciò che serve: formato, invio, salvataggio e stampa.",
+   "tr": "En çok çalışacağınız ekran bu. Fotoğrafları ya da bütün bir klasörü ekleyin; her fotoğraf doğru yönde girer. Program her fotoğraftaki kişileri sayar ve kaç kopya basılacağını kendisi önerir. Üst satırda da ihtiyacınız olan her şey var: boyut, gönder, kaydet ve yazdır."
   },
   {
    "id": "frames",
@@ -46,17 +73,44 @@
    "en": "Frames: choose one frame for portrait photos and another for landscape ones, and the program puts each frame on the photos that fit it. You can make a personal frame for the event, with the names and the date, or upload a PNG file of your own.",
    "say": {
     "he": "מסגרות: בוחרים מסגרת אחת לתמונות לאורך, ואחרת לתמונות לרוחב, והתוכנה שמה כל אחת על התמונות שמתאימות לה. אפשר להכין מסגרת אישית לאירוע, עם השמות והתאריך, או להעלות קובץ פי־אן־ג׳י משלכם."
-   }
+   },
+   "es": "Marcos: elige un marco para las fotos verticales y otro para las horizontales, y el programa pone cada marco en las fotos que le corresponden. Puedes crear un marco personal para el evento, con los nombres y la fecha, o subir tu propio archivo PNG.",
+   "pt": "Molduras: escolha uma moldura para as fotos verticais e outra para as horizontais, e o programa coloca cada moldura nas fotos certas. Você pode criar uma moldura personalizada para o evento, com os nomes e a data, ou enviar seu próprio arquivo PNG.",
+   "fr": "Cadres : choisissez un cadre pour les photos en portrait et un autre pour celles en paysage, et le logiciel pose chaque cadre sur les photos qui lui correspondent. Vous pouvez créer un cadre personnalisé pour l'événement, avec les prénoms et la date, ou importer votre propre fichier PNG.",
+   "de": "Rahmen: Wählen Sie einen Rahmen für Hochformat-Fotos und einen anderen für Querformat-Fotos, und das Programm setzt jeden Rahmen auf die passenden Fotos. Sie können einen persönlichen Rahmen für das Event mit den Namen und dem Datum erstellen oder eine eigene PNG-Datei hochladen.",
+   "ar": "الإطارات: اختاروا إطارًا للصور الطولية وآخر للصور العرضية، فيضع البرنامج كل إطار على الصور المناسبة له. يمكنكم إنشاء إطار شخصي للمناسبة مع الأسماء والتاريخ، أو رفع ملف PNG خاص بكم.",
+   "zh": "相框：为竖拍照片选一个相框，为横拍照片选另一个，软件会把每个相框放到相应的照片上。您可以为活动制作专属相框，加上姓名和日期，也可以上传您自己的 PNG 文件。",
+   "ru": "Рамки: выберите одну рамку для вертикальных фото и другую для горизонтальных, и программа наложит каждую рамку на подходящие снимки. Можно сделать личную рамку для мероприятия с именами и датой или загрузить собственный PNG-файл.",
+   "it": "Cornici: scegli una cornice per le foto verticali e un'altra per quelle orizzontali, e il programma applica ogni cornice alle foto adatte. Puoi creare una cornice personalizzata per l'evento, con i nomi e la data, o caricare un tuo file PNG.",
+   "tr": "Çerçeveler: dikey fotoğraflar için bir çerçeve, yatay fotoğraflar için başka bir çerçeve seçin; program her çerçeveyi uygun fotoğraflara yerleştirir. Etkinlik için isimler ve tarihle kişisel bir çerçeve yapabilir ya da kendi PNG dosyanızı yükleyebilirsiniz."
   },
   {
    "id": "edit",
    "he": "בערוך תמונה רואים את התמונות בגדול: אחת, שתיים, ארבע, שש או תשע ביחד. העריכה האוטומטית המקצועית מאזנת אור, צבע ופנים, בלי לשרוף את התמונה. ואם התחרטתם, יש ביטול וחזרה לכל פעולה.",
-   "en": "In Edit photo you see the photos large: one, two, four, six or nine at a time. The professional automatic edit balances light, colour and faces without burning the photo. And if you change your mind, every action has undo and redo."
+   "en": "In Edit photo you see the photos large: one, two, four, six or nine at a time. The professional automatic edit balances light, colour and faces without burning the photo. And if you change your mind, every action has undo and redo.",
+   "es": "En Editar foto ves las fotos en grande: una, dos, cuatro, seis o nueve a la vez. La edición automática profesional equilibra la luz, el color y las caras sin quemar la foto. Y si cambias de opinión, cada acción se puede deshacer y rehacer.",
+   "pt": "Em Editar foto você vê as fotos em tamanho grande: uma, duas, quatro, seis ou nove de cada vez. A edição automática profissional equilibra a luz, a cor e os rostos sem estourar a foto. E se mudar de ideia, toda ação pode ser desfeita e refeita.",
+   "fr": "Dans Retoucher la photo, vous voyez les photos en grand : une, deux, quatre, six ou neuf à la fois. La retouche automatique professionnelle équilibre la lumière, les couleurs et les visages sans brûler la photo. Et si vous changez d'avis, chaque action peut être annulée et rétablie.",
+   "de": "In Foto bearbeiten sehen Sie die Fotos groß: eins, zwei, vier, sechs oder neun auf einmal. Die professionelle automatische Bearbeitung gleicht Licht, Farbe und Gesichter aus, ohne das Foto zu überstrahlen. Und wenn Sie es sich anders überlegen, lässt sich jeder Schritt rückgängig machen und wiederholen.",
+   "ar": "في تحرير الصورة ترون الصور بحجم كبير: واحدة أو اثنتين أو أربعًا أو ستًا أو تسعًا في وقت واحد. يوازن التحرير التلقائي الاحترافي الإضاءة والألوان والوجوه دون أن يحرق الصورة. وإن غيّرتم رأيكم، فكل خطوة قابلة للتراجع والإعادة.",
+   "zh": "在“编辑照片”中，照片以大图显示：一次一张、两张、四张、六张或九张。专业自动编辑会平衡光线、色彩和人脸，而不会让照片过曝。如果您改变主意，每一步都可以撤销和重做。",
+   "ru": "В «Обработке фото» снимки видны крупно: по одному, два, четыре, шесть или девять сразу. Профессиональная автообработка выравнивает свет, цвет и лица, не пересвечивая снимок. А если передумаете, любое действие можно отменить и повторить.",
+   "it": "In Modifica foto vedi le foto in grande: una, due, quattro, sei o nove alla volta. Il ritocco automatico professionale bilancia luce, colori e volti senza bruciare la foto. E se cambi idea, ogni azione si può annullare e ripetere.",
+   "tr": "Fotoğrafı düzenle bölümünde fotoğrafları büyük görürsünüz: aynı anda bir, iki, dört, altı ya da dokuz. Profesyonel otomatik düzenleme, fotoğrafı yakmadan ışığı, rengi ve yüzleri dengeler. Fikrinizi değiştirirseniz her işlem geri alınabilir ve yinelenebilir."
   },
   {
    "id": "design",
    "he": "בעורך המלא, התמונה מקבלת את כל המסך. מוסיפים טקסט, אימוג׳י והלוגו שלכם, חותכים ומסובבים, וגוררים כל דבר למקום. וחדש: סימנתם כמה תמונות? העורך המלא עורך את כולן ביחד.",
-   "en": "In the full editor, the photo gets the whole screen. Add text, emoji and your logo, crop and rotate, and drag anything into place. And new: marked several photos? The full editor edits all of them together."
+   "en": "In the full editor, the photo gets the whole screen. Add text, emoji and your logo, crop and rotate, and drag anything into place. And new: marked several photos? The full editor edits all of them together.",
+   "es": "En el editor completo la foto ocupa toda la pantalla. Añade texto, emojis y tu logotipo, recorta y gira, y arrastra cualquier elemento a su sitio. Y como novedad: ¿has marcado varias fotos? El editor completo las edita todas juntas.",
+   "pt": "No editor completo, a foto ocupa a tela inteira. Adicione texto, emojis e seu logotipo, corte e gire, e arraste qualquer coisa para o lugar. E a novidade: marcou várias fotos? O editor completo edita todas juntas.",
+   "fr": "Dans l'éditeur complet, la photo occupe tout l'écran. Ajoutez du texte, des émojis et votre logo, recadrez et faites pivoter, et glissez chaque élément à sa place. Et nouveau : vous avez marqué plusieurs photos ? L'éditeur complet les modifie toutes ensemble.",
+   "de": "Im vollen Editor bekommt das Foto den ganzen Bildschirm. Fügen Sie Text, Emojis und Ihr Logo hinzu, schneiden Sie zu und drehen Sie, und ziehen Sie alles an seinen Platz. Und neu: Mehrere Fotos markiert? Der volle Editor bearbeitet alle gemeinsam.",
+   "ar": "في المحرر الكامل تأخذ الصورة الشاشة كلها. أضيفوا نصًا ورموزًا تعبيرية وشعاركم، قصّوا ودوّروا، واسحبوا أي عنصر إلى مكانه. والجديد: حددتم عدة صور؟ المحرر الكامل يحررها كلها معًا.",
+   "zh": "在完整编辑器中，照片占满整个屏幕。添加文字、表情符号和您的标志，裁剪和旋转，并把任何元素拖到合适位置。新功能：标记了多张照片？完整编辑器可以同时编辑它们。",
+   "ru": "В полном редакторе фото занимает весь экран. Добавляйте текст, эмодзи и свой логотип, обрезайте и поворачивайте, перетаскивайте любой элемент на место. И новинка: отметили несколько фото? Полный редактор обработает их все вместе.",
+   "it": "Nell'editor completo la foto occupa tutto lo schermo. Aggiungi testo, emoji e il tuo logo, ritaglia e ruota, e trascina qualsiasi elemento al suo posto. E la novità: hai segnato più foto? L'editor completo le modifica tutte insieme.",
+   "tr": "Tam düzenleyicide fotoğraf tüm ekranı kaplar. Metin, emoji ve logonuzu ekleyin, kırpın ve döndürün, her şeyi yerine sürükleyin. Yeni: birkaç fotoğraf mı işaretlediniz? Tam düzenleyici hepsini birlikte düzenler."
   },
   {
    "id": "ai",
@@ -64,7 +118,16 @@
    "en": "And now, AI. Mark photos and pick a design: superheroes, costumes, fantasy, kids, oil painting, anime and family caricature. The real people are kept: their faces, and how many people are in the photo. Nobody disappears, and nobody is added.",
    "say": {
     "he": "ועכשיו הבינה המלאכותית. מסמנים תמונות, ובוחרים עיצוב: גיבורי על, תחפושות, פנטזיה, ילדים, ציור שמן, אנימה, וקריקטורה משפחתית. האנשים האמיתיים נשמרים: הפנים שלהם, וכמה אנשים יש בתמונה. אף אחד לא נעלם, ואף אחד לא נוסף."
-   }
+   },
+   "es": "Y ahora, la IA. Marca fotos y elige un diseño: superhéroes, disfraces, fantasía, niños, pintura al óleo, anime y caricatura familiar. Las personas reales se conservan: sus caras y cuántas personas hay en la foto. Nadie desaparece y nadie se añade.",
+   "pt": "E agora, a IA. Marque fotos e escolha um design: super-heróis, fantasias, fantasia, crianças, pintura a óleo, anime e caricatura de família. As pessoas reais são mantidas: os rostos e quantas pessoas há na foto. Ninguém desaparece e ninguém é acrescentado.",
+   "fr": "Et maintenant, l'IA. Marquez des photos et choisissez un design : super-héros, déguisements, fantastique, enfants, peinture à l'huile, anime et caricature de famille. Les vraies personnes sont conservées : leurs visages, et le nombre de personnes sur la photo. Personne ne disparaît, et personne n'est ajouté.",
+   "de": "Und jetzt die KI. Markieren Sie Fotos und wählen Sie ein Design: Superhelden, Kostüme, Fantasy, Kinder, Ölgemälde, Anime und Familienkarikatur. Die echten Menschen bleiben erhalten: ihre Gesichter und die Anzahl der Personen auf dem Foto. Niemand verschwindet, und niemand kommt hinzu.",
+   "ar": "والآن، الذكاء الاصطناعي. حددوا الصور واختاروا تصميمًا: أبطال خارقون، أزياء تنكرية، خيال، أطفال، رسم زيتي، أنمي وكاريكاتير عائلي. الأشخاص الحقيقيون يبقون كما هم: وجوههم وعدد الأشخاص في الصورة. لا أحد يختفي، ولا أحد يُضاف.",
+   "zh": "接下来是 AI。标记照片并选择一种设计：超级英雄、变装、奇幻、儿童、油画、动漫和家庭漫画。照片中的真人会被保留：他们的面孔，以及照片中的人数。没有人消失，也没有人被添加。",
+   "ru": "А теперь — ИИ. Отметьте фото и выберите дизайн: супергерои, костюмы, фэнтези, дети, масляная живопись, аниме и семейная карикатура. Настоящие люди сохраняются: их лица и количество людей на фото. Никто не исчезает и никто не добавляется.",
+   "it": "E ora, l'IA. Segna le foto e scegli un design: supereroi, costumi, fantasy, bambini, pittura a olio, anime e caricatura di famiglia. Le persone reali vengono mantenute: i loro volti e quante persone ci sono nella foto. Nessuno scompare e nessuno viene aggiunto.",
+   "tr": "Şimdi de yapay zekâ. Fotoğrafları işaretleyin ve bir tasarım seçin: süper kahramanlar, kostümler, fantastik, çocuklar, yağlı boya, anime ve aile karikatürü. Gerçek kişiler korunur: yüzleri ve fotoğraftaki kişi sayısı. Kimse kaybolmaz, kimse eklenmez."
   },
   {
    "id": "local",
@@ -72,7 +135,16 @@
    "en": "The desktop program also has a local AI engine that works without internet. It downloads and installs itself the first time you open the program, stays loaded between photos so it works fast, and when there is internet the work goes to the fast cloud, so no photo gets stuck at an event.",
    "say": {
     "he": "בתוכנה למחשב יש גם מנוע בינה מלאכותית מקומי, שעובד בלי אינטרנט. הוא יורד ומותקן לבד בפתיחה הראשונה, נשאר טעון בין תמונה לתמונה כדי לעבוד מהר, וכשיש אינטרנט, העבודה עוברת לענן המהיר, כך שאף תמונה לא נתקעת באירוע."
-   }
+   },
+   "es": "El programa de escritorio también tiene un motor de IA local que funciona sin internet. Se descarga e instala solo la primera vez que abres el programa, se queda cargado entre fotos para trabajar rápido, y cuando hay internet el trabajo va a la nube rápida, para que ninguna foto se atasque en un evento.",
+   "pt": "O programa para computador também tem um motor de IA local que funciona sem internet. Ele é baixado e instalado sozinho na primeira vez que você abre o programa, fica carregado entre as fotos para trabalhar rápido, e quando há internet o trabalho vai para a nuvem rápida, para que nenhuma foto fique travada em um evento.",
+   "fr": "Le logiciel pour ordinateur dispose aussi d'un moteur d'IA local qui fonctionne sans internet. Il se télécharge et s'installe tout seul à la première ouverture, reste chargé entre les photos pour travailler vite, et quand il y a internet, le travail part vers le cloud rapide, pour qu'aucune photo ne reste bloquée pendant un événement.",
+   "de": "Das Desktop-Programm hat auch eine lokale KI-Engine, die ohne Internet funktioniert. Sie lädt sich beim ersten Öffnen des Programms selbst herunter und installiert sich, bleibt zwischen den Fotos geladen und arbeitet dadurch schnell, und wenn Internet da ist, geht die Arbeit in die schnelle Cloud, damit bei einem Event kein Foto hängen bleibt.",
+   "ar": "في برنامج الحاسوب أيضًا محرك ذكاء اصطناعي محلي يعمل بلا إنترنت. يتم تنزيله وتثبيته تلقائيًا عند أول فتح للبرنامج، ويبقى محمّلًا بين الصور ليعمل بسرعة، وعند وجود إنترنت يذهب العمل إلى السحابة السريعة، حتى لا تعلق أي صورة في المناسبة.",
+   "zh": "桌面软件还内置了无需网络即可运行的本地 AI 引擎。第一次打开软件时它会自动下载并安装，在处理照片之间保持加载以便快速运行；有网络时，工作会转到快速的云端，确保活动中没有照片卡住。",
+   "ru": "В программе для компьютера есть и локальный ИИ-движок, который работает без интернета. Он сам скачивается и устанавливается при первом запуске программы, остаётся загруженным между фото, поэтому работает быстро, а когда есть интернет, работа уходит в быстрое облако, чтобы ни одно фото не застряло на мероприятии.",
+   "it": "Il programma per computer ha anche un motore IA locale che funziona senza internet. Si scarica e si installa da solo la prima volta che apri il programma, resta caricato tra una foto e l'altra per lavorare velocemente, e quando c'è internet il lavoro passa al cloud veloce, così nessuna foto resta bloccata durante un evento.",
+   "tr": "Bilgisayar programında internet olmadan çalışan yerel bir yapay zekâ motoru da var. Programı ilk açtığınızda kendisi iner ve kurulur, fotoğraflar arasında yüklü kalarak hızlı çalışır; internet olduğunda iş hızlı buluta gider, böylece etkinlikte hiçbir fotoğraf takılıp kalmaz."
   },
   {
    "id": "print",
@@ -80,17 +152,44 @@
    "en": "Now, printing. A printer you plug in is chosen by itself. Choose the paper and see exactly how the sheet will come out: one, two or four photos on a 15 by 20 sheet, each photo turned the right way, at 300 DPI. And the program learns how many sheets each paper and ink kit holds, and warns you before it runs out.",
    "say": {
     "he": "הגענו להדפסה. מדפסת שמחברים נבחרת לבד. בוחרים נייר, ורואים בדיוק איך הדף ייצא: אחת, שתיים או ארבע תמונות על דף חמש עשרה על עשרים, כל תמונה מסובבת נכון, בשלוש מאות די־פי־איי. והתוכנה לומדת כמה דפים יש בכל ערכת נייר ודיו, ומזהירה לפני שנגמר."
-   }
+   },
+   "es": "Ahora, la impresión. Una impresora que conectas se elige sola. Elige el papel y ve exactamente cómo saldrá la hoja: una, dos o cuatro fotos en una hoja de 15×20, cada foto en la orientación correcta, a 300 DPI. Y el programa aprende cuántas hojas tiene cada kit de papel y tinta, y te avisa antes de que se acabe.",
+   "pt": "Agora, a impressão. Uma impressora conectada é escolhida sozinha. Escolha o papel e veja exatamente como a folha vai sair: uma, duas ou quatro fotos em uma folha de 15×20, cada foto virada do jeito certo, a 300 DPI. E o programa aprende quantas folhas tem cada kit de papel e tinta, e avisa antes de acabar.",
+   "fr": "Passons à l'impression. Une imprimante branchée est choisie automatiquement. Choisissez le papier et voyez exactement comment la feuille sortira : une, deux ou quatre photos sur une feuille 15×20, chaque photo dans le bon sens, à 300 DPI. Et le logiciel apprend combien de feuilles contient chaque kit papier et encre, et vous prévient avant qu'il ne soit épuisé.",
+   "de": "Jetzt das Drucken. Ein angeschlossener Drucker wird von selbst gewählt. Wählen Sie das Papier und sehen Sie genau, wie das Blatt herauskommt: ein, zwei oder vier Fotos auf einem 15×20-Blatt, jedes Foto richtig gedreht, mit 300 DPI. Und das Programm lernt, wie viele Blätter jedes Papier- und Tintenset hat, und warnt Sie, bevor es leer ist.",
+   "ar": "والآن، الطباعة. الطابعة التي توصلونها تُختار تلقائيًا. اختاروا الورق وشاهدوا بالضبط كيف ستخرج الورقة: صورة أو صورتان أو أربع على ورقة 15×20، كل صورة بالاتجاه الصحيح، بدقة 300 DPI. ويتعلم البرنامج كم ورقة في كل مجموعة ورق وحبر، وينبهكم قبل أن تنفد.",
+   "zh": "现在来看打印。连接的打印机会被自动选中。选择纸张，就能准确看到整张纸的打印效果：一张 15×20 纸上放一张、两张或四张照片，每张照片方向正确，分辨率 300 DPI。软件还会学习每套纸张和墨水能打印多少张，并在用完之前提醒您。",
+   "ru": "Теперь печать. Подключённый принтер выбирается сам. Выберите бумагу и посмотрите, как именно выйдет лист: одно, два или четыре фото на листе 15×20, каждое фото правильно повёрнуто, с разрешением 300 DPI. А программа запоминает, сколько листов в каждом наборе бумаги и чернил, и предупреждает, пока он не закончился.",
+   "it": "Ora la stampa. Una stampante collegata viene scelta da sola. Scegli la carta e vedi esattamente come uscirà il foglio: una, due o quattro foto su un foglio 15×20, ogni foto nel verso giusto, a 300 DPI. E il programma impara quanti fogli contiene ogni kit di carta e inchiostro, e ti avvisa prima che finisca.",
+   "tr": "Şimdi baskı. Bağladığınız yazıcı kendiliğinden seçilir. Kâğıdı seçin ve sayfanın nasıl çıkacağını tam olarak görün: 15×20 bir sayfada bir, iki ya da dört fotoğraf, her biri doğru yönde, 300 DPI. Program ayrıca her kâğıt ve mürekkep setinde kaç sayfa olduğunu öğrenir ve bitmeden önce sizi uyarır."
   },
   {
    "id": "save",
    "he": "שמירה ושליחה: לחיצה אחת שומרת את התמונות הערוכות בתיקייה שבחרתם, קובץ לכל עותק. ואפשר לשלוח כמה תמונות ביחד ללקוח, בוואטסאפ או במייל, מכל מקום בתוכנה.",
-   "en": "Save and send: one click saves the edited photos in the folder you chose, one file for each copy. And you can send several photos at once to a customer, by WhatsApp or email, from anywhere in the program."
+   "en": "Save and send: one click saves the edited photos in the folder you chose, one file for each copy. And you can send several photos at once to a customer, by WhatsApp or email, from anywhere in the program.",
+   "es": "Guardar y enviar: un clic guarda las fotos editadas en la carpeta que elegiste, un archivo por cada copia. Y puedes enviar varias fotos a la vez a un cliente, por WhatsApp o correo electrónico, desde cualquier parte del programa.",
+   "pt": "Salvar e enviar: um clique salva as fotos editadas na pasta que você escolheu, um arquivo para cada cópia. E você pode enviar várias fotos de uma vez para um cliente, por WhatsApp ou e-mail, de qualquer lugar do programa.",
+   "fr": "Enregistrer et envoyer : un clic enregistre les photos retouchées dans le dossier de votre choix, un fichier par copie. Et vous pouvez envoyer plusieurs photos à la fois à un client, par WhatsApp ou par e-mail, depuis n'importe où dans le logiciel.",
+   "de": "Speichern und senden: Ein Klick speichert die bearbeiteten Fotos im gewählten Ordner, eine Datei für jede Kopie. Und Sie können mehrere Fotos auf einmal an einen Kunden senden, per WhatsApp oder E-Mail, von überall im Programm.",
+   "ar": "الحفظ والإرسال: نقرة واحدة تحفظ الصور المحررة في المجلد الذي اخترتموه، ملف لكل نسخة. ويمكنكم إرسال عدة صور معًا إلى زبون، عبر واتساب أو البريد الإلكتروني، من أي مكان في البرنامج.",
+   "zh": "保存和发送：一键将编辑好的照片保存到您选择的文件夹，每一份一个文件。您还可以在软件的任何位置，通过 WhatsApp 或电子邮件一次向客户发送多张照片。",
+   "ru": "Сохранение и отправка: один щелчок сохраняет обработанные фото в выбранную папку, по файлу на каждую копию. А ещё можно отправить клиенту сразу несколько фото через WhatsApp или по электронной почте из любого места программы.",
+   "it": "Salva e invia: un clic salva le foto ritoccate nella cartella che hai scelto, un file per ogni copia. E puoi inviare più foto insieme a un cliente, via WhatsApp o e-mail, da qualsiasi punto del programma.",
+   "tr": "Kaydet ve gönder: tek tıklama düzenlenen fotoğrafları seçtiğiniz klasöre kaydeder, her kopya için bir dosya. Programın her yerinden, bir müşteriye aynı anda birkaç fotoğrafı WhatsApp veya e-postayla da gönderebilirsiniz."
   },
   {
    "id": "hub",
    "he": "במרכז האירוע העבודה כמעט עושה את עצמה. מחברים את התיקייה של המצלמה, וכל תמונה חדשה נכנסת, נבדקת, מקבלת מסגרת ויוצאת להדפסה, אוטומטית או אחרי שאתם מאשרים. ולוח הבקרה מראה בזמן אמת כמה הודפסו, ואת מצב הנייר והדיו.",
-   "en": "In the event hub the work almost does itself. Connect the camera folder, and every new photo comes in, is checked, gets its frame and goes to print, automatically or after you approve. And the dashboard shows live how many were printed, and the state of the paper and ink."
+   "en": "In the event hub the work almost does itself. Connect the camera folder, and every new photo comes in, is checked, gets its frame and goes to print, automatically or after you approve. And the dashboard shows live how many were printed, and the state of the paper and ink.",
+   "es": "En el centro del evento el trabajo casi se hace solo. Conecta la carpeta de la cámara y cada foto nueva entra, se revisa, recibe su marco y va a imprimir, automáticamente o después de tu aprobación. Y el panel muestra en directo cuántas se han impreso y el estado del papel y la tinta.",
+   "pt": "Na central do evento o trabalho quase se faz sozinho. Conecte a pasta da câmera, e cada foto nova entra, é verificada, recebe a moldura e vai para a impressão, automaticamente ou depois da sua aprovação. E o painel mostra ao vivo quantas foram impressas e o estado do papel e da tinta.",
+   "fr": "Dans le centre de l'événement, le travail se fait presque tout seul. Connectez le dossier de l'appareil photo, et chaque nouvelle photo arrive, est vérifiée, reçoit son cadre et part à l'impression, automatiquement ou après votre validation. Et le tableau de bord montre en direct combien ont été imprimées, ainsi que l'état du papier et de l'encre.",
+   "de": "In der Event-Zentrale erledigt sich die Arbeit fast von selbst. Verbinden Sie den Kameraordner, und jedes neue Foto kommt herein, wird geprüft, bekommt seinen Rahmen und geht in den Druck, automatisch oder nach Ihrer Freigabe. Und das Dashboard zeigt live, wie viele gedruckt wurden und wie es um Papier und Tinte steht.",
+   "ar": "في مركز المناسبة يكاد العمل ينجز نفسه. اربطوا مجلد الكاميرا، فتدخل كل صورة جديدة، وتُفحص، وتحصل على إطارها، وتذهب إلى الطباعة، تلقائيًا أو بعد موافقتكم. وتُظهر لوحة التحكم مباشرة كم صورة طُبعت وحالة الورق والحبر.",
+   "zh": "在活动中心，工作几乎可以自动完成。连接相机文件夹，每张新照片都会自动导入、检查、加上相框并送去打印，可以全自动，也可以在您确认后进行。仪表板会实时显示已打印的数量以及纸张和墨水的状态。",
+   "ru": "В центре мероприятия работа делается почти сама. Подключите папку камеры, и каждое новое фото приходит, проверяется, получает рамку и уходит на печать — автоматически или после вашего подтверждения. А панель в реальном времени показывает, сколько напечатано и сколько осталось бумаги и чернил.",
+   "it": "Nel centro dell'evento il lavoro si fa quasi da solo. Collega la cartella della fotocamera, e ogni nuova foto entra, viene controllata, riceve la sua cornice e va in stampa, automaticamente o dopo la tua approvazione. E il pannello mostra in diretta quante ne sono state stampate e lo stato di carta e inchiostro.",
+   "tr": "Etkinlik merkezinde iş neredeyse kendi kendine yapılır. Kamera klasörünü bağlayın; her yeni fotoğraf gelir, kontrol edilir, çerçevesini alır ve baskıya gider, otomatik olarak ya da sizin onayınızdan sonra. Kontrol paneli de kaç tane basıldığını ve kâğıt ile mürekkebin durumunu canlı gösterir."
   },
   {
    "id": "booth",
@@ -98,12 +197,30 @@
    "en": "The photo booth: guests take their own photos, with the computer camera or an external camera, with a countdown. They choose an AI design, a size and how many copies, see exactly what will print, and print it. And you follow it all on the photographer's monitor.",
    "say": {
     "he": "עמדת הצילום: האורחים מצטלמים לבד, במצלמה של המחשב או במצלמה חיצונית, עם ספירה לאחור. הם בוחרים עיצוב בינה מלאכותית, גודל וכמה עותקים, רואים בדיוק מה יודפס, ומדפיסים. ואתם רואים הכול במסך הצלם."
-   }
+   },
+   "es": "El fotomatón: los invitados se hacen sus propias fotos, con la cámara del ordenador o una cámara externa, con cuenta atrás. Eligen un diseño con IA, un tamaño y cuántas copias, ven exactamente qué se imprimirá y lo imprimen. Y tú lo sigues todo en el monitor del fotógrafo.",
+   "pt": "A cabine de fotos: os convidados tiram as próprias fotos, com a câmera do computador ou uma câmera externa, com contagem regressiva. Eles escolhem um design com IA, um tamanho e quantas cópias, veem exatamente o que será impresso e imprimem. E você acompanha tudo no monitor do fotógrafo.",
+   "fr": "Le photobooth : les invités prennent leurs propres photos, avec la caméra de l'ordinateur ou un appareil externe, avec un compte à rebours. Ils choisissent un design IA, un format et le nombre de copies, voient exactement ce qui sera imprimé, et impriment. Et vous suivez tout sur l'écran du photographe.",
+   "de": "Die Fotobox: Die Gäste machen ihre eigenen Fotos, mit der Computerkamera oder einer externen Kamera, mit Countdown. Sie wählen ein KI-Design, ein Format und die Anzahl der Kopien, sehen genau, was gedruckt wird, und drucken. Und Sie verfolgen alles auf dem Fotografen-Monitor.",
+   "ar": "كشك التصوير: يلتقط الضيوف صورهم بأنفسهم، بكاميرا الحاسوب أو بكاميرا خارجية، مع عدّ تنازلي. يختارون تصميم ذكاء اصطناعي ومقاسًا وعدد النسخ، ويرون بالضبط ما سيُطبع، ثم يطبعون. وأنتم تتابعون كل شيء على شاشة المصور.",
+   "zh": "拍照亭：宾客用电脑摄像头或外接相机自己拍照，并有倒计时。他们选择 AI 设计、尺寸和份数，准确看到将要打印的内容，然后打印。您可以在摄影师监视器上掌握一切。",
+   "ru": "Фотобудка: гости сами фотографируются камерой компьютера или внешней камерой, с обратным отсчётом. Они выбирают ИИ-дизайн, размер и количество копий, видят, что именно будет напечатано, и печатают. А вы следите за всем на мониторе фотографа.",
+   "it": "La cabina fotografica: gli ospiti si scattano le foto da soli, con la webcam del computer o una fotocamera esterna, con il conto alla rovescia. Scelgono un design IA, un formato e quante copie, vedono esattamente cosa verrà stampato e stampano. E tu segui tutto sul monitor del fotografo.",
+   "tr": "Fotoğraf kabini: misafirler, bilgisayar kamerasıyla ya da harici bir kamerayla, geri sayımla kendi fotoğraflarını çeker. Bir yapay zekâ tasarımı, bir boyut ve kopya sayısı seçer, neyin basılacağını tam olarak görür ve basarlar. Siz de her şeyi fotoğrafçı monitöründen takip edersiniz."
   },
   {
    "id": "strips",
    "he": "סטריפים: רצועות צילום קלאסיות, של שתיים או שלוש תמונות, כל תמונה ממורכזת על הפנים, עם שם האירוע והתאריך. שתי רצועות על כל דף, מוכנות לחיתוך.",
-   "en": "Strips: classic photo strips of two or three photos, each photo centred on the faces, with the event name and the date. Two strips on every sheet, ready to cut."
+   "en": "Strips: classic photo strips of two or three photos, each photo centred on the faces, with the event name and the date. Two strips on every sheet, ready to cut.",
+   "es": "Tiras: tiras de fotos clásicas de dos o tres fotos, cada foto centrada en las caras, con el nombre del evento y la fecha. Dos tiras en cada hoja, listas para cortar.",
+   "pt": "Tiras: tiras de fotos clássicas com duas ou três fotos, cada foto centralizada nos rostos, com o nome do evento e a data. Duas tiras em cada folha, prontas para cortar.",
+   "fr": "Bandes : des bandes photo classiques de deux ou trois photos, chaque photo centrée sur les visages, avec le nom de l'événement et la date. Deux bandes par feuille, prêtes à découper.",
+   "de": "Streifen: klassische Fotostreifen mit zwei oder drei Fotos, jedes Foto auf die Gesichter zentriert, mit dem Namen des Events und dem Datum. Zwei Streifen pro Blatt, fertig zum Schneiden.",
+   "ar": "الشرائط: شرائط صور كلاسيكية من صورتين أو ثلاث، كل صورة متمركزة على الوجوه، مع اسم المناسبة والتاريخ. شريطان في كل ورقة، جاهزان للقص.",
+   "zh": "照片条：经典的两张或三张照片组成的照片条，每张照片都以人脸为中心，并带有活动名称和日期。每张纸两条，可直接裁切。",
+   "ru": "Полоски: классические фотополоски из двух или трёх фото, каждое фото по центру лиц, с названием мероприятия и датой. Две полоски на листе, готовые к резке.",
+   "it": "Strisce: classiche strisce fotografiche di due o tre foto, ogni foto centrata sui volti, con il nome dell'evento e la data. Due strisce per foglio, pronte da tagliare.",
+   "tr": "Şeritler: iki ya da üç fotoğraftan oluşan klasik fotoğraf şeritleri, her fotoğraf yüzlere ortalanmış, etkinlik adı ve tarihle. Her sayfada iki şerit, kesmeye hazır."
   },
   {
    "id": "qr",
@@ -111,12 +228,30 @@
    "en": "Guests scan a QR code and, in three simple steps, send a photo from their phone, choose a product, and watch their print progress live. Every photo comes to you, for approval and printing.",
    "say": {
     "he": "האורחים סורקים קוד קיו־אר, ובשלושה צעדים פשוטים שולחים תמונה מהטלפון, בוחרים מוצר, ורואים את ההדפסה שלהם מתקדמת בזמן אמת. כל התמונות מגיעות אליכם, לאישור ולהדפסה."
-   }
+   },
+   "es": "Los invitados escanean un código QR y, en tres pasos sencillos, envían una foto desde su móvil, eligen un producto y siguen su impresión en directo. Cada foto te llega a ti, para aprobarla e imprimirla.",
+   "pt": "Os convidados escaneiam um código QR e, em três passos simples, enviam uma foto do celular, escolhem um produto e acompanham a impressão ao vivo. Cada foto chega até você, para aprovação e impressão.",
+   "fr": "Les invités scannent un code QR et, en trois étapes simples, envoient une photo depuis leur téléphone, choisissent un produit et suivent leur impression en direct. Chaque photo vous parvient, pour validation et impression.",
+   "de": "Die Gäste scannen einen QR-Code und senden in drei einfachen Schritten ein Foto vom Handy, wählen ein Produkt und verfolgen ihren Druck live. Jedes Foto kommt zu Ihnen, zur Freigabe und zum Druck.",
+   "ar": "يمسح الضيوف رمز QR، وفي ثلاث خطوات بسيطة يرسلون صورة من هواتفهم، ويختارون منتجًا، ويتابعون طباعتهم مباشرة. كل صورة تصل إليكم للموافقة والطباعة.",
+   "zh": "宾客扫描二维码，只需简单三步：从手机发送照片、选择产品，并实时查看打印进度。每张照片都会发到您这里，由您确认并打印。",
+   "ru": "Гости сканируют QR-код и в три простых шага отправляют фото с телефона, выбирают продукт и следят за своей печатью в реальном времени. Каждое фото приходит к вам на подтверждение и печать.",
+   "it": "Gli ospiti scansionano un codice QR e, in tre semplici passaggi, inviano una foto dal telefono, scelgono un prodotto e seguono la loro stampa in diretta. Ogni foto arriva a te, per l'approvazione e la stampa.",
+   "tr": "Misafirler bir QR kodu tarar ve üç basit adımda telefonlarından fotoğraf gönderir, bir ürün seçer ve baskılarını canlı izler. Her fotoğraf onay ve baskı için size gelir."
   },
   {
    "id": "screen",
    "he": "מסך האולם: כל טלוויזיה, מקרן או מחשב הופכים למסך האירוע, בעזרת קוד בן שש ספרות. בחלק העליון רצות התמונות של בעלי השמחה, ולמטה עוברות תמונות האורחים. ואתם שולטים במסך ישר מאופטימוס: הודעות, תמונה בגדול, ומעבר בין תצוגות.",
-   "en": "The hall screen: any TV, projector or computer becomes the event screen with a six-digit code. The top shows the photos of the hosts, and the guests' photos travel along the bottom. And you control the screen straight from Optimus: messages, a photo shown large, and switching between views."
+   "en": "The hall screen: any TV, projector or computer becomes the event screen with a six-digit code. The top shows the photos of the hosts, and the guests' photos travel along the bottom. And you control the screen straight from Optimus: messages, a photo shown large, and switching between views.",
+   "es": "La pantalla de la sala: cualquier televisor, proyector u ordenador se convierte en la pantalla del evento con un código de seis dígitos. Arriba se ven las fotos de los anfitriones, y las fotos de los invitados pasan por abajo. Y controlas la pantalla directamente desde Optimus: mensajes, una foto en grande y cambio entre vistas.",
+   "pt": "A tela do salão: qualquer TV, projetor ou computador vira a tela do evento com um código de seis dígitos. No alto aparecem as fotos dos anfitriões, e as fotos dos convidados passam embaixo. E você controla a tela direto do Optimus: mensagens, uma foto em destaque e troca entre visualizações.",
+   "fr": "L'écran de la salle : n'importe quelle télévision, projecteur ou ordinateur devient l'écran de l'événement grâce à un code à six chiffres. En haut, les photos des hôtes, et les photos des invités défilent en bas. Et vous pilotez l'écran directement depuis Optimus : messages, une photo en grand et changement de vue.",
+   "de": "Der Saalbildschirm: Jeder Fernseher, Beamer oder Computer wird mit einem sechsstelligen Code zum Event-Bildschirm. Oben erscheinen die Fotos der Gastgeber, unten ziehen die Fotos der Gäste vorbei. Und Sie steuern den Bildschirm direkt aus Optimus: Nachrichten, ein Foto groß anzeigen und zwischen Ansichten wechseln.",
+   "ar": "شاشة القاعة: أي تلفاز أو جهاز عرض أو حاسوب يصبح شاشة المناسبة برمز من ستة أرقام. في الأعلى تظهر صور أصحاب المناسبة، وفي الأسفل تمر صور الضيوف. وتتحكمون بالشاشة مباشرة من أوبتيموس: رسائل، وصورة بحجم كبير، والتبديل بين طرق العرض.",
+   "zh": "大厅屏幕：任何电视、投影仪或电脑，只需一个六位数代码就能变成活动屏幕。上方显示主人的照片，宾客的照片在下方滚动。您可以直接在 Optimus 中控制屏幕：发送消息、放大显示一张照片，以及切换视图。",
+   "ru": "Экран в зале: любой телевизор, проектор или компьютер становится экраном мероприятия с помощью шестизначного кода. Вверху — фото виновников торжества, а внизу проплывают фото гостей. И вы управляете экраном прямо из Optimus: сообщения, крупное фото и переключение видов.",
+   "it": "Lo schermo della sala: qualsiasi TV, proiettore o computer diventa lo schermo dell'evento con un codice di sei cifre. In alto si vedono le foto dei festeggiati, e in basso scorrono le foto degli ospiti. E controlli lo schermo direttamente da Optimus: messaggi, una foto in grande e il passaggio tra le viste.",
+   "tr": "Salon ekranı: her televizyon, projektör ya da bilgisayar altı haneli bir kodla etkinlik ekranına dönüşür. Üstte ev sahiplerinin fotoğrafları görünür, misafirlerin fotoğrafları da altta akar. Ekranı doğrudan Optimus'tan yönetirsiniz: mesajlar, büyük gösterilen bir fotoğraf ve görünümler arasında geçiş."
   },
   {
    "id": "coloring",
@@ -124,32 +259,86 @@
    "en": "And for the kids: coloring pages from the event's photos. AI turns each photo into a coloring page with bold, clear lines, and with one click you get a professional coloring book, with a cover in the event's name and games made from the photos.",
    "say": {
     "he": "ולילדים: דפי צביעה מהתמונות של האירוע. הבינה המלאכותית הופכת כל תמונה לדף צביעה עם קווים עבים וברורים, ובלחיצה אחת מקבלים חוברת צביעה מקצועית, עם שער בשם האירוע, ועם משחקים מהתמונות."
-   }
+   },
+   "es": "Y para los niños: páginas para colorear con las fotos del evento. La IA convierte cada foto en una página para colorear con líneas gruesas y claras, y con un clic obtienes un cuaderno para colorear profesional, con una portada con el nombre del evento y juegos hechos con las fotos.",
+   "pt": "E para as crianças: páginas para colorir com as fotos do evento. A IA transforma cada foto em uma página para colorir com linhas grossas e claras, e com um clique você tem um livro de colorir profissional, com capa com o nome do evento e jogos feitos com as fotos.",
+   "fr": "Et pour les enfants : des coloriages à partir des photos de l'événement. L'IA transforme chaque photo en coloriage aux traits épais et nets, et en un clic vous obtenez un cahier de coloriage professionnel, avec une couverture au nom de l'événement et des jeux créés à partir des photos.",
+   "de": "Und für die Kinder: Malvorlagen aus den Fotos des Events. Die KI macht aus jedem Foto eine Malvorlage mit kräftigen, klaren Linien, und mit einem Klick bekommen Sie ein professionelles Malbuch, mit einem Titelblatt mit dem Namen des Events und Spielen aus den Fotos.",
+   "ar": "وللأطفال: صفحات تلوين من صور المناسبة. يحوّل الذكاء الاصطناعي كل صورة إلى صفحة تلوين بخطوط عريضة وواضحة، وبنقرة واحدة تحصلون على كتاب تلوين احترافي، بغلاف يحمل اسم المناسبة وألعاب مصنوعة من الصور.",
+   "zh": "还有给孩子们的：用活动照片制作的涂色页。AI 会把每张照片变成线条粗而清晰的涂色页，一键即可得到一本专业的涂色书，封面印有活动名称，还有用照片制作的小游戏。",
+   "ru": "А для детей — раскраски из фото мероприятия. ИИ превращает каждое фото в раскраску с толстыми чёткими линиями, и одним щелчком вы получаете профессиональный альбом-раскраску с обложкой с названием мероприятия и играми из фотографий.",
+   "it": "E per i bambini: pagine da colorare dalle foto dell'evento. L'IA trasforma ogni foto in una pagina da colorare con linee spesse e chiare, e con un clic ottieni un album da colorare professionale, con una copertina con il nome dell'evento e giochi creati dalle foto.",
+   "tr": "Çocuklar için de: etkinlik fotoğraflarından boyama sayfaları. Yapay zekâ her fotoğrafı kalın, net çizgili bir boyama sayfasına dönüştürür; tek tıklamayla etkinlik adını taşıyan kapaklı ve fotoğraflardan yapılmış oyunlar içeren profesyonel bir boyama kitabı elde edersiniz."
   },
   {
    "id": "studio",
    "he": "לעבודה מעמיקה יש את סטודיו העיצוב, עם לשוניות בצד. בלשונית עריכה יש שליטה מלאה: חשיפה, צבע, חדות ויישור, עם היסטוגרמה, ולחיצה אחת מעבירה את העריכה לכל התמונות. ובפילטרים בוחרים מראה מוכן, ומכוונים את העוצמה.",
-   "en": "For deeper work there is the design studio, with tabs on the side. The edit tab gives full control: exposure, colour, sharpness and straightening, with a histogram, and one click copies the edit to every photo. In filters you pick a ready-made look and set its strength."
+   "en": "For deeper work there is the design studio, with tabs on the side. The edit tab gives full control: exposure, colour, sharpness and straightening, with a histogram, and one click copies the edit to every photo. In filters you pick a ready-made look and set its strength.",
+   "es": "Para un trabajo más profundo está el estudio de diseño, con pestañas a un lado. La pestaña de edición da control total: exposición, color, nitidez y enderezado, con un histograma, y un clic copia la edición a todas las fotos. En filtros eliges un estilo listo y ajustas su intensidad.",
+   "pt": "Para um trabalho mais profundo existe o estúdio de design, com abas na lateral. A aba de edição dá controle total: exposição, cor, nitidez e alinhamento, com histograma, e um clique copia a edição para todas as fotos. Em filtros você escolhe um visual pronto e ajusta a intensidade.",
+   "fr": "Pour un travail plus poussé, il y a le studio de design, avec des onglets sur le côté. L'onglet de retouche donne un contrôle total : exposition, couleur, netteté et redressement, avec un histogramme, et un clic copie la retouche sur toutes les photos. Dans les filtres, choisissez un rendu prêt à l'emploi et réglez son intensité.",
+   "de": "Für tiefere Arbeit gibt es das Designstudio mit Registerkarten an der Seite. Die Registerkarte Bearbeiten gibt volle Kontrolle: Belichtung, Farbe, Schärfe und Ausrichten, mit Histogramm, und ein Klick überträgt die Bearbeitung auf alle Fotos. Unter Filter wählen Sie einen fertigen Look und stellen seine Stärke ein.",
+   "ar": "للعمل الأعمق هناك استوديو التصميم، مع تبويبات على الجانب. تبويب التحرير يمنح تحكمًا كاملًا: التعريض واللون والحدة والتقويم، مع مخطط بياني، ونقرة واحدة تنسخ التحرير إلى كل الصور. وفي المرشحات تختارون مظهرًا جاهزًا وتضبطون قوته.",
+   "zh": "需要更深入的处理时，可以使用设计工作室，侧边有多个标签页。编辑标签页提供完全控制：曝光、色彩、锐度和拉直，并配有直方图，一键即可把编辑应用到所有照片。在滤镜中选择现成的风格并调整强度。",
+   "ru": "Для более глубокой работы есть дизайн-студия с вкладками сбоку. Вкладка обработки даёт полный контроль: экспозиция, цвет, резкость и выравнивание, с гистограммой, а один щелчок переносит обработку на все фото. В фильтрах выберите готовый стиль и настройте его силу.",
+   "it": "Per un lavoro più approfondito c'è lo studio di design, con schede sul lato. La scheda di modifica dà il pieno controllo: esposizione, colore, nitidezza e raddrizzamento, con un istogramma, e un clic copia la modifica su tutte le foto. Nei filtri scegli uno stile pronto e ne regoli l'intensità.",
+   "tr": "Daha derin çalışma için yanda sekmeleri olan tasarım stüdyosu var. Düzenleme sekmesi tam kontrol sağlar: pozlama, renk, keskinlik ve düzeltme, histogramla birlikte; tek tıklama düzenlemeyi tüm fotoğraflara kopyalar. Filtrelerde hazır bir görünüm seçip gücünü ayarlarsınız."
   },
   {
    "id": "tools",
    "he": "בכלים החכמים מסירים רקע, מטשטשים אותו כמו במצלמה מקצועית, מוסיפים תאורת אולם, ומשפרים פנים. ושיפור החדות מגדיל תמונות קטנות מהטלפון, כך שגם הן ייצאו חדות בהדפסה.",
-   "en": "The smart tools remove the background, blur it like a professional camera, add hall lighting and enhance faces. And the sharpening upscales small phone photos, so they also come out sharp in print."
+   "en": "The smart tools remove the background, blur it like a professional camera, add hall lighting and enhance faces. And the sharpening upscales small phone photos, so they also come out sharp in print.",
+   "es": "Las herramientas inteligentes quitan el fondo, lo desenfocan como una cámara profesional, añaden la iluminación de la sala y mejoran las caras. Y el enfoque amplía las fotos pequeñas del móvil, para que también salgan nítidas al imprimir.",
+   "pt": "As ferramentas inteligentes removem o fundo, desfocam-no como uma câmera profissional, adicionam a iluminação do salão e melhoram os rostos. E a nitidez amplia fotos pequenas do celular, para que também saiam nítidas na impressão.",
+   "fr": "Les outils intelligents suppriment l'arrière-plan, le floutent comme un appareil professionnel, ajoutent l'éclairage de la salle et améliorent les visages. Et l'amélioration de la netteté agrandit les petites photos de téléphone, pour qu'elles soient nettes aussi à l'impression.",
+   "de": "Die intelligenten Werkzeuge entfernen den Hintergrund, zeichnen ihn weich wie eine Profikamera, fügen Saalbeleuchtung hinzu und verbessern Gesichter. Und das Nachschärfen vergrößert kleine Handyfotos, damit auch sie im Druck scharf werden.",
+   "ar": "الأدوات الذكية تزيل الخلفية، وتطمسها مثل كاميرا احترافية، وتضيف إضاءة القاعة، وتحسّن الوجوه. والتحديد يكبّر صور الهاتف الصغيرة، لتخرج حادة في الطباعة أيضًا.",
+   "zh": "智能工具可以去除背景、像专业相机一样虚化背景、添加大厅灯光并美化人脸。锐化功能还能放大手机拍的小照片，让它们打印出来同样清晰。",
+   "ru": "Умные инструменты удаляют фон, размывают его как профессиональная камера, добавляют свет зала и улучшают лица. А повышение резкости увеличивает маленькие фото с телефона, чтобы и они получались чёткими при печати.",
+   "it": "Gli strumenti intelligenti rimuovono lo sfondo, lo sfocano come una fotocamera professionale, aggiungono l'illuminazione della sala e migliorano i volti. E la nitidezza ingrandisce le piccole foto del telefono, così anche loro escono nitide in stampa.",
+   "tr": "Akıllı araçlar arka planı kaldırır, profesyonel bir kamera gibi bulanıklaştırır, salon ışığı ekler ve yüzleri iyileştirir. Keskinleştirme de küçük telefon fotoğraflarını büyütür, böylece onlar da baskıda net çıkar."
   },
   {
    "id": "collage",
    "he": "בקולאז׳ בונים לוח אחד מכמה תמונות, בצורת לב, עיגול או פולארויד, ומדפיסים אותו כמו כל תמונה.",
-   "en": "In collage you build one board from several photos, in the shape of a heart, a circle or a polaroid, and print it like any photo."
+   "en": "In collage you build one board from several photos, in the shape of a heart, a circle or a polaroid, and print it like any photo.",
+   "es": "En collage construyes un solo panel con varias fotos, con forma de corazón, círculo o polaroid, y lo imprimes como cualquier foto.",
+   "pt": "Em colagem você monta um único painel com várias fotos, em forma de coração, círculo ou polaroid, e imprime como qualquer foto.",
+   "fr": "Dans collage, vous composez un seul tableau avec plusieurs photos, en forme de cœur, de cercle ou de polaroïd, et vous l'imprimez comme n'importe quelle photo.",
+   "de": "In der Collage bauen Sie aus mehreren Fotos ein einziges Bild, in Form eines Herzens, eines Kreises oder eines Polaroids, und drucken es wie jedes Foto.",
+   "ar": "في الكولاج تبنون لوحة واحدة من عدة صور، على شكل قلب أو دائرة أو بولارويد، وتطبعونها مثل أي صورة.",
+   "zh": "在拼贴中，您可以用多张照片组成一块画板，形状可以是心形、圆形或拍立得，然后像普通照片一样打印。",
+   "ru": "В коллаже вы собираете одно полотно из нескольких фото — в форме сердца, круга или полароида — и печатаете его как обычное фото.",
+   "it": "Nel collage componi un unico pannello con più foto, a forma di cuore, cerchio o polaroid, e lo stampi come qualsiasi foto.",
+   "tr": "Kolajda birkaç fotoğraftan kalp, daire ya da polaroid şeklinde tek bir pano oluşturur ve onu her fotoğraf gibi basarsınız."
   },
   {
    "id": "curate",
    "he": "בבחירה ומצגת, התוכנה עוזרת לבחור: היא מסמנת תמונות עם עיניים עצומות או טשטוש, ותופסת תמונה רכה מדי עוד לפני ההדפסה. מהטובות מכינים מצגת לסיום הערב.",
-   "en": "In select and slideshow the program helps you choose: it marks photos with closed eyes or blur, and catches a photo that is too soft before it is printed. From the best ones you make a slideshow for the end of the evening."
+   "en": "In select and slideshow the program helps you choose: it marks photos with closed eyes or blur, and catches a photo that is too soft before it is printed. From the best ones you make a slideshow for the end of the evening.",
+   "es": "En selección y presentación el programa te ayuda a elegir: marca las fotos con ojos cerrados o borrosas, y detecta una foto demasiado suave antes de imprimirla. Con las mejores haces una presentación para el final de la noche.",
+   "pt": "Em seleção e apresentação o programa ajuda você a escolher: marca fotos com olhos fechados ou desfocadas, e detecta uma foto suave demais antes de imprimir. Com as melhores você faz uma apresentação para o fim da noite.",
+   "fr": "Dans sélection et diaporama, le logiciel vous aide à choisir : il signale les photos aux yeux fermés ou floues, et repère une photo trop douce avant qu'elle ne soit imprimée. Avec les meilleures, vous faites un diaporama pour la fin de la soirée.",
+   "de": "In Auswahl und Diashow hilft Ihnen das Programm bei der Wahl: Es markiert Fotos mit geschlossenen Augen oder Unschärfe und erkennt ein zu weiches Foto, bevor es gedruckt wird. Aus den besten machen Sie eine Diashow für das Ende des Abends.",
+   "ar": "في الاختيار والعرض يساعدكم البرنامج على الاختيار: يحدد الصور ذات العيون المغمضة أو الضبابية، ويلتقط الصورة الناعمة أكثر من اللازم قبل طباعتها. ومن أفضل الصور تصنعون عرضًا لنهاية السهرة.",
+   "zh": "在挑选和幻灯片中，软件帮助您挑选：它会标出闭眼或模糊的照片，并在打印前发现过于柔和的照片。用最好的照片，您可以为晚会结尾制作一个幻灯片。",
+   "ru": "В «Отборе и слайд-шоу» программа помогает выбирать: отмечает фото с закрытыми глазами или размытые и ловит слишком мягкое фото до печати. Из лучших вы делаете слайд-шоу на конец вечера.",
+   "it": "In selezione e presentazione il programma ti aiuta a scegliere: segnala le foto con occhi chiusi o sfocate, e individua una foto troppo morbida prima che venga stampata. Con le migliori crei una presentazione per la fine della serata.",
+   "tr": "Seçim ve slayt gösterisinde program seçmenize yardım eder: gözleri kapalı ya da bulanık fotoğrafları işaretler ve fazla yumuşak bir fotoğrafı basılmadan önce yakalar. En iyilerinden gecenin sonu için bir slayt gösterisi hazırlarsınız."
   },
   {
    "id": "customers",
    "he": "בתמונות לקוחות מגיעות התמונות והמוצרים שהאורחים הזמינו, עם השם וההקדשה, והכול מסודר לעריכה ולהדפסה.",
-   "en": "In customer photos you find the photos and products the guests ordered, with the name and the greeting, all ready to edit and print."
+   "en": "In customer photos you find the photos and products the guests ordered, with the name and the greeting, all ready to edit and print.",
+   "es": "En fotos de clientes encuentras las fotos y los productos que pidieron los invitados, con el nombre y la dedicatoria, todo listo para editar e imprimir.",
+   "pt": "Em fotos dos clientes você encontra as fotos e os produtos que os convidados pediram, com o nome e a dedicatória, tudo pronto para editar e imprimir.",
+   "fr": "Dans photos des clients, vous trouvez les photos et les produits commandés par les invités, avec le prénom et la dédicace, prêts à être retouchés et imprimés.",
+   "de": "In Kundenfotos finden Sie die Fotos und Produkte, die die Gäste bestellt haben, mit dem Namen und der Widmung, alles bereit zum Bearbeiten und Drucken.",
+   "ar": "في صور الزبائن تجدون الصور والمنتجات التي طلبها الضيوف، مع الاسم والإهداء، وكلها جاهزة للتحرير والطباعة.",
+   "zh": "在客户照片中，您可以找到宾客订购的照片和产品，附有姓名和祝福语，全部可以直接编辑和打印。",
+   "ru": "В «Фото клиентов» вы найдёте фото и продукты, которые заказали гости, с именем и посвящением, всё готово к обработке и печати.",
+   "it": "In foto dei clienti trovi le foto e i prodotti che gli ospiti hanno ordinato, con il nome e la dedica, tutto pronto da ritoccare e stampare.",
+   "tr": "Müşteri fotoğraflarında misafirlerin sipariş ettiği fotoğrafları ve ürünleri, isim ve ithaf yazısıyla birlikte, düzenlemeye ve basmaya hazır bulursunuz."
   },
   {
    "id": "output",
@@ -157,22 +346,58 @@
    "en": "And at the end of the evening: save as files or as a PDF, and get one ZIP file with all the photos of the event.",
    "say": {
     "he": "ולסיום הערב: שומרים כקבצים או כפי־די־אף, ומקבלים קובץ זיפּ אחד עם כל התמונות של האירוע."
-   }
+   },
+   "es": "Y al final de la noche: guarda en archivos o en PDF, y obtén un solo archivo ZIP con todas las fotos del evento.",
+   "pt": "E no fim da noite: salve como arquivos ou como PDF, e receba um único arquivo ZIP com todas as fotos do evento.",
+   "fr": "Et à la fin de la soirée : enregistrez en fichiers ou en PDF, et obtenez un seul fichier ZIP avec toutes les photos de l'événement.",
+   "de": "Und am Ende des Abends: Speichern Sie als Dateien oder als PDF, und Sie bekommen eine einzige ZIP-Datei mit allen Fotos des Events.",
+   "ar": "وفي نهاية السهرة: احفظوا كملفات أو كملف PDF، واحصلوا على ملف ZIP واحد فيه كل صور المناسبة.",
+   "zh": "晚会结束时：保存为文件或 PDF，并获得一个包含活动所有照片的 ZIP 文件。",
+   "ru": "А в конце вечера: сохраните в виде файлов или PDF и получите один ZIP-файл со всеми фото мероприятия.",
+   "it": "E a fine serata: salva come file o come PDF, e ottieni un unico file ZIP con tutte le foto dell'evento.",
+   "tr": "Gecenin sonunda da: dosya ya da PDF olarak kaydedin ve etkinliğin tüm fotoğraflarını içeren tek bir ZIP dosyası alın."
   },
   {
    "id": "langs",
    "he": "אופטימוס מדבר עכשיו אחת עשרה שפות: עברית, אנגלית, ספרדית, פורטוגזית, צרפתית, גרמנית, ערבית, סינית, רוסית, איטלקית וטורקית. התוכנה בוחרת לבד את שפת המחשב, ומחליפים שפה בהגדרות בכל רגע.",
-   "en": "Optimus now speaks eleven languages: Hebrew, English, Spanish, Portuguese, French, German, Arabic, Chinese, Russian, Italian and Turkish. The program picks your computer's language by itself, and you can switch language in the settings at any time."
+   "en": "Optimus now speaks eleven languages: Hebrew, English, Spanish, Portuguese, French, German, Arabic, Chinese, Russian, Italian and Turkish. The program picks your computer's language by itself, and you can switch language in the settings at any time.",
+   "es": "Optimus habla ahora once idiomas: hebreo, inglés, español, portugués, francés, alemán, árabe, chino, ruso, italiano y turco. El programa elige solo el idioma de tu ordenador, y puedes cambiarlo en los ajustes en cualquier momento.",
+   "pt": "O Optimus agora fala onze idiomas: hebraico, inglês, espanhol, português, francês, alemão, árabe, chinês, russo, italiano e turco. O programa escolhe sozinho o idioma do seu computador, e você pode trocar o idioma nas configurações a qualquer momento.",
+   "fr": "Optimus parle désormais onze langues : hébreu, anglais, espagnol, portugais, français, allemand, arabe, chinois, russe, italien et turc. Le logiciel choisit tout seul la langue de votre ordinateur, et vous pouvez en changer dans les réglages à tout moment.",
+   "de": "Optimus spricht jetzt elf Sprachen: Hebräisch, Englisch, Spanisch, Portugiesisch, Französisch, Deutsch, Arabisch, Chinesisch, Russisch, Italienisch und Türkisch. Das Programm wählt die Sprache Ihres Computers von selbst, und Sie können die Sprache jederzeit in den Einstellungen wechseln.",
+   "ar": "أوبتيموس يتحدث الآن إحدى عشرة لغة: العبرية والإنجليزية والإسبانية والبرتغالية والفرنسية والألمانية والعربية والصينية والروسية والإيطالية والتركية. يختار البرنامج لغة حاسوبكم تلقائيًا، ويمكنكم تغيير اللغة من الإعدادات في أي وقت.",
+   "zh": "Optimus 现在支持十一种语言：希伯来语、英语、西班牙语、葡萄牙语、法语、德语、阿拉伯语、中文、俄语、意大利语和土耳其语。软件会自动选择您电脑的语言，您也可以随时在设置中切换语言。",
+   "ru": "Теперь Optimus говорит на одиннадцати языках: иврит, английский, испанский, португальский, французский, немецкий, арабский, китайский, русский, итальянский и турецкий. Программа сама выбирает язык вашего компьютера, а сменить язык можно в настройках в любой момент.",
+   "it": "Optimus ora parla undici lingue: ebraico, inglese, spagnolo, portoghese, francese, tedesco, arabo, cinese, russo, italiano e turco. Il programma sceglie da solo la lingua del tuo computer, e puoi cambiarla nelle impostazioni in qualsiasi momento.",
+   "tr": "Optimus artık on bir dil konuşuyor: İbranice, İngilizce, İspanyolca, Portekizce, Fransızca, Almanca, Arapça, Çince, Rusça, İtalyanca ve Türkçe. Program bilgisayarınızın dilini kendisi seçer, dili istediğiniz an ayarlardan değiştirebilirsiniz."
   },
   {
    "id": "tips",
    "he": "שלושה טיפים לסיום: עומדים עם העכבר על כפתור, ומקבלים הסבר קצר. קונטרול וקיי פותח חיפוש של כל הפעולות. והכפתור עם סימן השאלה מחזיר אתכם למדריך בכל רגע.",
-   "en": "Three tips to finish: hold the mouse over a button for a short explanation. Control K opens a search of every action. And the question mark button takes you back to the guide at any moment."
+   "en": "Three tips to finish: hold the mouse over a button for a short explanation. Control K opens a search of every action. And the question mark button takes you back to the guide at any moment.",
+   "es": "Tres consejos para terminar: deja el ratón sobre un botón para ver una breve explicación. Control K abre una búsqueda de todas las acciones. Y el botón del signo de interrogación te devuelve a la guía en cualquier momento.",
+   "pt": "Três dicas para terminar: deixe o mouse sobre um botão para ver uma breve explicação. Control K abre uma busca de todas as ações. E o botão do ponto de interrogação leva você de volta ao guia a qualquer momento.",
+   "fr": "Trois astuces pour finir : laissez la souris sur un bouton pour une courte explication. Ctrl K ouvre une recherche de toutes les actions. Et le bouton point d'interrogation vous ramène au guide à tout moment.",
+   "de": "Drei Tipps zum Schluss: Halten Sie die Maus über eine Schaltfläche für eine kurze Erklärung. Strg K öffnet eine Suche über alle Aktionen. Und die Fragezeichen-Schaltfläche bringt Sie jederzeit zurück zum Handbuch.",
+   "ar": "ثلاث نصائح للختام: أبقوا الفأرة فوق زر لتروا شرحًا قصيرًا. Ctrl+K يفتح بحثًا في كل الإجراءات. وزر علامة الاستفهام يعيدكم إلى الدليل في أي لحظة.",
+   "zh": "最后三个小贴士：把鼠标停在按钮上，可以看到简短说明。Ctrl+K 打开所有操作的搜索。问号按钮随时带您回到指南。",
+   "ru": "Три совета напоследок: задержите мышь над кнопкой — появится короткое пояснение. Ctrl+K открывает поиск по всем действиям. А кнопка со знаком вопроса в любой момент вернёт вас к руководству.",
+   "it": "Tre consigli per finire: tieni il mouse su un pulsante per una breve spiegazione. Ctrl K apre una ricerca di tutte le azioni. E il pulsante con il punto interrogativo ti riporta alla guida in qualsiasi momento.",
+   "tr": "Bitirirken üç ipucu: kısa bir açıklama için fareyi bir düğmenin üzerinde tutun. Ctrl+K tüm işlemlerde bir arama açar. Soru işareti düğmesi de sizi istediğiniz an kılavuza geri götürür."
   },
   {
    "id": "end",
    "he": "וזהו, אתם מוכנים לאירוע הבא. יש שאלה? אני כאן בשבילכם. שלחו הודעה בוואטסאפ, ונעבוד על זה ביחד.",
-   "en": "That's it, you're ready for your next event. Any question? I'm here for you. Send a WhatsApp message, and we'll work on it together."
+   "en": "That's it, you're ready for your next event. Any question? I'm here for you. Send a WhatsApp message, and we'll work on it together.",
+   "es": "Eso es todo, ya estás listo para tu próximo evento. ¿Alguna pregunta? Estoy aquí para ayudarte. Envía un mensaje por WhatsApp y lo resolvemos juntos.",
+   "pt": "É isso, você está pronto para o próximo evento. Alguma dúvida? Estou aqui para ajudar. Mande uma mensagem pelo WhatsApp e resolvemos juntos.",
+   "fr": "Voilà, vous êtes prêt pour votre prochain événement. Une question ? Je suis là pour vous. Envoyez un message WhatsApp, et nous verrons cela ensemble.",
+   "de": "Das war's, Sie sind bereit für Ihr nächstes Event. Eine Frage? Ich bin für Sie da. Schicken Sie eine WhatsApp-Nachricht, und wir lösen es gemeinsam.",
+   "ar": "هذا كل شيء، أنتم جاهزون لمناسبتكم القادمة. هل لديكم سؤال؟ أنا هنا من أجلكم. أرسلوا رسالة واتساب، ونحلّها معًا.",
+   "zh": "就这些，您已经准备好迎接下一场活动了。有任何问题？我随时为您服务。发一条 WhatsApp 消息，我们一起解决。",
+   "ru": "Вот и всё, вы готовы к следующему мероприятию. Есть вопрос? Я на связи. Напишите в WhatsApp, и мы разберёмся вместе.",
+   "it": "Ecco fatto, sei pronto per il prossimo evento. Qualche domanda? Sono qui per te. Manda un messaggio su WhatsApp e lo risolviamo insieme.",
+   "tr": "İşte bu kadar, bir sonraki etkinliğinize hazırsınız. Sorunuz mu var? Sizin için buradayım. WhatsApp'tan bir mesaj gönderin, birlikte çözelim."
   }
  ]
 }
