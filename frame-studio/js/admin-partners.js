@@ -11,7 +11,7 @@
   var FS = window.FS, $ = FS.$, $$ = FS.$$, ACC = FS.account;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var SITE = 'https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/';
-  var DL = SITE + 'download.html', JOIN = SITE + 'partners.html', FILM = SITE + 'media/promo/guide.mp4';
+  var DL = SITE + 'download.html', JOIN = SITE + 'partners.html', FILM = SITE + 'media/promo/guide-he.mp4';
   var ils = function (n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('he-IL') + ' ₪'; };
   var day = function (x) { return x ? new Date(x).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' }) : '—'; };
   function wa(phone, text) { var d = String(phone || '').replace(/\D/g, '').replace(/^0/, '972'); return 'https://wa.me/' + d + '?text=' + encodeURIComponent(text); }

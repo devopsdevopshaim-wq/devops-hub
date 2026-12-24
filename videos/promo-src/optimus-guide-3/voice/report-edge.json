@@ -1,0 +1,1159 @@
+{
+ "langs": {
+  "tr": {
+   "voice": "tr-TR-EmelNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 19.0
+    },
+    {
+     "id": "home",
+     "seconds": 19.9
+    },
+    {
+     "id": "main",
+     "seconds": 21.1
+    },
+    {
+     "id": "frames",
+     "seconds": 17.8
+    },
+    {
+     "id": "edit",
+     "seconds": 20.1
+    },
+    {
+     "id": "design",
+     "seconds": 17.0
+    },
+    {
+     "id": "ai",
+     "seconds": 20.8
+    },
+    {
+     "id": "local",
+     "seconds": 18.8
+    },
+    {
+     "id": "print",
+     "seconds": 23.3
+    },
+    {
+     "id": "save",
+     "seconds": 15.6
+    },
+    {
+     "id": "hub",
+     "seconds": 21.8
+    },
+    {
+     "id": "booth",
+     "seconds": 21.0
+    },
+    {
+     "id": "strips",
+     "seconds": 12.7
+    },
+    {
+     "id": "qr",
+     "seconds": 12.7
+    },
+    {
+     "id": "screen",
+     "seconds": 21.4
+    },
+    {
+     "id": "coloring",
+     "seconds": 18.1
+    },
+    {
+     "id": "studio",
+     "seconds": 20.2
+    },
+    {
+     "id": "tools",
+     "seconds": 15.1
+    },
+    {
+     "id": "collage",
+     "seconds": 8.8
+    },
+    {
+     "id": "curate",
+     "seconds": 17.2
+    },
+    {
+     "id": "customers",
+     "seconds": 10.6
+    },
+    {
+     "id": "output",
+     "seconds": 8.3
+    },
+    {
+     "id": "langs",
+     "seconds": 18.7
+    },
+    {
+     "id": "tips",
+     "seconds": 15.0
+    },
+    {
+     "id": "end",
+     "seconds": 12.9
+    }
+   ]
+  },
+  "es": {
+   "voice": "es-ES-ElviraNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 16.5
+    },
+    {
+     "id": "home",
+     "seconds": 18.6
+    },
+    {
+     "id": "main",
+     "seconds": 20.3
+    },
+    {
+     "id": "frames",
+     "seconds": 15.6
+    },
+    {
+     "id": "edit",
+     "seconds": 16.8
+    },
+    {
+     "id": "design",
+     "seconds": 17.4
+    },
+    {
+     "id": "ai",
+     "seconds": 19.9
+    },
+    {
+     "id": "local",
+     "seconds": 18.1
+    },
+    {
+     "id": "print",
+     "seconds": 23.2
+    },
+    {
+     "id": "save",
+     "seconds": 14.7
+    },
+    {
+     "id": "hub",
+     "seconds": 18.5
+    },
+    {
+     "id": "booth",
+     "seconds": 18.7
+    },
+    {
+     "id": "strips",
+     "seconds": 11.4
+    },
+    {
+     "id": "qr",
+     "seconds": 14.1
+    },
+    {
+     "id": "screen",
+     "seconds": 21.1
+    },
+    {
+     "id": "coloring",
+     "seconds": 17.5
+    },
+    {
+     "id": "studio",
+     "seconds": 19.3
+    },
+    {
+     "id": "tools",
+     "seconds": 15.2
+    },
+    {
+     "id": "collage",
+     "seconds": 8.8
+    },
+    {
+     "id": "curate",
+     "seconds": 14.6
+    },
+    {
+     "id": "customers",
+     "seconds": 9.3
+    },
+    {
+     "id": "output",
+     "seconds": 7.7
+    },
+    {
+     "id": "langs",
+     "seconds": 16.8
+    },
+    {
+     "id": "tips",
+     "seconds": 15.0
+    },
+    {
+     "id": "end",
+     "seconds": 13.1
+    }
+   ]
+  },
+  "zh": {
+   "voice": "zh-CN-XiaoxiaoNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 18.6
+    },
+    {
+     "id": "home",
+     "seconds": 20.1
+    },
+    {
+     "id": "main",
+     "seconds": 21.1
+    },
+    {
+     "id": "frames",
+     "seconds": 18.2
+    },
+    {
+     "id": "edit",
+     "seconds": 19.5
+    },
+    {
+     "id": "design",
+     "seconds": 19.5
+    },
+    {
+     "id": "ai",
+     "seconds": 21.0
+    },
+    {
+     "id": "local",
+     "seconds": 20.7
+    },
+    {
+     "id": "print",
+     "seconds": 27.5
+    },
+    {
+     "id": "save",
+     "seconds": 15.8
+    },
+    {
+     "id": "hub",
+     "seconds": 22.2
+    },
+    {
+     "id": "booth",
+     "seconds": 19.1
+    },
+    {
+     "id": "strips",
+     "seconds": 13.9
+    },
+    {
+     "id": "qr",
+     "seconds": 14.5
+    },
+    {
+     "id": "screen",
+     "seconds": 22.2
+    },
+    {
+     "id": "coloring",
+     "seconds": 18.2
+    },
+    {
+     "id": "studio",
+     "seconds": 22.6
+    },
+    {
+     "id": "tools",
+     "seconds": 15.3
+    },
+    {
+     "id": "collage",
+     "seconds": 11.4
+    },
+    {
+     "id": "curate",
+     "seconds": 16.0
+    },
+    {
+     "id": "customers",
+     "seconds": 10.1
+    },
+    {
+     "id": "output",
+     "seconds": 8.6
+    },
+    {
+     "id": "langs",
+     "seconds": 21.3
+    },
+    {
+     "id": "tips",
+     "seconds": 13.3
+    },
+    {
+     "id": "end",
+     "seconds": 12.0
+    }
+   ]
+  },
+  "it": {
+   "voice": "it-IT-IsabellaNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 18.5
+    },
+    {
+     "id": "home",
+     "seconds": 22.0
+    },
+    {
+     "id": "main",
+     "seconds": 22.1
+    },
+    {
+     "id": "frames",
+     "seconds": 17.1
+    },
+    {
+     "id": "edit",
+     "seconds": 18.1
+    },
+    {
+     "id": "design",
+     "seconds": 18.5
+    },
+    {
+     "id": "ai",
+     "seconds": 21.7
+    },
+    {
+     "id": "local",
+     "seconds": 21.0
+    },
+    {
+     "id": "print",
+     "seconds": 23.9
+    },
+    {
+     "id": "save",
+     "seconds": 14.8
+    },
+    {
+     "id": "hub",
+     "seconds": 21.6
+    },
+    {
+     "id": "booth",
+     "seconds": 21.2
+    },
+    {
+     "id": "strips",
+     "seconds": 12.7
+    },
+    {
+     "id": "qr",
+     "seconds": 15.1
+    },
+    {
+     "id": "screen",
+     "seconds": 21.7
+    },
+    {
+     "id": "coloring",
+     "seconds": 17.9
+    },
+    {
+     "id": "studio",
+     "seconds": 21.6
+    },
+    {
+     "id": "tools",
+     "seconds": 17.3
+    },
+    {
+     "id": "collage",
+     "seconds": 9.0
+    },
+    {
+     "id": "curate",
+     "seconds": 15.6
+    },
+    {
+     "id": "customers",
+     "seconds": 9.2
+    },
+    {
+     "id": "output",
+     "seconds": 8.3
+    },
+    {
+     "id": "langs",
+     "seconds": 20.4
+    },
+    {
+     "id": "tips",
+     "seconds": 16.1
+    },
+    {
+     "id": "end",
+     "seconds": 12.1
+    }
+   ]
+  },
+  "pt": {
+   "voice": "pt-BR-FranciscaNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 18.0
+    },
+    {
+     "id": "home",
+     "seconds": 20.3
+    },
+    {
+     "id": "main",
+     "seconds": 19.2
+    },
+    {
+     "id": "frames",
+     "seconds": 16.8
+    },
+    {
+     "id": "edit",
+     "seconds": 16.7
+    },
+    {
+     "id": "design",
+     "seconds": 15.6
+    },
+    {
+     "id": "ai",
+     "seconds": 19.6
+    },
+    {
+     "id": "local",
+     "seconds": 20.7
+    },
+    {
+     "id": "print",
+     "seconds": 22.7
+    },
+    {
+     "id": "save",
+     "seconds": 15.0
+    },
+    {
+     "id": "hub",
+     "seconds": 19.0
+    },
+    {
+     "id": "booth",
+     "seconds": 20.0
+    },
+    {
+     "id": "strips",
+     "seconds": 12.2
+    },
+    {
+     "id": "qr",
+     "seconds": 13.2
+    },
+    {
+     "id": "screen",
+     "seconds": 20.3
+    },
+    {
+     "id": "coloring",
+     "seconds": 17.9
+    },
+    {
+     "id": "studio",
+     "seconds": 18.8
+    },
+    {
+     "id": "tools",
+     "seconds": 15.4
+    },
+    {
+     "id": "collage",
+     "seconds": 9.1
+    },
+    {
+     "id": "curate",
+     "seconds": 14.9
+    },
+    {
+     "id": "customers",
+     "seconds": 9.5
+    },
+    {
+     "id": "output",
+     "seconds": 8.4
+    },
+    {
+     "id": "langs",
+     "seconds": 18.3
+    },
+    {
+     "id": "tips",
+     "seconds": 14.3
+    },
+    {
+     "id": "end",
+     "seconds": 10.4
+    }
+   ]
+  },
+  "fr": {
+   "voice": "fr-FR-YvetteNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 18.5
+    },
+    {
+     "id": "home",
+     "seconds": 19.1
+    },
+    {
+     "id": "main",
+     "seconds": 21.3
+    },
+    {
+     "id": "frames",
+     "seconds": 17.2
+    },
+    {
+     "id": "edit",
+     "seconds": 18.4
+    },
+    {
+     "id": "design",
+     "seconds": 18.4
+    },
+    {
+     "id": "ai",
+     "seconds": 21.5
+    },
+    {
+     "id": "local",
+     "seconds": 20.0
+    },
+    {
+     "id": "print",
+     "seconds": 23.4
+    },
+    {
+     "id": "save",
+     "seconds": 15.5
+    },
+    {
+     "id": "hub",
+     "seconds": 21.4
+    },
+    {
+     "id": "booth",
+     "seconds": 19.9
+    },
+    {
+     "id": "strips",
+     "seconds": 11.9
+    },
+    {
+     "id": "qr",
+     "seconds": 14.1
+    },
+    {
+     "id": "screen",
+     "seconds": 20.3
+    },
+    {
+     "id": "coloring",
+     "seconds": 16.2
+    },
+    {
+     "id": "studio",
+     "seconds": 22.2
+    },
+    {
+     "id": "tools",
+     "seconds": 15.6
+    },
+    {
+     "id": "collage",
+     "seconds": 10.0
+    },
+    {
+     "id": "curate",
+     "seconds": 14.8
+    },
+    {
+     "id": "customers",
+     "seconds": 9.6
+    },
+    {
+     "id": "output",
+     "seconds": 8.2
+    },
+    {
+     "id": "langs",
+     "seconds": 17.8
+    },
+    {
+     "id": "tips",
+     "seconds": 13.3
+    },
+    {
+     "id": "end",
+     "seconds": 11.2
+    }
+   ]
+  },
+  "de": {
+   "voice": "de-DE-TanjaNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 22.9
+    },
+    {
+     "id": "home",
+     "seconds": 23.6
+    },
+    {
+     "id": "main",
+     "seconds": 27.2
+    },
+    {
+     "id": "frames",
+     "seconds": 21.0
+    },
+    {
+     "id": "edit",
+     "seconds": 24.0
+    },
+    {
+     "id": "design",
+     "seconds": 21.2
+    },
+    {
+     "id": "ai",
+     "seconds": 24.8
+    },
+    {
+     "id": "local",
+     "seconds": 23.8
+    },
+    {
+     "id": "print",
+     "seconds": 30.4
+    },
+    {
+     "id": "save",
+     "seconds": 17.5
+    },
+    {
+     "id": "hub",
+     "seconds": 22.8
+    },
+    {
+     "id": "booth",
+     "seconds": 22.9
+    },
+    {
+     "id": "strips",
+     "seconds": 15.2
+    },
+    {
+     "id": "qr",
+     "seconds": 15.4
+    },
+    {
+     "id": "screen",
+     "seconds": 24.2
+    },
+    {
+     "id": "coloring",
+     "seconds": 19.9
+    },
+    {
+     "id": "studio",
+     "seconds": 24.4
+    },
+    {
+     "id": "tools",
+     "seconds": 17.7
+    },
+    {
+     "id": "collage",
+     "seconds": 11.6
+    },
+    {
+     "id": "curate",
+     "seconds": 18.0
+    },
+    {
+     "id": "customers",
+     "seconds": 11.1
+    },
+    {
+     "id": "output",
+     "seconds": 10.7
+    },
+    {
+     "id": "langs",
+     "seconds": 22.3
+    },
+    {
+     "id": "tips",
+     "seconds": 17.3
+    },
+    {
+     "id": "end",
+     "seconds": 13.6
+    }
+   ]
+  },
+  "ar": {
+   "voice": "ar-SA-ZariyahNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 23.1
+    },
+    {
+     "id": "home",
+     "seconds": 25.8
+    },
+    {
+     "id": "main",
+     "seconds": 26.5
+    },
+    {
+     "id": "frames",
+     "seconds": 19.6
+    },
+    {
+     "id": "edit",
+     "seconds": 23.5
+    },
+    {
+     "id": "design",
+     "seconds": 21.0
+    },
+    {
+     "id": "ai",
+     "seconds": 26.9
+    },
+    {
+     "id": "local",
+     "seconds": 23.8
+    },
+    {
+     "id": "print",
+     "seconds": 30.3
+    },
+    {
+     "id": "save",
+     "seconds": 19.2
+    },
+    {
+     "id": "hub",
+     "seconds": 23.9
+    },
+    {
+     "id": "booth",
+     "seconds": 23.8
+    },
+    {
+     "id": "strips",
+     "seconds": 15.8
+    },
+    {
+     "id": "qr",
+     "seconds": 17.4
+    },
+    {
+     "id": "screen",
+     "seconds": 25.7
+    },
+    {
+     "id": "coloring",
+     "seconds": 21.6
+    },
+    {
+     "id": "studio",
+     "seconds": 24.8
+    },
+    {
+     "id": "tools",
+     "seconds": 17.0
+    },
+    {
+     "id": "collage",
+     "seconds": 10.5
+    },
+    {
+     "id": "curate",
+     "seconds": 18.1
+    },
+    {
+     "id": "customers",
+     "seconds": 10.8
+    },
+    {
+     "id": "output",
+     "seconds": 10.3
+    },
+    {
+     "id": "langs",
+     "seconds": 23.1
+    },
+    {
+     "id": "tips",
+     "seconds": 16.4
+    },
+    {
+     "id": "end",
+     "seconds": 15.2
+    }
+   ]
+  },
+  "en": {
+   "voice": "en-US-AvaMultilingualNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 17.8
+    },
+    {
+     "id": "home",
+     "seconds": 19.1
+    },
+    {
+     "id": "main",
+     "seconds": 19.3
+    },
+    {
+     "id": "frames",
+     "seconds": 15.4
+    },
+    {
+     "id": "edit",
+     "seconds": 18.0
+    },
+    {
+     "id": "design",
+     "seconds": 15.4
+    },
+    {
+     "id": "ai",
+     "seconds": 19.1
+    },
+    {
+     "id": "local",
+     "seconds": 17.8
+    },
+    {
+     "id": "print",
+     "seconds": 22.4
+    },
+    {
+     "id": "save",
+     "seconds": 14.0
+    },
+    {
+     "id": "hub",
+     "seconds": 17.2
+    },
+    {
+     "id": "booth",
+     "seconds": 16.1
+    },
+    {
+     "id": "strips",
+     "seconds": 12.8
+    },
+    {
+     "id": "qr",
+     "seconds": 12.8
+    },
+    {
+     "id": "screen",
+     "seconds": 19.8
+    },
+    {
+     "id": "coloring",
+     "seconds": 15.8
+    },
+    {
+     "id": "studio",
+     "seconds": 18.6
+    },
+    {
+     "id": "tools",
+     "seconds": 12.9
+    },
+    {
+     "id": "collage",
+     "seconds": 8.9
+    },
+    {
+     "id": "curate",
+     "seconds": 13.9
+    },
+    {
+     "id": "customers",
+     "seconds": 8.4
+    },
+    {
+     "id": "output",
+     "seconds": 7.8
+    },
+    {
+     "id": "langs",
+     "seconds": 19.0
+    },
+    {
+     "id": "tips",
+     "seconds": 13.1
+    },
+    {
+     "id": "end",
+     "seconds": 8.4
+    }
+   ]
+  },
+  "he": {
+   "voice": "he-IL-HilaNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 18.8
+    },
+    {
+     "id": "home",
+     "seconds": 20.6
+    },
+    {
+     "id": "main",
+     "seconds": 22.5
+    },
+    {
+     "id": "frames",
+     "seconds": 16.6
+    },
+    {
+     "id": "edit",
+     "seconds": 18.7
+    },
+    {
+     "id": "design",
+     "seconds": 18.6
+    },
+    {
+     "id": "ai",
+     "seconds": 25.0
+    },
+    {
+     "id": "local",
+     "seconds": 18.1
+    },
+    {
+     "id": "print",
+     "seconds": 23.0
+    },
+    {
+     "id": "save",
+     "seconds": 14.2
+    },
+    {
+     "id": "hub",
+     "seconds": 20.3
+    },
+    {
+     "id": "booth",
+     "seconds": 19.0
+    },
+    {
+     "id": "strips",
+     "seconds": 13.9
+    },
+    {
+     "id": "qr",
+     "seconds": 15.1
+    },
+    {
+     "id": "screen",
+     "seconds": 21.4
+    },
+    {
+     "id": "coloring",
+     "seconds": 15.9
+    },
+    {
+     "id": "studio",
+     "seconds": 20.0
+    },
+    {
+     "id": "tools",
+     "seconds": 15.0
+    },
+    {
+     "id": "collage",
+     "seconds": 8.5
+    },
+    {
+     "id": "curate",
+     "seconds": 13.8
+    },
+    {
+     "id": "customers",
+     "seconds": 8.8
+    },
+    {
+     "id": "output",
+     "seconds": 7.6
+    },
+    {
+     "id": "langs",
+     "seconds": 21.2
+    },
+    {
+     "id": "tips",
+     "seconds": 14.3
+    },
+    {
+     "id": "end",
+     "seconds": 11.8
+    }
+   ]
+  },
+  "ru": {
+   "voice": "ru-RU-SvetlanaNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 18.4
+    },
+    {
+     "id": "home",
+     "seconds": 18.3
+    },
+    {
+     "id": "main",
+     "seconds": 21.9
+    },
+    {
+     "id": "frames",
+     "seconds": 15.7
+    },
+    {
+     "id": "edit",
+     "seconds": 18.5
+    },
+    {
+     "id": "design",
+     "seconds": 19.1
+    },
+    {
+     "id": "ai",
+     "seconds": 20.8
+    },
+    {
+     "id": "local",
+     "seconds": 20.2
+    },
+    {
+     "id": "print",
+     "seconds": 25.2
+    },
+    {
+     "id": "save",
+     "seconds": 15.5
+    },
+    {
+     "id": "hub",
+     "seconds": 21.2
+    },
+    {
+     "id": "booth",
+     "seconds": 18.1
+    },
+    {
+     "id": "strips",
+     "seconds": 12.5
+    },
+    {
+     "id": "qr",
+     "seconds": 13.1
+    },
+    {
+     "id": "screen",
+     "seconds": 20.4
+    },
+    {
+     "id": "coloring",
+     "seconds": 16.2
+    },
+    {
+     "id": "studio",
+     "seconds": 19.5
+    },
+    {
+     "id": "tools",
+     "seconds": 15.3
+    },
+    {
+     "id": "collage",
+     "seconds": 8.9
+    },
+    {
+     "id": "curate",
+     "seconds": 13.8
+    },
+    {
+     "id": "customers",
+     "seconds": 9.3
+    },
+    {
+     "id": "output",
+     "seconds": 7.8
+    },
+    {
+     "id": "langs",
+     "seconds": 20.0
+    },
+    {
+     "id": "tips",
+     "seconds": 15.0
+    },
+    {
+     "id": "end",
+     "seconds": 12.1
+    }
+   ]
+  }
+ }
+}

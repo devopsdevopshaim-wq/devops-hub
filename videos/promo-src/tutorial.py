@@ -59,21 +59,28 @@ SCENES = {
                 en=('Frame Studio', 'Everything your event needs, in one place', 'To buy and get your code: Haim', 'Phone / WhatsApp')),
 }
 PHONE = '054-4979771'
+WIPE = {}   # the label over the offline AI result, for languages other than he/en (guide3.py fills it)
+
+
+def WRAP(w):
+    """A label in a longer language may take two lines inside a card w px wide (he/en keep one line)."""
+    return f';white-space:normal;box-sizing:border-box;width:{w - 24}px;text-align:center;font-size:{21 if w >= 260 else 18}px;line-height:1.2;border-radius:16px'
 STEP = {'he': 'שלב', 'en': 'Step'}
 
 
 def ltr(lang):
-    return lang == 'en'
+    return lang not in ('he', 'ar')   # Hebrew and Arabic read from the right
 
 
 def captions(text, secs):
     """The narration in short pieces, each shown for its share of the voice (by length)."""
-    parts = [p.strip() for p in re.split(r'(?<=[.:?!])\s+|(?<=,)\s+(?=\S{2,})', text) if p.strip()]
+    parts = [p.strip() for p in re.split(r'(?<=[.:?!؟])\s+|(?<=[,،])\s+(?=\S{2,})|(?<=[。！？；：])|(?<=，)(?=.{8,})', text) if p.strip()]
     # join pieces that are too short to stand alone
     out = []
     for p in parts:
-        if out and (len(out[-1]) < 28 or len(p) < 14) and len(out[-1]) + len(p) < 70:
-            out[-1] += ' ' + p
+        cjk = re.search(r'[\u3000-\u9fff]', p)
+        if out and (len(out[-1]) < (14 if cjk else 28) or len(p) < (7 if cjk else 14)) and len(out[-1]) + len(p) < (36 if cjk else 70):
+            out[-1] += ('' if re.search(r'[\u3000-\u9fff]', p) else ' ') + p   # Chinese has no spaces
         else:
             out.append(p)
     total = sum(len(p) for p in out)
@@ -109,6 +116,8 @@ def text_col(sc, lang, step, head, points, t0=0.35):
     if step:
         sc.add(f'<div class="chip" id="{sc.sid}-step" style="{tside}:{x}px;top:150px;font-size:30px;background:rgba(214,183,126,.16);color:{GOLD};border:1px solid rgba(214,183,126,.45)">{STEP[lang]} {step}</div>')
         sc.tw(f'tl.fromTo("#{sc.sid}-step", {{opacity:0, y:-14}}, {{opacity:1, y:0, duration:0.4, ease:"expo.out"}}, {t0:.2f});')
+    if lang not in ('he', 'en'):
+        return text_flow(sc, lang, head, points, t0)
     size = min(84, int(560 / (max(len(head), 6) * (0.5 if ltr(lang) else 0.55))))
     sc.add(f'<div class="ttl" id="{sc.sid}-h" style="{tside}:{x}px;top:220px;font-size:{size}px;color:#fff;white-space:normal;width:600px;text-align:{tside}">{B.words(head)}</div>')
     sc.tw(f'tl.fromTo("#{sc.sid}-h .w", {{opacity:0, filter:"blur(10px)"}}, {{opacity:1, filter:"blur(0px)", duration:0.32, ease:"power3.out", stagger:0.07}}, {t0 + 0.15:.2f});')
@@ -118,6 +127,20 @@ def text_col(sc, lang, step, head, points, t0=0.35):
         sc.add(f'<div class="sub" id="{pid}" style="{tside}:{x}px;top:{y + i * 92:.0f}px;width:600px;white-space:normal;text-align:{tside};font-size:38px;font-weight:500;color:#efe5d4;line-height:1.25">'
                f'<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:{GOLD};margin-{"right" if ltr(lang) else "left"}:18px;vertical-align:middle"></span>{esc(p)}</div>')
     return y
+
+
+def text_flow(sc, lang, head, points, t0):
+    """The other languages: heading and points in one column, so a heading that wraps pushes the points down
+    (letter widths differ too much between scripts to place them by estimate)."""
+    tside, _ = side(lang)
+    size = min(84, int(560 / (max(len(head), 6) * (1.0 if lang == 'zh' else 0.56))))
+    pts = ''.join(f'<div class="sub" id="{sc.sid}-p{i}" style="position:relative;margin-top:{48 if i == 0 else 28}px;white-space:normal;text-align:{tside};font-size:38px;font-weight:500;color:#efe5d4;line-height:1.25">'
+                  f'<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:{GOLD};margin-{"right" if ltr(lang) else "left"}:18px;vertical-align:middle"></span>{esc(p)}</div>'
+                  for i, p in enumerate(points))
+    sc.add(f'<div style="position:absolute;{tside}:80px;top:220px;width:600px">'
+           f'<div class="ttl" id="{sc.sid}-h" style="position:relative;font-size:{size}px;color:#fff;white-space:normal;text-align:{tside}">{B.words(head)}</div>{pts}</div>')
+    sc.tw(f'tl.fromTo("#{sc.sid}-h .w", {{opacity:0, filter:"blur(10px)"}}, {{opacity:1, filter:"blur(0px)", duration:0.32, ease:"power3.out", stagger:0.07}}, {t0 + 0.15:.2f});')
+    return 0
 
 
 def points_in(sc, n, voice_t, secs):
@@ -134,7 +157,7 @@ def cap_bar(sc, lang, text, voice_t, secs):
         sc.add(f'<div class="sub" id="{cid}" style="left:50%;bottom:44px;transform:translateX(-50%);max-width:1700px;white-space:normal;text-align:center;font-size:36px;font-weight:500;'
                f'color:#fff;background:rgba(10,8,6,.78);padding:12px 30px;border-radius:14px;opacity:0;line-height:1.3">{esc(p)}</div>')
         sc.tw(f'tl.fromTo("#{cid}", {{opacity:0}}, {{opacity:1, duration:0.15}}, {voice_t + t:.2f});')
-        sc.tw(f'tl.to("#{cid}", {{opacity:0, duration:0.15}}, {voice_t + t + d - 0.05:.2f});')
+        sc.tw(f'tl.to("#{cid}", {{opacity:0, duration:0.12}}, {voice_t + t + d - 0.13:.2f});')   # gone before the next one comes
 
 
 def screen_box(sc, lang, shots, voice_t, secs, wipe=False):
@@ -174,7 +197,7 @@ def screen_box(sc, lang, shots, voice_t, secs, wipe=False):
         wpos = f'{bside}:{bx + bw - pw - 40}px;top:{by + 40}px'
         sc.add(f'<div id="{sc.sid}-wp" style="position:absolute;{wpos};width:{pw}px;height:{ph}px;border-radius:14px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 3px {GOLD};opacity:0">'
                f'<img class="full" src="assets/e2e/original.jpg" alt=""><img id="{sc.sid}-wa" class="full" src="assets/e2e/3d.png" alt="" style="clip-path:inset(0 0 0 100%)">'
-               f'<div class="chip" style="left:50%;bottom:14px;transform:translateX(-50%);font-size:24px;background:{GOLD};color:{INK}">{"📴 נוצר על המחשב, בלי אינטרנט" if not ltr(lang) else "📴 Made on the computer, offline"}</div></div>')
+               f'<div class="chip" style="left:50%;bottom:14px;transform:translateX(-50%);font-size:24px;background:{GOLD};color:{INK}{WRAP(pw) if lang in WIPE else ""}">{WIPE.get(lang) or ("📴 נוצר על המחשב, בלי אינטרנט" if not ltr(lang) else "📴 Made on the computer, offline")}</div></div>')
         tw = voice_t + secs * 0.45
         sc.tw(f'tl.fromTo("#{sc.sid}-wp", {{opacity:0, y:30}}, {{opacity:1, y:0, duration:0.5, ease:"expo.out"}}, {tw:.2f});')
         sc.tw(f'tl.fromTo("#{sc.sid}-wa", {{clipPath:"inset(0 0 0 100%)"}}, {{clipPath:"inset(0 0 0 0%)", duration:1.0, ease:"power2.inOut"}}, {tw + 0.8:.2f});')

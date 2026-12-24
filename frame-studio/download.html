@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <script>/* self-heal: if the server has a newer version than this page, clear the old offline copy once and reload; any script error offers a full refresh */
-window.FS_V='282';(function(){
+window.FS_V='283';(function(){
 window.FS_HEAL=function(){var a=[];try{if(navigator.serviceWorker)a.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));if(window.caches)a.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('frame-studio-ai')<0;}).map(function(k){return caches.delete(k);}));}));}catch(e){}
 Promise.all(a).catch(function(){}).then(function(){var u=location.href.replace(/([?&])fresh=\d+&?/,'$1').replace(/[?&]$/,'');location.replace(u+(u.indexOf('?')<0?'?':'&')+'fresh='+Date.now());});};
 try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.FS_V){var k='fs-heal-'+j.v;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');window.FS_HEAL();}}}).catch(function(){});}catch(e){}
 var shown=0;window.addEventListener('error',function(ev){if(shown||!ev.filename||ev.filename.indexOf('/frame-studio/')<0)return;shown=1;var b=document.createElement('div');b.setAttribute('role','alert');b.style.cssText='position:fixed;z-index:2147483647;bottom:16px;left:50%;transform:translateX(-50%);background:#17131D;color:#F5EFE4;border:1px solid #D6B77E;border-radius:999px;padding:10px 12px 10px 18px;font:600 15px Assistant,Heebo,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 20px 50px -20px #000;direction:rtl';b.innerHTML='משהו לא נטען כמו שצריך.<button style="font:inherit;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;background:linear-gradient(115deg,#A9864C,#F3DDA6,#C9A35F);color:#0D0B10">🔄 רענון מלא</button>';b.querySelector('button').onclick=window.FS_HEAL;(document.body||document.documentElement).appendChild(b);});
 })();</script>
-<script src="js/i18n.js?v=282"></script>
+<script src="js/i18n.js?v=283"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="copyright" content="© חיים קריספין · פריים מגנטים. כל הזכויות שמורות." />
 <meta name="robots" content="noai, noimageai" />
@@ -20,7 +20,7 @@ var shown=0;window.addEventListener('error',function(ev){if(shown||!ev.filename|
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@400;500;700&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" />
-<link rel="stylesheet" href="css/download.css?v=282" />
+<link rel="stylesheet" href="css/download.css?v=283" />
 </head>
 <body>
 <header class="dl-top"><a href="./" class="dl-brand"><img src="icon.svg" alt="" width="34" height="34" /><span>פריים מגנטים</span></a><span class="dl-top-r"><span data-i18n-picker="dl-pick"></span><a href="./" class="dl-back">← לאתר</a></span></header>
@@ -79,9 +79,9 @@ var shown=0;window.addEventListener('error',function(ev){if(shown||!ev.filename|
   </section>
 
   <section class="dl-steps dl-film" aria-labelledby="dl-film-h">
-    <h2 id="dl-film-h">🎬 סרטון הדרכה: כל לשונית בתוכנה</h2>
-    <p>ארבע וחצי דקות, עם הסבר ודוגמה אמיתית לכל חלק: עבודה מהירה, מסגרות, עריכה, AI, אירוע חי, קולאז׳ והדפסה.</p>
-    <video src="media/promo/guide.mp4?v=2" poster="media/promo/guide.jpg?v=2" controls playsinline preload="none"></video>
+    <h2 id="dl-film-h">🎬 סרטון הדרכה מלא, בשפה שלכם</h2>
+    <p>כשבע דקות, בקול ובכתוביות: כל חלקי התוכנה וכל החידושים, על המסכים האמיתיים ועם דוגמאות. יש סרטון כזה בכל 11 השפות.</p>
+    <video src="media/promo/guide-he.mp4?v=3" poster="media/promo/guide-he.jpg?v=3" controls playsinline preload="none"></video>
   </section>
 
   <section class="dl-steps">
@@ -129,7 +129,7 @@ var shown=0;window.addEventListener('error',function(ev){if(shown||!ev.filename|
   </section>
 </main>
 <footer class="dl-foot"><a href="./">פריים מגנטים</a> · <a href="agreement.html">הסכם רכישה</a> · <a href="partners.html">🤝 תוכנית שותפים</a> · <a href="accessibility.html">הצהרת נגישות</a> · <a href="privacy.html">מדיניות פרטיות</a></footer>
-<script src="js/download.js?v=282"></script>
-<script src="js/a11y.js?v=282" defer></script>
+<script src="js/download.js?v=283"></script>
+<script src="js/a11y.js?v=283" defer></script>
 </body>
 </html>
