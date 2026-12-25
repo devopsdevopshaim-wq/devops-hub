@@ -1,5 +1,5 @@
 {
-  "made": "2026-12-24T10:34:22.475Z",
+  "made": "2026-12-25T05:41:12.910Z",
   "langs": {
     "he": {
       "scenes": [
@@ -189,18 +189,23 @@
         },
         {
           "id": "tips",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 14.25,
+          "match": null,
+          "heard": null,
+          "pace": 9.9
         },
         {
           "id": "end",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 9.55,
+          "match": null,
+          "heard": null,
+          "pace": 9
         }
       ],
       "provider": "gemini",
-      "tried": [
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-"
-      ]
+      "tried": []
     },
     "en": {
       "scenes": [
@@ -230,7 +235,11 @@
         },
         {
           "id": "frames",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 16.45,
+          "match": null,
+          "heard": null,
+          "pace": 14.1
         },
         {
           "id": "edit",
@@ -238,7 +247,11 @@
         },
         {
           "id": "design",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 14.75,
+          "match": null,
+          "heard": null,
+          "pace": 13.3
         },
         {
           "id": "ai",
@@ -254,11 +267,19 @@
         },
         {
           "id": "save",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 13.85,
+          "match": null,
+          "heard": null,
+          "pace": 14
         },
         {
           "id": "hub",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 19.55,
+          "match": null,
+          "heard": null,
+          "pace": 13.5
         },
         {
           "id": "booth",
@@ -266,7 +287,11 @@
         },
         {
           "id": "strips",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 12.45,
+          "match": null,
+          "heard": null,
+          "pace": 12.3
         },
         {
           "id": "qr",
@@ -357,146 +382,257 @@
       "scenes": [
         {
           "id": "intro",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 18.55,
+          "match": null,
+          "heard": null,
+          "pace": 10.1
         },
         {
           "id": "home",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 20.55,
+          "match": null,
+          "heard": null,
+          "pace": 9.3
         },
         {
           "id": "main",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 22.85,
+          "match": null,
+          "heard": null,
+          "pace": 8.3
         },
         {
           "id": "frames",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 16.35,
+          "match": null,
+          "heard": null,
+          "pace": 10.1
         },
         {
           "id": "edit",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 18.75,
+          "match": null,
+          "heard": null,
+          "pace": 8.5
         },
         {
           "id": "design",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 18.85,
+          "match": null,
+          "heard": null,
+          "pace": 7.9
         },
         {
           "id": "ai",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 24.85,
+          "match": null,
+          "heard": null,
+          "pace": 7.7
         },
         {
           "id": "local",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 18.25,
+          "match": null,
+          "heard": null,
+          "pace": 10.6
         },
         {
           "id": "print",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 23.45,
+          "match": null,
+          "heard": null,
+          "pace": 9.3
         },
         {
           "id": "save",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 14.15,
+          "match": null,
+          "heard": null,
+          "pace": 9.5
         },
         {
           "id": "hub",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 20.75,
+          "match": null,
+          "heard": null,
+          "pace": 9.3
         },
         {
           "id": "booth",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 18.95,
+          "match": null,
+          "heard": null,
+          "pace": 9.2
         },
         {
           "id": "strips",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 13.35,
+          "match": null,
+          "heard": null,
+          "pace": 9.3
         },
         {
           "id": "qr",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 14.85,
+          "match": null,
+          "heard": null,
+          "pace": 9.8
         },
         {
           "id": "screen",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 21.95,
+          "match": null,
+          "heard": null,
+          "pace": 9.1
         },
         {
           "id": "coloring",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 15.65,
+          "match": null,
+          "heard": null,
+          "pace": 10.6
         },
         {
           "id": "studio",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 20.15,
+          "match": null,
+          "heard": null,
+          "pace": 9.3
         },
         {
           "id": "tools",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 14.95,
+          "match": null,
+          "heard": null,
+          "pace": 9.7
         },
         {
           "id": "collage",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 8.05,
+          "match": null,
+          "heard": null,
+          "pace": 9.5
         },
         {
           "id": "curate",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 13.85,
+          "match": null,
+          "heard": null,
+          "pace": 9.6
         },
         {
           "id": "customers",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 8.05,
+          "match": null,
+          "heard": null,
+          "pace": 10.6
         },
         {
           "id": "output",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 7.05,
+          "match": null,
+          "heard": null,
+          "pace": 10.1
         },
         {
           "id": "langs",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 20.45,
+          "match": null,
+          "heard": null,
+          "pace": 7.9
         },
         {
           "id": "tips",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 14.75,
+          "match": null,
+          "heard": null,
+          "pace": 9.2
         },
         {
           "id": "end",
-          "error": "no voice"
+          "voice": "edge/he-IL-AvriNeural",
+          "seconds": 11.65,
+          "match": null,
+          "heard": null,
+          "pace": 7
         }
       ],
-      "provider": null,
-      "tried": [
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function"
-      ]
+      "provider": "edge",
+      "tried": []
     },
     "en-edge": {
       "scenes": [
         {
           "id": "intro",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 17.05,
+          "match": null,
+          "heard": null,
+          "pace": 15.9
         },
         {
           "id": "home",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 18.15,
+          "match": null,
+          "heard": null,
+          "pace": 14.5
         },
         {
           "id": "main",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 18.05,
+          "match": null,
+          "heard": null,
+          "pace": 14.6
         },
         {
           "id": "frames",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 14.45,
+          "match": null,
+          "heard": null,
+          "pace": 15.9
         },
         {
           "id": "edit",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 15.35,
+          "match": null,
+          "heard": null,
+          "pace": 14.1
         },
         {
           "id": "design",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 13.95,
+          "match": null,
+          "heard": null,
+          "pace": 13.7
         },
         {
           "id": "ai",
@@ -512,39 +648,75 @@
         },
         {
           "id": "save",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 12.55,
+          "match": null,
+          "heard": null,
+          "pace": 15.2
         },
         {
           "id": "hub",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 16.65,
+          "match": null,
+          "heard": null,
+          "pace": 15.4
         },
         {
           "id": "booth",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 16.15,
+          "match": null,
+          "heard": null,
+          "pace": 15.3
         },
         {
           "id": "strips",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 11.05,
+          "match": null,
+          "heard": null,
+          "pace": 13.4
         },
         {
           "id": "qr",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 11.55,
+          "match": null,
+          "heard": null,
+          "pace": 15.1
         },
         {
           "id": "screen",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 18.15,
+          "match": null,
+          "heard": null,
+          "pace": 15.1
         },
         {
           "id": "coloring",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 14.15,
+          "match": null,
+          "heard": null,
+          "pace": 16.4
         },
         {
           "id": "studio",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 16.75,
+          "match": null,
+          "heard": null,
+          "pace": 15.2
         },
         {
           "id": "tools",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 11.75,
+          "match": null,
+          "heard": null,
+          "pace": 15.7
         },
         {
           "id": "collage",
@@ -556,39 +728,52 @@
         },
         {
           "id": "customers",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 7.35,
+          "match": null,
+          "heard": null,
+          "pace": 16.5
         },
         {
           "id": "output",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 6.65,
+          "match": null,
+          "heard": null,
+          "pace": 15.4
         },
         {
           "id": "langs",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 17.85,
+          "match": null,
+          "heard": null,
+          "pace": 12.9
         },
         {
           "id": "tips",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 10.55,
+          "match": null,
+          "heard": null,
+          "pace": 16.8
         },
         {
           "id": "end",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 7.55,
+          "match": null,
+          "heard": null,
+          "pace": 15.7
         }
       ],
-      "provider": null,
+      "provider": "edge",
       "tried": [
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function",
-        "edge: PROVIDERS[p] is not a function"
+        "edge: edge-tts Traceback (most recent call last):\n  File \"/opt/pipx_bin/edge-tts\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/opt/pipx/venvs/edge-tts/lib/python3.14/site-packages/",
+        "edge: edge-tts Traceback (most recent call last):\n  File \"/opt/pipx_bin/edge-tts\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/opt/pipx/venvs/edge-tts/lib/python3.14/site-packages/",
+        "edge: edge-tts Traceback (most recent call last):\n  File \"/opt/pipx_bin/edge-tts\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/opt/pipx/venvs/edge-tts/lib/python3.14/site-packages/",
+        "edge: edge-tts Traceback (most recent call last):\n  File \"/opt/pipx_bin/edge-tts\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/opt/pipx/venvs/edge-tts/lib/python3.14/site-packages/",
+        "edge: edge-tts Traceback (most recent call last):\n  File \"/opt/pipx_bin/edge-tts\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/opt/pipx/venvs/edge-tts/lib/python3.14/site-packages/"
       ]
     }
   }

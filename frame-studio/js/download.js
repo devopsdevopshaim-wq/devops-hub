@@ -9,9 +9,9 @@
   var FILM_LANGS = ['he', 'en', 'es', 'pt', 'fr', 'de', 'ar', 'zh', 'ru', 'it', 'tr'];
   function film() {
     var v = document.querySelector('.dl-film video'); if (!v) return;
-    var l = FILM_LANGS.indexOf(FS.lang) >= 0 ? FS.lang : 'he', src = 'media/promo/guide-' + l + '.mp4?v=3';
+    var l = FILM_LANGS.indexOf(FS.lang) >= 0 ? FS.lang : 'he', src = 'media/promo/guide-' + l + '.mp4?v=4';
     if (v.getAttribute('src') === src) return;
-    v.setAttribute('src', src); v.setAttribute('poster', 'media/promo/guide-' + l + '.jpg?v=3');
+    v.setAttribute('src', src); v.setAttribute('poster', 'media/promo/guide-' + l + '.jpg?v=4');
   }
   film();
   if (FS.i18n && FS.i18n.onChange) FS.i18n.onChange(film);
