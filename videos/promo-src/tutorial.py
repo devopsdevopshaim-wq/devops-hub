@@ -63,7 +63,7 @@ WIPE = {}   # the label over the offline AI result, for languages other than he/
 
 
 def WRAP(w):
-    """A label in a longer language may take two lines inside a card w px wide (he/en keep one line)."""
+    """A label may take two lines inside a card w px wide, so a long one is not cut off."""
     return f';white-space:normal;box-sizing:border-box;width:{w - 24}px;text-align:center;font-size:{21 if w >= 260 else 18}px;line-height:1.2;border-radius:16px'
 STEP = {'he': 'שלב', 'en': 'Step'}
 
@@ -197,7 +197,7 @@ def screen_box(sc, lang, shots, voice_t, secs, wipe=False):
         wpos = f'{bside}:{bx + bw - pw - 40}px;top:{by + 40}px'
         sc.add(f'<div id="{sc.sid}-wp" style="position:absolute;{wpos};width:{pw}px;height:{ph}px;border-radius:14px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 3px {GOLD};opacity:0">'
                f'<img class="full" src="assets/e2e/original.jpg" alt=""><img id="{sc.sid}-wa" class="full" src="assets/e2e/3d.png" alt="" style="clip-path:inset(0 0 0 100%)">'
-               f'<div class="chip" style="left:50%;bottom:14px;transform:translateX(-50%);font-size:24px;background:{GOLD};color:{INK}{WRAP(pw) if lang in WIPE else ""}">{WIPE.get(lang) or ("📴 נוצר על המחשב, בלי אינטרנט" if not ltr(lang) else "📴 Made on the computer, offline")}</div></div>')
+               f'<div class="chip" style="left:50%;bottom:14px;transform:translateX(-50%);font-size:24px;background:{GOLD};color:{INK}{WRAP(pw)}">{WIPE.get(lang) or ("📴 נוצר על המחשב, בלי אינטרנט" if not ltr(lang) else "📴 Made on the computer, offline")}</div></div>')
         tw = voice_t + secs * 0.45
         sc.tw(f'tl.fromTo("#{sc.sid}-wp", {{opacity:0, y:30}}, {{opacity:1, y:0, duration:0.5, ease:"expo.out"}}, {tw:.2f});')
         sc.tw(f'tl.fromTo("#{sc.sid}-wa", {{clipPath:"inset(0 0 0 100%)"}}, {{clipPath:"inset(0 0 0 0%)", duration:1.0, ease:"power2.inOut"}}, {tw + 0.8:.2f});')

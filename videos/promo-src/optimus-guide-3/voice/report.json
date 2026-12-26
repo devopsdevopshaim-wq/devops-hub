@@ -1,5 +1,5 @@
 {
-  "made": "2026-12-25T05:41:12.910Z",
+  "made": "2026-12-26T08:41:53.874Z",
   "langs": {
     "he": {
       "scenes": [
@@ -243,7 +243,11 @@
         },
         {
           "id": "edit",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 18.05,
+          "match": null,
+          "heard": null,
+          "pace": 12.1
         },
         {
           "id": "design",
@@ -255,15 +259,27 @@
         },
         {
           "id": "ai",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 21.45,
+          "match": null,
+          "heard": null,
+          "pace": 10.5
         },
         {
           "id": "local",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 19.25,
+          "match": null,
+          "heard": null,
+          "pace": 14.6
         },
         {
           "id": "print",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 23.65,
+          "match": null,
+          "heard": null,
+          "pace": 12.6
         },
         {
           "id": "save",
@@ -283,7 +299,11 @@
         },
         {
           "id": "booth",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 18.45,
+          "match": null,
+          "heard": null,
+          "pace": 13.6
         },
         {
           "id": "strips",
@@ -295,11 +315,19 @@
         },
         {
           "id": "qr",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 13.85,
+          "match": null,
+          "heard": null,
+          "pace": 12.8
         },
         {
           "id": "screen",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 18.75,
+          "match": null,
+          "heard": null,
+          "pace": 14.7
         },
         {
           "id": "coloring",
@@ -319,7 +347,11 @@
         },
         {
           "id": "tools",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 14.95,
+          "match": null,
+          "heard": null,
+          "pace": 12.9
         },
         {
           "id": "collage",
@@ -331,11 +363,19 @@
         },
         {
           "id": "curate",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 14.05,
+          "match": null,
+          "heard": null,
+          "pace": 15.4
         },
         {
           "id": "customers",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 9.05,
+          "match": null,
+          "heard": null,
+          "pace": 14.3
         },
         {
           "id": "output",
@@ -347,7 +387,11 @@
         },
         {
           "id": "langs",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 20.05,
+          "match": null,
+          "heard": null,
+          "pace": 11.8
         },
         {
           "id": "tips",
@@ -359,24 +403,15 @@
         },
         {
           "id": "end",
-          "error": "no voice"
+          "voice": "gemini-2.5-flash-preview-tts/Sulafat",
+          "seconds": 8.45,
+          "match": null,
+          "heard": null,
+          "pace": 14.4
         }
       ],
       "provider": "gemini",
-      "tried": [
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-        "gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-"
-      ]
+      "tried": []
     },
     "he-edge": {
       "scenes": [
@@ -636,7 +671,11 @@
         },
         {
           "id": "ai",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 18.25,
+          "match": null,
+          "heard": null,
+          "pace": 12.2
         },
         {
           "id": "local",
@@ -644,7 +683,11 @@
         },
         {
           "id": "print",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 21.25,
+          "match": null,
+          "heard": null,
+          "pace": 14
         },
         {
           "id": "save",
@@ -724,7 +767,11 @@
         },
         {
           "id": "curate",
-          "error": "no voice"
+          "voice": "edge/en-US-AndrewNeural",
+          "seconds": 12.65,
+          "match": null,
+          "heard": null,
+          "pace": 16.7
         },
         {
           "id": "customers",
@@ -769,9 +816,6 @@
       ],
       "provider": "edge",
       "tried": [
-        "edge: edge-tts Traceback (most recent call last):\n  File \"/opt/pipx_bin/edge-tts\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/opt/pipx/venvs/edge-tts/lib/python3.14/site-packages/",
-        "edge: edge-tts Traceback (most recent call last):\n  File \"/opt/pipx_bin/edge-tts\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/opt/pipx/venvs/edge-tts/lib/python3.14/site-packages/",
-        "edge: edge-tts Traceback (most recent call last):\n  File \"/opt/pipx_bin/edge-tts\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/opt/pipx/venvs/edge-tts/lib/python3.14/site-packages/",
         "edge: edge-tts Traceback (most recent call last):\n  File \"/opt/pipx_bin/edge-tts\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/opt/pipx/venvs/edge-tts/lib/python3.14/site-packages/",
         "edge: edge-tts Traceback (most recent call last):\n  File \"/opt/pipx_bin/edge-tts\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/opt/pipx/venvs/edge-tts/lib/python3.14/site-packages/"
       ]
