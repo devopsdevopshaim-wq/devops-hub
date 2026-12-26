@@ -1,0 +1,24 @@
+js/host-wall.js	" aria-label="הסרה">✕
+js/host-wall.js	> גם המגנטים שהודפסו בעמדה
+js/host-wall.js	> כשאין תמונות חדשות, להקפיץ גם תמונות קודמות
+js/host-wall.js	> להציג את הכותרת
+js/host-wall.js	> קוד QR בקצה הפס (התמונות יוצאות ממנו)
+js/host-wall.js	> שם השולח מתחת לתמונה
+js/host-wall.js	>איטית
+js/host-wall.js	>בשני הצדדים, בעלי השמחה במרכז
+js/host-wall.js	>זזות ימינה ➡️
+js/host-wall.js	>לפי הסדר
+js/host-wall.js	>מהירה
+js/host-wall.js	>מעורבב
+js/host-wall.js	>פס בתחתית המסך
+js/host-wall.js	>קופצות בצדדים, בעלי השמחה על כל המסך
+js/host-wall.js	>רגילה
+js/host-wall.js	>⬅️ זזות שמאלה
+js/host-wall.js	· מסך בעלי השמחה
+js/host-wall.js	· פריים מגנטים
+js/mosaic.js	· פסיפס חי
+js/mosaic.js	ר
+js/mosaic.js	תמונות ·
+js/tv-pair.js	שנ׳ · OK כדי להישאר כאן
+js/wall.js	· מגנטים לאירועים
+js/wall.js	· מסך האירוע

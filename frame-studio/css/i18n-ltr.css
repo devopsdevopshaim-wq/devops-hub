@@ -1,0 +1,21 @@
+/* Left-to-right languages in the studio (html.i18n-ltr, set by js/i18n.js). The studio is written right to left; these
+   blocks were fixed to RTL in their own css, so they follow the language here. Hebrew never matches these rules. */
+html.i18n-ltr .stagebar .info, html.i18n-ltr .doc, html.i18n-ltr body.printing.printing-doc #print-root, html.i18n-ltr .pl-bar,
+html.i18n-ltr .pl-test, html.i18n-ltr .wow-bar, html.i18n-ltr .wow-hint, html.i18n-ltr .fs-undo, html.i18n-ltr #wow1,
+html.i18n-ltr #fs-tip, html.i18n-ltr #fs-ver, html.i18n-ltr #pl-offers, html.i18n-ltr #lic-away, html.i18n-ltr .la,
+html.i18n-ltr .la-float { direction: ltr; }
+html.i18n-ltr .doc, html.i18n-ltr .pl-test { text-align: left; }
+/* the language menu in the settings window */
+.i18n-row { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.i18n-row b { font-weight: 600; }
+.i18n-pick { min-height: 40px; padding: 6px 12px; border-radius: 10px; font: inherit; font-size: 16px; background: rgba(255,255,255,.08); color: inherit; border: 1px solid rgba(255,255,255,.25); }
+.i18n-pick option { color: #111; background: #fff; }
+/* slider labels: Spanish, French and German words are longer than the Hebrew ones; a wider label column and hyphenation
+   instead of breaking a word in the middle ("Temperatu|ra") */
+html.i18n-ltr .mt-sl { grid-template-columns: 26px 84px 1fr 58px 30px; }
+html.i18n-ltr .mt-sl label { overflow-wrap: normal; hyphens: auto; }
+/* v268: the same for the other slider lists. "Temperatura" broke as "Temperatu|ra" in the full editor's side panel (70px). */
+html.i18n-ltr .mt-sl:has(> .mt-sli:empty) { grid-template-columns: 84px minmax(0, 1fr) 54px 30px; }
+html.i18n-ltr .mt-dsl label { grid-template-columns: 84px 1fr; }
+html.i18n-ltr #mt .mt-dside .mt-dsl label { grid-template-columns: 96px 1fr; }
+html.i18n-ltr .mt-dsl label span, html.i18n-ltr [data-pane=adjust] .sr label { overflow-wrap: normal; hyphens: auto; }

@@ -1,0 +1,30 @@
+/* חרט · ניהול רישיונות */
+body.adm { overflow: auto; min-height: 100vh; }
+.adm-main { max-width: 1180px; margin: 18px auto; padding: 0 14px; display: flex; flex-direction: column; gap: 16px; }
+.adm-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.adm-card h2 { margin: 0 0 6px; font-size: 18px; }
+.adm-login { max-width: 420px; margin: 40px auto; }
+.adm-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; margin-top: 10px; }
+.adm-form label:not(.chk), .acc label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--ink2); }
+.adm-form .wide { grid-column: span 2; }
+.adm input:not([type=checkbox]), .adm select { border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font: inherit; color: var(--ink); background: #fff; }
+.adm-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.adm-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tbl-wrap { overflow-x: auto; }
+.adm-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.adm-tbl th, .adm-tbl td { text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--line2); vertical-align: top; }
+.adm-tbl th { color: var(--mute); font-weight: 600; }
+.adm-tbl tr.off td { opacity: .55; }
+.adm-tbl .code { font-family: var(--mono); direction: ltr; white-space: nowrap; }
+.adm-tbl .acts { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-start; }
+.adm-tbl small { color: var(--mute); display: block; }
+.pill { display: inline-block; border-radius: 20px; padding: 1px 9px; font-size: 12px; font-weight: 600; background: #eaf6ee; color: var(--ok); }
+.pill.trial { background: #fff4ea; color: var(--acc-ink); } .pill.off { background: #fdecea; color: var(--bad); }
+.adm .msg { min-height: 1.3em; font-weight: 600; margin: 8px 0 0; } .adm .msg.bad { color: var(--bad); } .adm .msg.good { color: var(--ok); }
+.acc { display: flex; flex-direction: column; gap: 10px; }
+.acc .btn.gold, .acc .btn { background: var(--acc); color: #fff; border: 1px solid var(--acc); border-radius: 6px; padding: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+.acc .link { background: none; border: 0; color: var(--blue); cursor: pointer; font: inherit; padding: 0; text-align: right; }
+.acc .acc-note { color: var(--acc-ink); min-height: 1.2em; margin: 0; }
+.acc .hint { color: var(--mute); font-size: 13px; margin: 0; }
+details.hist summary { cursor: pointer; color: var(--blue); font-size: 12px; }
+details.hist ul { margin: 4px 0; padding-inline-start: 16px; font-size: 12px; color: var(--ink2); }

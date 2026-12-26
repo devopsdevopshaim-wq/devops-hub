@@ -1,0 +1,19 @@
+{
+  "id": "frame-booth",
+  "name": "אופטימוס — עמדת צילום",
+  "short_name": "עמדת צילום",
+  "description": "עמדת צילום בטאבלט לאירוע: צילום, מסגרת האירוע, וישר להדפסה במחשב של התחנה.",
+  "start_url": "mirror.html?booth=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "he",
+  "background_color": "#07060b",
+  "theme_color": "#07060b",
+  "icons": [
+    { "src": "optimus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "optimus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "optimus-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,16 @@
+Harat CAD - End User License Agreement (summary translation)
+Version 1.0 - 17 Dec 2026. The Hebrew text is the binding version.
+
+Harat CAD ("the Software") is owned by Frame Magnets, owned by Haim Krispin ("the Licensor"). Installing or using the Software means you accept this agreement.
+
+1. License. A personal, limited, non-exclusive, non-transferable, non-sublicensable license to install and use the Software for your own purposes, under the plan you purchased. The Software is licensed, not sold. All rights not granted are reserved.
+2. Ownership. The Software, its code, algorithms (including toolpath, simulation, lab and drawing export), interface, design, texts, names, logo, libraries and documentation belong to the Licensor and are protected by the Israeli Copyright Act 2007 and as trade secrets. Files and parts you create belong to you.
+3. Restrictions. Without prior written consent you may not: copy the Software (except installations your license allows and one backup); distribute, sell, rent, lend, publish, upload or share it or its installer; reverse engineer, decompile or extract it, except where the law expressly allows this despite a contractual restriction; modify it or build derivative or competing works; remove notices; circumvent licensing or protection; or offer it as a service.
+4. Third-party components. Open-source components (three.js, three-mesh-bvh, three-bvh-csg - MIT; Clipper - Boost; occt-import-js and Open CASCADE Technology - LGPL 2.1; fonts - SIL OFL) remain under their own licenses, included with the Software. Nothing here limits the rights those licenses grant, including replacing an LGPL component.
+5. Engineering and CNC. Lab results are approximate engineering estimates, not finite-element analysis, and do not replace a qualified engineer or prototype testing. Toolpaths, G-code, simulation and suggested cutting data are suggestions only. Before running any program you must verify it in the controller's simulation, do a dry run, and check tools, offsets, work zero, clamping, speeds and machine limits, following the machine maker's safety instructions. CNC, laser and plasma machines can cause injury, fire and damage; you operate them at your own risk. Check exported files before manufacturing.
+6. Warranty and liability. Provided AS IS, without warranty. To the maximum extent permitted by law, the Licensor is not liable for indirect, consequential or incidental damages, or damages from using the Software's results; total liability is limited to the fees paid in the 12 months before the event.
+7. Termination. Breach of section 3 is material; the license may be terminated immediately. On termination, stop using and delete the Software; your own files remain yours.
+8. Privacy. The Software runs on your computer; projects and settings are stored locally and are not sent to the Licensor unless you choose to send them.
+9. Israeli law applies; exclusive jurisdiction: the competent courts of the Tel Aviv-Jaffa district.
+
+(c) 2025-2026 Haim Krispin - Frame Magnets. All rights reserved.
