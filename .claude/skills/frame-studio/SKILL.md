@@ -3708,3 +3708,9 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - tutorial.py: `ltr()` is true for every language but he and ar; captions also split at Chinese and Arabic punctuation; in the 9 languages the heading and points sit in one column (`text_flow`), so a heading that wraps pushes the points down. A subtitle fades out before the next one comes (they overlapped for 0.1 s). he/en layout unchanged.
 - Build and render: `python3 videos/promo-src/guide3.py <langs>`, then in `videos/promo-optimus-guide3-<lang>`: `npx --yes hyperframes@0.8.185 render --quality looks --output renders/guide.mp4` (about 11 minutes a film here), then ffmpeg to 1280×720 CRF 27.
 - Shown in the visitor's language: download.html's film section (js/download.js `film()`, also on a language switch; texts dl_027/dl_028), each `guide/<lang>.html` above the parts (hidden in print/PDF), and the program's 🎬 button (help.js `FS.filmSrc`). partners.html and the partner messages use the Hebrew one. The old `media/promo/guide.mp4` stays for old links.
+
+## v284: the Hebrew and English guide films in the Gemini voice
+- `optimus-guide-3/voice/he/` is complete (Gemini, Sulafat), so `guide3.py he` took it over the Edge voice by itself; rendered again, 7:52. `media/promo/guide-he.mp4` and its poster are now this film (`?v=4` on download.html, partners.html, guide/he.html). download.js and help.js ask for `?v=4` for every language.
+- English is complete as well (Dec 26), and its film was rendered again with it (7:07).
+- Labels on the example cards and on the offline-AI card now wrap in every language (`T.WRAP`), because "On the guest's phone" and "בטלפון של האורח" were cut off. The film links ask for `?v=5`.
+- Rebuilding a language's film after its Gemini voice changes: `guide3.py <lang>`, render, a 720p copy to `media/promo/guide-<lang>.mp4`, and a poster at 4 s.
