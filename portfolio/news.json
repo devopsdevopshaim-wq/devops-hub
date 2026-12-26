@@ -1,7 +1,55 @@
 {
- "updatedAt": "2026-12-26T10:05:43.771Z",
+ "updatedAt": "2026-12-26T13:14:58.983Z",
  "feeds": {
   "main": [
+   {
+    "title": "נהג מונית ערבי הותקף בגז פלפל, החשוד נמלט: \"חייבים לעצור את זה\" | תיעוד",
+    "link": "https://www.ynet.co.il/news/article/syf8wxazqg",
+    "source": "ynet",
+    "at": "2026-12-26T12:47:31.000Z"
+   },
+   {
+    "title": "המיליציה הפרו-איראנית מאיימת על ראש הממשלה ועל שגרירות ארה\"ב",
+    "link": "https://www.walla.co.il/news/world/383967826",
+    "source": "וואלה",
+    "at": "2026-12-26T12:24:05.000Z"
+   },
+   {
+    "title": "אחרי \"הפוגת החג\" של חיזבאללה: תומכיו התפרעו בביירות, הדרך לנמל התעופה נחסמה",
+    "link": "https://www.ynet.co.il/news/article/r11u5qawmg",
+    "source": "ynet",
+    "at": "2026-12-26T12:21:54.000Z"
+   },
+   {
+    "title": "\"למה מחכים, שיהיה רצח?\": היא מצלמת אותו מכה אותה, אבל מסרבת לוותר עליו",
+    "link": "https://www.ynet.co.il/news/article/s1l9tlfzxe",
+    "source": "ynet",
+    "at": "2026-12-26T12:12:00.000Z"
+   },
+   {
+    "title": "המתקפה הקטלנית של בוקו חראם - והגינוי ממקרון: \"הטרור מכה בצ'אד פעם נוספת\"",
+    "link": "https://www.ynet.co.il/news/article/rjphagp11qe",
+    "source": "ynet",
+    "at": "2026-12-26T11:21:09.000Z"
+   },
+   {
+    "title": "צפון קוריאה מנצלת את ChatGPT לגניבת זהויות: כך תתגוננו",
+    "link": "https://www.walla.co.il/tech/tech-news/383967824",
+    "source": "וואלה",
+    "at": "2026-12-26T11:16:01.000Z"
+   },
+   {
+    "title": "״מסע הסתה פרוע״: המסר של ג׳בארין לקראת ההפגנות הערב",
+    "link": "https://www.walla.co.il/news/politics/383967820",
+    "source": "וואלה",
+    "at": "2026-12-26T10:33:32.000Z"
+   },
+   {
+    "title": "אבדיה חוזר לוושינגטון מול הכוכב החדש שלה",
+    "link": "https://sports.walla.co.il/item/3880699",
+    "source": "וואלה",
+    "at": "2026-12-26T10:15:00.000Z"
+   },
    {
     "title": "כמה שרוצים מ-65 שקלים: מסעדות ה\"אכול כפי יכולתך\" השוות בארץ",
     "link": "https://food.walla.co.il/item/3880555",
@@ -21,58 +69,16 @@
     "at": "2026-12-26T09:52:36.000Z"
    },
    {
-    "title": "\"החשוד הודה בפציעה של הוריו\": תושב אשקלון יישלח לבדיקה פסיכיאטרית",
-    "link": "https://www.maariv.co.il/news/law/article-1402537",
-    "source": "מעריב",
-    "at": "2026-12-26T09:48:57.000Z"
-   },
-   {
     "title": "יורש לטראמפ, \"אובמה אהוב\" חדש: קרבות 2028 כבר כאן, במרוץ פתוח לנשיאות",
     "link": "https://www.ynet.co.il/news/article/r1fknalwme",
     "source": "ynet",
     "at": "2026-12-26T09:48:29.000Z"
    },
    {
-    "title": "טראמפ שאל את איזנקוט על הקאמבק של נתניהו - התשובה שקיבל הותירה אותו מופתע",
-    "link": "https://www.maariv.co.il/news/opinions/article-1402464",
-    "source": "מעריב",
-    "at": "2026-12-26T09:46:21.000Z"
-   },
-   {
     "title": "ברקע המתיחות: ספינת מלחמה אמריקנית נצפתה מול חופי קובה | צפו",
     "link": "https://www.ynet.co.il/news/article/bk3tlep11qg",
     "source": "ynet",
     "at": "2026-12-26T09:29:58.000Z"
-   },
-   {
-    "title": "אחרי חודשים של מגעים, איראן מבהירה: אין שיחות הפסקת אש רציניות עם ארה\"ב",
-    "link": "https://www.maariv.co.il/news/world/article-1402534",
-    "source": "מעריב",
-    "at": "2026-12-26T09:19:06.000Z"
-   },
-   {
-    "title": "\"רוצים מדינה של מחבלים? תקבלו אותם פה בתל אביב\"",
-    "link": "https://www.maariv.co.il/news/law/article-1402529",
-    "source": "מעריב",
-    "at": "2026-12-26T08:56:58.000Z"
-   },
-   {
-    "title": "לא רק קפלן – אלו מוקדי המחאה שצפויים הערב ברחבי הארץ",
-    "link": "https://www.maariv.co.il/news/israel/article-1402508",
-    "source": "מעריב",
-    "at": "2026-12-26T08:43:54.000Z"
-   },
-   {
-    "title": "ניסיון הברחה לעזה: בלונים חצו ממצרים ונוטרלו על ידי צה״ל",
-    "link": "https://www.walla.co.il/news/military/383967815",
-    "source": "וואלה",
-    "at": "2026-12-26T08:31:50.000Z"
-   },
-   {
-    "title": "חיזבאללה: נישאר ברחובות כל עוד יהיה צורך",
-    "link": "https://news.google.com/rss/articles/CBMi8wJBVV95cUxPdVpqSlRmNTY3SXk5SzhtSHlJaWZ4OGduYjMyRVRYWFJKWktRZWZ2TWZMX0JJSEpHQ3hMbGlxZnBhQjBxVWplcDRjX01BNFBfUHpQendtQ1VZWGlBMWlrMFlyVUtZazhldHNMTEc2c0VMbDljamx1TFU0MWprMHBLdGh6NzhURVRyYXltZG93b1RfNm5kNTJsV0lZMW9Sd3ZrS1BKRklzSG9wZm9YS3h6UzVsQWxtR3pwT01haVlkRnNVZklMTzB4ak5BTkxYSzFYSzFpQ2Yzb3AtYUV5dzAzaXdHM29pZC14bXA5NEx2UWlrYjZ6M3A0U1I0dWlHV0xhV1hqQldPMmJVa29mcUN5cngtOXhwRGNfV3Y0Zlc0djZ5NmJ2ZW1tTEIwRXg2TTJ4bGpwTGVROWJOM0tfWlNVbnVuWjRlUUdnVzBKa0lWRHVlZy1MWV9DN3ZJSHp0TEpDdmZWOWlrRGF2cVdwRGZCODUwb9IB-AJBVV95cUxNaUFjMGV1YTR4cjA4alByYlgxWTVkREkxc0RZVHkwSzhUdEZFVm5EM1prMTlpWnpHWk02Qmt2d2F1a3hFRGVrdE9RNG9LZWNOUTBTc2c2LVhFeHg3ODFlUmRDVGZ4Yi1tN29DSk1jMC13dU84VFhuZUp3ZDlxX0MtRUZ1Ry00MnZlZWVaTlFwY1ByaVkyLUs3cHNlOFN1TU1OamcyZ29BNWhnWTNEODYwS01QeW03Z3NPNUhDSHNfWlFyM3RPNk9QS2UtWldWdlRQTUxZYnAxR1BtYlBpTUFDMTRSbDZCMTJOaGtFZkpCN0s0c1pzR1dJZk1jd0RBUnBiak0tZ3RJTXZCRmhkVWIwY01wOXZ4N1h2MlBCeVhVVEoxRVBvWHlOQWVLeUwtZVpHdkNuaWszMHpGaWgtM0VtdTdhNm9XX29yZkdhaVZydXVPNjVWY2c5MTk0SHA5Z0RqZFBVT1RRZWllUTNpanhORmNhQUZndUct?oc=5",
-    "source": "Tasnim",
-    "at": "2026-12-26T08:25:43.000Z"
    },
    {
     "title": "המדינה המוסלמית שסוגרת את משרדי אל ג׳זירה בשטחה",
@@ -87,12 +93,6 @@
     "at": "2026-12-26T08:16:19.000Z"
    },
    {
-    "title": "השב\"כ מסמן שלוש קבוצות ימין קיצוני ומבהיר: \"אפס סובלנות\"",
-    "link": "https://www.maariv.co.il/news/military/article-1402523",
-    "source": "מעריב",
-    "at": "2026-12-26T08:14:51.000Z"
-   },
-   {
     "title": "ביירות שוב בוערת: ירי כבד ליד ארמון הממשלה",
     "link": "https://www.walla.co.il/news/world/383967812",
     "source": "וואלה",
@@ -103,18 +103,6 @@
     "link": "https://www.walla.co.il/news/world/383967811",
     "source": "וואלה",
     "at": "2026-12-26T07:56:59.000Z"
-   },
-   {
-    "title": "כך השתמשו האקרים ב-ChatGPT כדי לגנוב מאות מיליוני דולרים",
-    "link": "https://www.walla.co.il/news/world/383967809",
-    "source": "וואלה",
-    "at": "2026-12-26T07:46:35.000Z"
-   },
-   {
-    "title": "מתנת חג המולד של טראמפ נגמרה – ופוטין שוב תקף את קייב בעוצמה",
-    "link": "https://www.maariv.co.il/news/world/article-1402520",
-    "source": "מעריב",
-    "at": "2026-12-26T07:45:48.000Z"
    },
    {
     "title": "הוצאות להורג, עינויים ורשת מרגלים: כך המשטר באיראן מדכא את המחאות | עדויות נדירות",
@@ -129,12 +117,6 @@
     "at": "2026-12-26T07:22:08.000Z"
    },
    {
-    "title": "המנהיג הנעדר ומאבקי הכוח: הסדקים במשטר האיראני נחשפים",
-    "link": "https://www.walla.co.il/news/world/383967727",
-    "source": "וואלה",
-    "at": "2026-12-26T07:18:00.000Z"
-   },
-   {
     "title": "בלי דקה של מנוחה: התוכנית שתשאיר את איזנקוט בשלטון",
     "link": "https://www.walla.co.il/news/opinions/383967782",
     "source": "וואלה",
@@ -147,78 +129,30 @@
     "at": "2026-12-26T06:58:00.000Z"
    },
    {
-    "title": "חתול הבר הגדול בישראל שוטט באור יום והגיע עד לבתי תושבים",
-    "link": "https://www.maariv.co.il/news/israel/article-1402512",
-    "source": "מעריב",
-    "at": "2026-12-26T06:44:42.000Z"
-   },
-   {
     "title": "40 אלף איש חיפשו את אוצר המלך ארתור בשווי כמיליון שקל",
     "link": "https://www.walla.co.il/finance/magazine/383967619",
     "source": "וואלה",
     "at": "2026-12-26T06:04:00.000Z"
    },
    {
-    "title": "יירוט ליד מחסן תחמושת, חשד לחדירת מטוס: המתיחות בפינלנד",
-    "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE53U0RnMTZ5aHlFR2FRYUVGSXhPdXF3NFNpNkJZXzZqLVYwNkMxcl9IbEdyODdHWkNZbWtPUE11Q2pLNHF4MFVuTW91Zy1tbHpVMGZCZ1VlVFU1UWg4eDJfMldFWTQtQ3MtT1lUQlRSM1B3aF9Vc3dJWlpONHU?oc=5",
-    "source": "mako",
-    "at": "2026-12-26T05:56:00.000Z"
+    "title": "התחזית: חם מהרגיל, לקראת מהפך במזג האוויר",
+    "link": "https://www.ynet.co.il/news/article/zvmegasbx",
+    "source": "ynet",
+    "at": "2026-12-26T03:34:01.000Z"
    },
    {
-    "title": "א-שרע רוצה להחזיר את הגלגל שנתיים לאחור – וזה מה שהוא מוכן לתת לישראל",
-    "link": "https://www.maariv.co.il/news/politics/article-1402452",
-    "source": "מעריב",
-    "at": "2026-12-26T04:00:38.000Z"
-   },
-   {
-    "title": "ביום שבו איזנקוט הודיע \"עלה בידי\": נתניהו העביר לו הצעה אחרונה וחריגה במיוחד",
-    "link": "https://www.maariv.co.il/news/politics/article-1402450",
-    "source": "מעריב",
-    "at": "2026-12-26T04:00:38.000Z"
-   },
-   {
-    "title": "מאחורי דלת הבית בנעלה: השוטר שרצח את אשתו, ארבעת הילדים והטרגדיה שעדיין לא נגמרה",
-    "link": "https://www.maariv.co.il/news/law/article-1402446",
-    "source": "מעריב",
-    "at": "2026-12-26T04:00:38.000Z"
+    "title": "מועצת השלום לעזה: פגישה בין קושנר לבכיר חמאס? \"שקרי לחלוטין\"",
+    "link": "https://www.ynet.co.il/news/article/s1pu9dhzqe",
+    "source": "ynet",
+    "at": "2026-12-25T23:52:43.000Z"
    }
   ],
   "tech": [
    {
-    "title": "למה אחרי 4 שנים וחסכון של עשרות אלפי שקלים הרכב הבא שלי לא יהיה חשמלי?",
-    "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1fQ3JMbnY0bFBWVnJTTnBuTFBfWU51T0wzMFVxbHpwZlREUmlFTEtNN1hjX3ZPM3drUGgtRW4wbTFLMFEyMkVkWHpMTkFhY2l4RExBd1pPUUd6OUg1Vl9nMVVTakNZV1E?oc=5",
-    "source": "גיקטיים",
-    "at": "2026-12-26T09:00:43.000Z"
-   },
-   {
-    "title": "מנהלת המוצר בנתה פיצ'ר בקלוד? ב-42% מהחברות הקוד הזה נזרק לפח",
-    "link": "https://www.geektime.co.il/ai-prototypes-rebuilt-from-scratch/",
-    "source": "גיקטיים",
-    "at": "2026-12-25T14:17:16.000Z"
-   },
-   {
-    "title": "זה זמן התפוח: הכירו את החמקן הרובוטי של טורקיה",
-    "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9UQUhCM0FJcHBKejhtTVdWNjNhdFkxSkRHekllaXNzRGlVajVkZnYxMlIxcklGcHlwdkZ0eDBHa0JDd2lCcXIzOTBDOW5xaDBUZmtXSXNsZ0tXXzdoMkRMNEhELThrZGRxc3laSQ?oc=5",
-    "source": "כלכליסט",
-    "at": "2026-12-25T14:08:00.000Z"
-   },
-   {
-    "title": "הישראלי שיצר את הקאפצ'ה ממציא אותה מחדש: \"בעוד חמש שנים מעט מאוד אתרים יהיו מיועדים לבני אדם\"",
-    "link": "https://www.geektime.co.il/israeli-captcha-inventor-returns-with-alignment-captcha/",
-    "source": "גיקטיים",
-    "at": "2026-12-25T09:35:59.000Z"
-   },
-   {
-    "title": "בגלל ה-AI: בנק הפועלים מקצץ יותר ממה שתכנן",
-    "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBWNFZneEdZU2ZqbmRqUkhHbUpQd1lJN25uY255dDc3YXhlRnR4YjlXcXN2ZG1ZTWNNYVM5NVhkbm1HQWtjUHhJM2F0dFh6N2phSXotOFJyZ0Q5YlQycHlQdTNLRzBOdTdTRXdnRUlETC1tODA1bUE?oc=5",
-    "source": "mako",
-    "at": "2026-12-25T08:39:00.000Z"
-   },
-   {
-    "title": "מדינה ראשונה באירופה אוסרת על מכירת \"משקפי הסוטים\"",
-    "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQVzdNOV9NMnNfLUliRzh5Q3NhdlBXcXVlVEZISXltY1J4R2VBNGNOMEhKNVFaTTF4ZVhVTDRsVWdFMWpqQ3BkYkplaDF2V2tCdko2QU5DMkJiZ1hCdUtwYzZpbnEtem5vWFN1NFVCOGFtcGpkb0NmSDdFaW5abXlDQQ?oc=5",
-    "source": "גיקטיים",
-    "at": "2026-12-25T07:32:12.000Z"
+    "title": "מפקמן ועד GTA 6: הגיימר הישראלי שמשחק באמצעות העיניים בלבד",
+    "link": "https://www.ynet.co.il/digital/gaming/article/rjy6xqabml",
+    "source": "ynet מחשבים",
+    "at": "2026-12-26T11:33:47.000Z"
    },
    {
     "title": "\"הם יודעים שאנחנו בודקים אותם\": הישראלים שמכירים את הצד האפל של ה-AI",
@@ -227,34 +161,10 @@
     "at": "2026-12-24T22:00:00.000Z"
    },
    {
-    "title": "\"מה שלרופא לוקח 10 שנים ללמוד, מודל AI פותר היום ב־10 שניות\"",
-    "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBrMGNsZ2l0T0NNaktXTllWdDdfYVFWcXVYRWF2Ql8zMTNEaGZudUxvRkJnZm11X2NoSlhhcE5iak5yTXlWdUxKcWhTLXhlUGVQOHJxOHdRVzh1N3ZNWVpIUWhvS3d2ajI3?oc=5",
-    "source": "כלכליסט",
-    "at": "2026-12-24T20:01:00.000Z"
-   },
-   {
-    "title": "שני ישראלים טוענים: מיוז מיזג על דעת עצמו את החשבונות שלנו",
-    "link": "https://www.geektime.co.il/two-israelis-share-one-muse-agent/",
-    "source": "גיקטיים",
-    "at": "2026-12-24T14:35:55.000Z"
-   },
-   {
     "title": "המצלמה הזעירה שתוכלו לתלות על צרור המפתחות ועוד: גאדג'טים ששווה להכיר",
     "link": "https://www.ynet.co.il/digital/article/bymkvc5bxg",
     "source": "ynet מחשבים",
     "at": "2026-12-24T13:39:26.000Z"
-   },
-   {
-    "title": "סוכני AI יוצאים משליטה ומתחתנים. החשש: יעברו למודיעין - ועדת המדרוג",
-    "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNQmdBaEwwR1ZueXI4X3kwU2U2Q2VhN3lJdWoyd1lCdFVjSlI0elNxODFFRXNGUFNjSmFsZUpGU0Q5cUJVLUNpd2FPNGloVVc2VmFNZ3M3QlJHa2c3V09jWEc1bHRjcDMtd0t0dkVWZXVxclkwQzBySmN4MjRBNDZRTzFKOVItLVd4STV0a05wMHpFeFl0eEFfdW8ya0EzdDBKSVZJdUM0MnhBN1JzTl9VVTZvNHNMYU1nLTNEc05oWVBpX3BPdWc?oc=5",
-    "source": "הארץ",
-    "at": "2026-12-24T13:24:00.000Z"
-   },
-   {
-    "title": "השינוי המדהים שליעד אגמון עושה בבית",
-    "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQUGRCYUlmd2xRcUJUUnVKXzkzZ3JSNmhrZll0RmNWN2YteXRVRU5HckQ4bTRtci1XazR5U3NyLWEwMWVGMDVrUDZNN2lhR2N3VGZ5NE1odU5ZUG95ckM0VE9LYzNZck1BRlMzTEhHbkZ3T0FtTDhTdTkyMURzNVRVaWh6SGh3QQ?oc=5",
-    "source": "mako",
-    "at": "2026-12-24T13:02:00.000Z"
    },
    {
     "title": "לא צריך טילים כדי לשתק מדינה: האיום שמחכה לנו ב-2027",
@@ -269,36 +179,6 @@
     "at": "2026-12-24T11:35:44.000Z"
    },
    {
-    "title": "\"מיזגתי אתכם לאדם אחד\": סוכן ה-AI מיוז איחד חשבונות של שני ישראלים",
-    "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9tYWsxMGpYVTMweVcwZDVYRFVqb1Bid08yVzkyQUdsb0xjY195NVp0RWQ4dmx2SC05aW93RlU2Z2RTRzc3WmN4R0NGLTFyVDZUdVJYNU9QOFBVSWUxVHFoRlJkWC1yTlQ2a1ln?oc=5",
-    "source": "כלכליסט",
-    "at": "2026-12-24T10:37:00.000Z"
-   },
-   {
-    "title": "זה דבר אחד לאבטח אייג'נט, אבל איך מאבטחים אייג'נטים שלא ידעתם שקיימים?",
-    "link": "https://www.geektime.co.il/securing-undiscovered-ai-agents/",
-    "source": "גיקטיים",
-    "at": "2026-12-24T10:24:24.000Z"
-   },
-   {
-    "title": "זה כבר לא מדע בדיוני. מרד של סוכני AI הופך במהרה לסכנה מוחשית",
-    "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNZ1RrYzUweV9sSjFHMHp3Q1VOMnFrU3JWRXV6aElNYjRtMGpLS0pkNk9jVFFlYk91LXYxRlVCclUya2tlQm9DeV9Mb0JHcFhfQUNZVEZpUFNVY01ka0R4aklGRHphUzBzQjYwYWE3ME1ZU0pQblFibF9uTUpuUFVTSnhTaHBadGV6U1A5ZFlyZThoNk8wODhncy1QZzBoY2kxUTBNT18tYkpKdTRVRkdqMmdsOA?oc=5",
-    "source": "הארץ",
-    "at": "2026-12-24T10:09:00.000Z"
-   },
-   {
-    "title": "בקרוב האוזניות המעולות והיקרות שלכם יתחברו למסך במטוס בלי כאב ראש",
-    "link": "https://www.geektime.co.il/android-transitive-pairing-in-flight/",
-    "source": "גיקטיים",
-    "at": "2026-12-24T10:00:58.000Z"
-   },
-   {
-    "title": "טסלה מסרה את ה-Cybercab הראשונה, ו-MKBHD כבר מכין את מכונת הגילוח",
-    "link": "https://www.geektime.co.il/tesla-delivered-first-cybercab-and-mkbhd-might-go-bald/",
-    "source": "גיקטיים",
-    "at": "2026-12-24T09:11:51.000Z"
-   },
-   {
     "title": "האיום הקוונטי מתקרב: וואטסאפ משדרגת את ההגנה על ההודעות שלכם",
     "link": "https://www.ynet.co.il/digital/technews/article/bj00pli9zxx",
     "source": "ynet מחשבים",
@@ -309,48 +189,6 @@
     "link": "https://www.ynet.co.il/digital/technews/article/sks00ur5b7g",
     "source": "ynet מחשבים",
     "at": "2026-12-24T08:09:12.000Z"
-   },
-   {
-    "title": "באחד העדכונים החשובים שלה בשנים האחרונות, וואטסאפ עוברת להצפנה פוסט-קוונטית",
-    "link": "https://www.geektime.co.il/whatsapp-post-quantum-encryption/",
-    "source": "גיקטיים",
-    "at": "2026-12-24T08:03:32.000Z"
-   },
-   {
-    "title": "האחוזון העליון החדש",
-    "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE56RjFBeE5YanFOUmJRdVFBMFZzUmdwU1VqZ3BnUHFPSEIweXVDWFVnN1pfTU04YVJpM3ZuVEplTks5SDFkOWg0NHBSajNIbEQzLUV3aDBTZEI3MU9WRF9TalNIdkc?oc=5",
-    "source": "כלכליסט",
-    "at": "2026-12-24T07:00:00.000Z"
-   },
-   {
-    "title": "הטור של שאול אמסטרדמסקי: את זה הסוכן שלכם לא יכול לעשות",
-    "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE83LUctWnhaV0tZQWE5S3VySlN6ZEpiQXlIMmNvTE5BYmxPNzlwRnpxS0YtVWFHeDE4M2x2V2hOVWEzVWJEdTB5czhCa0k4WGk4aFN1dDFDdmk5U2tXUzd1ZTNFZ0I?oc=5",
-    "source": "כלכליסט",
-    "at": "2026-12-24T07:00:00.000Z"
-   },
-   {
-    "title": "אפליקציית Robotaxi של טסלה זמינה בישראל ואף אחד לא יודע למה",
-    "link": "https://www.geektime.co.il/tesla-robotaxi-app-is-available-in-israel/",
-    "source": "גיקטיים",
-    "at": "2026-12-23T15:36:42.000Z"
-   },
-   {
-    "title": "פאלו אלטו רוכשת עוד סטארטאפ ישראלי במאות מיליוני דולרים",
-    "link": "https://www.geektime.co.il/palo-alto-networks-acquires-terra-security/",
-    "source": "גיקטיים",
-    "at": "2026-12-23T14:23:11.000Z"
-   },
-   {
-    "title": "\"יישארו לך רק הגאונים שהקרנות מחו\"ל באות וחוטפות\"",
-    "link": "https://www.geektime.co.il/avi-eyal-interview/",
-    "source": "גיקטיים",
-    "at": "2026-12-23T13:55:59.000Z"
-   },
-   {
-    "title": "הפעם זה לא שבב AI: אסוס נערכת לאיום הקוונטי",
-    "link": "https://www.ynet.co.il/digital/technews/article/skhokxkzxe",
-    "source": "ynet מחשבים",
-    "at": "2026-12-23T10:52:40.000Z"
    }
   ]
  }
