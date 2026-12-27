@@ -85,7 +85,9 @@ async function eleven(text, lang, file) {
 async function edge(text, lang, file) {
   const mp3 = file + '.mp3', v = VOICES.edge[lang];
   const r = spawnSync('edge-tts', ['--voice', v, '--rate=-6%', '--text', text, '--write-media', mp3]);
-  if (r.status || !fs.existsSync(mp3)) throw new Error('edge-tts ' + String(r.stderr).slice(0, 200));
+  const size = fs.existsSync(mp3) ? fs.statSync(mp3).size : 0;
+  // the useful line (e.g. NoAudioReceived) is at the END of the Python traceback, so keep the tail, not the head
+  if (r.status || !size) throw new Error('edge-tts status=' + r.status + ' bytes=' + size + ' ' + String(r.stderr || '').trim().split('\n').slice(-3).join(' | ').slice(-300));
   ffmpeg(['-i', mp3, file]); fs.rmSync(mp3); return 'edge/' + v;
 }
 const ALL_PROVIDERS = { gemini, azure, eleven, edge };
@@ -149,17 +151,30 @@ for (const lang of ['he', 'en', 'he-edge', 'en-edge'].filter((l) => !Array.isArr
     let heard = null;
     for (const p of order) {
       try {
-        let best = null;
-        for (let a = 0; a < (p === 'edge' ? 1 : 4); a++) {
+        let best = null, lastErr = null;
+        for (let a = 0; a < 4; a++) {
           const say = (sc.say && sc.say[base]) || sc[base];   // what is spoken (spelled for the ear), when it differs from the captions
-          const tryWav = wav + '.' + a + '.wav', v = await ALL_PROVIDERS[p](say, base, tryWav), c = await check(say, base, tryWav); // ALL: the -edge fallback must speak even when the film keeps to other providers
+          const tryWav = wav + '.' + a + '.wav';
+          let v, c;
+          try {
+            v = await ALL_PROVIDERS[p](say, base, tryWav); c = await check(say, base, tryWav); // ALL: the -edge fallback must speak even when the film keeps to other providers
+          } catch (e) {
+            // Edge sometimes returns no audio for one scene (throttling); that is transient, so wait and speak it again
+            // instead of abandoning the scene. Other providers keep their old behaviour: first failure moves on.
+            if (p !== 'edge' || a === 3) throw e;
+            lastErr = e; const wait = [5, 15, 30][a];
+            console.log(lang, sc.id, 'edge try', a + 1, 'failed:', String(e.message || e).slice(-200), '— retrying in', wait + 's');
+            await new Promise((res) => setTimeout(res, wait * 1000));
+            continue;
+          }
           console.log(lang, sc.id, 'try', a + 1, v, 'match', c.score, 'chars/s', c.cps);
           const rank = (c.score == null ? 0.9 : c.score) - (c.pace ? 0 : 0.3);
           if (!best || rank > best.rank) { if (best) fs.rmSync(best.f); best = { f: tryWav, v, c, rank }; } else fs.rmSync(tryWav);
-          if (c.score == null || (c.score >= 0.82 && c.pace)) break;
+          if (p === 'edge' || c.score == null || (c.score >= 0.82 && c.pace)) break;   // Edge is deterministic: one good take is enough
         }
+        if (!best) throw lastErr || new Error(p + ': no take');
         fs.renameSync(best.f, wav); voice = best.v; heard = best.c; if (!chosen) chosen = p; break;
-      } catch (e) { tried.push(p + ': ' + String(e.message || e).slice(0, 200)); }
+      } catch (e) { tried.push(lang + '/' + sc.id + ' ' + p + ': ' + String(e.message || e).slice(-300)); }
     }
     if (!voice) { report.langs[lang].scenes.push({ id: sc.id, error: 'no voice' }); continue; }
     // the voice levelled and a little air at both ends
