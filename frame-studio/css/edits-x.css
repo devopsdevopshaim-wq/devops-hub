@@ -86,3 +86,13 @@
   [data-pane=adjust] .sr { grid-template-columns: 78px minmax(0, 1fr) 40px; gap: 6px; }
   [data-pane=adjust] .sr .num { width: 40px; }
 }
+
+/* v285 🎯 local adjustments: the panel under the sliders, and the photo while one is open */
+[data-pane=adjust] .la { margin-top: -6px; }
+[data-pane=adjust] .la-hint, [data-pane=adjust] .la-how { padding: 0 8px; margin: 4px 0 6px; font-size: 12px; color: var(--ex-dim); line-height: 1.45; }
+[data-pane=adjust] .la-list:empty { display: none; }
+[data-pane=adjust] .la-list button.on, [data-pane=adjust] .la-tool button.on { color: #17140f; background: var(--ex-acc); border-color: var(--ex-acc); }
+[data-pane=adjust] .la-chk { display: flex; align-items: center; gap: 6px; padding: 4px 8px; font-size: 12.5px; color: var(--ex-dim); cursor: pointer; }
+[data-pane=adjust] .la .row2 { padding: 6px 8px 0; }
+[data-pane=adjust] .la.editing .ax-sec > summary { color: var(--ex-acc); }
+#view.la-on { cursor: crosshair !important; touch-action: none; }

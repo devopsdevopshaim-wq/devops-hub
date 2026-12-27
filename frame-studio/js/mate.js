@@ -89,12 +89,13 @@
       '<aside class="mt-browser"><div class="mt-row"><button class="mt-btn" id="mt-dir">📁 פתיחת תיקייה</button></div><div class="mt-tree" id="mt-tree"></div><div class="mt-files" id="mt-flist"></div><h4>בעבודה</h4><div class="mt-proj" id="mt-proj"></div></aside>' +
       '<div class="mt-dz"><div class="mt-cvw" id="mt-cvw"><figure class="mt-cv0" id="mt-cv0f"><canvas id="mt-cv0"></canvas><figcaption>לפני</figcaption></figure><figure class="mt-cv1"><canvas id="mt-cv"></canvas><figcaption>אחרי</figcaption></figure><button class="mt-nav prev" id="mt-dnavp" title="הקודמת (→)"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="mt-nav next" id="mt-dnavn" title="הבאה (←)"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
         '<div class="mt-dinfo"><span id="mt-dname"></span><span id="mt-dsize"></span><span class="mt-sp"></span><button class="mt-btn mt-cmpb" id="mt-dcmp" title="התמונה המקורית ליד העריכה">◧ לפני | אחרי</button><button class="mt-ic" id="mt-prev" title="הקודמת">▶</button><button class="mt-ic" id="mt-next" title="הבאה">◀</button></div>' +
-        '<div class="mt-dtools"><label class="mt-dall" id="mt-dallw" hidden><input type="checkbox" id="mt-dall" checked> ✏️ לערוך את כל המסומנות ביחד (<b id="mt-dalln">0</b>)</label><nav class="mt-ptabs"><button data-dt="gen" class="on">כללי</button><button data-dt="obj">עצמים</button><button data-dt="crop">חיתוך</button><button data-dt="ai">כלים AI</button></nav>' +
+        '<div class="mt-dtools"><label class="mt-dall" id="mt-dallw" hidden><input type="checkbox" id="mt-dall" checked> ✏️ לערוך את כל המסומנות ביחד (<b id="mt-dalln">0</b>)</label><nav class="mt-ptabs"><button data-dt="gen" class="on">כללי</button><button data-dt="local" title="עריכה של אזור אחד: מברשת, מסנן עגול, מסנן מדורג">🎯 מקומי</button><button data-dt="obj">עצמים</button><button data-dt="crop">חיתוך</button><button data-dt="ai">כלים AI</button></nav>' +
           '<div class="mt-dp" data-dp="gen"><div class="mt-dgrid">' +
             '<select id="mt-dframe" title="מסגרת"></select><button class="mt-btn" data-d="auto">רמה אוטומטית</button><button class="mt-btn" data-d="sharp">חידוד</button><button class="mt-btn" data-d="clear">הברקה</button>' +
             '<button class="mt-btn" data-d="back">תאורה אחורית</button><select id="mt-dfilm" title="אפקט פילם"></select><select id="mt-dpre" title="מסננים"></select><select id="mt-dsz" title="שינוי גודל"></select>' +
             '<button class="mt-ic" data-d="lock" id="mt-dlock" title="נעילת התמונה במקומה">🔒</button><button class="mt-ic" data-d="keep" id="mt-dkeep" title="התמונה לא יוצאת מגבולות הדף">📐</button><button class="mt-ic" data-d="rl" title="סיבוב שמאלה">⟲</button><button class="mt-ic" data-d="rr" title="סיבוב ימינה">⟳</button><button class="mt-ic" data-d="fh" title="היפוך">⇋</button><button class="mt-ic" data-d="fv" title="היפוך אנכי">⇵</button></div>' +
             '<div class="mt-dsl" id="mt-dsl"></div></div>' +
+          '<div class="mt-dp" data-dp="local" hidden><div id="mt-local"></div></div>' +
           '<div class="mt-dp" data-dp="obj" hidden><div class="mt-row"><input id="mt-otext" placeholder="טקסט להוספה"><select id="mt-ofont"></select><input type="color" id="mt-ocol" value="#ffffff"><button class="mt-btn" id="mt-oadd">➕ טקסט</button></div>' +
             '<div class="mt-emo" id="mt-oemo"></div><div class="mt-row"><label class="mt-btn">🖼️ לוגו / תמונה<input type="file" id="mt-ologo" accept="image/*" hidden></label><button class="mt-btn" id="mt-odel">🗑 מחיקת העצם המסומן</button><span class="mt-hint">גוררים עצם על התמונה כדי להזיז, גלגלת משנה גודל</span></div></div>' +
           '<div class="mt-dp" data-dp="crop" hidden><div class="mt-chips" id="mt-crops"></div><div class="mt-row"><div class="mt-seg" id="mt-cfit"><button data-f="contain">להתאים</button><button data-f="cover" class="on">לחתוך</button></div><button class="mt-btn" id="mt-cface">🎯 מרכוז לפי הפנים</button><span class="mt-hint">גוררים את התמונה כדי לבחור מה נכנס, גלגלת לזום</span></div></div>' +
@@ -931,7 +932,7 @@
     $('#mt-dsz', root).innerHTML = '<option value="">שינוי גודל</option>' + FS.mySizes().map(function (z) { return '<option value="my:' + z.id + '">' + esc(FS.sizeLabel(z)) + '</option>'; }).join('');
     $('#mt-crops', root).innerHTML = FS.mySizes().map(function (z) { return '<button data-cz="my:' + z.id + '">' + esc(FS.sizeLabel(z)) + '</button>'; }).join('') + '<button data-cz="orig">כמו המקור</button>';
     $('#mt-ofont', root).innerHTML = fonts;
-    dsliders(); proj(); drawDesign();
+    dsliders(); proj(); if (LP) LP.sync(); drawDesign();
   }
   var DSL = [['brightness', 'בהירות'], ['contrast', 'ניגודיות'], ['saturation', 'רוויה'], ['temp', 'חום'], ['highlights', 'אורות'], ['shadows', 'צללים']];
   function dsliders() {
@@ -954,6 +955,7 @@
     dk = Math.min(((cmp ? W / 2 : W) - 36) / d.w, (H - 52) / d.h);
     var dpr = window.devicePixelRatio || 1; cv.width = Math.round(d.w * dk * dpr); cv.height = Math.round(d.h * dk * dpr); cv.style.width = Math.round(d.w * dk) + 'px'; cv.style.height = Math.round(d.h * dk) + 'px';
     FS.draw(cvx, p, { scale: dk * dpr, max: fast ? 900 : 2200, fast: !!fast, sel: selL });
+    if (LP) LP.overlay(cvx, p, dk * dpr);
     if (cmp && !fast) {
       var o = p.origSrc || p.src;
       if (!FS.img(o)) FS.loadImg(o).then(function () { drawDesign(); }, function () {});
@@ -976,17 +978,20 @@
   window.addEventListener('resize', function () { if (on() && view === 'design') drawDesign(); });
   function docXY(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / dk, y: (e.clientY - r.top) / dk }; }
   cv.addEventListener('pointerdown', function (e) {
-    var p = dcur(); if (!p) return; var q = docXY(e), L = FS.hitLayer(p.doc, q.x, q.y);
+    var p = dcur(); if (!p) return; var q = docXY(e);
+    if (LP && LP.ptr('down', e, q)) { cv.setPointerCapture(e.pointerId); return; }   /* 🎯 a local adjustment is open: the drag shapes it */
+    var L = FS.hitLayer(p.doc, q.x, q.y);
     if (!L && FS.photoLocked(p)) { selL = null; FS.lockToast(); drawDesign(true); return; }
     selL = L || null; drag = { x: q.x, y: q.y, L: L, px: p.doc.photo.x, py: p.doc.photo.y, lx: L ? L.x : 0, ly: L ? L.y : 0 };
     cv.setPointerCapture(e.pointerId); drawDesign(true);
   });
   cv.addEventListener('pointermove', function (e) {
+    if (LP && LP.ptr('move', e, docXY(e))) return;
     if (!drag) return; var p = dcur(), q = docXY(e), dx = q.x - drag.x, dy = q.y - drag.y;
     if (drag.L) { drag.L.x = drag.lx + dx; drag.L.y = drag.ly + dy; } else { p.doc.photo.x = drag.px + dx; p.doc.photo.y = drag.py + dy; FS.keepIn(p.doc, FS.img(p.src)); }
     drawDesign(true);
   });
-  cv.addEventListener('pointerup', function () { if (!drag) return; drag = null; var p = dcur(); if (p) { FS.snap(p); drawDesign(); } });
+  cv.addEventListener('pointerup', function (e) { if (LP && LP.ptr('up', e)) return; if (!drag) return; drag = null; var p = dcur(); if (p) { FS.snap(p); drawDesign(); } });
   cv.addEventListener('wheel', function (e) {
     var p = dcur(); if (!p) return; e.preventDefault(); var f = e.deltaY < 0 ? 1.06 : 1 / 1.06;
     if (selL) { if (selL.type === 'text' || selL.type === 'emoji') selL.size = Math.max(6, selL.size * f); else if (selL.s) selL.s *= f; }
@@ -1039,7 +1044,18 @@
   $('#mt-oemo', root).addEventListener('click', function (e) { var b = e.target.closest('[data-em]'); if (!b) return; dchange(function (p) { var d = p.doc, L = { id: FS.uid(), type: 'emoji', ch: b.dataset.em, size: Math.round(Math.min(d.w, d.h) * 0.14), x: d.w / 2, y: d.h / 2, r: 0, opacity: 1 }; d.layers.push(L); selL = L; }); });
   $('#mt-ologo', root).addEventListener('change', function () { var f = this.files[0]; this.value = ''; var p = dcur(); if (f && p) logoFile(f, [p]); setTimeout(drawDesign, 300); });
   $('#mt-odel', root).addEventListener('click', function () { if (!selL) return FS.toast('לוחצים על עצם בתמונה כדי לבחור אותו'); var L = selL; dchange(function (p) { p.doc.layers = p.doc.layers.filter(function (x) { return x !== L; }); selL = null; }); });
-  $$('.mt-dtools [data-dt]', root).forEach(function (b) { b.addEventListener('click', function () { $$('.mt-dtools [data-dt]', root).forEach(function (x) { x.classList.toggle('on', x === b); }); $$('[data-dp]', root).forEach(function (x) { x.hidden = x.dataset.dp !== b.dataset.dt; }); }); });
+  /* 🎯 v285 local adjustments in the full editor's own tab (js/local.js); they belong to the photo on screen only */
+  var LP = FS.localPanel ? FS.localPanel({
+    id: 'la-mt', canvas: cv,
+    mount: function (box) { $('#mt-local', root).appendChild(box); },
+    photo: function () { return on() && view === 'design' ? dcur() : null; },
+    scale: function () { return dk; },
+    render: function (fast) { drawDesign(fast); },
+    commit: function (p) { if (!p) return; p.cache = {}; p._mc = {}; FS.snap(p); drawDesign(); },
+    shown: function () { var t = $('.mt-dtools [data-dt=local]', root); return on() && view === 'design' && !!t && t.classList.contains('on'); }
+  }) : null;
+  FS.on('mate-view', function () { if (LP) LP.sync(); });
+  $$('.mt-dtools [data-dt]', root).forEach(function (b) { b.addEventListener('click', function () { $$('.mt-dtools [data-dt]', root).forEach(function (x) { x.classList.toggle('on', x === b); }); $$('[data-dp]', root).forEach(function (x) { x.hidden = x.dataset.dp !== b.dataset.dt; }); if (LP) { if (b.dataset.dt !== 'local') LP.done(); LP.sync(); drawDesign(); } }); });
   $('#mt-dsave', root).addEventListener('click', function () { var p = dcur(); if (p) saveOne(p); });
   $('#mt-dprint', root).addEventListener('click', function () { var p = dcur(); if (p) openPrint([p]); });
   $('#mt-dsend', root).addEventListener('click', function () { var p = dcur(); if (p && FS.sendToCustomer) FS.sendToCustomer(p); });

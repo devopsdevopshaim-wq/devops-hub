@@ -518,18 +518,19 @@
   FS.processed = function (p, max, fast) {
     var d = p.doc, a = d.photo.adj, bg = d.photo.bg, im0 = FS.img(p.src), full = p._fullIm && !p.origSrc && im0 ? p._fullIm : null, im = full || im0;
     if (!im) return null;
-    var key = max + '|' + (full ? 'full:' : '') + p.src + '|' + JSON.stringify(a) + '|' + JSON.stringify(bg) + '|' + JSON.stringify(d.photo.blurs || 0) + '|' + JSON.stringify(d.photo.skin || 0) + '|' + JSON.stringify(d.photo.style || 0) + '|' + (p.maskV || 0) + '|' + (fast ? 1 : 0);
+    var key = max + '|' + (full ? 'full:' : '') + p.src + '|' + JSON.stringify(a) + '|' + JSON.stringify(bg) + '|' + JSON.stringify(d.photo.blurs || 0) + '|' + JSON.stringify(d.photo.local || 0) + '|' + JSON.stringify(d.photo.skin || 0) + '|' + JSON.stringify(d.photo.style || 0) + '|' + (p.maskV || 0) + '|' + (fast ? 1 : 0);
     if (p.cache.key === key) return p.cache.canvas;
     var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
     var w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
     /* an untouched photo is only drawn: reading and writing back every pixel is the slow part, so it is skipped */
-    var plain = FS.adjPlain(a) && !(d.photo.blurs && d.photo.blurs.length) && !(d.photo.skin && d.photo.skin.amt) && !(d.photo.style && d.photo.style.id) && !(bg && bg.mode !== 'none' && p.mask);
+    var plain = FS.adjPlain(a) && !(d.photo.blurs && d.photo.blurs.length) && !(d.photo.local && d.photo.local.length) && !(d.photo.skin && d.photo.skin.amt) && !(d.photo.style && d.photo.style.id) && !(bg && bg.mode !== 'none' && p.mask);
     var c = FS.canvas(w, h), x = c.getContext('2d', plain ? undefined : { willReadFrequently: true });
     x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h);
     if (plain) { p.cache = { key: key, canvas: c }; return c; }
     var id = x.getImageData(0, 0, w, h);
     FS.adjustPixels(id.data, w, h, a, fast);
     var kp = full ? w / im0.naturalWidth : k;   /* the places of hand edits are in the work copy's pixels */
+    if (d.photo.local && d.photo.local.length) FS.applyLocal(id.data, w, h, d.photo.local, fast);
     (d.photo.blurs || []).forEach(function (b) { FS.pixelate(id.data, w, h, b.x * kp, b.y * kp, b.w * kp, b.h * kp); });
     if (d.photo.skin && d.photo.skin.amt && d.photo.skin.faces) FS.smoothSkin(id.data, w, h, d.photo.skin, kp, fast);
     if (d.photo.style && d.photo.style.id && FS.applyStyle) FS.applyStyle(id.data, w, h, d.photo.style, fast);
@@ -623,6 +624,68 @@
         for (var c = 0; c < 3; c++) { var dlt = bl[j + c] - px[i + c], keep = Math.max(0, 1 - Math.abs(dlt) / 26); px[i + c] += dlt * m * keep; }
       }
     });
+  };
+
+  /* 🎯 local adjustments (v285): a brush, a radial filter and a graduated filter, each with its own light and colour.
+     Places are fractions of the photo (u of its width, v of its height; sizes of its longer side), so they fit every
+     copy of it (the quick preview, the full picture, the print). A local's mask is drawn once on a canvas (soft edges
+     by the canvas's own gradients and blur) and kept while its shape stays the same; its adjustment then runs through
+     the same pipeline as the whole photo, on the box the mask covers only, and is blended in by the mask. */
+  FS.LOCAL_KEYS = ['exposure', 'contrast', 'highlights', 'shadows', 'temp', 'tint', 'saturation', 'clarity', 'dehaze'];
+  var maskCache = {};
+  function localShape(L) { return JSON.stringify([L.type, L.u, L.v, L.rx, L.ry, L.ang, L.f, L.inv, L.u2, L.v2, L.strokes]); }
+  FS.localMask = function (L, w, h) {
+    var key = w + 'x' + h + '|' + localShape(L), hit = maskCache[key]; if (hit) { hit.t = Date.now(); return hit; }
+    var c = FS.canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), big = Math.max(w, h), f = clamp(L.f == null ? 50 : L.f, 0, 100) / 100;
+    if (L.type === 'radial') {
+      var rx = Math.max(1, L.rx * big), ry = Math.max(1, L.ry * big);
+      x.save(); x.translate(L.u * w, L.v * h); x.rotate((L.ang || 0) * Math.PI / 180); x.scale(rx, ry);
+      var g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#fff'); g.addColorStop(Math.max(0.01, 1 - f * 0.95), '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, Math.PI * 2); x.fill(); x.restore();
+      if (L.inv) { x.globalCompositeOperation = 'xor'; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; }
+    } else if (L.type === 'grad') {
+      var gl = x.createLinearGradient(L.u * w, L.v * h, L.u2 * w, L.v2 * h); gl.addColorStop(0, '#fff'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = gl; x.fillRect(0, 0, w, h);
+    } else {
+      (L.strokes || []).forEach(function (st) {
+        var r = Math.max(0.5, st.r * big), sf = clamp(st.f == null ? 50 : st.f, 0, 100) / 100, pts = st.p || [];
+        if (!pts.length) return;
+        x.save(); x.globalCompositeOperation = st.er ? 'destination-out' : 'source-over';
+        if ('filter' in x && sf > 0) x.filter = 'blur(' + (r * sf * 0.5).toFixed(1) + 'px)';
+        x.strokeStyle = x.fillStyle = '#fff'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = 2 * r * (1 - sf * 0.45);
+        if (pts.length === 1) { x.beginPath(); x.arc(pts[0][0] * w, pts[0][1] * h, x.lineWidth / 2, 0, Math.PI * 2); x.fill(); }
+        else { x.beginPath(); x.moveTo(pts[0][0] * w, pts[0][1] * h); for (var i = 1; i < pts.length; i++) x.lineTo(pts[i][0] * w, pts[i][1] * h); x.stroke(); }
+        x.restore();
+      });
+    }
+    var px = x.getImageData(0, 0, w, h).data, A = new Uint8Array(w * h), x0 = w, y0 = h, x1 = -1, y1 = -1, j = 0;
+    for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++, j++) { var al = px[j * 4 + 3]; if (al) { A[j] = al; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; } }
+    /* the canvas is kept for small masks only (the on-screen tint); a print-size mask is not kept at all (made once) */
+    var out = { a: A, c: w * h <= 1e6 ? c : null, x0: x0, y0: y0, x1: x1, y1: y1, t: Date.now() };
+    if (w * h > 6e6) return out;
+    var keys = Object.keys(maskCache); if (keys.length > 16) { keys.sort(function (p, q) { return maskCache[p].t - maskCache[q].t; }); keys.slice(0, keys.length - 12).forEach(function (k) { delete maskCache[k]; }); }
+    maskCache[key] = out; return out;
+  };
+  FS.localPlain = function (L) { var a = L && L.adj; if (!a) return true; for (var i = 0; i < FS.LOCAL_KEYS.length; i++) if (a[FS.LOCAL_KEYS[i]]) return false; return true; };
+  FS.applyLocal = function (px, w, h, list, fast) {
+    list.forEach(function (L) {
+      if (!L || L.off || FS.localPlain(L)) return;
+      var M = FS.localMask(L, w, h); if (M.x1 < M.x0) return;
+      var bx = M.x0, by = M.y0, bw = M.x1 - M.x0 + 1, bh = M.y1 - M.y0 + 1, sub = new Uint8ClampedArray(bw * bh * 4), y, x, i, j, m;
+      for (y = 0; y < bh; y++) sub.set(px.subarray(((by + y) * w + bx) * 4, ((by + y) * w + bx + bw) * 4), y * bw * 4);
+      var la = Object.assign({}, FS.ADJ0); FS.LOCAL_KEYS.forEach(function (k) { la[k] = Number(L.adj[k]) || 0; });
+      FS.adjustPixels(sub, bw, bh, la, fast);
+      for (y = 0; y < bh; y++) for (x = 0; x < bw; x++) {
+        m = M.a[(by + y) * w + bx + x]; if (!m) continue; m /= 255; i = ((by + y) * w + bx + x) * 4; j = (y * bw + x) * 4;
+        px[i] += (sub[j] - px[i]) * m; px[i + 1] += (sub[j + 1] - px[i + 1]) * m; px[i + 2] += (sub[j + 2] - px[i + 2]) * m;
+      }
+    });
+  };
+  /* a point on the page → a place on the photo (fractions of its width and height), the inverse of FS.imgToDoc */
+  FS.docToUV = function (d, im, x, y) {
+    var m = FS.photoMatrix(d, im), dx = x - m.x, dy = y - m.y, c = Math.cos(m.r), s = Math.sin(m.r);
+    var lx = (dx * c + dy * s) / (m.s * m.fh), ly = (-dx * s + dy * c) / (m.s * m.fv);
+    return { u: lx / m.iw + 0.5, v: ly / m.ih + 0.5 };
   };
 
   /* privacy: big soft blocks over a rectangle (oval edge) */
