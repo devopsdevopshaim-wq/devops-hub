@@ -90,7 +90,7 @@ def page(lang, T, have):
                      f'<div class="txt">{body}</div>{fig}</section>')
     pick = ''.join(f'<option value="{l}.html"{" selected" if l == lang else ""}>{NAMES[l]}</option>' for l in LANGS)
     # v283: the narrated guide film in this language (videos/promo-src/guide3.py), above the written parts
-    film = (f'<section class="film" aria-label="{e(ui["film"])}"><video src="../media/promo/guide-{lang}.mp4?v=3" poster="../media/promo/guide-{lang}.jpg?v=3" '
+    film = (f'<section class="film" aria-label="{e(ui["film"])}"><video src="../media/promo/guide-{lang}.mp4?v=5" poster="../media/promo/guide-{lang}.jpg?v=5" '
             f'controls playsinline preload="none"></video></section>')
     font = FONT.get(lang, "'Noto Sans'")
     return f'''<!DOCTYPE html>

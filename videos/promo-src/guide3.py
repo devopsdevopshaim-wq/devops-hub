@@ -122,7 +122,7 @@ def examples(sc, lang, ex, voice_t, secs):
         sc.add(f'<div id="{cid}" style="position:absolute;left:{x0:.0f}px;top:360px;width:{ws[i]}px;height:{ch}px;border-radius:14px;overflow:hidden;background:#000;'
                f'box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 4px #fff;transform:rotate({rot}deg);opacity:0">'
                f'<img class="full" src="{img}" alt="" style="object-fit:cover;object-position:50% 0%">'
-               f'<div class="chip" style="left:50%;bottom:12px;transform:translateX(-50%);font-size:24px;background:{GOLD};color:{INK};white-space:nowrap{T.WRAP(ws[i]) if lang in MORE else ""}">{esc(label[lang])}</div></div>')
+               f'<div class="chip" style="left:50%;bottom:12px;transform:translateX(-50%);font-size:24px;background:{GOLD};color:{INK};white-space:nowrap{T.WRAP(ws[i])}">{esc(label[lang])}</div></div>')
         t = voice_t + secs * 0.38 + i * 0.75
         sc.tw(f'tl.fromTo("#{cid}", {{opacity:0, y:80, scale:0.85}}, {{opacity:1, y:0, scale:1, duration:0.6, ease:"back.out(1.5)"}}, {t:.2f});')
 

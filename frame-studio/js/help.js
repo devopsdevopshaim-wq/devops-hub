@@ -90,7 +90,7 @@
   };
   /* the guide film in the program's language (videos/promo-src/guide3.py → media/promo/guide-<lang>.mp4, 11 languages) */
   var FILM_LANGS = ['he', 'en', 'es', 'pt', 'fr', 'de', 'ar', 'zh', 'ru', 'it', 'tr'];
-  FS.filmSrc = function (ext) { var l = FILM_LANGS.indexOf(FS.lang) >= 0 ? FS.lang : (FS.lang ? 'en' : 'he'); return 'media/promo/guide-' + l + '.' + ext + '?v=3'; };
+  FS.filmSrc = function (ext) { var l = FILM_LANGS.indexOf(FS.lang) >= 0 ? FS.lang : (FS.lang ? 'en' : 'he'); return 'media/promo/guide-' + l + '.' + ext + '?v=5'; };
   FS.helpFilm = function () {
     if (!FS.dialog) return;
     FS.dialog('🎬 סרטון הדרכה · אופטימוס', '<video class="hp-video" src="' + FS.filmSrc('mp4') + '" poster="' + FS.filmSrc('jpg') + '" controls autoplay playsinline preload="auto"></video>' +
