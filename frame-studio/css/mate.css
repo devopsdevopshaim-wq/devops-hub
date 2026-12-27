@@ -684,3 +684,21 @@ body.gated #wa-fab, body.printing #wa-fab { display: none; }
 }
 @media (max-width: 1800px) { #mt-undo .mt-lbl { display: none; } html body #mt .mt-tabs button[data-v] { padding-inline: 11px; } }
 @media (max-width: 1500px) { html body #mt .mt-tabs button[data-v] { padding-inline: 7px; font-size: 13.5px; gap: 5px; } #mt .mt-top { gap: 6px; padding-inline: 10px; } #mt .mt-top .mt-sub button { padding-inline: 7px; } }
+
+/* v285 🎯 local adjustments in the full editor's own tab (js/local.js) */
+#mt .la .sr { display: grid; grid-template-columns: 84px minmax(0, 1fr) 40px; align-items: center; gap: 6px; min-height: 28px; }
+#mt .la .sr label { font-size: 12.5px; color: var(--ivory-dim); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mt .la .sr input[type=range] { width: 100%; accent-color: #D6B77E; margin: 0; }
+#mt .la .sr .num { width: 40px; box-sizing: border-box; padding: 2px; border: 1px solid var(--hair); border-radius: 4px; background: transparent; color: inherit; font-size: 12px; text-align: center; -moz-appearance: textfield; }
+#mt .la .sr .num::-webkit-inner-spin-button, #mt .la .sr .num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+#mt .la .cv-pre { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+#mt .la .cv-pre:empty { display: none; }
+#mt .la .cv-pre button { padding: 5px 10px; border-radius: 99px; border: 1px solid var(--hair); background: transparent; color: inherit; font-size: 12.5px; cursor: pointer; }
+#mt .la .cv-pre button:hover { border-color: #D6B77E; }
+#mt .la .cv-pre button.on { background: var(--gold-grad, #E3C48A); color: #1A140B; border-color: transparent; }
+#mt .la .hint { font-size: 12px; line-height: 1.45; color: var(--ivory-dim); margin: 4px 0 6px; }
+#mt .la .la-chk { display: flex; align-items: center; gap: 6px; font-size: 12.5px; margin: 6px 0; cursor: pointer; }
+#mt .la .row2 { display: flex; gap: 6px; margin-top: 8px; }
+#mt .la .btn { flex: 1; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--hair); background: transparent; color: inherit; font-size: 13px; cursor: pointer; }
+#mt .la .btn:hover { border-color: #D6B77E; }
+#mt-cv.la-on { cursor: crosshair; touch-action: none; }

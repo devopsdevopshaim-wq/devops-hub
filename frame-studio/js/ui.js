@@ -43,6 +43,7 @@
     FS.viewScale = sc;
     var fast = Date.now() < fastUntil, max = Math.min(2400, Math.max(700, Math.round(Math.max(d.w, d.h) * sc * dpr * 1.3)));
     FS.draw(vctx, p, { scale: sc * dpr, max: fast ? Math.min(max, 640) : max, fast: fast, sel: S.sel });
+    if (FS.studioLocal) FS.studioLocal.overlay(vctx, p, sc * dpr);
     if (split) { /* the untouched photo, same size box, on the left */
       var im = FS.img(p.origSrc || p.src), k = Math.min(d.w * sc / im.naturalWidth, d.h * sc / im.naturalHeight);
       var ow = Math.round(im.naturalWidth * k), oh = Math.round(im.naturalHeight * k);
@@ -422,6 +423,7 @@
   view.addEventListener('pointerdown', function (e) {
     var p = FS.cur(); if (!p) return;
     view.setPointerCapture(e.pointerId);
+    if (FS.studioLocal && FS.studioLocal.ptr('down', e, docPt(e))) return;   /* a local adjustment is open: the drag shapes it */
     var pt = docPt(e); ptrs[e.pointerId] = pt;
     var ids = Object.keys(ptrs);
     if (ids.length === 2) { /* pinch */
@@ -441,6 +443,7 @@
   view.addEventListener('pointermove', function (e) {
     var p = FS.cur(); if (!p) return;
     var pt = docPt(e), d = p.doc;
+    if (FS.studioLocal && FS.studioLocal.ptr('move', e, pt)) return;
     if (!drag) { var h = FS.hitLayer(d, pt.x, pt.y); view.style.cursor = h ? 'move' : 'grab'; return; }
     if (ptrs[e.pointerId]) ptrs[e.pointerId] = pt;
     if (drag.mode === 'pinch') {
@@ -464,6 +467,7 @@
     FS.render();
   });
   function up(e) {
+    if (FS.studioLocal && FS.studioLocal.ptr('up', e)) { delete ptrs[e.pointerId]; return; }
     delete ptrs[e.pointerId];
     if (drag && Object.keys(ptrs).length === 0) { var dm = drag; drag = null; if (dm.L && dm.L.link) syncLinked(dm.L, dm.mode === 'move' ? ['pos'] : ['size', 'r']); FS.changed(); if (S.sel) fillLayerEditor(); }
     else if (drag && drag.mode === 'pinch') drag = null;
