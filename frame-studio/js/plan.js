@@ -10,7 +10,7 @@
   if (!LIC) return;
   var FREE_AI = 15, DAY = 86400000, WA = '972544979771', AI_WAIT = 150000;
   /* the AI designs open in the free tier: the first few of every family, and editing in words */
-  var FREE_PICK = { AI_HEROES: 4, AI_REAL: 3, AI_EDITS: 5, AI_VIRAL: 3, AI_STYLES: 6 }, FREE_LABELS = null;
+  var FREE_PICK = { AI_PREMIUM: 2, AI_GAMES: 3, AI_HEROES: 4, AI_REAL: 3, AI_EDITS: 5, AI_VIRAL: 3, AI_STYLES: 6 }, FREE_LABELS = null;
   function freeLabels() {
     if (FREE_LABELS) return FREE_LABELS; FREE_LABELS = { 'עריכת AI': 1 };
     Object.keys(FREE_PICK).forEach(function (k) { (FS[k] || []).slice(0, FREE_PICK[k]).forEach(function (v) { FREE_LABELS[k === 'AI_STYLES' ? v[1] : v[0]] = 1; }); });

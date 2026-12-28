@@ -523,6 +523,45 @@
   function magic(e) { var drawn = e[2] === 'd'; return [e[0], e[1], (drawn ? e[3] + '.' + MAGIC_KEEP + ' ' + (KEEP_FREE || '') : e[2] + '.' + MAGIC_KEEP + REAL_KEEP)]; }
   FS.AI_KIDS = KIDS.map(magic); FS.AI_FANTASY = FANTASY.map(magic);
   FS.AI_VIRAL = VIRAL; FS.AI_KEEP_FREE = KEEP_FREE;
+  /* ✨ premium (v287): high-end professional looks, a photograph of the very same people (or 'd': a fine-art painting of them) */
+  var PREM_KEEP = ' Premium professional quality: like the work of a top portrait photographer, refined colour grade, perfect exposure, natural retouching that keeps the true skin texture.';
+  var PREMIUM = [
+    ['דיוקן אמנותי בחושך', '🎭', 'Make it a fine-art portrait in the style of the old masters\' light: one soft window light from the side, a deep dark backdrop, rich shadows and glowing skin'],
+    ['צילום אופנה אירופאי', '📸', 'Make it a European fashion editorial: elegant tailored outfits on a Paris rooftop at dusk, soft film grain and a muted luxury palette'],
+    ['אור חלון רך', '🪟', 'Make it an airy lifestyle editorial in a bright cream-coloured room with soft window light, linen clothes and fresh flowers'],
+    ['סטודיו צבע אחד', '🟪', 'Make it a crisp studio portrait on a seamless single-colour backdrop, the outfits in tones of the same colour, clean modern advertising light'],
+    ['הוליווד הקלאסית', '🎞️', 'Make it a 1940s Hollywood studio glamour portrait in black and white: sculpted key light, elegant evening wear, satin and pearls'],
+    ['פרסומת בושם', '🥂', 'Make it a luxury perfume advertisement: a black backdrop, a warm golden rim light around the people, elegant evening wear, a soft golden haze'],
+    ['אור קולנועי', '🎬', 'Make it a cinematic portrait with teal and orange colour grading, warm city lights blurred into bokeh behind, a shallow depth of field'],
+    ['כחול של אחרי שקיעה', '🌊', 'Place the people at the water\'s edge at blue hour, flowing light fabrics moving in the wind, a calm sea and soft pastel sky'],
+    ['שדות לבנדר', '💐', 'Place the people in a field of purple lavender in Provence at sunset in elegant summer clothes, golden backlight'],
+    ['מלון יוקרה', '🏛️', 'Place the people in the marble lobby of a grand luxury hotel with a crystal chandelier, dressed in elegant evening wear, editorial light'],
+    ['שחור־לבן דוקומנטרי', '📷', 'Make it a timeless documentary black-and-white photograph with a natural candid moment, true film grain and deep contrast'],
+    ['אלבום חתונה יוקרתי', '💍', 'Make it a fine-art wedding photograph: soft pastel tones, a romantic garden with white roses, gentle backlight, an airy film look'],
+    ['דיוקן מלכותי בשמן', '🖼️', 'd', 'Turn the picture into a regal oil painting portrait in the manner of the Dutch golden age: velvet, lace and gold, a dark painted background, fine brushwork, the people clearly recognisable'],
+    ['פסל שיש במוזיאון', '🗿', 'd', 'Turn the people into a classical white marble sculpture standing in a grand museum hall with soft skylight, the faces carved but clearly recognisable']
+  ];
+  /* 🎮 games and movies (v287): the feel of a kind of game or film, every design our own. No existing game, film, show,
+     character, logo or brand: the names stay out of the prompts and of the labels. */
+  var ORIG_KEEP = ' Original design of our own: no existing game, film, show, character, logo or brand, no text or letters, the faces uncovered and clearly visible.';
+  var GAMES = [
+    ['כרזת משחק פעולה', '🌴', 'd', 'Turn the picture into the painted cover art of an open-world action video game: bold illustrated style, the people posed confidently, a sunset city with palm trees, neon signs and a sports car behind, each person in their own panel of a collage layout'],
+    ['מסך קרב ארקייד', '🥊', 'Make it the versus screen of an arcade fighting game: the people facing each other in fighting stances with glowing energy auras, a dramatic arena, a burst of lightning between them'],
+    ['משפחה מצוירת בסלון', '📺', 'd', 'Turn the picture into a still from a classic prime-time cartoon sitcom: thick clean outlines, flat bright colours, natural skin tones, the people sitting together on a sofa in a cosy cartoon living room, each person clearly recognisable'],
+    ['צוות הגיבורים הגדול', '🛡️', 'Make it the big team shot of an epic superhero movie: the people standing together in original armoured hero suits in a ruined city, dust and sparks, the camera low, a dramatic sky'],
+    ['עולם קוביות', '🧊', 'd', 'Turn the picture into a voxel block-building game world: the people as blocky cube characters with their own faces and clothes, a landscape of cube trees, water and hills'],
+    ['כוכבי מירוץ', '🏁', 'Make the people racing champions in original racing suits on the podium of a race track, spraying champagne, race cars and cheering crowds behind'],
+    ['קרב אנימה', '🌀', 'd', 'Turn the picture into a dramatic battle anime key frame: dynamic poses, swirling energy and speed lines, intense eyes, the people clearly recognisable'],
+    ['גיבורי משחק תפקידים', '⚔️', 'Make it the character-select screen of a fantasy role-playing game: each person as a hero class (a knight, a mage, an archer) in detailed original gear, standing on a glowing platform'],
+    ['סוכן חשאי', '🕶️', 'Make it a scene from a stylish spy movie: the people in sharp tuxedos and evening dresses in a grand casino at night, a helicopter and city lights in the window'],
+    ['אופרת חלל', '🚀', 'Make it a scene from an epic space adventure film: the people in original sleek space armour on the bridge of a starship, a planet and nebula outside'],
+    ['משחק רטרו 16 ביט', '👾', 'd', 'Turn the picture into a 16-bit retro platform video game scene in pixel art: the people as pixel characters jumping between floating platforms with coins and clouds'],
+    ['הרפתקה בג׳ונגל', '🌋', 'Make it an adventure-game scene: the people as explorers in rugged outdoor gear in an ancient jungle temple, a waterfall, vines and a glowing treasure'],
+    ['נינג׳ות על הגגות', '🥷', 'Dress each person as a ninja in an original dark outfit, the face uncovered, crouching on tiled rooftops under a full moon with cherry blossoms'],
+    ['כרזת משחק ספורט', '🏀', 'Make it the cover of a sports video game: the people as star athletes in original team kits, dramatic arena lights, sparks and smoke behind']
+  ];
+  function pro(keep) { return function (e) { var drawn = e[2] === 'd'; return [e[0], e[1], drawn ? e[3] + '.' + keep + ' ' + (KEEP_FREE || '') : e[2] + '.' + keep + REAL_KEEP]; }; }
+  FS.AI_PREMIUM = PREMIUM.map(pro(PREM_KEEP)); FS.AI_GAMES = GAMES.map(pro(ORIG_KEEP));
 
   var pane = $('[data-pane=styles]'); if (!pane) return;
   var cur = { style: '3d', world: '', outfit: '', mood: '' };
@@ -542,7 +581,7 @@
     '<div class="row2 ax-undo"><button class="btn" id="style-back" title="מבטל את עיצוב ה־AI האחרון (בתמונה או בכל המסומנות)">↶ ביטול העיצוב האחרון</button><button class="btn" id="style-orig" title="מחזיר את התמונה המקורית, בלי שום עיצוב AI">↩ חזרה למקור</button></div>' +
     '<div class="card ax-build"><h3>🎛️ שילוב משלך</h3>' + chips('🎨 סגנון', STYLE, 'style') + chips('🌍 איפה', WORLD, 'world') + chips('👗 תלבושת', OUTFIT, 'outfit') + chips('✨ אווירה', MOOD, 'mood') +
     '<p class="ax-name" id="ax-name"></p><div class="row2"><button class="btn" id="ax-random">🎲 הפתעה</button><button class="btn primary" id="ax-go">✨ ליצור</button></div></div>' +
-    '<p class="ax-cloud-note">🌐 העיצובים מכאן ולמטה נוצרים בשרת AI וצריכים אינטרנט' + (FS.localAI ? ' (או את מנוע ה־AI המקומי)' : '') + '.</p><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="ai-styles" id="ax-heroes"></div><h3>🧑 על אדם אמיתי <small>נשאר צילום אמיתי, משתנים הלבוש והמקום</small></h3><div class="ai-styles" id="ax-real"></div><h3>🪄 עריכות חכמות <small>התמונה נשארת, משתנה דבר אחד</small></h3><div class="ai-styles" id="ax-edits"></div><h3>🔥 טרנדים ויראליים</h3><div class="ai-styles" id="ax-viral"></div>' +
+    '<p class="ax-cloud-note">🌐 העיצובים מכאן ולמטה נוצרים בשרת AI וצריכים אינטרנט' + (FS.localAI ? ' (או את מנוע ה־AI המקומי)' : '') + '.</p><h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="ai-styles" id="ax-premium"></div><h3>🎮 משחקים וסרטים <small>האווירה של משחק או סרט, בעיצוב מקורי שלנו</small></h3><div class="ai-styles" id="ax-games"></div><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="ai-styles" id="ax-heroes"></div><h3>🧑 על אדם אמיתי <small>נשאר צילום אמיתי, משתנים הלבוש והמקום</small></h3><div class="ai-styles" id="ax-real"></div><h3>🪄 עריכות חכמות <small>התמונה נשארת, משתנה דבר אחד</small></h3><div class="ai-styles" id="ax-edits"></div><h3>🔥 טרנדים ויראליים</h3><div class="ai-styles" id="ax-viral"></div>' +
     '<h3>⭐ שילובים מוכנים</h3><div class="ai-styles" id="ax-combos"></div>' +
     '<h3 class="ai-wow-h">✨ אפקטים מהממים <small>עובד גם בלי אינטרנט, במנוע המקומי</small></h3><div class="ai-styles" id="ai-wow"></div>' +
     '<h3>🎨 סגנונות</h3><div class="ai-styles" id="ai-styles"></div>' +
@@ -558,6 +597,13 @@
     $$('.ax-chips button.on', pane).forEach(function (b) { b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
   });
   $('#ax-go').addEventListener('click', function () { FS.runAI(promptOf(cur), nameOf(cur)); });
+  [['ax-premium', FS.AI_PREMIUM], ['ax-games', FS.AI_GAMES]].forEach(function (g) {
+    g[1].forEach(function (v) {
+      var b = document.createElement('button'); b.className = 'ai-style hot'; b.title = v[0];
+      b.innerHTML = '<i>' + v[1] + '</i><span>' + FS.esc(v[0]) + '</span>';
+      b.addEventListener('click', function () { FS.runAI(v[2], v[0]); }); $('#' + g[0]).appendChild(b);
+    });
+  });
   FS.AI_HEROES.forEach(function (v) {
     var b = document.createElement('button'); b.className = 'ai-style hot'; b.title = v[0];
     b.innerHTML = '<i>' + v[1] + '</i><span>' + FS.esc(v[0]) + '</span>';
