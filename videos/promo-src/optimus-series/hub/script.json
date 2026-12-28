@@ -1,0 +1,61 @@
+{
+ "_note": "Narration of the series film \"The event center\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-hub",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode nine: the event center. This is how a photographer at an event works with almost no clicks: the camera shoots, and every new photo comes in, is checked, gets its frame and goes to print. Let's see how to set it up."
+  },
+  {
+   "id": "folder",
+   "en": "It starts with a hot folder. Set the camera, or its software, to save into a folder on the computer. In the event center, press choose a folder and start. From that moment, every new photo that comes into the folder appears in the program by itself."
+  },
+  {
+   "id": "each",
+   "en": "Choose what happens to each photo. Copies by the number of people looking at the camera. Photos with closed eyes are held for your review instead of being printed. And the event's frame and the QR go on as with any photo."
+  },
+  {
+   "id": "print",
+   "en": "Then printing. With my approval: every photo waits in the queue until you press print. Or automatically: the program prints by itself. In automatic mode it waits ten seconds for more photos, and prints them together on one sheet, to save paper."
+  },
+  {
+   "id": "queue",
+   "en": "On the right, the queue, with four counters: came in from the camera, ready to print, held for review, and magnets sent. Print all the ready ones in one click, and clear what was handled, to keep the screen clean."
+  },
+  {
+   "id": "dash",
+   "en": "The dashboard tab shows live how the evening is going: how many photos came in, how many were printed, and the state of the paper and ink. And After the event gathers everything for saving and summary."
+  },
+  {
+   "id": "setup",
+   "en": "One thing before you start: set up instant print once, with the printer and the layout. The link to it is right there, at the bottom of the panel. After that, the line runs by itself."
+  },
+  {
+   "id": "camera",
+   "en": "How do photos get into the folder? Most cameras come with software that saves every shot straight into a folder on the computer, over a cable or Wi-Fi. Point the event center at that folder. If the folder already has photos, tick also receive the photos already in the folder."
+  },
+  {
+   "id": "review",
+   "en": "The held for review counter shows the photos that need your eye, like a photo with closed eyes. Open it, approve the ones that are fine, and reject the rest. That way, the automatic line never prints a photo you would be sorry to hand out."
+  },
+  {
+   "id": "after",
+   "en": "At the end, the After the event tab gathers everything: the photos, the prints and the summary. Save, close, and the event center is ready for your next event."
+  },
+  {
+   "id": "both",
+   "en": "The event center does not replace the main screen. Every photo that comes in also appears on the main screen, so you can still open any photo, edit it, apply an AI design, and print it by hand whenever you want."
+  },
+  {
+   "id": "example",
+   "en": "Here is what a real evening looks like. The photographer shoots a table of eight people. The photos come in, eight copies are suggested, the frame is added, and ten seconds later the sheet is printing. You only hand out the magnets."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

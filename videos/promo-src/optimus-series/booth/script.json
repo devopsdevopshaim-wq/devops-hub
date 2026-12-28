@@ -1,0 +1,61 @@
+{
+ "_note": "Narration of the series film \"Photo booth and strips\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-booth",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode ten: the photo booth and photo strips. A booth lets guests take their own photos and print them, while you look after the printer. And strips are the classic way to give every guest a memory. Let's see both."
+  },
+  {
+   "id": "booth",
+   "en": "Open the photo booth from the home screen. It uses the computer's camera, or an external camera, with a countdown so guests have time to smile. The screen is large and simple, made for guests who have never seen the program."
+  },
+  {
+   "id": "style",
+   "en": "After the photo, the guest chooses a style. Normal, or an AI design: amazing, fantasy, kids, superheroes, styles and viral. The Fast tab shows only designs that come out with no waiting, which is best when there is a long line."
+  },
+  {
+   "id": "size",
+   "en": "Then the photo size, from five by seven and a half up to fifteen by twenty, and how many copies. Under it, one line says exactly what will print: the size, the number of photos, and the paper. Retake, or to print."
+  },
+  {
+   "id": "exit",
+   "en": "The booth is safe to leave with guests. The exit button and the camera settings work only with a long press, so a guest cannot leave the booth by mistake. You follow everything from the photographer's monitor."
+  },
+  {
+   "id": "strips",
+   "en": "Now strips. Strips of seven and a half by twenty, with two or three photos in each, from the photos you marked. Each photo is centred on the faces by itself, so nobody is cut off."
+  },
+  {
+   "id": "stripset",
+   "en": "Choose a background colour: white, black, cream, gold, pink or navy. Write the event name at the bottom. With every strip twice per page, each sheet gives one strip for the guest and one for the album. Print on fifteen by twenty, and cut once in the middle."
+  },
+  {
+   "id": "pages",
+   "en": "Print on fifteen by twenty sends the strips straight to the printer. As pages in the work adds them to your project, so you print them together with the magnets. In the printer driver, choose six by eight paper, borderless."
+  },
+  {
+   "id": "guestflow",
+   "en": "Here is what a guest does. They stand in front of the camera and take a photo with the countdown. They choose a style, a size and the number of copies. They see exactly what will print, and press print. The whole thing takes less than a minute."
+  },
+  {
+   "id": "styles",
+   "en": "Inside the styles there are about twenty looks: a luxury digital painting, a styled book illustration, a palette knife painting, coloured pencils, ink and watercolour, painting with gold leaf, fashion illustration, a fantasy portrait and a galaxy. Each one keeps the guest's face."
+  },
+  {
+   "id": "monitor",
+   "en": "Connect a second screen, and you get the photographer's monitor: every photo the guests took, every print, and the state of the printer, while the guests see only the simple booth screen."
+  },
+  {
+   "id": "tips",
+   "en": "Booth tips: put good light in front of the guests, not behind them. When the line is long, send guests to the fast tab. And keep a spare paper kit nearby."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

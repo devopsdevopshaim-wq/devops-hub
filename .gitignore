@@ -60,3 +60,5 @@ __pycache__/
 videos/promo-optimus-guide3-*/
 # the flyer's fonts for Arabic, Chinese and Cyrillic (render.cjs installs them from npm @fontsource)
 videos/promo-src/flyer/fonts/
+videos/promo-optimus-series-*/
+videos/promo-src/optimus-series/sheets/

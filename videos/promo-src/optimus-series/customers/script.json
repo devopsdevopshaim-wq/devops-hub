@@ -1,0 +1,65 @@
+{
+ "_note": "Narration of the series film \"Customer photos and the end of the evening\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-customers",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "The last episode: customer photos and the end of the evening. Where to find what guests and clients ordered, and how to finish the event with every file in place."
+  },
+  {
+   "id": "cust",
+   "en": "In client photos you find every photo that clients sent to print: from the event's QR and from your shop. Each one comes with the client's name, their phone, the event or the order, and the greeting they wrote."
+  },
+  {
+   "id": "ready",
+   "en": "Every client photo is ready to edit and print, like any other photo: add the event's frame, fix the light, and send it to print together with the rest of the sheet."
+  },
+  {
+   "id": "connect",
+   "en": "To see the orders, connect once with your admin password, the same one as on your admin site. After that, new orders appear by themselves on every computer you connected."
+  },
+  {
+   "id": "quick",
+   "en": "In the quick workspace, client photos have their own button in the top row, next to the event center, so during the event a new order is always one click away."
+  },
+  {
+   "id": "files",
+   "en": "At the end of the evening, the output tab. Save this photo, or all the photos as one ZIP. As JPG, PNG, WEBP, or a PDF ready to print. Save a project file to continue later, or save a design as a frame for the next event."
+  },
+  {
+   "id": "zip",
+   "en": "Then press End the event, save and compress. You get the event folder, with ready magnets and originals, and one ZIP file with everything: ready to hand over, upload or keep."
+  },
+  {
+   "id": "share",
+   "en": "And to deliver: send to the client by email or WhatsApp, share, or put the best photos in the event library on your site, as samples for your next clients."
+  },
+  {
+   "id": "example",
+   "en": "Here is an order from start to finish. A guest at the table scans the QR, chooses a magnet, adds a photo and a greeting, and sends. In a few seconds it appears in client photos, with their name. You add the frame, print, and hand it out at the table."
+  },
+  {
+   "id": "shop",
+   "en": "Orders from your business site go to the same list. A client who ordered a photo or a magnet from home appears next to the guests of the event, so every order is in one place and nothing gets lost."
+  },
+  {
+   "id": "server",
+   "en": "Under server address there is an advanced setting for a custom setup. In almost every case you leave it as it is: the program already knows where to connect."
+  },
+  {
+   "id": "folder",
+   "en": "Remember the event folder from episode eight: every event has its own folder, with the ready magnets and the originals, RAW included. At the end of the evening, everything is already there."
+  },
+  {
+   "id": "series",
+   "en": "That was the whole series: fourteen episodes, one for every area of the program. Remember, the question mark button opens the guide at any moment. And for anything else, send a WhatsApp message, and I'll answer you myself."
+  },
+  {
+   "id": "end",
+   "en": "Thank you for watching. Good luck at your next event, and any question at all, I'm here for you."
+  }
+ ]
+}

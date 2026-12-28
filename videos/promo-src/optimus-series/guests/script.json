@@ -1,0 +1,61 @@
+{
+ "_note": "Narration of the series film \"Guests' QR and the hall screen\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-guests",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode eleven: the guests' QR and the hall screen. Guests send photos from their phones, choose what to print, and see their photos on the big screen in the hall. Here is how it all connects."
+  },
+  {
+   "id": "event",
+   "en": "It starts in the studio's Live event tab. Open a new event: you can do it when you close the deal. The program makes a QR code for the event, ready to print for the tables. Past events are kept in records."
+  },
+  {
+   "id": "qr",
+   "en": "From the home screen, the QR window gives you everything: full screen, for guests to scan from the computer. A sign to print and put on the tables. And copy the link, to send it in the couple's WhatsApp group."
+  },
+  {
+   "id": "guest",
+   "en": "On the guest's phone, three simple steps. What would you like to print: a magnet, a photo of ten by fifteen, or a coloring page. Then the photo, from the gallery or the camera. And a message and send. No app to install."
+  },
+  {
+   "id": "approve",
+   "en": "Every photo comes to you, for approval and printing, with the guest's name and greeting. Approved client designs are frames the couple chose in advance. And worker mode gives your staff a simple screen at the event, with only what they need."
+  },
+  {
+   "id": "privacy",
+   "en": "Privacy is built in. The guests see that their photos are printed and kept in the event album for up to sixty days after the event, and then deleted, with a link to the privacy policy and the accessibility statement."
+  },
+  {
+   "id": "tv",
+   "en": "Now the hall screen. Any TV, projector or computer becomes the event screen. Open the screen page on it, and it shows a six digit code. In Optimus, go to Live event, screen control, and type the code. The code changes by itself every twenty minutes, so only you can connect."
+  },
+  {
+   "id": "wall",
+   "en": "On the screen, the hosts' photos are shown large on top, and the guests' photos travel along the bottom as they arrive. From Optimus you control it: show a message, show one photo large, or switch between views."
+  },
+  {
+   "id": "products",
+   "en": "What can guests order? A magnet of seven point six by ten point two, a photo of ten by fifteen, or a coloring page of fifteen by twenty for the kids. You decide which products are open at each event."
+  },
+  {
+   "id": "sign",
+   "en": "The table sign is the secret to a lot of orders. Print it once, put one on every table, and guests scan it all evening, even while you are busy at the printer."
+  },
+  {
+   "id": "control",
+   "en": "During the event, use screen control to show a message to the whole hall, like dinner is served, show one special photo large, or switch between the hosts' photos and the guests' photos."
+  },
+  {
+   "id": "flow",
+   "en": "So the whole flow: a guest scans the QR and sends a photo. You approve it, and it prints. And at the same moment it appears on the screen in the hall, for everyone to see."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

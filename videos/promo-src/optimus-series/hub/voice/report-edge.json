@@ -1,0 +1,61 @@
+{
+ "langs": {
+  "en": {
+   "voice": "en-US-AvaMultilingualNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 14.1
+    },
+    {
+     "id": "folder",
+     "seconds": 16.2
+    },
+    {
+     "id": "each",
+     "seconds": 14.3
+    },
+    {
+     "id": "print",
+     "seconds": 16.9
+    },
+    {
+     "id": "queue",
+     "seconds": 14.1
+    },
+    {
+     "id": "dash",
+     "seconds": 12.2
+    },
+    {
+     "id": "setup",
+     "seconds": 12.2
+    },
+    {
+     "id": "camera",
+     "seconds": 17.7
+    },
+    {
+     "id": "review",
+     "seconds": 15.2
+    },
+    {
+     "id": "after",
+     "seconds": 10.7
+    },
+    {
+     "id": "both",
+     "seconds": 12.8
+    },
+    {
+     "id": "example",
+     "seconds": 15.0
+    },
+    {
+     "id": "end",
+     "seconds": 8.8
+    }
+   ]
+  }
+ }
+}

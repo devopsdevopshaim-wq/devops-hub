@@ -1,0 +1,57 @@
+{
+ "_note": "Narration of the series film \"Save and send\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-save",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode eight: save and send. A photo that was printed should also be kept, and often sent to the customer. In this episode you will see how Optimus saves every event in its own folder, and how to send photos by WhatsApp and email from anywhere in the program."
+  },
+  {
+   "id": "send",
+   "en": "Press send, and a window opens with the photo you are sending. Fill in the customer's name, their email, or a phone number for WhatsApp. Without a number, WhatsApp opens and you choose a contact. Your business name and a short message, like thank you for coming, are added."
+  },
+  {
+   "id": "how",
+   "en": "Then choose: WhatsApp, email, or save on the computer. The photos are sent exactly as they are now, with the frame, the texts and the colours. You can mark several photos and send all of them to one customer at once."
+  },
+  {
+   "id": "folder",
+   "en": "In the studio's save tab, choose the event folder on the computer, once. Every event gets its own folder, with a Ready magnets folder, at print quality with the frame, and an Original folder with the camera's files, RAW included."
+  },
+  {
+   "id": "auto",
+   "en": "Tick every printed magnet is saved to the folder right away, and you never have to think about it: every print is also a file. Also save the original files keeps the camera's photos. And Save all photos now saves everything in one click."
+  },
+  {
+   "id": "end",
+   "en": "At the end of the evening, press End the event, save and compress. Everything is saved, and you get one ZIP file with all the photos of the event, ready to hand over to the couple or upload to a drive."
+  },
+  {
+   "id": "formats",
+   "en": "In the export section, choose the format: JPG, PNG, WEBP or PDF. The quality, and the resolution: full, for print, at 300 DPI. A transparent background for a PNG. Then this photo, all the photos as a ZIP, to my designs, or a project file to continue later."
+  },
+  {
+   "id": "library",
+   "en": "And the event library: the marked photos are saved as an album on your business site, in the events tab, with a name like Noa and Daniel's wedding. It is the best sample to show new clients."
+  },
+  {
+   "id": "many",
+   "en": "A family wants all their photos from the evening? Mark them on the main screen, press send, and all of them go together in one message. The send button is available from anywhere in the program: the main screen, the editors and the studio."
+  },
+  {
+   "id": "project",
+   "en": "Want to continue another day? Save a project file, and open it later exactly as you left it. My designs keeps designs you like, and save as a frame turns any design into a frame for future events."
+  },
+  {
+   "id": "tips",
+   "en": "Three habits to keep. Choose the event folder before the event starts. Leave auto save of every print turned on. And at the end, press end the event, and you have one ZIP with everything."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

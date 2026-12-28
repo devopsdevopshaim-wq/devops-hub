@@ -1,0 +1,61 @@
+{
+ "_note": "Narration of the series film \"The design studio and smart tools\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-studio",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode twelve: the design studio and the smart tools. The quick workspace is for speed at the event. The design studio is for deeper work: professional colour, filters, and AI tools that remove backgrounds, light faces and sharpen photos."
+  },
+  {
+   "id": "tabs",
+   "en": "The studio's tools are in tabs on the left side: photo, edit, filters, frames, AI edits, AI, live event, collage, selection and client photos. The photo is in the middle, and the tab's tools open next to it."
+  },
+  {
+   "id": "photo",
+   "en": "In the photo tab, choose photos or drag them in: JPG, PNG, HEIC from the phone, camera RAW files and WEBP, several at once. Open a saved project. Set the page size for new photos. And rotate, flip, straighten with fine rotation, and zoom."
+  },
+  {
+   "id": "pro",
+   "en": "The edit tab is pro editing. At the top, a live histogram, so you see if the photo is too dark or burned. Auto enhance, in one click. Then light: exposure, contrast, brightness, highlights, shadows, whites and blacks. And colour."
+  },
+  {
+   "id": "deep",
+   "en": "Below that, the deeper tools: texture, detail brightness, dehaze and sharpness. A colour mixer for each colour. Colour grading for shadows and highlights. A curve. Effects. And local adjustments, the same ones from the full editor."
+  },
+  {
+   "id": "copy",
+   "en": "And the button that saves the most time: copy the edit, and apply it to all the photos. Fix one photo of the evening perfectly, and every photo gets the same light and colour in one click."
+  },
+  {
+   "id": "filters",
+   "en": "In filters, choose a ready look: natural, vivid, clean and bright, soft skin, Portra 400 and more, sorted by kind. Each one shows on your own photo, and the strength slider sets how strong it is, from a light touch to the full look."
+  },
+  {
+   "id": "tools",
+   "en": "In the AI tab, the smart tools. A 3D live photo, where the person steps out of the photo, as a video for the couple. Open closed eyes, from a nearby photo of the same moment. Design a magnet from a description. And quality check, which finds closed eyes and blurry photos."
+  },
+  {
+   "id": "face",
+   "en": "For faces: skin retouch, face lighting, smart centring on faces, blur faces, and fun stickers that sit on the faces, like glasses, a crown or a hat. For the background: the original, a blur like a professional lens, black and white, a colour, a photo, or transparent. Everything runs on your computer."
+  },
+  {
+   "id": "words",
+   "en": "And wishes and captions: ready lines like congratulations to the happy couple, one love endless moments, or thank you for celebrating with us. Need more? Press more wishes from the AI."
+  },
+  {
+   "id": "remove",
+   "en": "Background removal finds the people in the photo and replaces the background: with a colour, with another photo, or with nothing, for a transparent PNG. The precise removal goes carefully around the hair, and everything runs on your computer."
+  },
+  {
+   "id": "assist",
+   "en": "The editing assistant looks at the photo, and returns a suggested edit, a caption and a frame. Take it as is, or use it as a starting point."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

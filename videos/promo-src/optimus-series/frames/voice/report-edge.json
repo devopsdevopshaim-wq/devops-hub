@@ -1,0 +1,57 @@
+{
+ "langs": {
+  "en": {
+   "voice": "en-US-AvaMultilingualNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 17.1
+    },
+    {
+     "id": "orient",
+     "seconds": 19.2
+    },
+    {
+     "id": "ready",
+     "seconds": 14.9
+    },
+    {
+     "id": "own",
+     "seconds": 17.5
+    },
+    {
+     "id": "maker",
+     "seconds": 19.1
+    },
+    {
+     "id": "ai16",
+     "seconds": 23.7
+    },
+    {
+     "id": "edit",
+     "seconds": 16.2
+    },
+    {
+     "id": "studio",
+     "seconds": 17.9
+    },
+    {
+     "id": "example",
+     "seconds": 9.6
+    },
+    {
+     "id": "newphoto",
+     "seconds": 15.2
+    },
+    {
+     "id": "invite",
+     "seconds": 15.9
+    },
+    {
+     "id": "end",
+     "seconds": 8.8
+    }
+   ]
+  }
+ }
+}
