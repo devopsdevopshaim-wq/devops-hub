@@ -1,0 +1,61 @@
+{
+ "langs": {
+  "en": {
+   "voice": "en-US-AvaMultilingualNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 13.7
+    },
+    {
+     "id": "collage",
+     "seconds": 13.0
+    },
+    {
+     "id": "layouts",
+     "seconds": 17.4
+    },
+    {
+     "id": "page",
+     "seconds": 13.6
+    },
+    {
+     "id": "weak",
+     "seconds": 19.4
+    },
+    {
+     "id": "soft",
+     "seconds": 13.7
+    },
+    {
+     "id": "show",
+     "seconds": 16.1
+    },
+    {
+     "id": "pick",
+     "seconds": 15.9
+    },
+    {
+     "id": "shape",
+     "seconds": 14.7
+    },
+    {
+     "id": "dupes",
+     "seconds": 16.5
+    },
+    {
+     "id": "transition",
+     "seconds": 15.0
+    },
+    {
+     "id": "example",
+     "seconds": 12.6
+    },
+    {
+     "id": "end",
+     "seconds": 8.8
+    }
+   ]
+  }
+ }
+}

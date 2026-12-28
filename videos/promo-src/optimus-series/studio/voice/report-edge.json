@@ -1,0 +1,61 @@
+{
+ "langs": {
+  "en": {
+   "voice": "en-US-AvaMultilingualNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 17.2
+    },
+    {
+     "id": "tabs",
+     "seconds": 16.0
+    },
+    {
+     "id": "photo",
+     "seconds": 20.5
+    },
+    {
+     "id": "pro",
+     "seconds": 18.4
+    },
+    {
+     "id": "deep",
+     "seconds": 18.0
+    },
+    {
+     "id": "copy",
+     "seconds": 13.3
+    },
+    {
+     "id": "filters",
+     "seconds": 17.4
+    },
+    {
+     "id": "tools",
+     "seconds": 19.6
+    },
+    {
+     "id": "face",
+     "seconds": 22.6
+    },
+    {
+     "id": "words",
+     "seconds": 13.3
+    },
+    {
+     "id": "remove",
+     "seconds": 15.2
+    },
+    {
+     "id": "assist",
+     "seconds": 9.8
+    },
+    {
+     "id": "end",
+     "seconds": 8.8
+    }
+   ]
+  }
+ }
+}

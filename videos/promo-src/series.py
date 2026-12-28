@@ -39,6 +39,9 @@ def s_screen(sc, lang, f, voice_t, secs):
 
 def s_title(sc, lang, f, voice_t, secs):
     T.s_title(sc, lang, {'img': f['img'], 'en': f['en']}, voice_t, secs)
+    n = len(f['en'][0])
+    if n > 22:   # a long name gets a smaller title, so it stays on the screen (130px fits about 22 letters)
+        sc.body = [b.replace('font-size:130px', f'font-size:{int(130 * 22 / n)}px') for b in sc.body]
     sc.add(f'<div class="chip" id="{sc.sid}-ep" style="left:50%;top:690px;transform:translateX(-50%);font-size:30px;background:rgba(214,183,126,.16);color:{GOLD};border:1px solid rgba(214,183,126,.45)">{esc(f["ep"])}</div>')
     sc.tw(f'tl.fromTo("#{sc.sid}-ep", {{opacity:0}}, {{opacity:1, duration:0.5}}, 1.6);')
 
