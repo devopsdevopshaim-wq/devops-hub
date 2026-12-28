@@ -1,0 +1,57 @@
+{
+ "langs": {
+  "en": {
+   "voice": "en-US-AvaMultilingualNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 14.5
+    },
+    {
+     "id": "engine",
+     "seconds": 18.3
+    },
+    {
+     "id": "offline",
+     "seconds": 13.9
+    },
+    {
+     "id": "heavy",
+     "seconds": 16.2
+    },
+    {
+     "id": "loaded",
+     "seconds": 17.2
+    },
+    {
+     "id": "choose",
+     "seconds": 12.0
+    },
+    {
+     "id": "station",
+     "seconds": 16.6
+    },
+    {
+     "id": "calm",
+     "seconds": 11.5
+    },
+    {
+     "id": "which",
+     "seconds": 20.3
+    },
+    {
+     "id": "see",
+     "seconds": 12.6
+    },
+    {
+     "id": "tips",
+     "seconds": 15.2
+    },
+    {
+     "id": "end",
+     "seconds": 8.8
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "langs": {
+  "en": {
+   "voice": "en-US-AvaMultilingualNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 15.2
+    },
+    {
+     "id": "gen",
+     "seconds": 20.9
+    },
+    {
+     "id": "local",
+     "seconds": 22.0
+    },
+    {
+     "id": "radial",
+     "seconds": 18.8
+    },
+    {
+     "id": "radial2",
+     "seconds": 17.4
+    },
+    {
+     "id": "grad",
+     "seconds": 15.8
+    },
+    {
+     "id": "brush",
+     "seconds": 19.2
+    },
+    {
+     "id": "items",
+     "seconds": 15.4
+    },
+    {
+     "id": "crop",
+     "seconds": 17.6
+    },
+    {
+     "id": "ai",
+     "seconds": 23.6
+    },
+    {
+     "id": "bottom",
+     "seconds": 16.5
+    },
+    {
+     "id": "end",
+     "seconds": 8.8
+    }
+   ]
+  }
+ }
+}

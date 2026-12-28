@@ -1,0 +1,57 @@
+{
+ "_note": "Narration of the series film \"Frames\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-frames",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode two: frames. The frame is what turns a photo into a magnet that guests take home. In this episode you will see how to choose frames, how the program puts each frame on the right photos, and how to design a personal frame from the couple's own invitation."
+  },
+  {
+   "id": "orient",
+   "en": "In Edit photo, open the Frames tab. The most important part is the frame by orientation: choose one frame for portrait photos and another for landscape photos, and press apply. Each frame goes only on the photos in its orientation, so a portrait frame will never stretch over a landscape photo."
+  },
+  {
+   "id": "ready",
+   "en": "Below are the ready frames: thin white, classic white, white with a rounded corner and more. You can change the frame colour, and at the bottom choose whether the frame goes on the marked photos only, or on all the photos of the event."
+  },
+  {
+   "id": "own",
+   "en": "Already have frames from a designer? Press My own frames, and add several PNG files at once, or connect a whole frames folder. A PNG with a transparent window works best: the program finds the window by itself and places the photo inside it."
+  },
+  {
+   "id": "maker",
+   "en": "Now the strongest tool: the pro frame editor. Upload the couple's invitation, and the program reads it: its colours, its border, its decorations and the names. Type the names and the date, press update the samples, and in a few seconds you have frames that match the event exactly."
+  },
+  {
+   "id": "ai16",
+   "en": "Want more ideas? Sixteen frames designed by AI from the invitation, each in a different direction: classic, minimal, a flower wreath, art deco, gold, watercolour, lace, dark luxury and pastel. Choose portrait, landscape or both. Each frame appears when it is ready, and you can edit it."
+  },
+  {
+   "id": "edit",
+   "en": "Every frame can be edited. In the tabs at the top: elements, text, and the background and window. Drag, resize, change fonts. And save it: the frame goes into your frames for the next event, saved small and light."
+  },
+  {
+   "id": "studio",
+   "en": "The design studio has a frames tab too, with fine control. Take the frame colours from the invitation, or from the photo itself. Change the thickness and the opacity. There is also a separate designer page you can send to clients, so they design their frame themselves before the event."
+  },
+  {
+   "id": "example",
+   "en": "Here is a real example. The same event, a portrait frame and a landscape frame, and the program put each one on the right photos, in one click."
+  },
+  {
+   "id": "newphoto",
+   "en": "At an event, photos keep coming in. In the photo tab, tick a new photo gets the last frame, and every photo that comes in gets the frame you used last, with no clicks at all. This is the setting most photographers keep on for the whole evening."
+  },
+  {
+   "id": "invite",
+   "en": "Why start from the invitation? Because the couple already chose their colours and their style. When the frame uses the same gold, cream or navy as the invitation, the magnet looks like part of the wedding, and guests keep it on the fridge for years."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

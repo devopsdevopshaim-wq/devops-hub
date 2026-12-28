@@ -1,0 +1,57 @@
+{
+ "_note": "Narration of the series film \"AI on your computer\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-local-ai",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode six: AI on your computer. A hall with no signal is a real problem at events. In this episode you will see how Optimus keeps working without internet, what works offline, and how to get the most speed out of your computer."
+  },
+  {
+   "id": "engine",
+   "en": "The desktop program for Windows includes a local AI engine. You don't need to install anything yourself: the first time you open the program, the engine downloads and installs itself, once. In settings, under AI engine and working without internet, you see its state at any time."
+  },
+  {
+   "id": "offline",
+   "en": "What works without internet? Thirty two built-in designs, marked instant, on the computer: anime, painting styles, funny effects and more. They always work, with no internet at all, in a few seconds."
+  },
+  {
+   "id": "heavy",
+   "en": "The big designs, like fantasy, superheroes and on a real person, need a lot of power. With internet, they go to the fast cloud. Without internet, they run on the local engine in the desktop program. That way no photo gets stuck at an event."
+  },
+  {
+   "id": "loaded",
+   "en": "The engine stays loaded between photos. The first photo takes longer, because the engine wakes up. From the second photo on it is ready and much faster. Speed depends on your computer: a computer with a strong graphics card is much faster than a small laptop."
+  },
+  {
+   "id": "choose",
+   "en": "You choose where the AI designs come from. The recommended setting: from the computer when it is connected, otherwise from the cloud. You get the best of both, without thinking about it during the event."
+  },
+  {
+   "id": "station",
+   "en": "Have a weak laptop at the table, and a strong computer at home or in the van? Open the program on the strong computer with the local engine, with the same account, and connect it as the station computer. The laptop sends the work, and the strong computer does it."
+  },
+  {
+   "id": "calm",
+   "en": "And an important promise: no heavy model runs by itself in the background during an event. The AI works only when you ask for it, so printing and editing always stay fast."
+  },
+  {
+   "id": "which",
+   "en": "So what is the difference? Instant designs are light, and run well on every computer, even a small laptop. Big designs, like a superhero or fantasy scene, need much more power, and run best on a computer with a strong graphics card. Both kinds work without internet in the desktop program."
+  },
+  {
+   "id": "see",
+   "en": "You always know what is happening. In settings you see whether the engine is installed and loaded, and the AI log shows every design: where it was made, on the computer or in the cloud, and how long it took."
+  },
+  {
+   "id": "tips",
+   "en": "Before your next event: open the program once at home, so the engine is installed and ready. Try one design with the internet turned off, to see the speed on your computer. And when the hall has internet, everything is even faster."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "_note": "Narration of the series film \"The full editor\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-editor",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode four: the full editor. Here the photo gets the whole screen, with professional tools: general edits, local adjustments that change only one area of the photo, items like text and logos, cropping, and AI tools."
+  },
+  {
+   "id": "gen",
+   "en": "The first tab is General. Quick buttons: auto level, sharpen, brightening, backlight, for a photo against a window, and film effect. Filters and resize. Rotate and flip. And below them, sliders for brightness, contrast, saturation, warmth and light."
+  },
+  {
+   "id": "local",
+   "en": "And now something new: local adjustments. Until now every edit changed the whole photo. Here you change only one area: brighten a face, darken a background that steals attention, or deepen a pale sky. There are four tools: a lighten brush, a darken brush, a radial filter and a graduated filter."
+  },
+  {
+   "id": "radial",
+   "en": "The radial filter puts a circle on the photo. The pink area shows exactly what will change. Drag inside the circle to move it, drag the dots to change its size, and set feather for a soft edge. Want the opposite? Tick the change outside the circle, and you get a vignette that darkens the edges."
+  },
+  {
+   "id": "radial2",
+   "en": "Every adjustment has its own sliders: exposure, contrast, highlights, shadows, temperature, tint, saturation, clarity and dehaze. Here, the face of the bride is a little brighter and clearer, and the rest of the photo did not change at all."
+  },
+  {
+   "id": "grad",
+   "en": "The graduated filter changes the photo from full strength at one end, to nothing at the other. It is perfect for a pale sky, or a bright hall ceiling. Drag on the photo from where the change is full to where it fades, and move the two dots to fine-tune it."
+  },
+  {
+   "id": "brush",
+   "en": "And the brushes, for full freedom. The lighten brush and the darken brush. Choose the size and the feather, and paint on the photo exactly where it should change. Went too far? Switch to erase. You can stack several adjustments on one photo, and each one stays editable in the list."
+  },
+  {
+   "id": "items",
+   "en": "In the Items tab, add text, for example the couple's names, in any font and colour. Add emoji, your logo, or any image. Drag every item on the photo to move it, and turn the mouse wheel to change its size."
+  },
+  {
+   "id": "crop",
+   "en": "In Crop, choose the print size: seven and a half by ten, ten by fifteen, fifteen by twenty and more. Fit or crop. Centre on faces puts the people in the middle by itself. And you can drag the photo to choose what goes in, and zoom with the wheel."
+  },
+  {
+   "id": "ai",
+   "en": "The last tab, AI tools, puts the smart tools next to the photo: auto enhance, face lighting, skin retouch, full enhance, background blur, white or black and white background, background removal, hall lighting, pro upscale times four and face restore. And remember: several marked photos? The full editor edits all of them together."
+  },
+  {
+   "id": "bottom",
+   "en": "At the bottom of the full editor: save, print, and send to the client. Copy the edit and paste it on another photo. Undo all, to go back to the original. And the strip of photos, to move to the next photo without leaving the editor."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

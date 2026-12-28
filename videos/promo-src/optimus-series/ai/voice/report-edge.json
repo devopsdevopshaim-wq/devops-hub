@@ -1,0 +1,61 @@
+{
+ "langs": {
+  "en": {
+   "voice": "en-US-AvaMultilingualNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 17.2
+    },
+    {
+     "id": "how",
+     "seconds": 17.2
+    },
+    {
+     "id": "cats",
+     "seconds": 24.1
+    },
+    {
+     "id": "kept",
+     "seconds": 15.4
+    },
+    {
+     "id": "fun",
+     "seconds": 13.1
+    },
+    {
+     "id": "words",
+     "seconds": 16.8
+    },
+    {
+     "id": "more",
+     "seconds": 18.0
+    },
+    {
+     "id": "styles",
+     "seconds": 13.4
+    },
+    {
+     "id": "real",
+     "seconds": 15.7
+    },
+    {
+     "id": "kids",
+     "seconds": 18.3
+    },
+    {
+     "id": "engine",
+     "seconds": 14.0
+    },
+    {
+     "id": "event",
+     "seconds": 16.2
+    },
+    {
+     "id": "end",
+     "seconds": 8.8
+    }
+   ]
+  }
+ }
+}

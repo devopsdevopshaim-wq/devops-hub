@@ -1,0 +1,53 @@
+{
+ "langs": {
+  "en": {
+   "voice": "en-US-AvaMultilingualNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 16.0
+    },
+    {
+     "id": "modes",
+     "seconds": 21.8
+    },
+    {
+     "id": "keys",
+     "seconds": 16.9
+    },
+    {
+     "id": "light",
+     "seconds": 15.7
+    },
+    {
+     "id": "main",
+     "seconds": 18.1
+    },
+    {
+     "id": "top",
+     "seconds": 20.4
+    },
+    {
+     "id": "size",
+     "seconds": 22.3
+    },
+    {
+     "id": "cards",
+     "seconds": 19.1
+    },
+    {
+     "id": "bar",
+     "seconds": 15.2
+    },
+    {
+     "id": "tips",
+     "seconds": 14.3
+    },
+    {
+     "id": "end",
+     "seconds": 8.8
+    }
+   ]
+  }
+ }
+}

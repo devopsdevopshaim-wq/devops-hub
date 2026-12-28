@@ -1,0 +1,53 @@
+{
+ "_note": "Narration of the series film \"Home and the main screen\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-home",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Welcome to Optimus, in depth. In this series we take one area of the program at a time and go into every button. Episode one: the home screen and the main screen, the two places you will see at every single event."
+  },
+  {
+   "id": "modes",
+   "en": "When the program opens, it asks one question: what now? Six large cards. Magnet editing, for size, crop, frame and copies. AI designs. The photo booth, where guests take their own photos. A QR code for the guests' app. Strips of seven and a half by twenty. And settings."
+  },
+  {
+   "id": "keys",
+   "en": "Every card has a small number in its corner, so at an event you can simply press one to six on the keyboard. The Home button at the top brings you back here at any moment, and nothing is lost: your photos and the ones you marked stay exactly as they were, whatever mode you switch to."
+  },
+  {
+   "id": "light",
+   "en": "Notice the message at the bottom. On a relatively weak computer, Optimus turns on light mode by itself: fewer animations and effects, and more speed for the work that matters. If your computer is strong, you can turn it off with one button at the top."
+  },
+  {
+   "id": "main",
+   "en": "Now the main screen, where you will spend most of the evening. Drag in photos, or a whole folder from the camera. Each photo comes in the right way up, and the photos are grouped by orientation: portrait photos together, landscape photos together, so the right frame and the right layout go to each group."
+  },
+  {
+   "id": "top",
+   "en": "Everything is in one row at the top. On the left: Main, Edit photo, the full editor, Print, the event center and client photos, each of them an episode in this series. Next to them, undo and redo. And on the right, quick buttons for instant print, saving and sending."
+  },
+  {
+   "id": "size",
+   "en": "The second row decides how the photos will come out. The size, for example ten by fifteen. Fit, to see the whole photo, or crop, to fill the frame. Rotation by the photo's orientation. And the automatic edit: Pro HDR, Natural, Cinematic, or none. Apply it to the marked photos, or to all of them."
+  },
+  {
+   "id": "cards",
+   "en": "Every photo has its own card. The program counts the people in the photo and suggests how many copies to print, and you change it with plus and minus. And look at the red labels: not looking at the camera, closed eyes. The program warns you before a weak photo goes to print, so you can choose a better one."
+  },
+  {
+   "id": "bar",
+   "en": "At the bottom, a quiet status line: how many photos, how many are marked, how many prints and how many were already printed. On the right, a slider that makes the cards larger or smaller, so you can see more photos at once on a small screen."
+  },
+  {
+   "id": "tips",
+   "en": "Three habits that save time. Use the keys one to six on the home screen. Hold the mouse over any button for a short explanation of what it does. And press Control K to search every action in the program by name."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

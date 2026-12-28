@@ -1,0 +1,61 @@
+{
+ "_note": "Narration of the series film \"AI designs\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-ai",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode five: AI designs. This is where a regular photo becomes a superhero poster, an oil painting or a caricature, and the real people stay themselves. We will go through the categories, how to choose, and how to get the best results at an event."
+  },
+  {
+   "id": "how",
+   "en": "It works in three steps. Mark one photo or several on the main screen. Open AI designs, and pick a design. On the right, before and after: the original next to the result. Click a result to enlarge it, and if you like it, it goes straight to print."
+  },
+  {
+   "id": "cats",
+   "en": "The designs are sorted into categories. Viral trends, the looks everyone shares right now. Stunning effects. Styles, like painting and anime. Kids, a magical world of princesses, space and dinosaurs. Fantasy. Superheroes. And On a real person, where the person stays and only the clothes and the place change."
+  },
+  {
+   "id": "kept",
+   "en": "The most important rule: the people are kept. Their faces, and how many people are in the photo. Nobody disappears and nobody is added. Every result is checked against the original, and a result that changed the people is not kept."
+  },
+  {
+   "id": "fun",
+   "en": "Funny effects are a hit with guests: a big head, big eyes, a crown, a clown nose, a disguise. They work on the real photo, on every face in it, right on the computer and without internet."
+  },
+  {
+   "id": "words",
+   "en": "Describe in words lets you write what you want, in a simple sentence. For example: sunset on a tropical beach, soft pastel colours. The program makes a background, a sticker, a frame, or a whole new photo from that sentence."
+  },
+  {
+   "id": "more",
+   "en": "There is more. Puzzles and cubes, ready to print and cut at their real size, perfect for magnets and gifts. Smart edits, where the photo stays and only one thing changes. And the AI filter, which keeps every face and only changes the look."
+  },
+  {
+   "id": "styles",
+   "en": "In Styles, the same photo in a different art: oil painting, anime, manga, a pencil sketch, a cartoon, film noir, an old photo and more. Here are a few results from one photo."
+  },
+  {
+   "id": "real",
+   "en": "On a real person is the most realistic category. The person stays exactly who they are, and only the clothes and the place change: a red carpet, a royal ball, a beach at sunset. Guests love seeing themselves in a scene from a movie."
+  },
+  {
+   "id": "kids",
+   "en": "Kids puts the real children in a magic world: princesses, space, dinosaurs, mermaids and cartoons. Fantasy brings dragons, elves and castles in the clouds. At a birthday or a bar mitzvah, these are often the most printed designs of the day."
+  },
+  {
+   "id": "engine",
+   "en": "Under AI engine you choose where the designs are made, on the computer or in the cloud, and see a log of every design. Didn't like a result? Undo the last design, or go back to the original photo, at any moment."
+  },
+  {
+   "id": "event",
+   "en": "Three tips for a busy event. The instant designs run on the computer in seconds, even without internet. The big designs, like superheroes and fantasy, go to the fast cloud when there is internet. And always look at the result before you print it."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

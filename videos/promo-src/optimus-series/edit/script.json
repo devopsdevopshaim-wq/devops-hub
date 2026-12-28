@@ -1,0 +1,61 @@
+{
+ "_note": "Narration of the series film \"Edit photo\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-edit",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode three: Edit photo. Here you see the photos large, check them, and fix several of them together. We will go through every tab: colour correction, title, frames, effects, clipart and saved edits."
+  },
+  {
+   "id": "count",
+   "en": "At the top, choose how many photos are on the screen: one, two, four, six or nine. One photo, to see every detail. Four or nine, to compare the photos of the same moment. You can show all the photos, or only portrait or only landscape ones."
+  },
+  {
+   "id": "together",
+   "en": "With The whole screen together turned on, every change you make goes to all the photos on the screen at once. Before and after shows the original next to the edit. And at the bottom: apply to the marked photos, or to every photo of the event."
+  },
+  {
+   "id": "light",
+   "en": "The first tab is colour correction. In Light: exposure, for the whole photo. Contrast. Highlights, to bring back a white dress or a sky that burned out. Shadows, to open dark faces. And whites and blacks, for the deepest and the brightest points. Every slider has its own reset button."
+  },
+  {
+   "id": "color",
+   "en": "Below it, Colour. Temperature, to fix orange hall lighting or a cold blue photo. Hue, saturation, and black and white. A good example: a hall with warm yellow light. Lower the temperature a little, and the skin looks natural again."
+  },
+  {
+   "id": "title",
+   "en": "In Title, write a line on the photos: for example, Noa and Daniel, and the date. Choose a font, a size and a colour, and the place: top, middle or bottom. Shadow for readability keeps the text clear on any background."
+  },
+  {
+   "id": "fx",
+   "en": "In Effects there are ready looks, sorted by kind: soft and natural, wedding, vintage and film, black and white, dramatic, colourful, summer, winter and evening event. Each look shows on a small copy of your own photo, so you see the result before you choose."
+  },
+  {
+   "id": "clip",
+   "en": "Clipart adds emoji and stickers to the photo: hearts, a crown, balloons. Or your logo, or any image of your own. Drag it into place, and remove it with one click."
+  },
+  {
+   "id": "saved",
+   "en": "The last tab, Saved, saves time at every event. Copy the edit from one photo and paste it on another. Like the previous photo, in one click. And saved edit states: save the whole look, with the effect, frame, title and clipart, under a name like warm wedding, and use it again at the next event."
+  },
+  {
+   "id": "reset",
+   "en": "Don't be afraid to experiment. Every slider has its own reset button, undo and redo are always at the top, and the original photo is always kept. You can try a look, compare it with before and after, and go back in one click."
+  },
+  {
+   "id": "orient2",
+   "en": "Next to the photo count, filter by orientation: all, portrait only, or landscape only. It is the fastest way to give every portrait photo the same title and frame, and then do the same for the landscape ones."
+  },
+  {
+   "id": "example",
+   "en": "A real example. Four photos of the same table, all a little dark and orange. Show four on the screen, turn on the whole screen together, raise the shadows and lower the temperature. All four are fixed together, in a few seconds."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

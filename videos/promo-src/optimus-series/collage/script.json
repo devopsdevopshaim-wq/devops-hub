@@ -1,0 +1,61 @@
+{
+ "_note": "Narration of the series film \"Collage, selection and slideshow\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-collage",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode thirteen: collage, selection and slideshow. How to build one board from many photos, how the program helps you choose the best photos of the evening, and how to make a slideshow for the end of the night."
+  },
+  {
+   "id": "collage",
+   "en": "In the collage tab, choose the photos: all of them, or only the marked ones. They arrange themselves on one page, so each photo looks almost whole, and the faces always stay inside."
+  },
+  {
+   "id": "layouts",
+   "en": "Choose a layout: perfect auto, one big main photo, an even grid, scattered polaroids, a film strip, a heart of photos, a round flower, or a honeycomb. Then the photo shape: rectangle, circle, ellipse or diamond."
+  },
+  {
+   "id": "page",
+   "en": "Set the page size, A4 or any other, and portrait or landscape. A collage prints like any photo, so you can give the couple a large board at the end of the evening, or a small collage magnet to every family."
+  },
+  {
+   "id": "weak",
+   "en": "In selection and slideshow, the program helps you choose. Filter weak photos checks every photo: sharpness, exposure, closed eyes, smiles, and duplicates of the same moment, where the best one stays. Press check all photos, and everything runs on your computer."
+  },
+  {
+   "id": "soft",
+   "en": "It also works during the event. A photo that is too soft, or with closed eyes, is marked in red on the main screen before it is printed. You always decide, but you no longer waste paper on a photo nobody will want."
+  },
+  {
+   "id": "show",
+   "en": "And the slideshow from the event. The program picks the best photos, spread across the whole evening, and shows them full screen with slow motion and a transition of your choice. Choose how many photos and how many seconds each, and save it as a video."
+  },
+  {
+   "id": "pick",
+   "en": "Which layout to choose? For the couple, one big main photo with smaller ones around it. For a family, an even grid, so everyone gets the same space. For a party, scattered polaroids, or a heart of photos."
+  },
+  {
+   "id": "shape",
+   "en": "The photo shape changes the whole feeling. A rectangle is classic and clean. A circle or an ellipse is softer, and works well with a pastel background. A diamond is for something different, like a modern event."
+  },
+  {
+   "id": "dupes",
+   "en": "Photographers often shoot a burst of the same moment. The program groups the duplicates, keeps the best one, with open eyes and a smile, and the rest step aside. You have much less to scroll through, and the best photo is already chosen."
+  },
+  {
+   "id": "transition",
+   "en": "In the slideshow, choose the transition between photos: random and changing, or one transition for the whole show. Every photo moves slowly on the screen, so the slideshow feels like a short film and not like a list of photos."
+  },
+  {
+   "id": "example",
+   "en": "A real example. At the end of the evening, press check all photos. Make a slideshow of the twenty best, three and a half seconds each, and play it on the hall screen while the guests say goodbye."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}

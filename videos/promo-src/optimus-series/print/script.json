@@ -1,0 +1,57 @@
+{
+ "_note": "Narration of the series film \"Printing\" (series.py, films.py). Spoken by voice_edge.py.",
+ "slug": "optimus-series-print",
+ "langs": [
+  "en"
+ ],
+ "scenes": [
+  {
+   "id": "intro",
+   "en": "Episode seven: printing. At an event, the printer is your cash register. In this episode: how to choose a printer and paper, how to see the sheet before it is printed, how many photos go on a sheet, and how the program watches the paper and ink for you."
+  },
+  {
+   "id": "window",
+   "en": "Press Print, and the print window opens. At the top, three numbers: how many prints, how many pages, and how many per page. On the right, a preview of every sheet, exactly as it will come out. Move between the pages with the arrows, and print all of them, or this page only."
+  },
+  {
+   "id": "what",
+   "en": "Below, three choices. What to print: the marked photos, or all the photos if none are marked. The printer: a printer you plug in is chosen by itself, marked with a star. And how many photos per page."
+  },
+  {
+   "id": "layout",
+   "en": "On a fifteen by twenty sheet you can print one photo, two, or four magnets of seven and a half by ten. Each photo is turned the right way to fill the sheet, at 300 DPI. In the printer settings, choose six by eight borderless paper, once."
+  },
+  {
+   "id": "settings",
+   "en": "In settings there are three cards for the printer. Printer and driver: choose the printer and the paper in the driver. Instant print: paper, magnet size and layout, so one click prints. And Printer check, when something is wrong: it doesn't print, a blank page, or the wrong size."
+  },
+  {
+   "id": "output",
+   "en": "In the design studio there is a print section with more control: the paper size, the layout, as many as fit on the page, borderless margins, copies of each photo, and cut lines to help you cut. Ink and paper opens the paper and ink kits."
+  },
+  {
+   "id": "ink",
+   "en": "Optimus learns how many sheets each paper and ink kit holds, and shows at the bottom what is left: the printer, how many pages were sent, how many are waiting, and how much ink and paper remain. Before the paper runs out, it warns you, so you change the kit between guests and not in the middle of a print."
+  },
+  {
+   "id": "summary",
+   "en": "In settings, Print summaries shows how much was printed at every event. It is a simple way to know what each event really cost you in paper and ink, and to price the next one."
+  },
+  {
+   "id": "instant",
+   "en": "Instant print is the fastest way to print at an event. Once it is set up, the quick button at the top prints the marked photos with the paper, magnet size and layout you chose, with no window at all. Press it, and the sheet is already printing."
+  },
+  {
+   "id": "copies",
+   "en": "Copies are counted for you. The program suggests a copy for every person in the photo, you change it with plus and minus on the card, and the print window shows the total number of prints and pages before anything is printed. No surprises at the end of the paper kit."
+  },
+  {
+   "id": "tips",
+   "en": "Three tips. Print one test sheet before the guests arrive. Turn on cut lines, so the magnets come out clean. And keep a spare paper and ink kit next to the printer: the program will tell you when you need it."
+  },
+  {
+   "id": "end",
+   "en": "That's it for this episode. Any question at all? I'm here for you: send a WhatsApp message to the number on the screen, and we'll work on it together."
+  }
+ ]
+}
