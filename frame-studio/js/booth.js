@@ -24,6 +24,8 @@
     var K = FS.AI_KEEP || '', KF = FS.AI_KEEP_FREE || '';
     var t = [
       ['wow', '✨ מדהימים', (FS.AI_WOW || []).map(function (v) { return [v[1], v[2], v[3] + K]; })],
+      ['pr', '✨ פרימיום', (FS.AI_PREMIUM || []).map(function (v) { return [v[0], v[1], v[2]]; })],
+      ['gm', '🎮 משחקים וסרטים', (FS.AI_GAMES || []).map(function (v) { return [v[0], v[1], v[2]]; })],
       ['fa', '🐉 פנטזיה', (FS.AI_FANTASY || []).map(function (v) { return [v[0], v[1], v[2]]; })],
       ['ki', '🧸 ילדים', (FS.AI_KIDS || []).map(function (v) { return [v[0], v[1], v[2]]; })],
       ['he', '🦸 גיבורי על', (FS.AI_HEROES || []).map(function (v) { return [v[0], v[1], v[2]]; })],

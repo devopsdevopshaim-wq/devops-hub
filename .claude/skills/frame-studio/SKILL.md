@@ -3722,6 +3722,19 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - UI: `js/local.js` `FS.localPanel(host)` builds the panel and handles the drawing on the photo for one editor: the full editor on the main screen (mate.js, tab "🎯 מקומי", `#la-mt`) and the classic studio's edit pane (a section under the sliders, `#la-st`, `FS.studioLocal`). While a local is open, a drag on the photo shapes it instead of moving the photo (the editors call `LP.ptr` first). The open local's area is shown in pink (`.la-show`, on by default); the handles of the radial and graduated filters are gold dots; the brush shows its size and soft edge under the pointer.
 - Texts: 29 new studio texts in all 11 languages (`st_la_*` in `i18n/studio/*.json`).
 
+## v287: AI categories "✨ פרימיום" and "🎮 משחקים וסרטים"
+
+- `js/ai-studio.js`: `FS.AI_PREMIUM` (14 high-end looks: a photograph of the same people, `PREM_KEEP` + `REAL_KEEP`; 'd' = a fine-art
+  painting, `KEEP_FREE`) and `FS.AI_GAMES` (14: the feel of a kind of game or film). Built by `pro(keep)`, same shape as `magic()`.
+- Games and movies are original designs only (`ORIG_KEEP`): never a game's, film's or show's name, characters, logo or look in a
+  label or a prompt. The owner asked for named franchises (GTA, Tekken, Simpsons, Avengers): those are trademarks, so the
+  category gives the genre's feel instead (open-world cover art, an arcade versus screen, a prime-time cartoon family with
+  natural skin tones, a superhero team shot in original armour). Keep it that way when adding designs.
+- Shown in: the main AI view (mate.js, kinds `pr`/`gm`, before 🦸), the studio's AI pane (`#ax-premium`, `#ax-games`), the photo
+  booth's tabs (booth.js) and the offline count. Free tier: the first 2 premium and 3 games (plan.js `FREE_PICK`), like the
+  other families.
+- Translations: 31 keys `st_*` in all 11 `i18n/studio/*.json`.
+
 ## v286: "Optimus · In depth", 14 English video lessons (series.html)
 - The owner asked for an in-depth English film for every tab or area, with examples, several films and not one. 14 films of 3 to 4 minutes, Edge voice en-US-AvaMultilingualNeural: home and main screen, frames, edit photo, the full editor (with the v285 local adjustments), AI designs, AI on the computer, printing, save and send, the event center, photo booth and strips, guests' QR and hall screen, design studio and smart tools, collage/selection/slideshow, customer photos and the end of the evening.
 - Narration and shots: `videos/promo-src/optimus-series/films.py` (`FILMS`, plus `MORE`, the depth scenes added before each film's closing cards). Screens: `capture/cap-series.cjs` → `optimus-series/cap/` (the guide film's screens plus every tool tab of Edit photo and the full editor, the local adjustments, the frame editor, and scrolled panes). Before/after examples of the local adjustments: `optimus-series/cap/ex-local-*.jpg`, made with `FS.processed` on media/real/wedding-1.
