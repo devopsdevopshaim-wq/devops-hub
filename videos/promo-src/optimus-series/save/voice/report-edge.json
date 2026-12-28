@@ -1,0 +1,57 @@
+{
+ "langs": {
+  "en": {
+   "voice": "en-US-AvaMultilingualNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 17.6
+    },
+    {
+     "id": "send",
+     "seconds": 18.0
+    },
+    {
+     "id": "how",
+     "seconds": 15.0
+    },
+    {
+     "id": "folder",
+     "seconds": 15.1
+    },
+    {
+     "id": "auto",
+     "seconds": 15.3
+    },
+    {
+     "id": "end",
+     "seconds": 13.2
+    },
+    {
+     "id": "formats",
+     "seconds": 22.9
+    },
+    {
+     "id": "library",
+     "seconds": 12.0
+    },
+    {
+     "id": "many",
+     "seconds": 15.6
+    },
+    {
+     "id": "project",
+     "seconds": 12.9
+    },
+    {
+     "id": "tips",
+     "seconds": 13.5
+    },
+    {
+     "id": "end",
+     "seconds": 13.2
+    }
+   ]
+  }
+ }
+}
