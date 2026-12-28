@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://devopsdevopshaim-wq.github.io/devops-hub/sitemap.xml
+Sitemap: https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/sitemap.xml
