@@ -1,0 +1,61 @@
+{
+ "langs": {
+  "en": {
+   "voice": "en-US-AvaMultilingualNeural",
+   "scenes": [
+    {
+     "id": "intro",
+     "seconds": 12.2
+    },
+    {
+     "id": "event",
+     "seconds": 13.3
+    },
+    {
+     "id": "qr",
+     "seconds": 13.6
+    },
+    {
+     "id": "guest",
+     "seconds": 16.8
+    },
+    {
+     "id": "approve",
+     "seconds": 15.5
+    },
+    {
+     "id": "privacy",
+     "seconds": 13.1
+    },
+    {
+     "id": "tv",
+     "seconds": 19.8
+    },
+    {
+     "id": "wall",
+     "seconds": 14.4
+    },
+    {
+     "id": "products",
+     "seconds": 13.8
+    },
+    {
+     "id": "sign",
+     "seconds": 10.6
+    },
+    {
+     "id": "control",
+     "seconds": 11.4
+    },
+    {
+     "id": "flow",
+     "seconds": 11.8
+    },
+    {
+     "id": "end",
+     "seconds": 8.8
+    }
+   ]
+  }
+ }
+}
