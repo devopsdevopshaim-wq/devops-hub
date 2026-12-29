@@ -138,6 +138,18 @@ body.has-modebar #fs-home-btn { display: none !important; }
 .bo-setrow { display: flex; gap: 10px; flex-wrap: wrap; }
 .bo-setrow .bo-big { flex: 1; min-width: 200px; }
 .bo-set[hidden] { display: none; }
+/* v288: the guests' designs (up to 10) and the tablet over Wi-Fi */
+.bo-pick { position: absolute; inset: 0; z-index: 30; background: rgba(10,8,16,.8); display: grid; place-items: center; padding: 16px; }
+.bo-pickin { width: min(980px, 100%); max-height: 94vh; display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; background: #17151f; color: #f3f1ec; border: 1px solid rgba(214,183,126,.5); border-radius: 20px; padding: 20px; }
+.bo-pickin h2 { margin: 0; } .bo-pickin h2 small { color: #E6C990; font-size: 16px; margin-inline-start: 8px; }
+.bo-pickl { overflow: auto; min-height: 0; padding-inline-end: 4px; } .bo-pickl h3 { margin: 14px 0 8px; font-size: 16px; color: #E6C990; }
+.bo-pickg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.bo-pk { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: #222029; color: inherit; font-family: inherit; font-weight: 500; font-size: 15px; text-align: start; cursor: pointer; }
+.bo-pk i { font-style: normal; font-size: 20px; } .bo-pk.on { background: #3a3122; border-color: #E6C990; box-shadow: 0 0 0 2px rgba(230,201,144,.35) inset; } .bo-pk:disabled { opacity: .35; cursor: default; }
+.bo-big small { font-weight: 400; opacity: .8; font-size: 15px; }
+.bo-tabset { display: grid; gap: 10px; padding: 14px; border-radius: 14px; background: #1f1d27; border: 1px solid rgba(255,255,255,.1); } .bo-tabset[hidden] { display: none; }
+.bo-tabset h3 { margin: 0; font-size: 18px; } .bo-tabqr { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; } .bo-tabqr canvas, .bo-tabqr img { width: 168px; height: 168px; background: #fff; border-radius: 10px; padding: 8px; }
+.bo-tabqr code { direction: ltr; unicode-bidi: plaintext; font-size: 15px; word-break: break-all; color: #E6C990; } .bo-tabst { font-size: 14px; color: #bdb6cc; }
 
 /* v255: in the workspace the modes bar becomes one button in the main row (home.js pill()) */
 body.mt-on #fs-modebar { display: none; }

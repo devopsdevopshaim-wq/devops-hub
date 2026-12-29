@@ -56,6 +56,9 @@ jobs:
       - name: Test the program's own dialogs in every language
         run: node --test test/dialogs-i18n.test.js
 
+      - name: Test the booth tablet's network link
+        run: node --test test/booth-lan.test.js
+
       - name: Copy the studio into the app
         run: node scripts/copy-app.mjs
 

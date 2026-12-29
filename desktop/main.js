@@ -650,6 +650,33 @@ app.whenReady().then(() => {
     return { ok: true };
   });
 
+  // 📱 the booth tablet over the hall's Wi-Fi (booth-lan.js): on only while the owner has it on in the booth's settings. The
+  // tablet's requests go to the studio window (js/booth-tab.js), which takes the photo, makes the design and prints.
+  const pending = new Map();
+  let boothLan = null;
+  const getBoothLan = () => boothLan || (boothLan = require('./booth-lan').createBoothLan({
+    page: async () => { const r = await net.fetch(APP_URL + 'booth-tab.html'); if (!r.ok) throw new Error('page ' + r.status); return Buffer.from(await r.arrayBuffer()); },
+    ask: (op, data) => new Promise((resolve) => {
+      const w = BrowserWindow.getAllWindows().find((x) => !x.isDestroyed());
+      if (!w) return resolve({ ok: false, error: 'closed' });
+      const id = crypto.randomBytes(8).toString('hex');
+      const t = setTimeout(() => { pending.delete(id); resolve({ ok: false, error: 'timeout' }); }, 4 * 60 * 1000);
+      pending.set(id, (out) => { clearTimeout(t); pending.delete(id); resolve(out); });
+      try { w.webContents.send('booth-lan:req', { id, op, data }); } catch { pending.delete(id); clearTimeout(t); resolve({ ok: false, error: 'closed' }); }
+    }),
+    log: (m) => console.log(m),
+  }));
+  ipcMain.handle('booth-lan:start', (event, k) => { fromApp(event); return getBoothLan().start(typeof k === 'string' ? k : ''); });
+  ipcMain.handle('booth-lan:stop', (event) => { fromApp(event); return boothLan ? boothLan.stop() : { ok: true, on: false }; });
+  ipcMain.handle('booth-lan:info', (event) => { fromApp(event); return boothLan ? boothLan.info() : { ok: true, on: false }; });
+  ipcMain.handle('booth-lan:res', (event, id, out) => {
+    fromApp(event);
+    const f = typeof id === 'string' && pending.get(id);
+    if (f) f(out && typeof out === 'object' ? out : { ok: false, error: 'no-answer' });
+    return true;
+  });
+  app.on('will-quit', () => { if (boothLan) boothLan.stop(); });
+
   // what the studio keeps so the first sign-in stays (the owner's email and password, a licence code): encrypted with the
   // operating system's key (DPAPI on Windows) in vault.json in the user's profile; nothing is kept when encryption is missing
   const vaultFile = () => path.join(app.getPath('userData'), 'vault.json');

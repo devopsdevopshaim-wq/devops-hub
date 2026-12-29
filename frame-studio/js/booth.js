@@ -20,7 +20,7 @@
   FS.BOOTH_STYLES = STYLES;
   /* v185: the AI designs, the same ones as the workspace's AI tab, chosen by the guest: they run on the AI engine of this
      computer, the studio's computer (a phone or a tablet as the booth) or the cloud (FS.restyle, with every people check) */
-  function aiTabs() {
+  function aiAll() {
     var K = FS.AI_KEEP || '', KF = FS.AI_KEEP_FREE || '';
     var t = [
       ['wow', '✨ מדהימים', (FS.AI_WOW || []).map(function (v) { return [v[1], v[2], v[3] + K]; })],
@@ -32,8 +32,33 @@
       ['st', '🎨 סגנונות', (FS.AI_STYLES || []).map(function (v) { return [v[1], v[2], v[3] + K]; })],
       ['vi', '🔥 ויראלי', (FS.AI_VIRAL || []).map(function (v) { return [v[0], v[1], v[2] + '.' + KF]; })]
     ].filter(function (x) { return x[2].length; });
-    t.push(['fast', '⚡ מהירים (בלי המתנה)', null]);
     return t;
+  }
+  function aiTabs() {
+    var mine = picks();
+    if (mine.length) return [['mine', '⭐ העיצובים שלנו', mine.map(function (d) { return [d.label, d.icon, d.prompt]; })]];
+    var t = aiAll(); t.push(['fast', '⚡ מהירים (בלי המתנה)', null]);
+    return t;
+  }
+  /* 🎯 v288: the owner's designs for the guests (up to 10, from every AI design above), kept on this computer
+     ('fs-booth-picks': ids "family|name"). When there are picks, the booth (and the tablet) shows only them. */
+  var PICK_MAX = 10;
+  function allDesigns() {
+    var out = [];
+    aiAll().forEach(function (t) { (t[2] || []).forEach(function (v) { out.push({ id: t[0] + '|' + v[0], fam: t[1], label: v[0], icon: v[1], prompt: v[2] }); }); });
+    return out;
+  }
+  function pickIds(v) {
+    if (v !== undefined) ls('fs-booth-picks', JSON.stringify(v.slice(0, PICK_MAX)));
+    try { var a = JSON.parse(ls('fs-booth-picks') || '[]'); return Array.isArray(a) ? a.slice(0, PICK_MAX) : []; } catch (e) { return []; }
+  }
+  function picks() { var all = allDesigns(), m = {}; all.forEach(function (d) { m[d.id] = d; }); return pickIds().map(function (id) { return m[id]; }).filter(Boolean); }
+  /* the tablet with nothing picked yet: the first designs of each family in turn, ten in all */
+  function picksOrDefault() {
+    var l = picks(); if (l.length) return l;
+    var fams = aiAll().map(function (t) { return (t[2] || []).map(function (v) { return { id: t[0] + '|' + v[0], fam: t[1], label: v[0], icon: v[1], prompt: v[2] }; }); }), out = [];
+    for (var i = 0; out.length < PICK_MAX && i < 20; i++) fams.forEach(function (f) { if (f[i] && out.length < PICK_MAX) out.push(f[i]); });
+    return out;
   }
   var tab = 'wow';
 
@@ -47,6 +72,8 @@
       '<label class="bo-setc"><input type="checkbox" id="bo-mirror"> 🪞 תצוגה כמו מראה (התמונה עצמה יוצאת ישרה)</label>' +
       '<div class="bo-setrow"><button type="button" class="bo-big" id="bo-screen">📺 העמדה למסך השני (לאורחים)</button><button type="button" class="bo-big" id="bo-mon">🖥️ מוניטור לצלם (חלון נפרד)</button></div>' +
       '<p class="bo-sethint" id="bo-screens"></p>' +
+      '<div class="bo-setrow"><button type="button" class="bo-big" id="bo-picks">🎯 העיצובים לאורחים <small id="bo-picksn"></small></button></div>' +
+      '<div class="bo-tabset" id="bo-tabset" hidden></div>' +
       '<button type="button" class="bo-big primary" id="bo-setok">✔ סגירה</button></div></div>' +
     '<section class="bo-step" data-s="cam"><h1>📸 מצטלמים!</h1><div class="bo-cam"><video id="bo-v" playsinline muted></video><div class="bo-count" id="bo-count" hidden></div><p class="bo-nocam" id="bo-nocam" hidden>אין מצלמה במכשיר הזה. בוחרים תמונה מהצלם או מהמחשב.</p></div>' +
       '<div class="bo-row"><button type="button" class="bo-big primary" id="bo-shot">📸 צילום (3, 2, 1)</button><button type="button" class="bo-big" id="bo-last">🖼️ התמונה האחרונה של הצלם</button><label class="bo-big">📂 תמונה מהמחשב<input type="file" id="bo-file" accept="image/*" hidden></label></div></section>' +
@@ -200,9 +227,18 @@
     var P = (FS.PAPERS || []).filter(function (x) { return x[0] === paperId(); })[0], pw = P ? Math.max(P[2], P[3]) : 999, pm = P ? Math.min(P[2], P[3]) : 999;
     return l.filter(function (s) { return s[0] <= pm + 1 && s[1] <= pw + 1; });
   }
+  function sizeOn(ph, w, h) {
+    var im = FS.img(ph.src), tall = !im || im.naturalHeight >= im.naturalWidth;
+    FS.applyFormat(ph.doc, 'cm', im, tall ? w : h, tall ? h : w); ph.cache = {}; if (FS.snap) FS.snap(ph);
+  }
+  /* the size last chosen in the booth, on a photo that came from the tablet */
+  function fitSize(ph) {
+    var want = ls('fs-booth-size'); if (!want) return;
+    var v = want.split('x').map(Number), m = FS.mmOf(ph.doc), a = Math.min(m[0], m[1]), b = Math.max(m[0], m[1]);
+    if (v[0] > 0 && v[1] > 0 && (Math.abs(v[0] - a) > 2 || Math.abs(v[1] - b) > 2)) sizeOn(ph, v[0], v[1]);
+  }
   function setSize(w, h) {
-    var im = FS.img(p.src), tall = !im || im.naturalHeight >= im.naturalWidth;
-    FS.applyFormat(p.doc, 'cm', im, tall ? w : h, tall ? h : w); p.cache = {}; if (FS.snap) FS.snap(p);
+    sizeOn(p, w, h);
     ls('fs-booth-size', w + 'x' + h); sizeRow(); preview(); info();
   }
   function ls(k, v) { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch (e) { return null; } }
@@ -211,7 +247,17 @@
     $('#bo-sizes').innerHTML = '<span>גודל התמונה</span>' + sizes().map(function (s) { return '<button type="button" data-sz="' + s[0] + 'x' + s[1] + '"' + (Math.abs(s[0] - m[0]) < 2 && Math.abs(s[1] - m[1]) < 2 ? ' class="on"' : '') + '>' + s[2] + '</button>'; }).join('');
   }
   $('#bo-sizes').addEventListener('click', function (e) { var b = e.target.closest('[data-sz]'); if (!b || busy) return; var v = b.dataset.sz.split('x').map(Number); setSize(v[0], v[1]); });
-  function plan() { p.copies = n; return FS.planPrint({ list: [p], paper: paperId(), layout: 'fill', margin: 0, gap: 0, size: FS.mmOf(p.doc) }); }
+  function planOf(ph, k) { ph.copies = k; return FS.planPrint({ list: [ph], paper: paperId(), layout: 'fill', margin: 0, gap: 0, size: FS.mmOf(ph.doc) }); }
+  function plan() { return planOf(p, n); }
+  /* one photo, k copies, on the instant print's printer and paper (the booth here and the tablet, booth-tab.js) */
+  function printPhoto(ph, k, seen) {
+    ph.copies = k; if (FS.snap) FS.snap(ph);
+    var q = qp(); if (window.FSDesktop && FSDesktop.print && q && q.printer) { if (FS.choosePrinter) FS.choosePrinter(q.printer); else if (FS.printerChoice) FS.printerChoice(q.printer); }
+    var pl = planOf(ph, k);
+    /* seen: the guest approved this very picture on the tablet, so the "not sharp" question does not wait on the computer */
+    if (seen) pl._dpiOk = true;
+    return FS.doPrint(pl);
+  }
   function cm(v) { return String(Math.round(v) / 10).replace(/\.0$/, ''); }
   function info() {
     if (!p) return; var pl = plan(), m = FS.mmOf(p.doc), per = pl.pages[0] ? pl.pages[0].length : 0, P = pl.paper;
@@ -239,9 +285,7 @@
   $('#bo-again').addEventListener('click', function () { if (p && p.booth) { var i = FS.state.photos.indexOf(p); if (i >= 0 && FS.removePhoto) FS.removePhoto(i); } reset(); });
   $('#bo-print').addEventListener('click', function () { if (!p || busy) return; check(); });
   $('#bo-go').addEventListener('click', function () {
-    if (!p) return; p.copies = n; if (FS.snap) FS.snap(p);
-    var q = qp(); if (window.FSDesktop && FSDesktop.print && q && q.printer) { if (FS.choosePrinter) FS.choosePrinter(q.printer); else if (FS.printerChoice) FS.printerChoice(q.printer); }
-    FS.doPrint(plan());
+    if (!p) return; printPhoto(p, n);
     tell({ t: 'print', copies: n, design: styleName(), thumb: thumbData($('#bo-pv')) });
     $('#bo-thanks').textContent = n + (n > 1 ? ' תמונות' : ' תמונה') + ' · ' + styleName();
     step('done'); back = setTimeout(reset, 6000);
@@ -289,5 +333,34 @@
   xb.addEventListener('pointerdown', function () { xb.classList.add('holding'); hold = setTimeout(function () { xb.classList.remove('holding'); close(); if (FS.home) FS.home.show(); }, 1500); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { xb.addEventListener(ev, function () { clearTimeout(hold); xb.classList.remove('holding'); }); });
   document.addEventListener('keydown', function (e) { if (!root.hidden && e.key === 'Escape') { close(); if (FS.home) FS.home.show(); } });
-  FS.booth = { open: open, close: close, isOn: function () { return !root.hidden; } };
+  /* 🎯 choosing the guests' designs: every AI design by family, up to 10 */
+  function picksN() { var k = picks().length; $('#bo-picksn').textContent = k ? '(' + k + ' מתוך ' + PICK_MAX + ')' : '(הכול)'; }
+  function picker() {
+    var box = document.createElement('div'); box.className = 'bo-pick'; box.setAttribute('role', 'dialog'); root.appendChild(box);
+    var on = pickIds(), all = allDesigns(), fams = [];
+    all.forEach(function (d) { if (fams.indexOf(d.fam) < 0) fams.push(d.fam); });
+    function draw() {
+      box.innerHTML = '<div class="bo-pickin"><h2>🎯 העיצובים לאורחים <small>' + on.length + ' מתוך ' + PICK_MAX + '</small></h2>' +
+        '<p class="bo-sethint">בוחרים עד ' + PICK_MAX + ' עיצובים. האורחים יראו רק אותם, כאן ובטאבלט. בלי בחירה: כל העיצובים כאן, ו־10 מומלצים בטאבלט.</p>' +
+        '<div class="bo-pickl">' + fams.map(function (f) {
+          return '<h3>' + FS.esc(f) + '</h3><div class="bo-pickg">' + all.filter(function (d) { return d.fam === f; }).map(function (d) {
+            var sel = on.indexOf(d.id) >= 0;
+            return '<button type="button" class="bo-pk' + (sel ? ' on' : '') + '" data-id="' + FS.esc(d.id) + '"' + (!sel && on.length >= PICK_MAX ? ' disabled' : '') + '><i>' + d.icon + '</i>' + FS.esc(d.label) + '</button>';
+          }).join('') + '</div>';
+        }).join('') + '</div>' +
+        '<div class="bo-setrow"><button type="button" class="bo-big" data-a="clear">🧹 לנקות</button><button type="button" class="bo-big primary" data-a="ok">✔ שמירה</button></div></div>';
+    }
+    draw();
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-id]');
+      if (b) { var id = b.dataset.id, i = on.indexOf(id); if (i >= 0) on.splice(i, 1); else if (on.length < PICK_MAX) on.push(id); var y = box.querySelector('.bo-pickl').scrollTop; draw(); box.querySelector('.bo-pickl').scrollTop = y; return; }
+      var a = e.target.closest('[data-a]'); if (!a) return;
+      if (a.dataset.a === 'clear') { on = []; draw(); return; }
+      pickIds(on); box.remove(); picksN(); if (p && stepNow === 'style') { tab = ''; styleStep(); }
+      FS.toast(on.length ? '🎯 ' + on.length + ' עיצובים לאורחים' : 'כל העיצובים מוצגים לאורחים', 3500);
+    });
+  }
+  $('#bo-picks').addEventListener('click', picker);
+  $('#bo-gear').addEventListener('pointerdown', picksN);
+  FS.booth = { open: open, close: close, isOn: function () { return !root.hidden; }, picks: picksOrDefault, printPhoto: printPhoto, fitSize: fitSize, printer: function () { var q = qp(); return (q && q.printer) || (FS.printerChoice && FS.printerChoice()) || ''; }, settingsBox: function () { return $('#bo-tabset'); } };
 })();
