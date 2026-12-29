@@ -156,8 +156,33 @@ jobs:
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           D="screen-app/${{ github.run_number }}"
           git fetch origin ci-screen-app || true
-          git checkout -B ci-screen-app origin/ci-screen-app 2>/dev/null || git checkout --orphan ci-screen-app
-          git rm -rqf . 2>/dev/null || true
-          git checkout origin/ci-screen-app -- . 2>/dev/null || true
-          mkdir -p "$D" && cp shots/* "$D/"
-          git add "$D" && git commit -qm "Optimus Screen on an Android TV emulator, run ${{ github.run_number }}" && git push -q origin ci-screen-app
+          SHOTS="$RUNNER_TEMP/shots-${{ github.run_number }}"
+          mkdir -p "$SHOTS" && cp shots/* "$SHOTS/"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin ci-screen-app || true
+            if git rev-parse --verify -q origin/ci-screen-app >/dev/null; then
+              # Rebuild this run's commit on the latest tip (rebase-equivalent),
+              # so a concurrent push to ci-screen-app is picked up, not lost.
+              git checkout -B ci-screen-app origin/ci-screen-app
+            else
+              git checkout --detach 2>/dev/null || true
+              git branch -D ci-screen-app 2>/dev/null || true
+              git checkout --orphan ci-screen-app
+              git rm -rqf . 2>/dev/null || true
+            fi
+            mkdir -p "$D" && cp "$SHOTS"/* "$D/"
+            git add "$D"
+            if git diff --cached --quiet; then
+              echo "Screenshots for run ${{ github.run_number }} already on ci-screen-app; nothing to push."
+              exit 0
+            fi
+            git commit -qm "Optimus Screen on an Android TV emulator, run ${{ github.run_number }}"
+            if git push origin ci-screen-app; then
+              echo "Pushed screenshots to ci-screen-app on attempt $attempt/5."
+              exit 0
+            fi
+            echo "::warning::Push to ci-screen-app failed on attempt $attempt/5 (concurrent push race?); fetching latest and retrying."
+            if [ "$attempt" -lt 5 ]; then sleep $((attempt * 5)); fi
+          done
+          echo "::error::Failed to push screenshots to ci-screen-app after 5 attempts."
+          exit 1
