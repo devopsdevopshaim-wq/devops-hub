@@ -69,6 +69,22 @@ contextBridge.exposeInMainWorld('FSDesktop', Object.freeze({
     sheet: (o) => ipcRenderer.invoke('print:sheet', { deviceName: o && o.deviceName ? String(o.deviceName) : '', wMm: Number(o && o.wMm) || 0, hMm: Number(o && o.hMm) || 0, copies: Number(o && o.copies) || 1, driverSize: !!(o && o.driverSize), jpeg: o && o.jpeg instanceof Uint8Array ? o.jpeg : null }),
     run: (o) => ipcRenderer.invoke('print:run', { deviceName: o && o.deviceName ? String(o.deviceName) : '', wMm: Number(o && o.wMm) || 0, hMm: Number(o && o.hMm) || 0, copies: Number(o && o.copies) || 1 , driverSize: !!(o && o.driverSize) }),
   }),
+  // 📱 the booth tablet over the hall's Wi-Fi (booth-lan.js): turn it on and off, and answer the tablet's requests
+  boothLan: Object.freeze({
+    start: (key) => ipcRenderer.invoke('booth-lan:start', typeof key === 'string' ? key : ''),
+    stop: () => ipcRenderer.invoke('booth-lan:stop'),
+    info: () => ipcRenderer.invoke('booth-lan:info'),
+    // fn(op, data) -> Promise<answer>; one handler (a new one replaces the old)
+    onRequest: (fn) => {
+      ipcRenderer.removeAllListeners('booth-lan:req');
+      ipcRenderer.on('booth-lan:req', (_e, m) => {
+        const id = m && typeof m.id === 'string' ? m.id : '';
+        Promise.resolve().then(() => fn(String(m.op || ''), m.data || {})).then(
+          (out) => ipcRenderer.invoke('booth-lan:res', id, out),
+          (e) => ipcRenderer.invoke('booth-lan:res', id, { ok: false, error: String((e && e.message) || e).slice(0, 200) }));
+      });
+    },
+  }),
   // the taskbar button's progress (0..1, -1 clears, 2 = failed) and a Windows notification
   progress: (f) => ipcRenderer.send('app:progress', Number(f)),
   notify: (title, body) => ipcRenderer.send('app:notify', String(title || ''), String(body || '')),

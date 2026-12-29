@@ -16,8 +16,9 @@
     "start": "node scripts/copy-app.mjs && electron .",
     "dist:win": "node scripts/copy-app.mjs && electron-builder --win --publish never",
     "dist:dir": "node scripts/copy-app.mjs && electron-builder --dir --publish never",
-    "check": "node --check main.js && node --check preload.js && node --check local-ai.js",
-    "test:local-ai": "node --test test/local-ai.test.js"
+    "check": "node --check main.js && node --check preload.js && node --check local-ai.js && node --check booth-lan.js",
+    "test:local-ai": "node --test test/local-ai.test.js",
+    "test:booth-lan": "node --test test/booth-lan.test.js"
   },
   "devDependencies": {
     "electron": "44.6.0",
@@ -35,6 +36,7 @@
       "main.js",
       "preload.js",
       "local-ai.js",
+      "booth-lan.js",
       "dialogs-i18n.js",
       "package.json",
       "build/icon.png",

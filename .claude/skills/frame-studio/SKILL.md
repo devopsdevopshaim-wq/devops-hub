@@ -3722,6 +3722,21 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - UI: `js/local.js` `FS.localPanel(host)` builds the panel and handles the drawing on the photo for one editor: the full editor on the main screen (mate.js, tab "🎯 מקומי", `#la-mt`) and the classic studio's edit pane (a section under the sliders, `#la-st`, `FS.studioLocal`). While a local is open, a drag on the photo shapes it instead of moving the photo (the editors call `LP.ptr` first). The open local's area is shown in pink (`.la-show`, on by default); the handles of the radial and graduated filters are gold dots; the brush shows its size and soft edge under the pointer.
 - Texts: 29 new studio texts in all 11 languages (`st_la_*` in `i18n/studio/*.json`).
 
+## v288: the booth tablet over Wi-Fi, and the owner's 10 designs
+
+- `desktop/booth-lan.js` (Node only, `test/booth-lan.test.js`): an HTTP server on port 8790, off until the owner turns it on; a random
+  key in the QR code on every request; operations config / photo / design / print / retake. `main.js` passes them to the studio window
+  (`booth-lan:req` / `booth-lan:res`), `preload.js` `FSDesktop.boothLan`. Needs a new desktop build.
+- `js/booth-tab.js` answers in the studio: local engine first, the cloud when it fails, one design at a time. The print counts as
+  sent only on the 'print-job' event (doPrint returns nothing); no printer chosen or a question open on the computer → the guest is
+  told to call the photographer. The "not sharp" question is skipped for the tablet (`plan._dpiOk`).
+- `booth-tab.html`: the tablet's page, self-contained, he + en (other languages get English). Over http the browser gives no live
+  camera, so it opens the tablet's own camera app; the 3-2-1 works only on a secure page.
+- 🎯 in the booth's ⚙️: up to 10 designs (`fs-booth-picks`, "family|name"), for the booth and the tablet.
+- Not built yet: the internet backup. It needs its own server channel (relay.mjs asks for the owner's sign-in, which must not be on
+  a guests' tablet), and then an https page, which also gives the live camera.
+- `font: 700 24px inherit` is not valid CSS (the whole line is dropped): write font-family / weight / size apart.
+
 ## v287: AI categories "✨ פרימיום" and "🎮 משחקים וסרטים"
 
 - `js/ai-studio.js`: `FS.AI_PREMIUM` (14 high-end looks: a photograph of the same people, `PREM_KEEP` + `REAL_KEEP`; 'd' = a fine-art
