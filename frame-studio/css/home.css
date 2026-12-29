@@ -168,3 +168,13 @@ html.fs-ivory #mt .mb-pop { background: #FFFFFF; }
 html.fs-ivory #mt .mb-pop button { color: #2B2620; }
 html.fs-ivory #mt .mb-pill { color: #8A6A2F; }
 @media (max-width: 1500px) { #mt .mb-pill span { display: none; } }
+
+/* 🔗 v289: frames from customers (js/frame-link.js) */
+.hm-tile.hm-wide { flex-direction: row; width: 100%; min-height: 84px; margin-top: 16px; gap: 18px; text-align: start; } .hm-wide > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; } .hm-tile.hm-wide small { max-width: none; } .hm-wide .hm-ic { font-size: 38px; }
+#hm-fl-n { min-width: 30px; padding: 3px 9px; border-radius: 99px; background: #C0392B; color: #fff; font-style: normal; font-weight: 800; text-align: center; } #hm-fl-n[hidden] { display: none; }
+.fl { display: flex; flex-direction: column; gap: 14px; } .fl-tabs, .fl-a, .fl-up { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; } .fl h4 { margin: 14px 0 6px; font-size: 17px; } .fl label:not(.btn) { display: flex; flex-direction: column; gap: 4px; font-size: 14px; margin-bottom: 10px; } .fl-up label:not(.btn) { margin: 0; } .fl input:not([type=file]) { min-height: 40px; padding: 8px 10px; }
+.fl-g { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line, #0002); } .fl-g h4 { margin: 0; } .fl-g p { margin: 4px 0; } .fl-g.done { opacity: .6; } .fl-pv { min-height: 110px; } .fl-pv img { width: 100%; display: block; } .fl-tx { font-weight: 600; }
+.fl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; align-items: end; } .fl-grid figure { margin: 0; } .fl-grid figure.off img { opacity: .35; } .fl-grid img { width: 100%; display: block; box-shadow: 0 0 0 1px #0002, 0 5px 14px -6px #0006; background: repeating-conic-gradient(#8883 0 25%, #8881 0 50%) 0 0/16px 16px; } .fl-nm { width: 100%; margin: 6px 0; } .fl-grid figure div { display: flex; gap: 6px; }
+.fl-grid.pick { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); max-height: 300px; overflow-y: auto; margin-bottom: 10px; } .fl-p { padding: 6px; border: 2px solid transparent; border-radius: 10px; background: #8881; color: inherit; cursor: pointer; } .fl-p canvas { width: 100%; display: block; background: repeating-conic-gradient(#8883 0 25%, #8881 0 50%) 0 0/16px 16px; } .fl-p.on { border-color: #B8904F; background: #B8904F33; }
+.fl-send { display: grid; grid-template-columns: 1fr 220px; gap: 24px; } .fl-send canvas { width: 100%; height: auto; border-radius: 10px; } .fl-warn { padding: 10px 12px; border-radius: 10px; background: #C0392B22; }
+@media (max-width: 640px) { .fl-g { grid-template-columns: 96px 1fr; } .fl-send { grid-template-columns: 1fr; } #fl-qr { max-width: 200px; } }

@@ -3722,6 +3722,20 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - UI: `js/local.js` `FS.localPanel(host)` builds the panel and handles the drawing on the photo for one editor: the full editor on the main screen (mate.js, tab "🎯 מקומי", `#la-mt`) and the classic studio's edit pane (a section under the sliders, `#la-st`, `FS.studioLocal`). While a local is open, a drag on the photo shapes it instead of moving the photo (the editors call `LP.ptr` first). The open local's area is shown in pink (`.la-show`, on by default); the handles of the radial and graduated filters are gold dots; the brush shows its size and soft edge under the pointer.
 - Texts: 29 new studio texts in all 11 languages (`st_la_*` in `i18n/studio/*.json`).
 
+## v289: the customer's frame link, faces lit by the design, heroes of our own
+- **Customer frame link** (home screen tile "מסגרות מלקוחות", `js/frame-link.js`, `FS.frameLink.open('got'|'lib'|'send')`): a library
+  by category per signed-in account (admin or studio), one secret link, and an inbox by customer name. The customer's page is
+  `my-frame.html` + `js/my-frame.js` + `css/my-frame.css` (no sign-in, he/en): frame → words anywhere on a 10×15 page (drag, handle,
+  two fingers, 34 Hebrew fonts, colours, outline, shadow, curve, logo) → details + approval. The draft stays in localStorage; the same
+  browser sending again replaces its frame (by `sid`) and marks it new. The customer's own photo is only a preview and is never sent.
+- Server: `cloudflare/src/framelink.mjs`, storage of the `frame` object. Public route `/frame-link` (fl-open, fl-frame, fl-send; 12 sends
+  an hour per address, 300 a day); signed actions `fl-*` go through `/frame-biz`. Mail to the link's owner with the preview attached.
+  A full inbox drops only frames marked as handled. Test: `cloudflare/test/framelink.test.mjs`.
+- **Faces in costume designs** (`js/face-keep.js`): only the inside of the real face is laid on the AI's head, with the design's own light
+  (blurred gain map); hair, ears and neck stay the AI's. When not all faces fit, `keepHeads` is still the fallback on a retry;
+  `localStorage 'fs-ai-heads'='1'` brings the old whole-head method back.
+- **Premium**: 12 original heroes (`OWN_HEROES` in `js/ai-studio.js`), each with its own name, shape and colours. No known characters.
+
 ## v288: the booth tablet over Wi-Fi, and the owner's 10 designs
 
 - `desktop/booth-lan.js` (Node only, `test/booth-lan.test.js`): an HTTP server on port 8790, off until the owner turns it on; a random

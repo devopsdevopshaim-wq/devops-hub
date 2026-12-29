@@ -670,7 +670,15 @@
       if (!/very same people|Keep everything else exactly as it is/.test(prompt)) return im;
       var faceKeep = function () { return FS.keepFaces ? FS.keepFaces(orig, im).then(function (k) { return k || im; }, function () { return im; }) : im; };
       if (!(faces > 0) || /Keep everything else exactly as it is/.test(prompt)) return faceKeep();
-      return keepHeads(orig, im).then(function (h) { return h || faceKeep(); });
+      /* v289: the face alone, in the design's light, on the head the AI drew (its hair, neck and light fit the costume). The
+         photo's whole head cut out and laid on (v179) looked pasted: flash light at sunset, a halo round the hair. It stays only
+         for a second try whose faces cannot be fitted, or by choice ('fs-ai-heads' = '1'). */
+      var whole = false; try { whole = localStorage.getItem('fs-ai-heads') === '1'; } catch (e) { /* off */ }
+      if (whole) return keepHeads(orig, im).then(function (h) { return h || faceKeep(); });
+      return Promise.resolve(faceKeep()).then(function (k) {
+        if (k.facesKept && !k.facesLeft) { k.headsKept = true; return k; }   /* every face is the photo's own: the same people by construction */
+        return tryN >= 1 ? keepHeads(orig, im).then(function (h) { return h || k; }) : k;
+      });
     }).then(function (im) { return im.aiInk ? im : keepPpl ? keepPeople(orig, im) : FS.aiOnlyPerson() ? onlyPerson(orig, im) : im; })
       .then(function (im) { return im.aiInk ? im : crisp(im, orig, /very same people|Keep everything else exactly as it is/.test(prompt)).catch(function () { return im; }); })
       .then(function (im) { im.aiSource = src; im.aiRaw = raw; if (aiPx) im.aiPx = aiPx; return im; });

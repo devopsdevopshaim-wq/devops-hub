@@ -26,6 +26,7 @@ import { mailHandle, mailCallback, who as sessionOf } from './mail.mjs';
 import { localGuide } from './guide-local.mjs';
 import { frameSite, frameFile, frameBiz, frameBook, frameCal, frameSnapshot, FrameStore } from './frame.mjs';
 import { relayCall } from './relay.mjs';
+import { linkPublic, linkOwner } from './framelink.mjs';
 import { aiGate, aiCount, aiLeft } from './ai-quota.mjs';
 import { callMeBot, tgApi, tgFindChat, tgSendText, waNote, frameDaily, frameWeekly, notifyOwner, telegramFind, calendarSync, maton, ilDate, ilHour, ilWeekday } from './notify.mjs';
 import { frameLive, liveFile, liveCron } from './live.mjs';
@@ -60,6 +61,8 @@ const ROUTES = {
   'frame-biz': { svc: 'frame', kind: 'frame', max: 6000000 },
   // a booking request from the site (anyone; checked against the calendar, the owner approves), and the owner's calendar feed
   'frame-book': { svc: 'frame', kind: 'frame-book', max: 8000 },
+  // a customer designs the event's frame from the studio's link (framelink.mjs): the key in the link is the permission
+  'frame-link': { svc: 'frame', kind: 'frame-link', max: 6000000 },
   'frame-cal': { svc: 'frame', kind: 'frame-cal', max: 1000, free: true, method: 'GET' },
   // the live event: guests' photos from the QR code, the stations' shared print queue, the big screen and the couple's gallery
   'frame-live': { svc: 'frame', kind: 'frame-live', max: 2600000 },
@@ -140,7 +143,7 @@ export default {
       const r = await env.STATE.get(env.STATE.idFromName('frame')).liveCall(who, b, ip);
       return reply(r.body, r.code);
     }
-    if (rt.kind === 'frame-book' || rt.kind === 'frame') {
+    if (rt.kind === 'frame-book' || rt.kind === 'frame' || rt.kind === 'frame-link') {
       // only the site may call; who is asking comes from the sign-in session, never from the request itself
       const origin = request.headers.get('origin') || '';
       if (origin !== SITE_ORIGIN) return reply({ ok: false, error: 'forbidden' }, 403);
@@ -150,6 +153,7 @@ export default {
       if (!b || typeof b !== 'object') return reply({ ok: false, error: 'bad-json' }, 400);
       const ip = request.headers.get('cf-connecting-ip') || 'unknown';
       const main = env.STATE.get(env.STATE.idFromName('main')), fr = env.STATE.get(env.STATE.idFromName('frame'));
+      if (rt.kind === 'frame-link') { const r = await fr.linkCall(b, ip); return reply(r.body, r.code); }
       const who = b.token ? await main.whoIs(String(b.token)) : null;
       if (rt.kind === 'frame-book') { const r = await fr.bookCall(who, b, ip); return reply(r.body, r.code); }
       // the customers' accounts live with the sign-in (main object): the owner sees them and may block or unblock one
@@ -387,7 +391,7 @@ export class State extends DurableObject {
     if (arr.length >= 400) return { code: 429, body: { ok: false, error: 'rate-limited' } };
     arr.push(t); this.rl.set(k, arr); if (this.rl.size > 2000) this.rl.delete(this.rl.keys().next().value);
     if (/^notify-/.test(String(b.action || ''))) { if (!who || who.role !== 'admin') return { code: who ? 403 : 401, body: { ok: false, error: who ? 'admin-only' : 'signed-out' } }; try { return await this.notifyAction(b); } catch (e) { return { code: 500, body: { ok: false, error: 'server-error' } }; } }
-    const run = this.q.then(() => frameBiz(this.ctx.storage, who, b));
+    const run = this.q.then(() => /^fl-/.test(String(b.action || '')) ? linkOwner(this.ctx.storage, who, b) : frameBiz(this.ctx.storage, who, b));
     this.q = run.catch(() => {});
     let r; try { r = await run; } catch (e) { return { code: 500, body: { ok: false, error: 'server-error' } }; }
     if (r.notify) { const s = await frameNotify(this.env, r.notify); r.body.mailed = !!(s.client && !s.client.error); }
@@ -406,6 +410,19 @@ export class State extends DurableObject {
     this.q = run.catch(() => {});
     let r; try { r = await run; } catch (e) { return { code: 500, body: { ok: false, error: 'server-error' } }; }
     if (r.notify) { const s = await frameNotify(this.env, r.notify); r.body.mailed = !!(s.owner && !s.owner.error); }
+    return r;
+  }
+  // the customer's side of the frame link: looking is cheap, sending is a few an hour per address
+  async linkCall(b, ip) {
+    const send = b.action === 'fl-send', t = Date.now(), k = (send ? 's:' : 'l:') + ip;
+    this.fl = this.fl || new Map();
+    const arr = (this.fl.get(k) || []).filter((x) => t - x < 3600000), dn = Math.floor(t / 864e5), day = this.flDay && this.flDay.d === dn ? this.flDay : (this.flDay = { d: dn, n: 0 });
+    if (arr.length >= (send ? 12 : 400) || (send && day.n >= 300)) return { code: 429, body: { ok: false, error: 'rate-limited' } };
+    arr.push(t); this.fl.set(k, arr); if (send) day.n++; if (this.fl.size > 5000) this.fl.delete(this.fl.keys().next().value);
+    const run = this.q.then(() => linkPublic(this.ctx.storage, b));
+    this.q = run.catch(() => {});
+    let r; try { r = await run; } catch (e) { return { code: 500, body: { ok: false, error: 'server-error' } }; }
+    if (r.mail) { const s = await sendMail(this.env, { ...r.mail, fromName: FRAME_NAME }); r.body.mailed = !s.error; }
     return r;
   }
   calData(k) { return frameCal(this.ctx.storage, k); }

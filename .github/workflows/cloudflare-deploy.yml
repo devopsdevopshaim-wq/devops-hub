@@ -47,6 +47,7 @@ jobs:
           npm install --no-audit --no-fund
           node build.mjs
           node test/frame.test.mjs
+          node test/framelink.test.mjs
           node test/ai-quota.test.mjs
           node test/license.test.mjs
           node test/partners.test.mjs

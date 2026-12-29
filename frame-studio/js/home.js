@@ -26,7 +26,7 @@
   el.innerHTML = '<div class="hm-in"><header class="hm-head"><h1>מה עושים עכשיו?</h1><p class="hm-sub" id="hm-sub"></p></header>' +
     '<div class="hm-grid">' + MODES.map(function (m, i) {
       return '<button type="button" class="hm-tile" data-mode="' + m[0] + '"><span class="hm-ic">' + m[1] + '</span><b>' + m[2] + '</b><small>' + m[3] + '</small><kbd>' + (i + 1) + '</kbd></button>';
-    }).join('') + '</div><p class="hm-foot">המקשים 1–6 בוחרים · <kbd>Home</kbd> חוזר לכאן · התמונות והסימונים נשמרים בין המצבים</p></div>';
+    }).join('') + '</div><button type="button" class="hm-tile hm-wide" data-mode="frames"><span class="hm-ic">🔗</span><span><b>מסגרות מלקוחות</b><small>שולחים קישור, הלקוח מעצב מסגרת לבד, והיא מגיעה לכאן</small></span><em id="hm-fl-n" hidden></em></button><p class="hm-foot">המקשים 1–6 בוחרים · <kbd>Home</kbd> חוזר לכאן · התמונות והסימונים נשמרים בין המצבים</p></div>';
   document.body.appendChild(el);
   var btn = document.createElement('button'); btn.type = 'button'; btn.id = 'fs-home-btn'; btn.title = 'מסך הבית (Home)'; btn.innerHTML = '🏠 <span>ראשי</span> <em id="hm-mode-name"></em>';
   document.body.appendChild(btn);
@@ -50,6 +50,7 @@
     if (m === 'strips') { setMode(m); if (!FS.mate.isOn()) FS.mate.open('main'); if (FS.strips) FS.strips.open(); return; }
     if (m === 'qr') { qr(); return; }
     if (m === 'settings') { settings(); return; }
+    if (m === 'frames') { if (FS.frameLink) FS.frameLink.open(); return; }
   }
   el.addEventListener('click', function (e) { var t = e.target.closest('[data-mode]'); if (t) go(t.dataset.mode); });
   btn.addEventListener('click', show);
@@ -71,7 +72,7 @@
     var mark = top.querySelector('.mt-mark'); if (mark) mark.after(w); else top.prepend(w);
     mpill = w.querySelector('#mb-pill');
     mpop = document.createElement('div'); mpop.className = 'mb-pop'; mpop.setAttribute('role', 'menu'); mpop.hidden = true; mpop.setAttribute('dir', 'rtl');
-    mpop.innerHTML = '<button type="button" data-go="home">🏠 ראשי</button>' + MODES.map(function (m) { return '<button type="button" data-go="' + m[0] + '">' + m[1] + ' ' + m[2] + '</button>'; }).join('');
+    mpop.innerHTML = '<button type="button" data-go="home">🏠 ראשי</button>' + MODES.map(function (m) { return '<button type="button" data-go="' + m[0] + '">' + m[1] + ' ' + m[2] + '</button>'; }).join('') + '<button type="button" data-go="frames">🔗 מסגרות מלקוחות</button>';
     (document.getElementById('mt') || document.body).appendChild(mpop);
     function close() { mpop.hidden = true; mpill.setAttribute('aria-expanded', 'false'); }
     mpill.addEventListener('click', function (e) {
