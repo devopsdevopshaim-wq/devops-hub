@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#FBF7EF" />
+<title>עיצוב המסגרת לאירוע</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" />
+<link rel="stylesheet" href="css/my-frame.css?v=289" />
+</head>
+<body>
+<header class="top"><b id="biz"></b><ol id="steps"><li data-s="pick"></li><li data-s="edit"></li><li data-s="send"></li></ol></header>
+<main id="app" aria-live="polite">
+  <section id="s-load" class="scr on"><div class="spin"></div><p id="load-t"></p></section>
+  <section id="s-pick" class="scr"><h1 id="pick-h"></h1><p class="sub" id="pick-p"></p><nav id="cats" class="chips"></nav><div id="frames"></div></section>
+  <section id="s-edit" class="scr">
+    <div class="stage"><div id="page"><canvas id="cv"></canvas></div><p class="tip" id="tip"></p></div>
+    <div class="panel">
+      <div class="row"><button class="b gold" id="add"></button><label class="b" id="pic-l"><span></span><input type="file" id="pic" accept="image/*" hidden /></label><button class="b" id="undo"></button></div>
+      <div id="ed" hidden>
+        <label class="f"><span id="l-text"></span><textarea id="text" rows="2" maxlength="160" dir="auto"></textarea></label>
+        <div id="ed-text">
+          <div class="f"><span id="l-font"></span><div id="fonts"></div></div>
+          <div class="f"><span id="l-color"></span><div id="colors"></div></div>
+          <div class="row"><button class="b s" id="bold"></button><button class="b s" id="edge"></button><button class="b s" id="shadow"></button><button class="b s" id="arc"></button></div>
+        </div>
+        <label class="f r"><span id="l-size"></span><input type="range" id="size" min="2" max="60" step="0.5" /></label>
+        <label class="f r"><span id="l-rot"></span><input type="range" id="rot" min="-90" max="90" step="1" /></label>
+        <div class="row"><button class="b s" id="mid"></button><button class="b s" id="dup"></button><button class="b s red" id="del"></button></div>
+      </div>
+      <div class="row foot"><button class="b" id="back1"></button><label class="b" id="ph-l"><span></span><input type="file" id="ph" accept="image/*" hidden /></label><button class="b gold big" id="next"></button></div>
+    </div>
+  </section>
+  <section id="s-send" class="scr">
+    <div class="stage"><img id="final" alt="" /></div>
+    <form class="panel" id="form" novalidate>
+      <h1 id="send-h"></h1>
+      <label class="f"><span id="l-name"></span><input id="name" autocomplete="name" maxlength="60" /></label>
+      <label class="f"><span id="l-phone"></span><input id="phone" type="tel" autocomplete="tel" dir="ltr" maxlength="24" /></label>
+      <label class="f"><span id="l-mail"></span><input id="mail" type="email" autocomplete="email" dir="ltr" maxlength="120" /></label>
+      <label class="f"><span id="l-date"></span><input id="date" type="date" /></label>
+      <label class="f"><span id="l-note"></span><textarea id="note" rows="2" maxlength="500"></textarea></label>
+      <input id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <label class="ok"><input type="checkbox" id="ok" /><span id="l-ok"></span></label>
+      <p class="err" id="err" role="alert"></p>
+      <div class="row foot"><button type="button" class="b" id="back2"></button><button class="b gold big" id="send"></button></div>
+      <p class="tip"><a href="privacy.html" target="_blank" rel="noopener" id="l-priv"></a></p>
+    </form>
+  </section>
+  <section id="s-done" class="scr"><div class="tick">✓</div><h1 id="done-h"></h1><p class="sub" id="done-p"></p><div class="row c"><button class="b" id="save"></button><button class="b" id="again"></button></div></section>
+</main>
+<script src="js/my-frame.js?v=289"></script>
+</body>
+</html>

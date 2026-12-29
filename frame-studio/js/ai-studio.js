@@ -561,7 +561,22 @@
     ['כרזת משחק ספורט', '🏀', 'Make it the cover of a sports video game: the people as star athletes in original team kits, dramatic arena lights, sparks and smoke behind']
   ];
   function pro(keep) { return function (e) { var drawn = e[2] === 'd'; return [e[0], e[1], drawn ? e[3] + '.' + keep + ' ' + (KEEP_FREE || '') : e[2] + '.' + keep + REAL_KEEP]; }; }
-  FS.AI_PREMIUM = PREMIUM.map(pro(PREM_KEEP)); FS.AI_GAMES = GAMES.map(pro(ORIG_KEEP));
+  /* v289: heroes of our own (names, colours and shapes made for this program), dressed like a big film */
+  var OWN_HEROES = [
+    ['מגדלור · שומר החוף', '🏮', 'Dress each person as a lighthouse guardian hero: a rounded deep-teal and brushed-copper exosuit like an antique diving suit, small round lantern lamps set in the shoulders, a rope belt with brass buckles, standing on a stormy pier at dusk with a sweeping beam of light behind'],
+    ['רוח הגגות', '🪁', 'Dress each person as a rooftop wind-runner hero: layered saffron and charcoal wrapped fabric, wide kite-like sleeves, long flowing ribbons and soft leather boots, balancing on old tiled rooftops with paper kites in a windy golden sky'],
+    ['מגיני האלמוג', '🪸', 'Dress each person as a coral guardian hero: a pearl-white and coral-pink suit with shell-shaped shoulder plates, holding a large hexagonal shield of clear turquoise light, on a cliff above a glowing sea'],
+    ['ענקי האבן', '⛰️', 'Dress each person as a mountain guardian hero: massive carved sandstone shoulder armour and stone gauntlets with glowing amber cracks, patches of green moss and a woven wool cloak, standing in a rocky canyon at sunrise'],
+    ['שליטי הליל', '🌙', 'Dress each person as a grand ruler of the night: a long midnight-violet velvet robe with obsidian feather shoulders and a silver crescent crown, an ornate silver mask held in one hand, in a vast moonlit hall of black glass'],
+    ['נווטי הסופה', '🧭', 'Dress each person as a sky-navigator hero: a long cream aviator coat with brass star-map embroidery, leather harness and round goggles resting on the forehead, on the deck of a wooden airship above storm clouds lit by the sun'],
+    ['שומרי היער', '🌿', 'Dress each person as an ancient forest guardian hero: layered armour of polished bark and bronze leaves, a mantle of living ivy, fireflies circling, in a misty forest of giant trees with shafts of morning light'],
+    ['רוכבי האור', '🏍️', 'Dress each person as a night courier hero: a fitted charcoal racing suit with thin lime and magenta light lines, one shoulder cape of reflective fabric, beside a sleek original light motorcycle on a rain-wet neon street'],
+    ['אבירי השמש', '☀️', 'Dress each person as a sun-temple hero: ivory and burnished-gold ceremonial armour with a round sunburst collar and long white linen, on the steps of a desert temple at golden hour'],
+    ['לוחמי הקרח', '🧊', 'Dress each person as an arctic explorer hero: pale-blue quilted armour with white fur trim and carved ice crystals on the shoulders, holding a glowing ice lantern, under green northern lights'],
+    ['סוכני הזמן', '⏳', 'Dress each person as a time agent hero: an elegant burgundy tailcoat over a slim brass clockwork breastplate, floating glowing clock hands around them, in a grand old station hall full of golden light'],
+    ['שומרי הכוכבים', '✨', 'Dress each person as a star keeper hero: a flowing deep-indigo suit scattered with tiny real points of light and a translucent star-dust cape, on the terrace of a mountain observatory under the Milky Way']
+  ].map(function (e) { return [e[0], e[1], e[2] + '.' + ORIG_KEEP + HERO_KEEP]; });
+  FS.AI_PREMIUM = PREMIUM.map(pro(PREM_KEEP)).concat(OWN_HEROES); FS.AI_GAMES = GAMES.map(pro(ORIG_KEEP));
 
   var pane = $('[data-pane=styles]'); if (!pane) return;
   var cur = { style: '3d', world: '', outfit: '', mood: '' };
