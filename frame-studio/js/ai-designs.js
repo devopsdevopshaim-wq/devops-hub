@@ -39,7 +39,31 @@
     ['tech', 'הייטק', '💻', 'company', '#0c1424', 'Rubik', 'technology conference: dark background with fine glowing circuit lines, dots and flowing light waves in blue and cyan'],
     ['pomegranate', 'רימונים ודבש', '🍎', 'holiday', '#fbf3e4', 'Frank Ruhl Libre', 'Jewish new year: watercolour pomegranates, red apples, honey drops and green leaves, rich and fresh'],
     ['lights', 'חג האורות', '🕯️', 'holiday', '#122046', 'Suez One', 'festival of lights: warm glowing candle lights, golden dreidels and olive leaves on deep blue, soft bokeh'],
-    ['spring', 'אביב ופסח', '🌿', 'holiday', '#f4f8ea', 'David Libre', 'spring festival: almond blossom, wheat ears, vine leaves and soft green watercolour, light and airy']
+    ['spring', 'אביב ופסח', '🌿', 'holiday', '#f4f8ea', 'David Libre', 'spring festival: almond blossom, wheat ears, vine leaves and soft green watercolour, light and airy'],
+    ['orchid', 'סחלבים ואמרלד', '🌺', 'wedding engagement', '#0f3b30', 'Bellefair', 'opulent botanical: deep emerald green velvet background with large white orchids and glossy dark leaves in two opposite corners, fine gold leaf edges, dramatic soft light'],
+    ['peony', 'אדמוניות בציור שמן', '🌷', 'wedding engagement', '#f6e6e1', 'Frank Ruhl Libre', 'fine art oil painting: lavish blush, coral and cream peonies with visible rich brush strokes, Dutch master still life, soft painterly background'],
+    ['deco', 'ארט דקו', '🥂', 'wedding company birthday', '#101418', 'Bellefair', 'Art Deco, 1920s grandeur: black lacquer with symmetrical fan shapes, stepped geometric lines and sunbursts in polished gold inlay'],
+    ['lavender', 'לבנדר מפרובאנס', '💜', 'wedding engagement', '#f3eef8', 'Frank Ruhl Libre', 'Provence: fresh lavender sprigs, sage leaves and tiny white flowers in delicate botanical watercolour along both sides, soft lilac wash on textured paper'],
+    ['blossom', 'פריחת הדובדבן', '🌸', 'engagement wedding birthday', '#fbeef0', 'Bellefair', 'Japanese elegance: graceful cherry blossom branches entering from the top corners, falling petals, subtle gold mist, refined and airy'],
+    ['wax', 'נייר עתיק ופרחים מיובשים', '✉️', 'wedding engagement', '#efe3cf', 'David Libre', 'vintage stationery: layered handmade deckled paper, real pressed dried flowers, silk ribbon and a small plain burgundy wax seal in a top corner, soft natural shadows, photographed from above'],
+    ['peacock', 'טווס מלכותי', '🦚', 'henna engagement', '#0b3a4a', 'Suez One', 'royal peacock: iridescent teal, emerald and violet peacock feathers fanning along both sides with fine gold filigree, jewel tones, luxurious'],
+    ['carpet', 'שטיח מזרחי', '🧶', 'henna', '#7a1f1f', 'Suez One', 'antique oriental carpet: intricately woven border in ruby, indigo and saffron with medallions and small tassels, visible rich wool texture'],
+    ['disco', 'דיסקו', '🪩', 'barmitzvah birthday', '#24103d', 'Karantina', 'glamorous disco night: shining mirror balls in the top corners, light beams, silver sparkles and purple and pink reflections, glossy 3D render'],
+    ['gaming', 'גיימינג ניאון', '🎮', 'barmitzvah birthday', '#0b0d1e', 'Karantina', 'futuristic gaming: glowing neon tubes in cyan and magenta, hexagon panels, floating controllers and joystick icons, sleek dark 3D render'],
+    ['football', 'כדורגל', '⚽', 'barmitzvah birthday', '#123d1c', 'Secular One', 'football stadium: textured green pitch with white field lines, a football and a golden trophy in the lower corners, bright stadium lights at the top'],
+    ['ballet', 'בלט ורוז גולד', '🩰', 'barmitzvah birthday', '#f9e9e6', 'Bellefair', 'ballet elegance: satin blush ribbons, pearls, soft tulle folds and white feathers, rose gold details, luxurious studio photograph look'],
+    ['teddy', 'דובי ובלונים', '🧸', 'brit birthday', '#f5ebdd', 'Varela Round', 'adorable nursery: one small fluffy teddy bear sitting in each lower corner, pastel balloons with strings in the top corners, cosy cream and beige background with tiny stars, high quality 3D render'],
+    ['forest', 'חיות היער', '🦊', 'brit birthday', '#eef0e2', 'Playpen Sans Hebrew', 'woodland storybook: a red fox in one lower corner and a little owl on a branch in a top corner, mushrooms, ferns and berries along the edges, detailed warm gouache illustration'],
+    ['dino', 'דינוזאורים', '🦕', 'birthday', '#e6f2dc', 'Secular One', 'dinosaur adventure: cute colourful dinosaurs peeking from jungle leaves at the sides, volcano in a top corner, playful high quality 3D animation render'],
+    ['mermaid', 'בת הים', '🧜', 'birthday', '#d8f1f2', 'Playpen Sans Hebrew', 'under the sea: pearls, iridescent shells, corals, little fish and shimmering mermaid scales along the edges, turquoise, lilac and pink, magical light'],
+    ['circus', 'קרקס', '🎪', 'birthday', '#f8ecd2', 'Suez One', 'vintage circus: red and cream striped tent drapes at the top, golden stars, small lights and balloons at the sides, elegant retro poster illustration'],
+    ['comic', 'קומיקס', '💥', 'birthday barmitzvah', '#ffe04a', 'Karantina', 'comic book energy: bold bursts, halftone dots, lightning bolts and speed lines in red, blue and yellow with thick black ink outlines, no letters'],
+    ['cars', 'מכוניות מרוץ', '🏎️', 'birthday', '#2a2c31', 'Secular One', 'racing party for children: shiny red and blue toy racing cars in the lower corners, black and white checkered flags waving in the top corners, bright red and white kerb stripes along the edges, glossy colourful 3D render'],
+    ['tropical', 'מסיבה טרופית', '🌴', 'birthday company wedding', '#0e3d3a', 'Secular One', 'tropical night party: large monstera and palm leaves layered along all edges, vivid pink hibiscus flowers in the corners, tiny golden lights, deep teal background'],
+    ['glass', 'גלי זכוכית', '🔷', 'company', '#eaf0fb', 'Rubik', 'premium modern brand: flowing translucent 3D glass waves in blue and violet along the edges, soft studio light, clean light background'],
+    ['skyline', 'עיר בלילה', '🌃', 'company barmitzvah', '#0d1530', 'Rubik', 'glamorous city night: tall glittering skyscrapers with hundreds of golden windows rising along both sides, fireworks and gold bokeh in a deep blue sky at the top, luxurious and detailed'],
+    ['purim', 'פורים ומסכות', '🎭', 'holiday birthday', '#3a1450', 'Suez One', 'Venetian carnival: ornate golden masks with feathers in the top corners, colourful ribbons, confetti and jewels on deep purple'],
+    ['sukkot', 'סוכה וארבעת המינים', '🍃', 'holiday', '#f6f0dc', 'David Libre', 'Sukkot harvest: palm branches along the top, colourful paper chains in the top corners, citrons, grapes, figs, pomegranates and myrtle leaves along the sides, warm detailed watercolour on cream paper']
   ];
   var DIRS = FS.DESIGN_DIRS, EN = { wedding: 'wedding', barmitzvah: 'bar or bat mitzvah', brit: 'baby naming celebration', birthday: 'birthday party', henna: 'henna party', company: 'company event', engagement: 'engagement party', holiday: 'Jewish holiday celebration' };
   function dir(id) { return DIRS.filter(function (d) { return d[0] === id; })[0]; }
@@ -115,8 +139,8 @@
   FS.moreFramePrompt = function (k) { return 'This picture is a decorative photo-magnet frame. Design a new frame of the same family. ' + RULES + MORE[k][1] + ' The strip under the window is an empty name plate: plain background only. Nothing hangs over the green window. Flat front view, edge to edge, print quality, crisp fine detail.'; };
 
   /* leaves over the window leave dark green shadows of it: those next to the cut are cut too, and a green edge loses its green */
-  function noGreen(c, box) {
-    var x = c.getContext('2d'), W = c.width, H = c.height, d = x.getImageData(0, 0, W, H), p = d.data, q = [], i, w = box.win, m = Math.round(Math.min(W, H) * 0.04);
+  function noGreen(c, w) {   /* w: the window that was found; green outside it belongs to the design */
+    var x = c.getContext('2d'), W = c.width, H = c.height, d = x.getImageData(0, 0, W, H), p = d.data, q = [], i, m = 2;
     var X0 = Math.max(1, w.x - m), Y0 = Math.max(1, w.y - m), X1 = Math.min(W - 2, w.x + w.w + m), Y1 = Math.min(H - 2, w.y + w.h + m);
     function spill(k) { var r = p[k], g = p[k + 1], b = p[k + 2]; return p[k + 3] > 0 && g > 28 && g > 1.75 * r && g > 1.75 * b; }
     for (var y = Y0; y <= Y1; y++) for (var xx = X0; xx <= X1; xx++) { var a0 = (y * W + xx) * 4; if (p[a0 + 3] && p[a0 + 1] > 120 && spill(a0)) p[a0 + 3] = 0; if (!p[a0 + 3]) q.push(y * W + xx); }
@@ -127,6 +151,10 @@
     }
     /* the pixels around the cut: no green over the other two colours when they are clearly tinted by the window */
     edge.forEach(function (n) { for (var dy = -3; dy <= 3; dy++) for (var dx = -3; dx <= 3; dx++) { var k = (n + dy * W + dx) * 4; if (k < 0 || k >= p.length || !p[k + 3]) continue; var top = Math.max(p[k], p[k + 2]); if (p[k + 1] > top * 1.35) p[k + 1] = Math.round(top * 1.1); } });
+    /* a design with no green of its own: what is green over the window (light through feathers, a glow) is the window's colour */
+    var out = 0, tint = 0, G = function (k) { return p[k + 3] > 0 && p[k + 1] > 40 && p[k + 1] > 1.06 * Math.max(p[k], p[k + 2]); };
+    for (y = 0; y < H; y += 3) for (xx = 0; xx < W; xx += 3) if (y < Y0 || y > Y1 || xx < X0 || xx > X1) { out++; if (G((y * W + xx) * 4)) tint++; }
+    if (out && tint / out < 0.015) for (y = Y0; y <= Y1; y++) for (xx = X0; xx <= X1; xx++) { i = (y * W + xx) * 4; if (G(i)) p[i + 1] = Math.max(p[i], p[i + 2]); }
     x.putImageData(d, 0, 0);
   }
   /* where the names stand: when the model drew something there, its own average colour is laid softly over it, so they read */
@@ -134,9 +162,9 @@
     var y = h.y + h.h, bh = c.height - y, x = c.getContext('2d'); if (bh < c.height * 0.06) return;
     var X = Math.round(c.width * 0.2), Y = Math.round(y + bh * 0.18), w = Math.round(c.width * 0.6), hh = Math.round(bh * 0.66), d = x.getImageData(X, Y, w, hh).data, n = 0, s = [0, 0, 0], l = 0, l2 = 0;
     for (var i = 0; i < d.length; i += 16) if (d[i + 3] > 200) { var v = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; l += v; l2 += v * v; n++; }
-    if (!n || Math.sqrt(Math.max(0, l2 / n - (l / n) * (l / n))) < 9) return;
-    var o = FS.canvas(c.width, c.height), z = o.getContext('2d'); z.filter = 'blur(' + Math.round(bh * 0.13) + 'px)'; z.globalAlpha = 0.9;
-    z.fillStyle = 'rgb(' + s.map(function (v) { return Math.round(v / n); }).join(',') + ')'; z.beginPath(); z.ellipse(c.width / 2, y + bh * 0.5, c.width * 0.33, bh * 0.36, 0, 0, 7); z.fill();
+    var dev = n ? Math.sqrt(Math.max(0, l2 / n - (l / n) * (l / n))) : 0; if (dev < 9) return;
+    var o = FS.canvas(c.width, c.height), z = o.getContext('2d'); z.filter = 'blur(' + Math.round(bh * 0.13) + 'px)'; z.globalAlpha = dev > 40 ? 1 : 0.9;
+    z.fillStyle = 'rgb(' + s.map(function (v) { return Math.round(v / n); }).join(',') + ')'; z.beginPath(); z.ellipse(c.width / 2, y + bh * 0.5, c.width * (dev > 40 ? 0.37 : 0.33), bh * (dev > 40 ? 0.42 : 0.36), 0, 0, 7); z.fill();
     x.save(); x.globalCompositeOperation = 'source-atop'; x.drawImage(o, 0, 0); x.restore();
   }
   /* the frame cut out of the answer; the colour of the names from the band they stand on */
@@ -148,7 +176,7 @@
   }
   function cut(img, box) {
     var k = FS.keyGreenWindow(img, box.W, box.H), want = box.win.w * box.win.h, c, h;
-    if (k && k.hole.w * k.hole.h > want * 0.55 && k.hole.w * k.hole.h < want * 1.35) { c = k.canvas; h = k.hole; noGreen(c, box); }
+    if (k && k.hole.w * k.hole.h > want * 0.55 && k.hole.w * k.hole.h < want * 1.35) { c = k.canvas; h = k.hole; noGreen(c, h); }
     else {
       c = FS.canvas(box.W, box.H); var x = c.getContext('2d'), iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, s = Math.max(box.W / iw, box.H / ih);
       x.imageSmoothingQuality = 'high'; x.drawImage(img, (box.W - iw * s) / 2, (box.H - ih * s) / 2, iw * s, ih * s); h = box.win; x.clearRect(h.x, h.y, h.w, h.h);
