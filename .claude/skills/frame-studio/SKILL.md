@@ -3731,8 +3731,12 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   sample photos only: its results go to a public branch).
 - Costumes: `FS.keepFaces(orig, res, true)` bends the AI's head to the person's own face shape, lays the whole face, and tones the hair. A head
   turned another way than in the photo is refused (it came out smeared).
-- The 11 suits are hidden (`fs-ai-suits` = `1` shows them), and so is sending close-ups of the faces (`fs-ai-refs` = `1`; server: `refs` →
-  `input_image_1..3`), until real pictures prove them. A face out of focus in the photo still looks soft on a sharp costume.
+- Then the person's own hair, hairline, forehead and ears are laid in too (`headMask`: only where both the photo and the design have head, drawn
+  in from the edge; the outline, bun, neck and collar stay the design's). Skin keeps its own colour: light changes brightness, about half the
+  tint, no hot spots. Not for small faces behind (under 62% of the largest), nor where the photo's tint is neither the person's skin nor hair.
+- Tried and left out: comparing the tint with the design's (brought back orange patches under warm light).
+- Customers see the 12 heroes the owner picked; `fs-ai-suits` = `1` shows all 27. Sending close-ups of the faces is off (`fs-ai-refs` = `1`;
+  server: `refs` → `input_image_1..3`) until real pictures prove it. A face out of focus in the photo still looks soft on a sharp costume.
 - Tried and left out: cutting the photo's whole head and laying it on: no neck, looked pasted.
 - Tried and left out: counting fingers with MediaPipe's hand model. It was wrong on real photos too; hands are still checked by eye.
 

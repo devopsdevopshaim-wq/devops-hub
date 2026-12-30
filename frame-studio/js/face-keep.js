@@ -99,6 +99,25 @@
     }
     ctx.putImageData(I, x0, y0);
   }
+  /* the person's own hair, hairline and ears: how much of each place of the region X,Y,BW,BH is head (hair or face skin) both in the
+     photo (moved by T) and in the design. The outline of the head, the neck and anything worn on it stay the design's. */
+  function headOf(seg, c, b) {
+    var S = b.w * 2.7, X = b.cx - S / 2, Y = b.cy - S * 0.58, z = 256, t = FS.canvas(z, z), x = t.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, X, Y, S, S, 0, 0, z, z);
+    var r = seg.segment(t), h1 = r.confidenceMasks[1], w = h1.width, h = h1.height, a = h1.getAsFloat32Array(), f = r.confidenceMasks[3].getAsFloat32Array(), o = new Float32Array(w * h); for (var i = 0; i < o.length; i++) o[i] = Math.min(1, a[i] + f[i]); if (r.close) r.close();
+    return function (px, py) { var u = (px - X) / S * w - 0.5, v = (py - Y) / S * h - 0.5; if (u < 0 || v < 0 || u >= w - 1 || v >= h - 1) return 0; var u0 = u | 0, v0 = v | 0, fu = u - u0, fv = v - v0, n = v0 * w + u0; return (o[n] * (1 - fu) + o[n + 1] * fu) * (1 - fv) + (o[n + w] * (1 - fu) + o[n + w + 1] * fu) * fv; };
+  }
+  function headMask(seg, oc, rc, P, Q, T, X, Y, BW, BH) {
+    var A = headOf(seg, oc, box(P)), b = box(Q), B = headOf(seg, rc, b), k = 160 / Math.max(BW, BH), w = Math.max(8, Math.round(BW * k)), h = Math.max(8, Math.round(BH * k)), c = FS.canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), I = x.createImageData(w, h), n = T.scale * T.scale;
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
+      var px = X + (i + 0.5) / k, py = Y + (j + 0.5) / k, dx = px - T.tx, dy = py - T.ty, e = Math.hypot((px - b.cx) / (b.w / 2), (py - b.cy) / (b.h / 2)), v = Math.min(A((T.c * dx + T.s * dy) / n, (T.c * dy - T.s * dx) / n), B(px, py)) * Math.max(0, Math.min(1, (1.6 - e) / 0.2));
+      I.data[(j * w + i) * 4 + 3] = v > 0.6 ? 255 : 0;
+    }
+    x.putImageData(I, 0, 0);
+    /* drawn in from the edge, softly, so nothing of the photo's background comes along */
+    var s2 = FS.canvas(w, h), y = s2.getContext('2d', { willReadFrequently: true }); y.filter = 'blur(' + Math.max(1, b.w * k * 0.035).toFixed(1) + 'px)'; y.drawImage(c, 0, 0); y.filter = 'none';
+    var J = y.getImageData(0, 0, w, h); for (i = 3; i < J.data.length; i += 4) J.data[i] = Math.max(0, Math.min(255, (J.data[i] - 135) * 2.3)); y.putImageData(J, 0, 0);
+    var out = FS.canvas(BW, BH), z = out.getContext('2d', { willReadFrequently: true }); z.imageSmoothingQuality = 'high'; z.drawImage(s2, 0, 0, BW, BH); return z.getImageData(0, 0, BW, BH).data;
+  }
   /* whole: costumes, the head reshaped and the whole face laid in; without it only the features (as in v289) */
   FS.keepFaces = function (orig, res, whole) {
     if (!FS.getLandmarker || !FS.keepFacesOn()) return Promise.resolve(null);
@@ -132,7 +151,7 @@
         if (whole) { Q = reshape(rc, P, Q, W, H); T = fit(P, Q); br = box(Q); }
         var kx = whole ? 0.925 : 0.86, ku = whole ? 0.93 : 0.76, kd = whole ? 0.965 : 0.9;
         /* the region: the new face's box with a margin */
-        var m = br.w * 0.25, X = Math.max(0, Math.floor(br.x - m)), Y = Math.max(0, Math.floor(br.y - m)), BW = Math.min(W - X, Math.ceil(br.w + m * 2)), BH = Math.min(H - Y, Math.ceil(br.h + m * 2));
+        var m = br.w * (whole && seg ? 0.6 : 0.25), X = Math.max(0, Math.floor(br.x - m)), Y = Math.max(0, Math.floor(br.y - m)), BW = Math.min(W - X, Math.ceil(br.w + m * 2)), BH = Math.min(H - Y, Math.ceil(br.h + m * 2));
         if (BW < 8 || BH < 8) return;
         /* the original face moved onto the new head */
         var fc = FS.canvas(BW, BH), fx = fc.getContext('2d', { willReadFrequently: true });
@@ -158,12 +177,33 @@
           var a0 = [0, 0, 0], a1 = [0, 0, 0]; for (var jj = 0; jj < gw * gh; jj++) if (L0[jj * 4 + 3] > 200 && L1[jj * 4 + 3] > 200) for (var kk = 0; kk < 3; kk++) { a0[kk] += L0[jj * 4 + kk]; a1[kk] += L1[jj * 4 + kk]; }
           try { ownHair(seg, oc, rc, P, Q, a0.map(function (q, n) { return Math.max(0.5, Math.min(1.7, (a1[n] + 1) / (q + 1))); }), W, H); } catch (e) { if (window.console) console.warn('ownHair', e); }
         }
+        var head = null;
+        if (whole && seg && box(P).w > top * 0.62) { try { head = headMask(seg, oc, rc, P, Q, T, X, Y, BW, BH); } catch (e) { if (window.console) console.warn('headMask', e); } }
         /* how much brighter or darker, and warmer or cooler, the new light is at each place (three gains on the small copy) */
         var gain = new Float32Array(gw * gh * 3);
         for (var j = 0; j < gw * gh; j++) for (var k = 0; k < 3; k++) gain[j * 3 + k] = L0[j * 4 + 3] > 12 && L1[j * 4 + 3] > 12 ? Math.max(0.3, Math.min(2.6, (L1[j * 4 + k] + 6) / (L0[j * 4 + k] + 6))) : 1;
+        if (whole) {
+          /* the skin keeps its own colour: the design's light changes how bright it is, and only a part of its tint; no hot spots */
+          var sm = 0, sl = 0; for (j = 0; j < gw * gh; j++) if (L0[j * 4 + 3] > 200 && L1[j * 4 + 3] > 200) { sm += L1[j * 4] * 0.3 + L1[j * 4 + 1] * 0.59 + L1[j * 4 + 2] * 0.11; sl += L0[j * 4] * 0.3 + L0[j * 4 + 1] * 0.59 + L0[j * 4 + 2] * 0.11; }
+          var mean = Math.max(0.5, Math.min(1.5, (sm + 1) / (sl + 1)));
+          for (j = 0; j < gw * gh; j++) {
+            var g3 = j * 3, gl = gain[g3] * 0.3 + gain[g3 + 1] * 0.59 + gain[g3 + 2] * 0.11, on = Math.min(L0[j * 4 + 3], L1[j * 4 + 3]) / 255, l2 = mean * Math.pow(Math.max(0.6, Math.min(1.5, gl / mean)), 0.7);
+            for (k = 0; k < 3; k++) { var ti = Math.max(0.75, Math.min(1.3, gain[g3 + k] / gl)); gain[g3 + k] = mean + (l2 * (1 + (ti - 1) * 0.55) - mean) * on; }
+          }
+        }
+        /* something in front of the head or shining on it in the photo (a red light, a hand) is not hair: a place whose tint is far from
+           both the person's own skin and own hair stays the design's; so do the small faces behind the people posing */
+        var far = null;
+        if (head) {
+          var small = function (src, a, b2) { var c1 = FS.canvas(gw, gh), x1 = c1.getContext('2d', { willReadFrequently: true }), c2 = FS.canvas(gw, gh), x2 = c2.getContext('2d', { willReadFrequently: true }); x1.imageSmoothingQuality = 'high'; x1.drawImage(src, a, b2, BW, BH, 0, 0, gw, gh); x2.filter = 'blur(' + Math.max(1, br.w * g * 0.03).toFixed(1) + 'px)'; x2.drawImage(c1, 0, 0); return x2.getImageData(0, 0, gw, gh).data; };
+          var F0 = small(fc, 0, 0), hr = hairOf(seg, oc, box(P)).rgb, sk = [0, 0, 0], sn = 0; far = new Float32Array(gw * gh);
+          for (j = 0; j < gw * gh; j++) if (L0[j * 4 + 3] > 200) { for (k = 0; k < 3; k++) sk[k] += L0[j * 4 + k]; sn++; } sk = sk.map(function (q) { return q / Math.max(1, sn); });
+          var off = function (n, c) { return Math.hypot((F0[n] - F0[n + 1]) - (c[0] - c[1]), (F0[n + 2] - F0[n + 1]) - (c[2] - c[1])); };
+          for (j = 0; j < gw * gh; j++) far[j] = Math.max(0, Math.min(1, 1 - (Math.min(off(j * 4, sk), off(j * 4, hr)) - 32) / 22));
+        }
         var fd = fx.getImageData(0, 0, BW, BH), md = mx.getImageData(0, 0, BW, BH).data;
         for (var yy = 0; yy < BH; yy++) for (var xx = 0; xx < BW; xx++) {
-          var i = (yy * BW + xx) * 4, al = md[i + 3]; if (!al) { fd.data[i + 3] = 0; continue; }
+          var i = (yy * BW + xx) * 4, al = md[i + 3]; if (head && head[i + 3] > al) { var fx0 = Math.min(gw - 1, xx * gw / BW | 0), fy0 = Math.min(gh - 1, yy * gh / BH | 0); al = Math.max(al, head[i + 3] * far[fy0 * gw + fx0]); } if (!al) { fd.data[i + 3] = 0; continue; }
           var u = Math.max(0, Math.min(gw - 1.001, (xx + 0.5) * gw / BW - 0.5)), v = Math.max(0, Math.min(gh - 1.001, (yy + 0.5) * gh / BH - 0.5)), u0 = u | 0, v0 = v | 0, fu = u - u0, fv = v - v0, n0 = v0 * gw + u0;
           for (k = 0; k < 3; k++) {
             var t = (gain[n0 * 3 + k] * (1 - fu) + gain[(n0 + 1) * 3 + k] * fu) * (1 - fv) + (gain[(n0 + gw) * 3 + k] * (1 - fu) + gain[(n0 + gw + 1) * 3 + k] * fu) * fv;
