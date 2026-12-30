@@ -654,13 +654,13 @@
     if (tryN === 0 && engine !== 'local' && /Everyone wears the full costume/.test(prompt)) body.fluxModel = 'klein-9b';
     if (fm) body.fluxModel = fm[1];
     /* v290: with a costume, a close-up of each face goes along (up to 3): in the whole photo a face has some 130 pixels, and the AI
-       made up the rest. Off until it is proven on real answers: localStorage 'fs-ai-refs' = '1' */
-    var refsOn = false, closeUps = Promise.resolve(); try { refsOn = localStorage.getItem('fs-ai-refs') === '1'; } catch (e) { /* off */ }
+       made up the rest. v291: on (10 of 12 live answers kept the people and the pose); off with localStorage 'fs-ai-refs' = '0' */
+    var refsOn = true, closeUps = Promise.resolve(); try { refsOn = localStorage.getItem('fs-ai-refs') !== '0'; } catch (e) { /* on */ }
     if (refsOn && engine !== 'local' && /Everyone wears the full costume/.test(prompt) && FS.detectFaces) closeUps = FS.detectFaces(orig).then(function (all) {
       var rl = (FS.posingFaces ? FS.posingFaces(all) : all).slice().sort(function (a, b) { return b.w - a.w; }).slice(0, 3).sort(function (a, b) { return a.x - b.x; });
       if (!rl.length) return;
       body.refs = rl.map(function (f) { var s = Math.max(f.w, f.h) * 1.9, z = Math.round(Math.min(768, Math.max(384, s))), c = FS.canvas(z, z), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(orig, f.x + f.w / 2 - s / 2, f.y + f.h / 2 - s * 0.54, s, s, 0, 0, z, z); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; });
-      body.prompt = 'Image 1 is the photo to edit. ' + rl.map(function (f, n) { return 'Image ' + (n + 2) + ' is a close-up of ' + (rl.length > 1 ? 'person ' + (n + 1) + ' from the left' : 'the person') + ' in image 1'; }).join('. ') + '. Draw each face exactly as in its close-up: the same head shape, hairline, hair colour, jaw, skin with its marks and wrinkles, and the same expression, lit by the light of the new scene. One natural camera photograph, natural head size for the body. ' + body.prompt;
+      body.prompt = 'Image 1 is the photo to edit. ' + rl.map(function (f, n) { return 'Image ' + (n + 2) + ' is a close-up of ' + (rl.length > 1 ? 'person ' + (n + 1) + ' from the left' : 'the person') + ' in image 1'; }).join('. ') + '. The camera, the crop and the pose are those of image 1: every head stays at the same place, the same size and the same tilt, the arms where they are, the same distance from the camera; only the clothes and the background change. The close-ups only show what the faces look like. Draw each face exactly as in its close-up: the same head shape, hairline, hair colour no lighter, jaw, skin with its marks and wrinkles, and the same expression, lit by the light of the new scene. One natural camera photograph, natural head size for the body. ' + body.prompt;
       if (body.prompt.length > 3950) body.prompt = body.prompt.slice(0, 3950);
     }).catch(function () { /* without them */ });
     var tAsk = Date.now(), aiPx = 0;   /* v239: the AI's own picture size, before it is enlarged to the photo (how sharp it can print) */

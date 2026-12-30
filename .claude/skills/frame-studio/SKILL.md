@@ -3735,8 +3735,8 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   in from the edge; the outline, bun, neck and collar stay the design's). Skin keeps its own colour: light changes brightness, about half the
   tint, no hot spots. Not for small faces behind (under 62% of the largest), nor where the photo's tint is neither the person's skin nor hair.
 - Tried and left out: comparing the tint with the design's (brought back orange patches under warm light).
-- Customers see the 12 heroes the owner picked; `fs-ai-suits` = `1` shows all 27. Sending close-ups of the faces is off (`fs-ai-refs` = `1`;
-  server: `refs` → `input_image_1..3`) until real pictures prove it. A face out of focus in the photo still looks soft on a sharp costume.
+- Customers see the 12 heroes the owner picked; `fs-ai-suits` = `1` shows all 27. Close-ups of the faces (server: `refs` →
+  `input_image_1..3`): see v291. A face out of focus in the photo still looks soft on a sharp costume.
 - Tried and left out: cutting the photo's whole head and laying it on: no neck, looked pasted.
 - Tried and left out: counting fingers with MediaPipe's hand model. It was wrong on real photos too; hands are still checked by eye.
 
@@ -3787,3 +3787,11 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Narration and shots: `videos/promo-src/optimus-series/films.py` (`FILMS`, plus `MORE`, the depth scenes added before each film's closing cards). Screens: `capture/cap-series.cjs` → `optimus-series/cap/` (the guide film's screens plus every tool tab of Edit photo and the full editor, the local adjustments, the frame editor, and scrolled panes). Before/after examples of the local adjustments: `optimus-series/cap/ex-local-*.jpg`, made with `FS.processed` on media/real/wedding-1.
 - `videos/promo-src/series.py`: `write` (each film's `optimus-series/<slug>/script.json` for voice_edge.py), `build [slug…]` (→ `videos/promo-optimus-series-<slug>/`, layout from tutorial.py/guide3.py, English screens are not mirrored, zoom capped at 2.2), `publish <slug…>` (720p CRF 27 → `media/promo/series/en-<slug>.mp4` + poster at 4 s), `page` (writes `frame-studio/series.html`: table of contents, a player and a download link for each film).
 - Linked from download.html's film section (`dl_series_btn`, 11 languages). About 12 minutes to render a film here, two at a time.
+
+## v291: close-ups of the faces for the costume looks
+- `restyle` sends the photo and a close-up of each main face (up to 3) for looks with "Everyone wears the full costume". On by default;
+  `fs-ai-refs` = `0` turns it off. The AI's own drawing already looks like the people, with a natural head size; `keepFaces` finishes it.
+- Say in the prompt that the close-ups show only the faces and that camera, crop and pose are image 1's: without it the people were redrawn
+  standing, full body.
+- Live check on one couple photo: 10 of 12 answers kept, 2 refused by the guard (pose changed). About 5 s server, 11 to 14 s in all.
+- Not checked live: groups of more than 3, children, the new wording of the star keepers and "no helmets".
