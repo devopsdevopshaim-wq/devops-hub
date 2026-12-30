@@ -4997,5 +4997,12 @@
  "st_gm7_04": "Wilder Westen",
  "st_gm7_05": "Insel des Überlebens",
  "st_gm7_06": "Schatten-Samurai",
- "st_gm7_07": "Straßenrennen"
+ "st_gm7_07": "Straßenrennen",
+ "st_pc_busy": "🛑 Noch nicht gedruckte Seiten werden abgebrochen…",
+ "st_pc_title": "🖨️ In der Warteschlange sind auch Seiten eines anderen Programms",
+ "st_pc_a": "Auf dem Drucker",
+ "st_pc_b": "warten auch",
+ "st_pc_c": "Seiten, die nicht von hier gesendet wurden. Beim Abbrechen des Drucks werden auch sie abgebrochen.",
+ "st_pc_all": "Alle abbrechen",
+ "st_pc_keep": "Warteschlange behalten"
 }

@@ -4997,5 +4997,12 @@
  "st_gm7_04": "Far West",
  "st_gm7_05": "L'île de la survie",
  "st_gm7_06": "Samouraïs de l'ombre",
- "st_gm7_07": "Course de rue"
+ "st_gm7_07": "Course de rue",
+ "st_pc_busy": "🛑 Annulation des pages pas encore imprimées…",
+ "st_pc_title": "🖨️ La file contient aussi des pages d'un autre programme",
+ "st_pc_a": "Sur l'imprimante",
+ "st_pc_b": "attendent aussi",
+ "st_pc_c": "pages qui n'ont pas été envoyées d'ici. Annuler l'impression les annule aussi.",
+ "st_pc_all": "Tout annuler",
+ "st_pc_keep": "Garder la file"
 }

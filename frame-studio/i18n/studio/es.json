@@ -4997,5 +4997,12 @@
  "st_gm7_04": "Salvaje Oeste",
  "st_gm7_05": "Isla de supervivencia",
  "st_gm7_06": "Samuráis de las sombras",
- "st_gm7_07": "Carrera callejera"
+ "st_gm7_07": "Carrera callejera",
+ "st_pc_busy": "🛑 Cancelando las páginas aún sin imprimir…",
+ "st_pc_title": "🖨️ En la cola también hay páginas de otro programa",
+ "st_pc_a": "En la impresora",
+ "st_pc_b": "también esperan",
+ "st_pc_c": "páginas no enviadas desde aquí. Al cancelar la impresión también se cancelan.",
+ "st_pc_all": "Cancelar todas",
+ "st_pc_keep": "Dejar la cola"
 }

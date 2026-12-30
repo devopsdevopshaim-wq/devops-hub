@@ -2287,7 +2287,7 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
     - Where: `<photo folder>/ערוכות` (source), or the folder chosen with `files:choose-dir` (custom, kept in userData `edited-dir.json`).
     - Files: "name.jpg", "name (2).jpg" … one per copy (at most 50); leftover higher copies are deleted.
   - A photo without a path asks once for a folder.
-- **Before closing:** the window's `close` is held. Main sends `app:flush`, the page saves everything (`FS.saveAllEdited`) and answers `app:flushed` (25 s cap).
+- **Before closing:** the window's `close` is held. Main sends `app:flush`, the page saves everything (`FS.saveAllEdited`) and answers `app:flushed` (25 s cap). It also cancels the pages still waiting to print (`js/print-close.js`, `FS.cancelPrints`, v298): only on printers used in this run, asking first when another program's pages wait in the same queue. Every new way of sending to a printer must go through `FS.printSend`.
 - **The page (autosave.js, rewritten):**
   - The signature includes the copies, so a change of copies writes again.
   - A sweep every 15 s. The background queue never waits more than 15 s behind the owner's work.

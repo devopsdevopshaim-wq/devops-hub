@@ -346,12 +346,13 @@
       var c = FS.pageCanvas(pl, plan.pages[i], 300);
       return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.95); }).then(function (b) { return b.arrayBuffer(); }).then(function (ab) {
         c.width = c.height = 1;
-        return FSDesktop.print.sheet({ deviceName: dev, wMm: plan.paper[2], hMm: plan.paper[3], driverSize: drv, copies: 1, jpeg: new Uint8Array(ab) });
+        return FS.printSend(dev, function () { return FSDesktop.print.sheet({ deviceName: dev, wMm: plan.paper[2], hMm: plan.paper[3], driverSize: drv, copies: 1, jpeg: new Uint8Array(ab) }); });
       }).then(function (r) { if (!r || !r.ok) return Object.assign({ first: i === 0 }, r || { ok: false, reason: 'failed' }); i++; return next(); });
     }
     return (PD && PD.precheck ? PD.precheck(dev, retry) : Promise.resolve(true)).then(function (go) {
       if (!go) return;
       return next().then(function (r) {
+        if (r.stopped) return;   /* the program is closing */
         FS.busy();
         /* nothing printed and the way itself failed (not the printer): the old way, once */
         if (!r.ok && r.first && /^(powershell-failed|no-answer|not-windows|bad-image)$/.test(r.reason || '')) { console.warn('sheet print:', r.reason); plan._html = true; return FS.doPrint(plan, true).then(function (x) { delete plan._html; return x; }); }
@@ -446,7 +447,7 @@
         /* the printer first: off, out of paper or ribbon, jammed or open is shown before anything is sent */
         return (PD && PD.precheck ? PD.precheck(dev, function () { FS.doPrint(plan, viaDesktop); }) : Promise.resolve(true)).then(function (go) {
           if (!go) { FS.busy(); document.body.classList.remove('printing'); $('#print-root').innerHTML = ''; return; }
-          return FSDesktop.print.run({ deviceName: dev, wMm: plan.paper[2], hMm: plan.paper[3], driverSize: drv });
+          return FS.printSend(dev, function () { return FSDesktop.print.run({ deviceName: dev, wMm: plan.paper[2], hMm: plan.paper[3], driverSize: drv }); });
         }).then(function (r) { if (r === undefined) return;
           FS.busy(); document.body.classList.remove('printing'); $('#print-root').innerHTML = '';
           FS.toast(r && r.ok ? '🖨️ נשלח ל' + dev + ' · ' + plan.pages.length + ' דפים ' + plan.paper[1] + (drv ? ' (לפי גודל הנייר שבדרייבר)' : '') : '⚠️ ההדפסה לא יצאה (' + ((r && r.reason) || '') + ').', 6000);

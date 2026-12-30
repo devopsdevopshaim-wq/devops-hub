@@ -4997,5 +4997,12 @@
  "st_gm7_04": "Selvaggio West",
  "st_gm7_05": "Isola della sopravvivenza",
  "st_gm7_06": "Samurai delle ombre",
- "st_gm7_07": "Corsa su strada"
+ "st_gm7_07": "Corsa su strada",
+ "st_pc_busy": "🛑 Annullamento delle pagine non ancora stampate…",
+ "st_pc_title": "🖨️ In coda ci sono anche pagine di un altro programma",
+ "st_pc_a": "Sulla stampante",
+ "st_pc_b": "attendono anche",
+ "st_pc_c": "pagine non inviate da qui. Annullando la stampa si annullano anche queste.",
+ "st_pc_all": "Annulla tutte",
+ "st_pc_keep": "Mantieni la coda"
 }

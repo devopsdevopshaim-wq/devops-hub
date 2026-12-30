@@ -4997,5 +4997,12 @@
  "st_gm7_04": "Vahşi Batı",
  "st_gm7_05": "Hayatta Kalma Adası",
  "st_gm7_06": "Gölge Samurayları",
- "st_gm7_07": "Sokak Yarışı"
+ "st_gm7_07": "Sokak Yarışı",
+ "st_pc_busy": "🛑 Henüz basılmamış sayfalar iptal ediliyor…",
+ "st_pc_title": "🖨️ Kuyrukta başka bir programın sayfaları da var",
+ "st_pc_a": "Yazıcıda",
+ "st_pc_b": "ayrıca bekleyen",
+ "st_pc_c": "sayfa buradan gönderilmedi. Yazdırmayı iptal etmek onları da iptal eder.",
+ "st_pc_all": "Hepsini iptal et",
+ "st_pc_keep": "Kuyruğu bırak"
 }

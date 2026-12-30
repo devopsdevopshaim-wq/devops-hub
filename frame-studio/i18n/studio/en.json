@@ -4997,5 +4997,12 @@
  "st_gm7_04": "Wild West",
  "st_gm7_05": "Survival Island",
  "st_gm7_06": "Shadow Samurai",
- "st_gm7_07": "Street Race"
+ "st_gm7_07": "Street Race",
+ "st_pc_busy": "🛑 Cancelling pages not printed yet…",
+ "st_pc_title": "🖨️ Another program's pages are in the queue too",
+ "st_pc_a": "On the printer",
+ "st_pc_b": "there are also",
+ "st_pc_c": "waiting pages not sent from here. Cancelling the printing cancels them too.",
+ "st_pc_all": "Cancel them all",
+ "st_pc_keep": "Keep the queue"
 }
