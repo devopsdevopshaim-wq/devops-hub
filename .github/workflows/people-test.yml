@@ -3,9 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       style: { description: 'style id', required: false, default: 'big-head' }
-  push:
-    branches: [ccr-eb804aa8-aja6m4]
-    paths: [.github/workflows/people-test.yml, .github/scripts/people-test.cjs]
+  # by hand only: every run uses the owner's AI quota
 permissions:
   contents: write
 jobs:
