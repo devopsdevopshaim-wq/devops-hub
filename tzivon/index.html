@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>צבעון</title>
+<meta name="description" content="צבעון, תוכנת עיצוב בעברית: הזמנות, פוסטים, פליירים, כרטיסי ביקור, תפריטים ומצגות. תבניות מקוריות והורדה ל־PDF ולתמונה.">
+<meta name="claude:search" content="A Hebrew right-to-left graphic design editor in the browser. A person picks an original template or a size, edits text, photos, shapes and ornaments on a page, and downloads PNG, JPG or a print PDF. White workspace with tulip red accents; also described as an online design studio, invitation maker or poster editor.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="home">
+<header id="top">
+  <button type="button" class="brand" data-a="home" title="לדף הבית"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 31V17" stroke="#5c7a4e" stroke-width="2.4" stroke-linecap="round"/><path d="M16 29C9 29 6 25 5 20c6 0 10 3 11 9Zm0 0c7 0 10-4 11-9-6 0-10 3-11 9Z" fill="#5c7a4e"/><path d="M7 4c1 9 3 14 9 14S24 13 25 4l-5 4-4-7-4 7-5-4Z" fill="#c5283d"/></svg><b>צבעון</b></button>
+  <div class="ed">
+    <input id="name" aria-label="שם העיצוב" maxlength="80"><span id="saved" role="status"></span><i class="sp"></i>
+    <button type="button" class="ib" id="undo" data-a="undo" data-i="undo-2" title="ביטול" aria-label="ביטול"></button><button type="button" class="ib" id="redo" data-a="redo" data-i="redo-2" title="חזרה" aria-label="חזרה"></button>
+    <button type="button" class="tb wd" id="sizeb" data-a="size" data-i="scaling" title="שינוי גודל"><span></span></button><button type="button" class="ib" data-a="show" data-i="play" title="הצגה על כל המסך" aria-label="הצגה על כל המסך"></button><button type="button" class="ib wd" data-a="help" data-i="circle-question-mark" title="קיצורי מקלדת" aria-label="קיצורי מקלדת"></button>
+    <button type="button" class="main" data-a="out" data-i="download" aria-label="הורדה"><span>הורדה</span></button>
+  </div>
+</header>
+<main id="home"></main>
+<div id="app">
+  <nav id="rail" aria-label="כלים"></nav>
+  <aside id="panel" aria-label="הוספה"></aside>
+  <div id="mid">
+    <div id="stage" dir="ltr" tabindex="-1"><div id="sheet"><canvas id="cv" role="img" aria-label="העיצוב. רשימת הפריטים נמצאת בלשונית שכבות"></canvas><div id="ov"></div></div></div>
+    <div id="mini"></div>
+    <footer id="foot"><div id="pages"></div><div class="pt"><button type="button" class="ib" id="pgf" data-a="pgf" data-i="chevron-up" title="הדף אחד קודם" aria-label="הזזת הדף מקום אחד קדימה"></button><button type="button" class="ib" id="pgb" data-a="pgb" data-i="chevron-down" title="הדף אחד אחרי" aria-label="הזזת הדף מקום אחד אחורה"></button><button type="button" class="ib" data-a="pgdup" data-i="copy" title="שכפול הדף" aria-label="שכפול הדף"></button><button type="button" class="ib" id="pgdel" data-a="pgdel" data-i="trash-2" title="מחיקת הדף" aria-label="מחיקת הדף"></button></div><div class="zm"><button type="button" class="ib" data-a="zout" data-i="minus" title="הרחקה" aria-label="הרחקה"></button><button type="button" id="zoomv" class="tb" data-a="fit" title="התאמה לחלון"></button><button type="button" class="ib" data-a="zin" data-i="plus" title="קירוב" aria-label="קירוב"></button></div></footer>
+  </div>
+  <aside id="insp" aria-label="מאפיינים"></aside>
+</div>
+<dialog id="dlg"></dialog>
+<div id="busy" hidden></div>
+<div id="say" role="status"></div>
+<input type="file" id="file" accept="image/*" multiple hidden><input type="file" id="proj" accept=".json,application/json" hidden>
+<script src="js/data.js"></script><script src="vendor/qrcode.js"></script><script src="js/shapes.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/files.js"></script><script src="js/ai.js"></script><script src="js/editor.js"></script><script src="js/ui.js"></script>
+<script>if ('serviceWorker' in navigator && window.isSecureContext && !window.claude) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
+</body>
+</html>
