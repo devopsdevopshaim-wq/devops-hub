@@ -4989,5 +4989,12 @@
  "st_cty_10": "Bujará y la Ruta de la Seda",
  "st_cty_11": "Etiopía festiva",
  "st_cty_12": "Corea real",
- "st_cty_13": "Escocia de las Highlands"
+ "st_cty_13": "Escocia de las Highlands",
+ "st_pc_busy": "🛑 Cancelando las páginas aún sin imprimir…",
+ "st_pc_title": "🖨️ En la cola también hay páginas de otro programa",
+ "st_pc_a": "En la impresora",
+ "st_pc_b": "también esperan",
+ "st_pc_c": "páginas no enviadas desde aquí. Al cancelar la impresión también se cancelan.",
+ "st_pc_all": "Cancelar todas",
+ "st_pc_keep": "Dejar la cola"
 }

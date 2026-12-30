@@ -4989,5 +4989,12 @@
  "st_cty_10": "Bucara e a Rota da Seda",
  "st_cty_11": "Etiópia festiva",
  "st_cty_12": "Coreia real",
- "st_cty_13": "Escócia das Highlands"
+ "st_cty_13": "Escócia das Highlands",
+ "st_pc_busy": "🛑 A cancelar as páginas ainda não impressas…",
+ "st_pc_title": "🖨️ Há também páginas de outro programa na fila",
+ "st_pc_a": "Na impressora",
+ "st_pc_b": "também aguardam",
+ "st_pc_c": "páginas que não foram enviadas daqui. Cancelar a impressão também as cancela.",
+ "st_pc_all": "Cancelar todas",
+ "st_pc_keep": "Manter a fila"
 }

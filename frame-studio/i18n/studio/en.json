@@ -4989,5 +4989,12 @@
  "st_cty_10": "Bukhara and the Silk Road",
  "st_cty_11": "Festive Ethiopia",
  "st_cty_12": "Royal Korea",
- "st_cty_13": "Highland Scotland"
+ "st_cty_13": "Highland Scotland",
+ "st_pc_busy": "🛑 Cancelling pages not printed yet…",
+ "st_pc_title": "🖨️ Another program's pages are in the queue too",
+ "st_pc_a": "On the printer",
+ "st_pc_b": "there are also",
+ "st_pc_c": "waiting pages not sent from here. Cancelling the printing cancels them too.",
+ "st_pc_all": "Cancel them all",
+ "st_pc_keep": "Keep the queue"
 }

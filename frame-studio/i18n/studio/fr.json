@@ -4989,5 +4989,12 @@
  "st_cty_10": "Boukhara et la route de la soie",
  "st_cty_11": "Éthiopie en fête",
  "st_cty_12": "Corée royale",
- "st_cty_13": "Écosse des Highlands"
+ "st_cty_13": "Écosse des Highlands",
+ "st_pc_busy": "🛑 Annulation des pages pas encore imprimées…",
+ "st_pc_title": "🖨️ La file contient aussi des pages d'un autre programme",
+ "st_pc_a": "Sur l'imprimante",
+ "st_pc_b": "attendent aussi",
+ "st_pc_c": "pages qui n'ont pas été envoyées d'ici. Annuler l'impression les annule aussi.",
+ "st_pc_all": "Tout annuler",
+ "st_pc_keep": "Garder la file"
 }
