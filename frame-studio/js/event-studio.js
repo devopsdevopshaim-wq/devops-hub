@@ -207,11 +207,10 @@
   /* ---------- magnet design from a description (the window and the image AI: ai-designs.js) ---------- */
   var COLORS = { 'זהב': '#c9a45c', 'זהוב': '#c9a45c', 'ורוד': '#e9a8a6', 'פודרה': '#e9b8b0', 'אדום': '#b91c1c', 'בורדו': '#7f1d1d', 'כחול': '#1d4ed8', 'נייבי': '#1d2d6e', 'תכלת': '#9cc3e6', 'ירוק': '#15803d', 'זית': '#a3b18a', 'מרווה': '#a3b18a', 'סגול': '#7b5cff', 'לילך': '#c4b5fd', 'שחור': '#111111', 'לבן': '#ffffff', 'שמנת': '#f4efe6', 'כסף': '#c0c4cc', 'כתום': '#f97316', 'צהוב': '#facc15', 'טורקיז': '#14b8a6' };
   var TYPEWORDS = [['חתונ', 'wedding'], ['מצו', 'barmitzvah'], ['ברית', 'brit'], ['בריתה', 'brit'], ['הולדת', 'birthday'], ['חינה', 'henna'], ['חברה', 'company'], ['כנס', 'company'], ['אירוס', 'engagement'], ['חג', 'holiday'], ['חנוכ', 'holiday'], ['פסח', 'holiday'], ['ראש השנה', 'holiday']];
-  /* without an answer from the text AI: the event, the names and the colours that the words say */
+  /* without an answer from the text AI: the event and the names that the words say (colours and directions: ai-designs.js) */
   function localDesign(t) {
     var o = { type: $('#ev-type').value || 'wedding' };
     TYPEWORDS.some(function (w) { if (t.indexOf(w[0]) > -1) { o.type = w[1]; return true; } });
-    o.said = Object.keys(COLORS).filter(function (w) { return t.indexOf(w) > -1; }).slice(0, 4).map(function (w) { return COLORS[w]; }).join(', ');
     var m = t.match(/([\u05d0-\u05ea]{2,})\s*(?:&|\+|ו־|ו-)\s*([\u05d0-\u05ea]{2,})/) || t.match(/של\s+([\u05d0-\u05ea]{2,})\s+ו([\u05d0-\u05ea]{2,})/);
     if (m) o.names = m[1] + ' & ' + m[2];
     return o;

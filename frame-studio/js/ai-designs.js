@@ -19,7 +19,7 @@
     ['marble', 'שיש וזהב', '🏛️', 'wedding company', '#f3f1ee', 'Bellefair', 'modern luxury: white marble with thin flowing gold veins and a slim polished gold geometric line around the window'],
     ['tuscany', 'גן ים־תיכוני', '🍋', 'wedding engagement holiday', '#fbf6e6', 'Frank Ruhl Libre', 'Mediterranean garden: painted olive branches, lemons and small blue flowers, fresh watercolour on cream paper'],
     ['rustic', 'כפרי ונורות', '💡', 'wedding birthday', '#ead9c0', 'Amatic SC', 'rustic evening: warm light wood, delicate greenery and a string of small glowing bulbs along the top'],
-    ['night-gold', 'לילה מוזהב', '🌙', 'wedding engagement birthday', '#14182b', 'Bellefair', 'starry night: deep midnight blue with fine gold constellations, a slender crescent moon and gold dust, elegant and calm'],
+    ['night-gold', 'לילה מוזהב', '🌙', 'wedding engagement birthday', '#14182b', 'Bellefair', 'starry night: deep midnight blue with fine gold constellations, a slender crescent moon in the top corner and gold dust, elegant and calm'],
     ['hearts', 'לבבות בצבעי מים', '💞', 'engagement wedding', '#fdf1f0', 'Amatic SC', 'tender watercolour hearts in blush, coral and rose drifting along the edges, airy and romantic'],
     ['moroccan', 'חינה מרוקאית', '🪔', 'henna', '#6d1420', 'Frank Ruhl Libre', 'Moroccan henna night: rich burgundy with intricate gold arabesque and zellige tile patterns, hanging brass lanterns at the top corners'],
     ['yemenite', 'חינה תימנית', '📿', 'henna', '#3a1410', 'Suez One', 'Yemenite henna: dark red velvet with fine silver and gold filigree jewellery patterns, coral beads and small embroidered bands'],
@@ -55,18 +55,34 @@
     return out;
   };
   function hex(v) { return /^#[0-9a-f]{6}$/i.test(v || '') ? v : ''; }
+  /* the words of the description read here: colours, directions and names. The text AI may take half a minute when it is busy,
+     so it gets TEXT_WAIT and then this reading is used */
+  var TEXT_WAIT = 12000, HUE = { 'זית': 'olive green', 'ירוק': 'green', 'מנטה': 'mint', 'זהב': 'gold', 'זהוב': 'gold', 'כסף': 'silver', 'כסוף': 'silver', 'בורדו': 'burgundy', 'אדום': 'red', 'אדומ': 'red', 'ורוד': 'blush pink', 'אפרסק': 'peach', 'כתום': 'orange', 'צהוב': 'yellow', 'שמנת': 'cream', 'בז': 'beige', 'לבן': 'white', 'לבנ': 'white', 'שחור': 'black', 'אפור': 'grey', 'תכלת': 'sky blue', 'כחול': 'blue', 'נייבי': 'navy', 'טורקיז': 'turquoise', 'סגול': 'purple', 'לילך': 'lilac', 'חום': 'brown', 'טבעי': 'natural earthy' };
+  var WORDS = { 'בוהו': 'boho', 'פמפס': 'boho', 'ורדים': 'white-roses', 'פרחונ': 'white-roses', 'קלאסי': 'white-roses', 'רומנטי': 'hearts', 'שיש': 'marble', 'יוקר': 'marble', 'אלגנט': 'marble', 'לימונ': 'tuscany', 'גן': 'tuscany', 'זיתים': 'tuscany', 'כפרי': 'rustic', 'עץ': 'rustic', 'נורות': 'rustic', 'כוכבים': 'night-gold', 'לילה': 'night-gold', 'לבבות': 'hearts', 'מרוק': 'moroccan', 'תימנ': 'yemenite', 'מנדל': 'mandala', 'הוד': 'mandala',
+    'ירושלי': 'jerusalem', 'תכלת': 'tallit', 'גרפיטי': 'urban', 'רחוב': 'urban', 'ניאון': 'urban', 'פרפר': 'butterflies', 'עננ': 'clouds', 'ירח': 'clouds', 'ארנב': 'bunny', 'ספארי': 'safari', 'חיות': 'safari', 'ג׳ונגל': 'safari', 'חלל': 'space', 'חד קרן': 'unicorn', 'חד־קרן': 'unicorn', 'קשת': 'unicorn', 'ממתק': 'candy', 'בלונ': 'balloons', 'נקי': 'modern', 'מינימל': 'modern', 'הייטק': 'tech', 'טכנולוג': 'tech', 'ראש השנה': 'pomegranate', 'רימונ': 'pomegranate', 'חנוכה': 'lights', 'פסח': 'spring', 'אביב': 'spring' };
+  function said(map, t) { var o = []; Object.keys(map).forEach(function (w) { if (new RegExp('(^|[^\\u05d0-\\u05ea])[ובהל]?' + w).test(t) && o.indexOf(map[w]) < 0) o.push(map[w]); }); return o; }
+  function readHere(t) {
+    var l = EF.local(t), names = l.names || '', plain = function (w) { return !said(HUE, w).length && !said(WORDS, w).length; };
+    if (!names) t.split(/[,.;\n]/).reverse().some(function (part) {
+      var m = part.trim().match(/(?:^|\sשל\s+)([\u05d0-\u05ea]{2,})\s+ו([\u05d0-\u05ea]{2,})$/), one = part.trim().match(/\sשל\s+([\u05d0-\u05ea]{2,})$/);
+      if (m && plain(m[1]) && plain(m[2])) names = m[1] + ' & ' + m[2]; else if (one && plain(one[1])) names = one[1]; return !!names;
+    });
+    return { type: l.type, names: names, colors: said(HUE, t).slice(0, 4).join(', '), directions: said(WORDS, t) };
+  }
+  FS.readDescription = readHere;
   function plan(text, chosen) {
     var form = EF.read(), base = { type: form.type, names: form.names, hashtag: form.hashtag, date: form.date, greeting: '', colors: '', theme: '', font: '' };
     if (!text) return Promise.resolve(Object.assign(base, { want: chosen, seed: Date.now() % 997 }));
     var types = FS.EVENTS.map(function (e) { return e.id + '=' + e.name; }).join(', '), prompt = 'You are the art director of an event photo-magnet studio. The customer describes the event (Hebrew): "' + text.replace(/"/g, "'") + '". Answer ONLY JSON: ' +
       '{"type":"one of: ' + types + '","names":"the celebrants\' names or title in Hebrew exactly as given, or empty","hashtag":"or empty","greeting":"short Hebrew greeting","colors":"the palette in English, 2-4 colours; empty if not said","theme":"the visual theme in English, up to 25 words: motifs, style, mood; no names and no words to write",' +
       '"font":"one of: ' + FS.FONTS.map(function (f) { return f[0]; }).join(', ') + '","directions":["4 different ids that suit best, from: ' + DIRS.map(function (d) { return d[0]; }).join(', ') + '"]}';
-    return FS.askServer({ action: 'ai', tag: 'photo', prompt: prompt }).then(function (r) {
+    var here = readHere(text), slow = new Promise(function (ok, no) { setTimeout(function () { no(new Error('slow')); }, TEXT_WAIT); });
+    return Promise.race([FS.askServer({ action: 'ai', tag: 'photo', prompt: prompt }), slow]).then(function (r) {
       if (!r || !r.ok) throw new Error('ai-failed');
       return JSON.parse(String(r.text).replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
-    }).catch(function () { var l = EF.local(text); return { type: l.type, names: l.names, colors: l.said || '', theme: '', font: '' }; }).then(function (j) {
+    }).catch(function () { return here; }).then(function (j) {
       var str = function (v, n) { return typeof v === 'string' ? v.trim().slice(0, n) : ''; };
-      return Object.assign(base, { type: FS.event(j.type).id, names: str(j.names, 60) || base.names, hashtag: str(j.hashtag, 40) || base.hashtag, greeting: str(j.greeting, 80), colors: str(j.colors, 120), theme: str(j.theme, 240),
+      return Object.assign(base, { type: (FS.EVENTS.filter(function (e) { return e.id === j.type || e.name === j.type; })[0] || { id: here.type }).id, names: str(j.names, 60) || here.names || base.names, hashtag: str(j.hashtag, 40) || base.hashtag, greeting: str(j.greeting, 80), colors: str(j.colors, 120) || here.colors, theme: str(j.theme, 240),
         font: FS.FONTS.some(function (f) { return f[0] === j.font; }) ? j.font : '', want: chosen.length ? chosen : (Array.isArray(j.directions) ? j.directions : []), seed: seedOf(text) });
     });
   }
@@ -86,9 +102,9 @@
   }
   var RULES = 'The flat pure green (#00FF00) rectangle is the photo window: keep it exactly where it is, the same size, perfectly flat green, with nothing over it. No text, letters, numbers, logos, people or photo anywhere. ';
   FS.newFramePrompt = function (d, p) {
-    return 'This picture is the layout of a fridge photo-magnet frame. Paint the finished decorative frame on the plain area around the green window, edge to edge. ' + RULES +
+    return 'This picture is the layout of a fridge photo-magnet frame. Paint the finished decorative frame on the plain border around the green window, on all sides, out to the edges of the picture. ' + RULES +
       'Design: ' + d[6] + '. ' + (p.theme ? 'The event: ' + p.theme + '. ' : 'For a ' + (EN[p.type] || 'celebration') + '. ') + (p.colors ? 'Use this colour palette: ' + p.colors + '. ' : '') +
-      'Keep the strip under the window calm and almost plain (names are added there later); ornaments stay in the corners and along the edges. ' +
+      'The strip under the window is an empty name plate: plain background only, no ornament, line, moon or flower in it. Ornaments stay in the top and side edges and the far corners, and nothing hangs over the green window. ' +
       'Flat front view, print quality, crisp fine detail, balanced composition, the work of a top stationery designer.';
   };
   var MORE = [
@@ -96,16 +112,49 @@
     ['צבעים אחרים', 'Keep the same style and motifs, and change the whole palette to a different harmonious one.'],
     ['עדין יותר', 'Keep the same motifs and colours in a lighter, more minimal version with fewer and finer ornaments and more calm space.']
   ];
-  FS.moreFramePrompt = function (k) { return 'This picture is a decorative photo-magnet frame. Design a new frame of the same family. ' + RULES + MORE[k][1] + ' Keep the strip under the window calm and almost plain. Flat front view, edge to edge, print quality, crisp fine detail.'; };
+  FS.moreFramePrompt = function (k) { return 'This picture is a decorative photo-magnet frame. Design a new frame of the same family. ' + RULES + MORE[k][1] + ' The strip under the window is an empty name plate: plain background only. Nothing hangs over the green window. Flat front view, edge to edge, print quality, crisp fine detail.'; };
 
+  /* leaves over the window leave dark green shadows of it: those next to the cut are cut too, and a green edge loses its green */
+  function noGreen(c, box) {
+    var x = c.getContext('2d'), W = c.width, H = c.height, d = x.getImageData(0, 0, W, H), p = d.data, q = [], i, w = box.win, m = Math.round(Math.min(W, H) * 0.04);
+    var X0 = Math.max(1, w.x - m), Y0 = Math.max(1, w.y - m), X1 = Math.min(W - 2, w.x + w.w + m), Y1 = Math.min(H - 2, w.y + w.h + m);
+    function spill(k) { var r = p[k], g = p[k + 1], b = p[k + 2]; return p[k + 3] > 0 && g > 28 && g > 1.75 * r && g > 1.75 * b; }
+    for (var y = Y0; y <= Y1; y++) for (var xx = X0; xx <= X1; xx++) { var a0 = (y * W + xx) * 4; if (p[a0 + 3] && p[a0 + 1] > 120 && spill(a0)) p[a0 + 3] = 0; if (!p[a0 + 3]) q.push(y * W + xx); }
+    var edge = [];
+    while (q.length) {
+      i = q.pop(); var ix = i % W, iy = (i / W) | 0; if (ix < X0 || ix > X1 || iy < Y0 || iy > Y1) continue;
+      [i - 1, i + 1, i - W, i + W].forEach(function (n) { var k = n * 4; if (!p[k + 3]) return; if (spill(k)) { p[k + 3] = 0; q.push(n); } else edge.push(n); });
+    }
+    /* the pixels around the cut: no green over the other two colours when they are clearly tinted by the window */
+    edge.forEach(function (n) { for (var dy = -3; dy <= 3; dy++) for (var dx = -3; dx <= 3; dx++) { var k = (n + dy * W + dx) * 4; if (k < 0 || k >= p.length || !p[k + 3]) continue; var top = Math.max(p[k], p[k + 2]); if (p[k + 1] > top * 1.35) p[k + 1] = Math.round(top * 1.1); } });
+    x.putImageData(d, 0, 0);
+  }
+  /* where the names stand: when the model drew something there, its own average colour is laid softly over it, so they read */
+  function calmBand(c, h) {
+    var y = h.y + h.h, bh = c.height - y, x = c.getContext('2d'); if (bh < c.height * 0.06) return;
+    var X = Math.round(c.width * 0.2), Y = Math.round(y + bh * 0.18), w = Math.round(c.width * 0.6), hh = Math.round(bh * 0.66), d = x.getImageData(X, Y, w, hh).data, n = 0, s = [0, 0, 0], l = 0, l2 = 0;
+    for (var i = 0; i < d.length; i += 16) if (d[i + 3] > 200) { var v = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; l += v; l2 += v * v; n++; }
+    if (!n || Math.sqrt(Math.max(0, l2 / n - (l / n) * (l / n))) < 9) return;
+    var o = FS.canvas(c.width, c.height), z = o.getContext('2d'); z.filter = 'blur(' + Math.round(bh * 0.13) + 'px)'; z.globalAlpha = 0.9;
+    z.fillStyle = 'rgb(' + s.map(function (v) { return Math.round(v / n); }).join(',') + ')'; z.beginPath(); z.ellipse(c.width / 2, y + bh * 0.5, c.width * 0.33, bh * 0.36, 0, 0, 7); z.fill();
+    x.save(); x.globalCompositeOperation = 'source-atop'; x.drawImage(o, 0, 0); x.restore();
+  }
   /* the frame cut out of the answer; the colour of the names from the band they stand on */
+  /* a frame with nothing drawn around the window (the model put its drawing inside the window, and it was cut away) */
+  function bare(c, h) {
+    var S = 96, o = FS.canvas(S, S), x = o.getContext('2d'); x.drawImage(c, 0, 0, S, S); var d = x.getImageData(0, 0, S, S).data, n = 0, l = [0, 0, 0], l2 = [0, 0, 0], end = Math.round((h.y + h.h) / c.height * S), m = [Math.round(h.x / c.width * S), Math.round((h.x + h.w) / c.width * S), Math.round(h.y / c.height * S)];
+    for (var y = 0; y < end; y++) for (var i = 0; i < S; i++) { if (y > m[2] - 2 && i > m[0] - 2 && i < m[1] + 2) continue; var k = (y * S + i) * 4; for (var q = 0; q < 3; q++) { l[q] += d[k + q]; l2[q] += d[k + q] * d[k + q]; } n++; }
+    var most = n ? Math.max.apply(null, l.map(function (v, z) { return Math.sqrt(Math.max(0, l2[z] / n - (v / n) * (v / n))); })) : 99; return most < 9;
+  }
   function cut(img, box) {
     var k = FS.keyGreenWindow(img, box.W, box.H), want = box.win.w * box.win.h, c, h;
-    if (k && k.hole.w * k.hole.h > want * 0.55 && k.hole.w * k.hole.h < want * 1.35) { c = k.canvas; h = k.hole; }
+    if (k && k.hole.w * k.hole.h > want * 0.55 && k.hole.w * k.hole.h < want * 1.35) { c = k.canvas; h = k.hole; noGreen(c, box); }
     else {
       c = FS.canvas(box.W, box.H); var x = c.getContext('2d'), iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, s = Math.max(box.W / iw, box.H / ih);
       x.imageSmoothingQuality = 'high'; x.drawImage(img, (box.W - iw * s) / 2, (box.H - ih * s) / 2, iw * s, ih * s); h = box.win; x.clearRect(h.x, h.y, h.w, h.h);
     }
+    if (bare(c, h)) throw new Error('bare');
+    calmBand(c, h);
     /* the photo reaches a little under the frame, so no thin line shows between them */
     var B = Math.round(Math.min(box.W, box.H) * 0.009);
     return { canvas: c, ink: FS.inkOn(c, h), hole: { x: (h.x - B) / box.W, y: (h.y - B) / box.H, w: (h.w + 2 * B) / box.W, h: (h.h + 2 * B) / box.H } };
@@ -118,13 +167,17 @@
     if (!n) return '#ffffff'; var L = lum(s[0] / n, s[1] / n, s[2] / n);
     return (L + 0.05) / (lum(43, 33, 24) + 0.05) > (lum(255, 248, 234) + 0.05) / (L + 0.05) ? '#2b2118' : '#fff8ea';
   };
+  /* a drawing that went into the window is asked for once more, with the point said again */
   FS.aiNewFrame = function (o) {
+    return askFrame(o).catch(function (e) { if (!e || e.message !== 'bare') throw e; return askFrame(Object.assign({}, o, { prompt: o.prompt + ' Important: draw all the ornaments on the border OUTSIDE the green rectangle, all around it; the green rectangle itself stays empty green.' })); });
+  };
+  function askFrame(o) {
     var box = o.box, src = o.from || guide(box, o.paper), W = box.W, H = box.H, gw = W >= H ? 1024 : Math.round(1024 * W / H / 16) * 16, gh = W >= H ? Math.round(1024 * H / W / 16) * 16 : 1024;
     return FS.askServer({ action: 'restyle', prompt: o.prompt, image: b64(scaled(src, 1280)), small: b64(scaled(src, 496)), mime: 'image/jpeg', w: gw, h: gh }).then(function (r) {
       if (!r || !r.ok || !r.image) throw new Error(r && r.error || 'ai-failed');
       return FS.loadImg('data:' + (r.mime || 'image/png') + ';base64,' + r.image);
     }).then(function (im) { return cut(im, box); });
-  };
+  }
 
   /* ---------- the window ---------- */
   var root = document.createElement('div'); root.id = 'ad'; root.hidden = true; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'ad-h');
@@ -180,7 +233,7 @@
     var ready = j.from ? FS.loadImg(j.from.src).then(function (im) { var c = guide(j.box, '#ffffff'); c.getContext('2d').drawImage(im, 0, 0, j.box.W, j.box.H); return c; }) : Promise.resolve(null);
     return ready.then(function (from) { return FS.aiNewFrame({ box: j.box, paper: j.paper, prompt: j.prompt, from: from }); }).then(function (r) {
       j.src = r.canvas.toDataURL('image/png'); j.ink = r.ink; j.hole = r.hole; return preview(j);
-    }).then(function () { j.st = 'ok'; }, function (e) { j.st = 'err'; j.code = e && e.message; j.err = j.code === 'plan-limit' ? 'נגמרו עיצובי ה־AI להיום' : FS.aiError(j.code); }).then(cards);
+    }).then(function () { j.st = 'ok'; }, function (e) { j.st = 'err'; j.code = e && e.message; j.err = j.code === 'bare' ? 'לא הצליח' : j.code === 'plan-limit' ? 'נגמרו עיצובי ה־AI להיום' : FS.aiError(j.code); }).then(cards);
   }
   /* two at a time; an allowance that ran out, or the stop button, ends the rest without asking for them */
   function go(list, again) {

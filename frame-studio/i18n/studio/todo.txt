@@ -1,3 +1,41 @@
+js/ai-designs.js	(^|[^\\u05d0-\\u05ea])[ובהל]?
+js/ai-designs.js	אביב
+js/ai-designs.js	אדומ
+js/ai-designs.js	אפור
+js/ai-designs.js	אפרסק
+js/ai-designs.js	ארנב
+js/ai-designs.js	בז
+js/ai-designs.js	בלונ
+js/ai-designs.js	גן
+js/ai-designs.js	ג׳ונגל
+js/ai-designs.js	הוד
+js/ai-designs.js	ורדים
+js/ai-designs.js	זיתים
+js/ai-designs.js	חד קרן
+js/ai-designs.js	חד־קרן
+js/ai-designs.js	חנוכה
+js/ai-designs.js	טכנולוג
+js/ai-designs.js	יוקר
+js/ai-designs.js	ירושלי
+js/ai-designs.js	ירח
+js/ai-designs.js	כסוף
+js/ai-designs.js	כפרי
+js/ai-designs.js	לבנ
+js/ai-designs.js	לימונ
+js/ai-designs.js	ממתק
+js/ai-designs.js	מנדל
+js/ai-designs.js	מנטה
+js/ai-designs.js	מרוק
+js/ai-designs.js	נורות
+js/ai-designs.js	עננ
+js/ai-designs.js	עץ
+js/ai-designs.js	פמפס
+js/ai-designs.js	פרחונ
+js/ai-designs.js	פרפר
+js/ai-designs.js	רחוב
+js/ai-designs.js	רימונ
+js/ai-designs.js	שיש
+js/ai-designs.js	תימנ
 js/deals.js	value="חברה">חברה בע״מ
 js/deals.js	value="מורשה">עוסק מורשה
 js/deals.js	value="פטור">עוסק פטור
