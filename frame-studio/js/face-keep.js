@@ -27,6 +27,10 @@
   function detectAll(lm, c) {
     var L = detect(lm, c); if (!FS.detectFaces) return Promise.resolve(L);
     return FS.detectFaces(c).catch(function () { return []; }).then(function (F) {
+      /* v299: heads side by side: the landmarker laid one more face across two of them. Two faces closer than half a face are one;
+         the one that sits on a face the finder saw stays */
+      function away(P) { var b = box(P); return (F || []).reduce(function (m, f) { return Math.min(m, Math.hypot(f.x + f.w / 2 - b.cx, f.y + f.h / 2 - b.cy) / b.w); }, 9); }
+      if (F && F.length) L = L.filter(function (P, i) { var b = box(P), d = away(P); return !L.some(function (R, j) { var e = box(R), dr = away(R); return j !== i && Math.hypot(e.cx - b.cx, e.cy - b.cy) < Math.max(b.w, e.w) * 0.5 && (dr < d || dr === d && j < i); }); });
       (F || []).forEach(function (f) {
         var cx = f.x + f.w / 2, cy = f.y + f.h / 2;
         if (L.some(function (P) { var b = box(P); return Math.hypot(b.cx - cx, b.cy - cy) < Math.max(b.w, f.w) * 0.6; })) return;
@@ -37,6 +41,20 @@
       });
       return L;
     });
+  }
+  /* v299: a face the finder missed in the answer, looked for in a close crop where it stands in the photo (heads close together hide one another) */
+  function lookAt(lm, c, P, others) {
+    var b = box(P), out = null;
+    [[1.7], [2.4], [1.35], [1.7, 1], [2.4, 1], [1.35, 1]].some(function (v) {
+      var m = v[0];
+      var s = Math.max(b.w, b.h) * m, X = Math.max(0, b.cx - s / 2), Y = Math.max(0, b.cy - s / 2), w = Math.min(c.width - X, s), h = Math.min(c.height - Y, s), z = 512 / Math.max(w, h), t = FS.canvas(Math.round(w * z), Math.round(h * z)), x = t.getContext('2d'), bd = b.w * 0.5;
+      x.imageSmoothingQuality = 'high'; x.drawImage(c, X, Y, w, h, 0, 0, t.width, t.height);
+      /* the heads beside it painted over, so the finder settles on this one */
+      if (v[1]) others.forEach(function (o) { var e = box(o); x.fillStyle = '#777'; x.beginPath(); x.ellipse((e.cx - X) * z, (e.cy - Y) * z, e.w * 0.46 * z, e.h * 0.5 * z, 0, 0, 7); x.fill(); });
+      (lm.detect(t).faceLandmarks || []).forEach(function (pts) { var Q = pts.map(function (q) { return { x: X + q.x * w, y: Y + q.y * h }; }), e = box(Q), d = Math.hypot(e.cx - b.cx, e.cy - b.cy), r = e.w / b.w; if (d < bd && r > 0.6 && r < 1.6) { bd = d; out = Q; } });
+      return !!out;
+    });
+    return out;
   }
   function box(pts) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; OVAL.forEach(function (i) { var q = pts[i]; x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; }
   /* the similarity (scale, rotation, move) that takes the original face's points onto the new face's points */
@@ -155,21 +173,32 @@
       function posing(L, min) { var t = L.reduce(function (m, P) { return Math.max(m, box(P).w); }, 0); return L.map(function (P, j) { return { j: j, b: box(P) }; }).filter(function (f) { return f.b.w >= Math.max(W * min, t * 0.33); }).sort(function (a, b) { return a.b.cx - b.b.cx; }); }
       var po0 = posing(OF, 0.035), pr0 = posing(RF, 0.012), moved = po0.length === pr0.length && po0.some(function (f) { return pair[f.j] < 0; });
       if (moved) { used = {}; pair = OF.map(function () { return -1; }); po0.forEach(function (f, n) { pair[f.j] = pr0[n].j; used[pr0[n].j] = 1; }); }
-      /* natural only where the AI saw each face in a close-up (up to three people) and drew it big enough; a bigger group, or a small
-         face, still gets the person's own face laid in */
-      var natural = whole === 'natural' && po0.length <= 3 && po0.every(function (f) { return f.b.w / Math.max(W, H) * 1536 >= 90; });
+      /* v299: natural for every costume, a group of 4 and more and small faces too (owner): a face laid in or bent looked distorted.
+         Each face is only measured; one that is somebody else's, or could not be matched, sends the picture to be drawn again */
+      var natural = whole === 'natural', missed = 0, hidden = 0;
+      /* a person posing: big enough, and not cut by the edge of the photo (half a face cannot be measured; the people count still covers it) */
+      function poses(P) { var b = box(P); return b.w >= Math.max(W * 0.02, top * 0.45) && b.x > W * 0.004 && b.x + b.w < W * 0.996 && b.y > 0; }
+      if (natural) OF.forEach(function (P, i) {
+        if (pair[i] >= 0 || !poses(P)) return;
+        var Q = moved ? null : lookAt(lm, rc, P, RF);
+        if (Q && !RF.some(function (R, j) { return used[j] && Math.hypot(box(R).cx - box(Q).cx, box(R).cy - box(Q).cy) < box(Q).w * 0.5; })) { pair[i] = RF.push(Q) - 1; used[pair[i]] = 1; }
+        /* one that cannot be read on its own in the photo either (half behind another head) cannot be measured: the people count covers it */
+        else if (Q || moved || lookAt(lm, oc, P, OF.filter(function (O) { return O !== P; }))) missed++; else hidden++;
+      });
       var out = rc, ox = out.getContext('2d', { willReadFrequently: true }), offMax = 0;
       OF.forEach(function (P, pi) {
         var best = pair[pi]; if (best < 0) return;
+        if (natural && box(P).w < top * 0.33) return;   /* far behind: the AI may keep them or not */
+        var bad = function () { if (natural && poses(P)) missed++; };
         var Q = RF[best], T = fit(P, Q), br = box(Q);
-        if (T.err > br.w * 0.075) return; var same = T.err / br.w, tilt = Math.abs(Math.atan2(T.s, T.c));
+        if (T.err > br.w * 0.075) return bad(); var same = T.err / br.w, tilt = Math.abs(Math.atan2(T.s, T.c));
         /* a head turned another way than in the photo cannot take the photo's face (it came out smeared): how far the nose stands
            between the two sides of the face, and between the brow and the chin */
-        if (whole) { var turn = function (K) { var l = Math.hypot(K[1].x - K[234].x, K[1].y - K[234].y), r = Math.hypot(K[1].x - K[454].x, K[1].y - K[454].y), u = Math.hypot(K[1].x - K[10].x, K[1].y - K[10].y), d = Math.hypot(K[1].x - K[152].x, K[1].y - K[152].y); return [l / (l + r), u / (u + d)]; }, t0 = turn(P), t1 = turn(Q); if (window.console) console.warn('AI head fit: turn ' + (t0[0] - t1[0]).toFixed(3) + ' ' + (t0[1] - t1[1]).toFixed(3)); if (Math.abs(t0[0] - t1[0]) > 0.13 || Math.abs(t0[1] - t1[1]) > 0.1) return; }
+        if (whole) { var turn = function (K) { var l = Math.hypot(K[1].x - K[234].x, K[1].y - K[234].y), r = Math.hypot(K[1].x - K[454].x, K[1].y - K[454].y), u = Math.hypot(K[1].x - K[10].x, K[1].y - K[10].y), d = Math.hypot(K[1].x - K[152].x, K[1].y - K[152].y); return [l / (l + r), u / (u + d)]; }, t0 = turn(P), t1 = turn(Q); if (window.console) console.warn('AI head fit: turn ' + (t0[0] - t1[0]).toFixed(3) + ' ' + (t0[1] - t1[1]).toFixed(3)); if (Math.abs(t0[0] - t1[0]) > 0.13 || Math.abs(t0[1] - t1[1]) > 0.1) return bad(); }
         /* v294: 'natural': the head stays the one the AI drew, in the light of the scene and joined to its body. Nothing of the photo is laid on it (it looked cut out and stuck on). */
         if (natural) {
           var off9 = FS.faceShapeDiff ? FS.faceShapeDiff(P, Q) : 0; if (window.console) console.warn('AI natural face: shape ' + off9.toFixed(3));
-          if (off9 > 0.11) return;   /* somebody else's face: drawn again */
+          if (off9 > 0.11) { offMax = Math.max(offMax, 0.13); return; }   /* somebody else's face: drawn again, never shown */
           var lk = likeness(P, Q), lo = lk.all + lk.mouth * 0.6 + lk.eyes * 0.6 + lk.brows * 0.6; offMax = Math.max(offMax, lo);
           if (window.console) console.warn('AI likeness: ' + lo.toFixed(3) + ' (all ' + lk.all.toFixed(3) + ' mouth ' + lk.mouth.toFixed(3) + ' eyes ' + lk.eyes.toFixed(3) + ' brows ' + lk.brows.toFixed(3) + ')');
           /* v296: the drawn face stays exactly as drawn. Bending it to the photo's proportions pinched the mouth and skewed the face. */
@@ -305,7 +334,7 @@
         ox.drawImage(fc, X, Y); done++;
       });
       if (!done) return null;
-      return new Promise(function (ok) { out.toBlob(function (bl) { ok(bl ? FS.loadImg(URL.createObjectURL(bl)) : null); }, 'image/jpeg', 0.94); }).then(function (im) { if (im) { im.facesKept = done; im.facesLeft = Math.max(0, clear - done); im.facesSame = po0.length === pr0.length; im.facesNatural = natural; im.faceOff = offMax; } return im; });
+      return new Promise(function (ok) { out.toBlob(function (bl) { ok(bl ? FS.loadImg(URL.createObjectURL(bl)) : null); }, 'image/jpeg', 0.94); }).then(function (im) { if (im) { im.facesKept = done; im.facesLeft = Math.max(0, clear - done); im.facesSame = po0.length === pr0.length; im.facesNatural = natural; im.facesAll = natural && !missed; if (window.console && natural) console.warn('AI faces: ' + done + ' measured, ' + missed + ' not, ' + hidden + ' half hidden'); im.faceOff = natural && missed ? Math.max(offMax, 0.11) : offMax; } return im; });
       });
     }).catch(function (e) { if (window.console) console.warn('keepFaces', e); return null; });
   };

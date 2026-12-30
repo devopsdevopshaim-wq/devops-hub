@@ -691,10 +691,26 @@
     if (fm) body.fluxModel = fm[1];
     /* v290: with a costume, a close-up of each face goes along (up to 3): in the whole photo a face has some 130 pixels, and the AI
        made up the rest. v291: on (10 of 12 live answers kept the people and the pose); off with localStorage 'fs-ai-refs' = '0' */
+    /* v299: 4 to 12 people: the server takes three close-up pictures, so each one is a sheet of 2 to 4 faces side by side */
+    function groupRefs(rl) {
+      var per = Math.ceil(rl.length / 3), cols = per > 1 ? 2 : 1, rows = Math.ceil(per / cols), z = 448, say = [];
+      body.refs = [];
+      for (var i = 0; i < rl.length; i += per) {
+        var part = rl.slice(i, i + per), c = FS.canvas(cols * z, Math.ceil(part.length / cols) * z), x = c.getContext('2d'); x.fillStyle = '#808080'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high';
+        part.forEach(function (f, n) { var s = Math.max(f.w, f.h) * 1.7, X = (n % cols) * z, Y = Math.floor(n / cols) * z; /* only this person: an oval that stops half way to the next head */
+          var near = rl.reduce(function (m, g) { return g === f ? m : Math.min(m, Math.hypot(g.x + g.w / 2 - f.x - f.w / 2, (g.y + g.h / 2 - f.y - f.h / 2) * 0.6)); }, 1e9), rx = Math.max(f.w * 0.62, Math.min(f.w * 0.85, near * 0.56)) * z / s;
+          x.save(); x.beginPath(); x.rect(X + 3, Y + 3, z - 6, z - 6); x.clip(); x.beginPath(); x.ellipse(X + z / 2, Y + z * 0.5, rx, z * 0.49, 0, 0, 7); x.clip(); x.drawImage(orig, f.x + f.w / 2 - s / 2, f.y + f.h / 2 - s * 0.54, s, s, X, Y, z, z); x.restore(); });
+        body.refs.push(c.toDataURL('image/jpeg', 0.9).split(',')[1]);
+        say.push('image ' + (body.refs.length + 1) + ' shows ' + (part.length > 1 ? 'persons ' + (i + 1) + ' to ' + (i + part.length) : 'person ' + (i + 1)));
+      }
+      body.prompt = 'Image 1 is the photo to edit, one photograph of ' + rl.length + ' people. The other images are only reference sheets with close-ups of their faces, in order from the left of image 1' + (rows > 1 ? ', each sheet read row by row' : '') + ': ' + say.join(', ') + '. Never draw a sheet, a grid or an extra person. Exactly these ' + rl.length + ' people, each once: every head stays at the same place, the same size and the same tilt as in image 1, nobody swapped, nobody hidden; the hands and arms stay where they are; only the clothes and the background change. Draw every face, also the small ones at the back, sharp and exactly as in its close-up: the same head shape, hairline, hairstyle and hair colour, glasses, beard, age, skin and exactly the same expression, the lips parted or closed just as there; lit by the light of the new scene. One natural camera photograph, natural head size for the body. ' + body.prompt;
+      if (body.prompt.length > 3950) body.prompt = body.prompt.slice(0, 3950);
+    }
     var refsOn = true, closeUps = Promise.resolve(); try { refsOn = localStorage.getItem('fs-ai-refs') !== '0'; } catch (e) { /* on */ }
     if (refsOn && engine !== 'local' && REAL_LOOK.test(prompt) && FS.detectFaces) closeUps = FS.detectFaces(orig).then(function (all) {
-      var rl = (FS.posingFaces ? FS.posingFaces(all) : all).slice().sort(function (a, b) { return b.w - a.w; }).slice(0, 3).sort(function (a, b) { return a.x - b.x; });
+      var rl = (FS.posingFaces ? FS.posingFaces(all) : all).slice().sort(function (a, b) { return b.w - a.w; }).slice(0, 12).sort(function (a, b) { return a.x - b.x; });
       if (!rl.length) return;
+      if (rl.length > 3) return groupRefs(rl);
       body.refs = rl.map(function (f) { var s = Math.max(f.w, f.h) * 1.9, z = Math.round(Math.min(768, Math.max(384, s))), c = FS.canvas(z, z), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(orig, f.x + f.w / 2 - s / 2, f.y + f.h / 2 - s * 0.54, s, s, 0, 0, z, z); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; });
       /* v292: a tilted head came back straight: the tilt is said in degrees, from the eyes (kp 0 and 1) */
       var lean = rl.map(function (f, n) { var e = f.kp && f.kp.length > 1 && [f.kp[0], f.kp[1]].sort(function (a, b) { return a.x - b.x; }); if (!e) return ''; var d = Math.round(Math.atan2(e[0].y - e[1].y, e[1].x - e[0].x) * 180 / Math.PI);
@@ -735,10 +751,10 @@
       var whole = false; try { whole = localStorage.getItem('fs-ai-heads') === '1'; } catch (e) { /* off */ }
       if (whole) return keepHeads(orig, im).then(function (h) { return h || faceKeep(); });
       return Promise.resolve(faceKeep()).then(function (k) {
-        if (k.facesKept && !k.facesLeft) { k.headsKept = true; k.allPlaced = !!k.facesSame; return k; }   /* every face is the photo's own: the same people by construction */
+        if (k.facesKept && (!k.facesLeft || k.facesAll)) { k.headsKept = true; k.allPlaced = !!k.facesSame; return k; }   /* every face is the photo's own: the same people by construction */
         /* v295: never a cut-out head on a drawn body for up to three people: with two heads touching, a strip of one face was cut out
            with the other head and stood beside it (owner's photo). No good answer means the photo stays as it was. */
-        if (k.facesNatural || costume && faces <= 3) return k;
+        if (k.facesNatural || costume) return k;   /* v299: nor for a bigger group */
         return tryN >= 1 ? keepHeads(orig, im).then(function (h) { return h || k; }) : k;
       });
     }).then(function (im) { return im.aiInk ? im : keepPpl ? keepPeople(orig, im) : FS.aiOnlyPerson() ? onlyPerson(orig, im) : im; })
