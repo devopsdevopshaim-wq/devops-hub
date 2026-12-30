@@ -23,6 +23,7 @@
   function aiAll() {
     var K = FS.AI_KEEP || '', KF = FS.AI_KEEP_FREE || '';
     var t = [
+      ['n7', '🆕 חדש 2027', (FS.AI_2027 || []).map(function (v) { return [v[0], v[1], v[2]]; })],
       ['wow', '✨ מדהימים', (FS.AI_WOW || []).map(function (v) { return [v[1], v[2], v[3] + K]; })],
       ['pr', '✨ פרימיום', (FS.AI_PREMIUM || []).map(function (v) { return [v[0], v[1], v[2]]; })],
       ['gm', '🎮 משחקים וסרטים', (FS.AI_GAMES || []).map(function (v) { return [v[0], v[1], v[2]]; })],

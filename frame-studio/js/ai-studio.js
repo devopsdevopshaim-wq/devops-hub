@@ -460,7 +460,7 @@
   ];
   FS.AI_REAL = REAL.map(function (e) { return [e[0], e[1], e[2] + '.' + REAL_KEEP]; });
   /* superheroes on the real people (Oct 25): original costumes of our own (no known characters, logos or brands), a movie-still look */
-  var HERO_KEEP = ' Original costume design, no logos of existing characters or brands, the faces uncovered and clearly visible. Like a still from a big-budget superhero movie. Keep the framing of the photo: every head at the same place and the same size, the same pose, no zooming out, no full-body view. Each person keeps their own hair, hair length and beard; a woman stays a woman and a man stays a man. No hats, no helmets and no face paint. Everyone wears the full costume, babies and small children too. The light of the scene falls on the faces and the hair just as on the costumes.' + REAL_KEEP;
+  var HERO_KEEP = ' Original costume design, no logos of existing characters or brands, the faces uncovered and clearly visible. Like a still from a big-budget superhero movie. Keep the framing of the photo: every head at the same place and size, the same pose, no zooming out. Real human proportions: a natural neck and shoulders about three head-widths wide. Each person keeps their own hair, hair length and beard; a woman stays a woman and a man stays a man. No hats, no helmets and no face paint. Everyone wears the full costume, babies and small children too. The light of the scene falls on the faces and the hair just as on the costumes.' + REAL_KEEP;
   var HEROES = [
     ['גיבור על קלאסי', '🦸', 'Dress each person in a heroic superhero suit with a flowing cape and a bold emblem, standing proudly on a city rooftop at sunset'],
     ['שריון היי־טק', '🤖', 'Dress each person in sleek high-tech metallic armour with glowing blue lines, the helmet open so the face shows, sparks and city lights behind'],
@@ -478,17 +478,16 @@
   /* v293: more heroes of our own, each with its own world; every one tried on the live server on sample photos before it went in */
   var SUIT = '. A premium film-quality hero costume: thick opaque textured fabric and sculpted armour plates, crisp seams, a detailed belt and gauntlets, a heavy cape with natural folds; heroic, elegant and modest, right for a family event, each person\'s real body size unchanged, the neck visible';
   var HEROES_NEW = [
-    ['הנשר הזהוב', '🦅', 'Dress each person as an original superhero: ivory and burnished-bronze armour with huge mechanical golden wings spread behind the back and a small wing emblem on the chest, high above a sea of clouds at sunrise with sun rays bursting through'],
+    ['הנשר הזהוב', '🦅', 'Dress each person as an original superhero, in exactly the same pose, head position and facial expression as in the photo: ivory and burnished-bronze armour with huge mechanical golden wings spread behind the back and a small wing emblem on the chest, high above a sea of clouds at sunrise with sun rays bursting through'],
     ['הזאב הכסוף', '🐺', 'Dress each person as an original superhero: dark steel-grey armour with engraved silver lines, a thick silver fur collar and a long charcoal cape, a small silver moon emblem, in a snowy pine forest under a giant full moon with a silver wolf standing behind'],
     ['לב האריה', '🦁', 'Dress each person as an original superhero: deep crimson and gold armour with sculpted golden lion heads on the shoulders and a flowing crimson cape, before a golden citadel with fluttering banners at sunset'],
-    ['כנפי הפניקס', '🔥', 'Dress each person as an original superhero: black and ember-red armour with glowing molten seams and a feather emblem, enormous majestic wings of living fire spreading behind them, sparks drifting in a dark dramatic sky'],
     ['אדוני הסערה', '⛈️', 'Dress each person as an original superhero, in exactly the same pose, head position and facial expression as in the photo: sculpted storm-grey and pearl-white armour with glowing electric-turquoise veins of lightning, a plain round turquoise gem in the middle of the chest, no letter or symbol on it, and a long dark-teal cape blowing in the wind, on a cliff above a wild ocean with brilliant lightning across the sky'],
-    ['שומרי האמרלד', '💚', 'Dress each person as an original superhero: emerald-green and antique-gold armour set with faceted glowing green crystals on the shoulders and the chest, a dark green velvet cape, in a vast cave of towering luminous crystals'],
+    ['שומרי האמרלד', '💚', 'Dress each person as an original superhero, in exactly the same pose, head position and facial expression as in the photo: emerald-green and antique-gold armour set with faceted glowing green crystals on the shoulders and the chest, a dark green velvet cape, in a vast cave of towering luminous crystals'],
     ['שריון החלל הלבן', '🛰️', 'Dress each person as an original superhero: a sleek white ceramic exosuit with rose-gold joints and soft light-blue glowing lines, in the glass observation deck of a space station with the Earth glowing behind'],
     ['מלכי הגלקסיה', '🌌', 'Dress each person as an original superhero: black and deep-violet armour with silver constellations, a magnificent cape that turns into a swirling nebula full of stars, a giant ringed planet and shooting stars behind'],
     ['לוחמי הדרקון', '🐉', 'Dress each person as an original superhero: black and scarlet armour of overlapping polished dragon scales with horned shoulder plates and a dark red cape, on a volcanic ridge with glowing lava and a colossal dragon with open wings behind'],
     ['סמוראי העתיד', '⚔️', 'Dress each person as an original superhero: futuristic lacquered black samurai armour with magenta and cyan light lines and silk cords, a short cape, in a rainy neon city at night with paper lanterns and reflections on the street'],
-    ['שומרי ירושלים', '🕍', 'Dress each person as an original superhero: armour in white and warm gold with royal-blue details, a carved olive branch emblem on the chest and a flowing royal-blue cape, on a high terrace over the golden stone walls of old Jerusalem at sunset with doves in the sky']
+    ['שומרי ירושלים', '🕍', 'Dress each person as an original superhero, in exactly the same pose, head position and facial expression as in the photo: armour in white and warm gold with royal-blue details, a carved olive branch emblem on the chest and a flowing royal-blue cape, on a high terrace over the golden stone walls of old Jerusalem at sunset with doves in the sky']
   ].map(function (e) { return [e[0], e[1], e[2] + SUIT]; });
   /* the kinds of heroes everybody knows from the cinema, each in a costume of our own: never a copy of a known hero's suit, colours,
      emblem or name (the magnets are sold) */
@@ -499,7 +498,7 @@
     ['אשף הממדים', '🔮', 'Dress each person as an original superhero, POSE: an indigo layered tunic with silver embroidery, a wide leather belt and a high-collared teal cloak, large rings of glowing amber geometric patterns floating in the air, a city folding into itself like a kaleidoscope behind'],
     ['אקרובט העיר', '🏙️', 'Dress each person as an original superhero, POSE: an athletic graphite and lime-green suit with a honeycomb texture and thin white seams, high between skyscrapers above a busy avenue at golden hour, strong perspective'],
     ['סופרנובה', '🌟', 'Dress each person as an original superhero, POSE: a black and deep-magenta suit with golden seams, a blazing aura of golden cosmic energy around the shoulders and arms, high above the Earth with a bursting star behind'],
-    ['סוכני הצללים', '🕶️', 'Dress each person as an original superhero, POSE: a sleek black tactical suit with silver panels, a utility belt and thin violet light on the wrists, on a rainy rooftop at night with searchlights and a hovering jet behind']
+    ['סוכני הצללים', '🕶️', 'Dress each person as an original superhero, POSE: a sleek plain black suit of matte armour with silver panels and thin violet light lines, no writing on it. Behind them, a city at night with soft violet and blue lights']
   ].map(function (e) { return [e[0], e[1], e[2].replace('POSE', 'in exactly the same pose, head position and facial expression as in the photo') + FILM]; });
   HEROES = HEROES.concat(HEROES_NEW, HEROES_FILM);
   FS.AI_HEROES = HEROES.map(function (e) { return [e[0], e[1], e[2] + '.' + HERO_KEEP]; });
@@ -631,6 +630,8 @@
   /* the twelve heroes the owner picked (Dec 30); the others wait until their pictures are good enough: localStorage 'fs-ai-suits' = '1' shows them all */
   var suits = false; try { suits = localStorage.getItem('fs-ai-suits') === '1'; } catch (e) { /* hidden */ }
   FS.AI_PREMIUM = PREMIUM.map(pro(PREM_KEEP)).concat(suits ? OWN_HEROES : OWN_HEROES.filter(function (h, i) { return [0, 3, 10, 11, 12, 13, 14, 15, 17, 20, 23, 26].indexOf(i) >= 0; })); FS.AI_GAMES = GAMES.map(pro(ORIG_KEEP));
+  /* 🆕 v294: the 2027 designs in one place at the top (they stay in their own lists too); the last looks of PREMIUM are the new ones */
+  FS.AI_2027 = FS.AI_HEROES.slice(-(HEROES_NEW.length + HEROES_FILM.length)).concat(FS.AI_PREMIUM.slice(PREMIUM.length - 9, PREMIUM.length));
 
   var pane = $('[data-pane=styles]'); if (!pane) return;
   var cur = { style: '3d', world: '', outfit: '', mood: '' };
@@ -650,7 +651,7 @@
     '<div class="row2 ax-undo"><button class="btn" id="style-back" title="מבטל את עיצוב ה־AI האחרון (בתמונה או בכל המסומנות)">↶ ביטול העיצוב האחרון</button><button class="btn" id="style-orig" title="מחזיר את התמונה המקורית, בלי שום עיצוב AI">↩ חזרה למקור</button></div>' +
     '<div class="card ax-build"><h3>🎛️ שילוב משלך</h3>' + chips('🎨 סגנון', STYLE, 'style') + chips('🌍 איפה', WORLD, 'world') + chips('👗 תלבושת', OUTFIT, 'outfit') + chips('✨ אווירה', MOOD, 'mood') +
     '<p class="ax-name" id="ax-name"></p><div class="row2"><button class="btn" id="ax-random">🎲 הפתעה</button><button class="btn primary" id="ax-go">✨ ליצור</button></div></div>' +
-    '<p class="ax-cloud-note">🌐 העיצובים מכאן ולמטה נוצרים בשרת AI וצריכים אינטרנט' + (FS.localAI ? ' (או את מנוע ה־AI המקומי)' : '') + '.</p><h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="ai-styles" id="ax-premium"></div><h3>🎮 משחקים וסרטים <small>האווירה של משחק או סרט, בעיצוב מקורי שלנו</small></h3><div class="ai-styles" id="ax-games"></div><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="ai-styles" id="ax-heroes"></div><h3>🧑 על אדם אמיתי <small>נשאר צילום אמיתי, משתנים הלבוש והמקום</small></h3><div class="ai-styles" id="ax-real"></div><h3>🪄 עריכות חכמות <small>התמונה נשארת, משתנה דבר אחד</small></h3><div class="ai-styles" id="ax-edits"></div><h3>🔥 טרנדים ויראליים</h3><div class="ai-styles" id="ax-viral"></div>' +
+    '<p class="ax-cloud-note">🌐 העיצובים מכאן ולמטה נוצרים בשרת AI וצריכים אינטרנט' + (FS.localAI ? ' (או את מנוע ה־AI המקומי)' : '') + '.</p><h3>🆕 חדש 2027 <small>גיבורי על ומראות חדשים, עם הפנים האמיתיות</small></h3><div class="ai-styles" id="ax-2027"></div><h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="ai-styles" id="ax-premium"></div><h3>🎮 משחקים וסרטים <small>האווירה של משחק או סרט, בעיצוב מקורי שלנו</small></h3><div class="ai-styles" id="ax-games"></div><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="ai-styles" id="ax-heroes"></div><h3>🧑 על אדם אמיתי <small>נשאר צילום אמיתי, משתנים הלבוש והמקום</small></h3><div class="ai-styles" id="ax-real"></div><h3>🪄 עריכות חכמות <small>התמונה נשארת, משתנה דבר אחד</small></h3><div class="ai-styles" id="ax-edits"></div><h3>🔥 טרנדים ויראליים</h3><div class="ai-styles" id="ax-viral"></div>' +
     '<h3>⭐ שילובים מוכנים</h3><div class="ai-styles" id="ax-combos"></div>' +
     '<h3 class="ai-wow-h">✨ אפקטים מהממים <small>עובד גם בלי אינטרנט, במנוע המקומי</small></h3><div class="ai-styles" id="ai-wow"></div>' +
     '<h3>🎨 סגנונות</h3><div class="ai-styles" id="ai-styles"></div>' +
@@ -672,6 +673,11 @@
       b.innerHTML = '<i>' + v[1] + '</i><span>' + FS.esc(v[0]) + '</span>';
       b.addEventListener('click', function () { FS.runAI(v[2], v[0]); }); $('#' + g[0]).appendChild(b);
     });
+  });
+  (FS.AI_2027 || []).forEach(function (v) {
+    var b = document.createElement('button'); b.className = 'ai-style hot'; b.title = v[0];
+    b.innerHTML = '<i>' + v[1] + '</i><span>' + FS.esc(v[0]) + '</span>';
+    b.addEventListener('click', function () { FS.runAI(v[2], v[0]); }); $('#ax-2027').appendChild(b);
   });
   FS.AI_HEROES.forEach(function (v) {
     var b = document.createElement('button'); b.className = 'ai-style hot'; b.title = v[0];

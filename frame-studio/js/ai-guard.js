@@ -32,6 +32,7 @@
   function box(P) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; OVAL.forEach(function (i) { var q = P[i]; x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; }
   /* the face's shape: every distance between rigid points, over the distance between the outer eye corners */
   function shape(P) { var io = d(P[33], P[263]) || 1, s = []; for (var i = 0; i < RIGID.length; i++) for (var j = i + 1; j < RIGID.length; j++) s.push(d(P[RIGID[i]], P[RIGID[j]]) / io); return s; }
+  FS.faceShapeDiff = function (P, Q) { return shapeDiff(shape(P), shape(Q)); };
   function shapeDiff(a, b) { var t = 0; for (var i = 0; i < a.length; i++) t += Math.abs(a[i] - b[i]) / ((a[i] + b[i]) / 2 || 1); return t / a.length; }
   /* the face upright, 40×40 grey, normalised: eyes level, the eye line at the same place and size */
   function patch(c, P) {

@@ -121,6 +121,7 @@
       '<div class="mt-card mt-adc"><h3>🎨 עיצוב מגנט חדש עם AI <small>מתארים את האירוע, וה־AI מצייר 4 מסגרות חדשות, בלי הזמנה</small></h3><button class="mt-btn primary" type="button" data-ad-open>🎨 לעצב מגנט מתיאור</button></div>' +
       '<div class="mt-card"><h3>🧸 ילדים <small>הילדים האמיתיים בעולם קסום: נסיכות, חלל, דינוזאורים, בתולות ים, סרט מצויר ועוד</small></h3><div class="mt-ai-g" id="mt-ai-kids"></div></div>' +
       '<div class="mt-card"><h3>🐉 פנטזיה <small>דרקונים, אלפים, טירות בעננים, ממלכות קסם</small></h3><div class="mt-ai-g" id="mt-ai-fantasy"></div></div>' +
+      '<div class="mt-card"><h3>🆕 חדש 2027 <small>גיבורי על ומראות חדשים, עם הפנים האמיתיות</small></h3><div class="mt-ai-g" id="mt-ai-2027"></div></div>' +
       '<div class="mt-card"><h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="mt-ai-g" id="mt-ai-premium"></div></div>' +
       '<div class="mt-card"><h3>🎮 משחקים וסרטים <small>האווירה של משחק או סרט, בעיצוב מקורי שלנו</small></h3><div class="mt-ai-g" id="mt-ai-games"></div></div>' +
       '<div class="mt-card"><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="mt-ai-g" id="mt-ai-heroes"></div></div>' +
@@ -1134,7 +1135,7 @@
     $('#mt-ai-local', root).innerHTML = LOCAL.concat(FS.LOCAL_PLUS || []).map(function (x) { return '<button data-la="' + x[0] + '">' + x[1] + '</button>'; }).join('');
     function cards(list, sel, kind) { $(sel, root).innerHTML = list.map(function (v, i) { return '<button data-ai="' + kind + ':' + i + '"><i>' + (kind === 'st' || kind === 'wo' ? v[2] : v[1]) + '</i><span>' + esc(kind === 'st' || kind === 'wo' ? v[1] : v[0]) + '</span></button>'; }).join(''); }
     cards(FS.AI_KIDS || [], '#mt-ai-kids', 'ki'); cards(FS.AI_FANTASY || [], '#mt-ai-fantasy', 'fa'); offlineCard();
-    cards(FS.AI_PREMIUM || [], '#mt-ai-premium', 'pr'); cards(FS.AI_GAMES || [], '#mt-ai-games', 'gm');
+    cards(FS.AI_2027 || [], '#mt-ai-2027', 'n7'); cards(FS.AI_PREMIUM || [], '#mt-ai-premium', 'pr'); cards(FS.AI_GAMES || [], '#mt-ai-games', 'gm');
     cards(FS.AI_HEROES || [], '#mt-ai-heroes', 'he'); cards(FS.AI_REAL || [], '#mt-ai-real', 're'); cards(FS.AI_EDITS || [], '#mt-ai-edits', 'ed'); cards(FS.AI_VIRAL || [], '#mt-ai-viral', 'vi'); cards(FS.AI_STYLES || [], '#mt-ai-styles', 'st'); cards(FS.AI_WOW || [], '#mt-ai-wow', 'wo');
     $('#mt-dai', root).innerHTML = localChips();
     $('#mt-ai-fun', root).innerHTML = (FS.FUN_FX || []).map(function (x) { return '<button data-fun="' + x[0] + '">' + x[1] + '</button>'; }).join('');
@@ -1209,6 +1210,7 @@
   $('.mt-ai', root).addEventListener('click', function (e) {
     var b = e.target.closest('[data-ai]'); if (!b) return; var k = b.dataset.ai.split(':'), i = Number(k[1]);
     if (k[0] === 'he') runAI(FS.AI_HEROES[i][2], FS.AI_HEROES[i][0]);
+    else if (k[0] === 'n7') runAI(FS.AI_2027[i][2], FS.AI_2027[i][0]);
     else if (k[0] === 'pr') runAI(FS.AI_PREMIUM[i][2], FS.AI_PREMIUM[i][0]);
     else if (k[0] === 'gm') runAI(FS.AI_GAMES[i][2], FS.AI_GAMES[i][0]);
     else if (k[0] === 'ki') runAI(FS.AI_KIDS[i][2], FS.AI_KIDS[i][0]);

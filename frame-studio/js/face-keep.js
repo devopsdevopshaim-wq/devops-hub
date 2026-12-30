@@ -55,12 +55,22 @@
      along and stay joined. The photo's whole face then fits it edge to edge. Returns the new points of the face. */
   var BEND = OVAL.concat([33, 133, 362, 263, 70, 105, 107, 336, 334, 300, 1, 4, 98, 327, 61, 291, 0, 17, 168, 50, 280, 205, 425]);
   function areaOf(K) { var a = 0; OVAL.forEach(function (i, n) { var q = K[i], z = K[OVAL[(n + 1) % OVAL.length]]; a += q.x * z.y - z.x * q.y; }); return Math.abs(a) / 2; }
-  function reshape(rc, P, Q, W, H) {
+  /* v294: how far the drawn face is from the photo's, expression too: every point after the best fit, and the mouth, the eyes and the
+     brows on their own (a closed mouth or a frown makes somebody else). Over the distance between the eyes; 0 is the same face. */
+  function likeness(P, Q) {
+    var T = fit(P, Q), io = Math.hypot(Q[33].x - Q[263].x, Q[33].y - Q[263].y) || 1, ip = Math.hypot(P[33].x - P[263].x, P[33].y - P[263].y) || 1, t = 0, n = Math.min(P.length, 468);
+    for (var i = 0; i < n; i++) { var x = T.c * P[i].x - T.s * P[i].y + T.tx, y = T.s * P[i].x + T.c * P[i].y + T.ty; t += Math.hypot(x - Q[i].x, y - Q[i].y); }
+    function gap(K, u, a, b) { return Math.hypot(K[a].x - K[b].x, K[a].y - K[b].y) / u; }
+    function diff(a, b) { return Math.abs(gap(P, ip, a, b) - gap(Q, io, a, b)); }
+    return { all: t / n / io, mouth: Math.max(diff(13, 14), diff(61, 291) / 2), eyes: (diff(159, 145) + diff(386, 374)) / 2, brows: (diff(105, 159) + diff(334, 386) + diff(107, 336)) / 3 };
+  }
+  function reshape(rc, P, Q, W, H, part) {
+    part = part === undefined ? 1 : part;
     var T = fit(P, Q), g = Math.atan2(T.s, T.c), s = Math.max(T.scale * 0.95, Math.min(T.scale * 1.2, Math.sqrt(areaOf(Q) / areaOf(P)))), c = Math.cos(g) * s, n = Math.sin(g) * s, bp = { x: 0, y: 0 }, bq = { x: 0, y: 0 };
     OVAL.forEach(function (i) { bp.x += P[i].x; bp.y += P[i].y; bq.x += Q[i].x; bq.y += Q[i].y; }); var m = OVAL.length;
     var tx = bq.x / m - (c * bp.x - n * bp.y) / m, ty = bq.y / m - (n * bp.x + c * bp.y) / m, N = P.map(function (q) { return { x: c * q.x - n * q.y + tx, y: n * q.x + c * q.y + ty }; });
     var b = box(N), R = b.w * 0.75, X = Math.max(0, Math.floor(b.x - R)), Y = Math.max(0, Math.floor(b.y - R)), BW = Math.min(W - X, Math.ceil(b.w + 2 * R)), BH = Math.min(H - Y, Math.ceil(b.h + 2 * R)), st = Math.max(4, Math.round(b.w / 45)), gw = Math.ceil(BW / st) + 2, gh = Math.ceil(BH / st) + 2, DX = new Float32Array(gw * gh), DY = new Float32Array(gw * gh);
-    var pts = BEND.map(function (i) { return { x: N[i].x, y: N[i].y, dx: Q[i].x - N[i].x, dy: Q[i].y - N[i].y }; }), s2 = Math.pow(b.w * 0.09, 2), rad = b.w / 2, ry = b.h / 2;
+    var pts = BEND.map(function (i) { return { x: N[i].x, y: N[i].y, dx: (Q[i].x - N[i].x) * part, dy: (Q[i].y - N[i].y) * part }; }), s2 = Math.pow(b.w * 0.09, 2), rad = b.w / 2, ry = b.h / 2;
     for (var y = 0; y < gh; y++) for (var x = 0; x < gw; x++) {
       var px = X + x * st, py = Y + y * st, sw = 0, sx = 0, sy = 0; pts.forEach(function (q) { var d = (q.x - px) * (q.x - px) + (q.y - py) * (q.y - py), w = 1 / ((d + s2) * (d + s2)); sw += w; sx += q.dx * w; sy += q.dy * w; });
       /* full on the face, fading to nothing at the edge of the area */
@@ -145,7 +155,10 @@
       function posing(L, min) { var t = L.reduce(function (m, P) { return Math.max(m, box(P).w); }, 0); return L.map(function (P, j) { return { j: j, b: box(P) }; }).filter(function (f) { return f.b.w >= Math.max(W * min, t * 0.33); }).sort(function (a, b) { return a.b.cx - b.b.cx; }); }
       var po0 = posing(OF, 0.035), pr0 = posing(RF, 0.012), moved = po0.length === pr0.length && po0.some(function (f) { return pair[f.j] < 0; });
       if (moved) { used = {}; pair = OF.map(function () { return -1; }); po0.forEach(function (f, n) { pair[f.j] = pr0[n].j; used[pr0[n].j] = 1; }); }
-      var out = rc, ox = out.getContext('2d', { willReadFrequently: true });
+      /* natural only where the AI saw each face in a close-up (up to three people) and drew it big enough; a bigger group, or a small
+         face, still gets the person's own face laid in */
+      var natural = whole === 'natural' && po0.length <= 3 && po0.every(function (f) { return f.b.w / Math.max(W, H) * 1536 >= 90; });
+      var out = rc, ox = out.getContext('2d', { willReadFrequently: true }), offMax = 0;
       OF.forEach(function (P, pi) {
         var best = pair[pi]; if (best < 0) return;
         var Q = RF[best], T = fit(P, Q), br = box(Q);
@@ -153,6 +166,15 @@
         /* a head turned another way than in the photo cannot take the photo's face (it came out smeared): how far the nose stands
            between the two sides of the face, and between the brow and the chin */
         if (whole) { var turn = function (K) { var l = Math.hypot(K[1].x - K[234].x, K[1].y - K[234].y), r = Math.hypot(K[1].x - K[454].x, K[1].y - K[454].y), u = Math.hypot(K[1].x - K[10].x, K[1].y - K[10].y), d = Math.hypot(K[1].x - K[152].x, K[1].y - K[152].y); return [l / (l + r), u / (u + d)]; }, t0 = turn(P), t1 = turn(Q); if (window.console) console.warn('AI head fit: turn ' + (t0[0] - t1[0]).toFixed(3) + ' ' + (t0[1] - t1[1]).toFixed(3)); if (Math.abs(t0[0] - t1[0]) > 0.13 || Math.abs(t0[1] - t1[1]) > 0.1) return; }
+        /* v294: 'natural': the head stays the one the AI drew, in the light of the scene and joined to its body; only its proportions
+           are bent part of the way to the person's own. Nothing of the photo is laid on it (it looked cut out and stuck on). */
+        if (natural) {
+          var off9 = FS.faceShapeDiff ? FS.faceShapeDiff(P, Q) : 0; if (window.console) console.warn('AI natural face: shape ' + off9.toFixed(3));
+          if (off9 > 0.11) return;   /* somebody else's face: drawn again */
+          var lk = likeness(P, Q), lo = lk.all + lk.mouth * 0.6 + lk.eyes * 0.6 + lk.brows * 0.6; offMax = Math.max(offMax, lo);
+          if (window.console) console.warn('AI likeness: ' + lo.toFixed(3) + ' (all ' + lk.all.toFixed(3) + ' mouth ' + lk.mouth.toFixed(3) + ' eyes ' + lk.eyes.toFixed(3) + ' brows ' + lk.brows.toFixed(3) + ')');
+          reshape(rc, P, Q, W, H); done++; return;
+        }
         if (whole) { Q = reshape(rc, P, Q, W, H); T = fit(P, Q); br = box(Q); }
         var kx = whole ? (tilt < 0.1 ? 0.935 : 0.985) : 0.86, /* a tilted head gets no hair of the photo, so its face goes to the very edge: the end of the brow the AI drew stood beside the real one */ ku = whole ? 0.93 : 0.76, kd = whole ? 0.965 : 0.9;
         /* the region: the new face's box with a margin */
@@ -283,7 +305,7 @@
         ox.drawImage(fc, X, Y); done++;
       });
       if (!done) return null;
-      return new Promise(function (ok) { out.toBlob(function (bl) { ok(bl ? FS.loadImg(URL.createObjectURL(bl)) : null); }, 'image/jpeg', 0.94); }).then(function (im) { if (im) { im.facesKept = done; im.facesLeft = Math.max(0, clear - done); im.facesSame = po0.length === pr0.length; } return im; });
+      return new Promise(function (ok) { out.toBlob(function (bl) { ok(bl ? FS.loadImg(URL.createObjectURL(bl)) : null); }, 'image/jpeg', 0.94); }).then(function (im) { if (im) { im.facesKept = done; im.facesLeft = Math.max(0, clear - done); im.facesSame = po0.length === pr0.length; im.facesNatural = natural; im.faceOff = offMax; } return im; });
       });
     }).catch(function (e) { if (window.console) console.warn('keepFaces', e); return null; });
   };
