@@ -606,6 +606,10 @@
       });
     });
   }
+  /* v292: every look that must stay a real photograph of the same people (heroes, the real person, premium, games) takes the whole
+     way of the costumes: a close-up of each face, the 9B, the head bent to the person's own. Only the original heroes had it, and the
+     rest came out with a soft or smeared face on a sharp body. */
+  var REAL_LOOK = /must stay a real photograph of the very same people/;
   function restyleOnce(p, prompt, engine, tryN) {
     var orig = FS.img(p.origSrc || p.src), ar = orig.naturalWidth / orig.naturalHeight, src = '', raw = null;
     if (engine === undefined) engine = FS.aiEngine();
@@ -635,6 +639,9 @@
        people had about 100 px and came out smudged and a little someone else. 3 people and more: 1536; two: 1280; one: 1024.
        The local engine keeps its own size. The photo sent goes at the same size, so the AI sees the faces at that detail too. */
     var L = engine === 'local' || inkP ? 1024 : faces >= 3 ? 1536 : faces === 2 ? 1280 : 1024;
+    /* v292: a full-length photo of one or two people: a face of 118 px in a 2576 px photo had 47 px left at 1024. When the largest
+       face is under a tenth of the long side, the photo goes and comes back at 1536 */
+    if (L > 1024 || engine !== 'local' && !inkP) { var bigF = 0; (p._main || p.faces || []).forEach(function (f) { bigF = Math.max(bigF, f.w || 0); }); if (bigF && REAL_LOOK.test(prompt) && bigF / Math.max(orig.naturalWidth, orig.naturalHeight) < 0.1) L = 1536; }
     var w = ar >= 1 ? L : Math.round(L * ar / 16) * 16, h = ar >= 1 ? Math.round(L / ar / 16) * 16 : L;
     /* FLUX gets the same 1024px photo (compared Oct 26, frame-ai-compare.yml: from a 496px copy it drew new faces; from 1024 it keeps the people) */
     if (prompt.length > 3900) prompt = prompt.replace(/ High-end professional result:[^.]*\./, '').slice(0, 3900);   /* the server takes 4000 */
@@ -651,16 +658,19 @@
     if (inkP && engine !== 'local' && !(FS.colorStyle && FS.colorStyle() === 'detail')) body.fluxModel = 'dev';
     /* v290: a costume look goes to the 9B from the first try: on one couple and 12 heroes it kept both people and their hair in all
        12, where the 4B changed a woman into a man in 2; about 4 s on the server, as the 4B */
-    if (tryN === 0 && engine !== 'local' && /Everyone wears the full costume/.test(prompt)) body.fluxModel = 'klein-9b';
+    if (tryN === 0 && engine !== 'local' && REAL_LOOK.test(prompt)) body.fluxModel = 'klein-9b';
     if (fm) body.fluxModel = fm[1];
     /* v290: with a costume, a close-up of each face goes along (up to 3): in the whole photo a face has some 130 pixels, and the AI
        made up the rest. v291: on (10 of 12 live answers kept the people and the pose); off with localStorage 'fs-ai-refs' = '0' */
     var refsOn = true, closeUps = Promise.resolve(); try { refsOn = localStorage.getItem('fs-ai-refs') !== '0'; } catch (e) { /* on */ }
-    if (refsOn && engine !== 'local' && /Everyone wears the full costume/.test(prompt) && FS.detectFaces) closeUps = FS.detectFaces(orig).then(function (all) {
+    if (refsOn && engine !== 'local' && REAL_LOOK.test(prompt) && FS.detectFaces) closeUps = FS.detectFaces(orig).then(function (all) {
       var rl = (FS.posingFaces ? FS.posingFaces(all) : all).slice().sort(function (a, b) { return b.w - a.w; }).slice(0, 3).sort(function (a, b) { return a.x - b.x; });
       if (!rl.length) return;
       body.refs = rl.map(function (f) { var s = Math.max(f.w, f.h) * 1.9, z = Math.round(Math.min(768, Math.max(384, s))), c = FS.canvas(z, z), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(orig, f.x + f.w / 2 - s / 2, f.y + f.h / 2 - s * 0.54, s, s, 0, 0, z, z); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; });
-      body.prompt = 'Image 1 is the photo to edit. ' + rl.map(function (f, n) { return 'Image ' + (n + 2) + ' is a close-up of ' + (rl.length > 1 ? 'person ' + (n + 1) + ' from the left' : 'the person') + ' in image 1'; }).join('. ') + '. The camera, the crop and the pose are those of image 1: every head stays at the same place, the same size and the same tilt, the arms where they are, the same distance from the camera; only the clothes and the background change. The close-ups only show what the faces look like. Draw each face exactly as in its close-up: the same head shape, hairline, hair colour no lighter, jaw, skin with its marks and wrinkles, and the same expression, lit by the light of the new scene. One natural camera photograph, natural head size for the body. ' + body.prompt;
+      /* v292: a tilted head came back straight: the tilt is said in degrees, from the eyes (kp 0 and 1) */
+      var lean = rl.map(function (f, n) { var e = f.kp && f.kp.length > 1 && [f.kp[0], f.kp[1]].sort(function (a, b) { return a.x - b.x; }); if (!e) return ''; var d = Math.round(Math.atan2(e[0].y - e[1].y, e[1].x - e[0].x) * 180 / Math.PI);
+        return Math.abs(d) < 8 || Math.abs(d) > 60 ? '' : ' The head of ' + (rl.length > 1 ? 'person ' + (n + 1) : 'the person') + ' leans about ' + Math.abs(d) + ' degrees toward the ' + (d > 0 ? 'left' : 'right') + ' edge of the picture and stays so.'; }).join('');
+      body.prompt = 'Image 1 is the photo to edit. ' + rl.map(function (f, n) { return 'Image ' + (n + 2) + ' is a close-up of ' + (rl.length > 1 ? 'person ' + (n + 1) + ' from the left' : 'the person') + ' in image 1'; }).join('. ') + '. The camera, the crop and the pose are those of image 1: every head stays at the same place, the same size and the same tilt, the arms where they are, the same distance from the camera; only the clothes and the background change.' + lean + ' The hands and arms stay exactly where they are in image 1; anything the scene adds stands beside them. The close-ups only show what the faces look like. Draw each face exactly as in its close-up: the same head shape, hairline, hair colour no lighter, jaw, skin with its marks and wrinkles, and the same expression and gaze: both eyes look straight into the camera, as in the close-up; lit by the light of the new scene. One natural camera photograph, natural head size for the body. ' + body.prompt;
       if (body.prompt.length > 3950) body.prompt = body.prompt.slice(0, 3950);
     }).catch(function () { /* without them */ });
     var tAsk = Date.now(), aiPx = 0;   /* v239: the AI's own picture size, before it is enlarged to the photo (how sharp it can print) */
@@ -686,7 +696,7 @@
       if (!/very same people|Keep everything else exactly as it is/.test(prompt)) return im;
       /* v290: a costume gets the whole face, on a head reshaped to the person's own; the picture is sharpened before, so the
          photo's own skin is not sharpened a second time */
-      var costume = /Everyone wears the full costume/.test(prompt);
+      var costume = REAL_LOOK.test(prompt);
       var faceKeep = function () { return !FS.keepFaces ? im : costume ? crisp(im, orig, false, true).then(function (s) { return FS.keepFaces(orig, s, true); }).then(function (k) { if (k) k.crisped = true; return k || im; }, function () { return im; }) : FS.keepFaces(orig, im).then(function (k) { return k || im; }, function () { return im; }); };
       if (!(faces > 0) || /Keep everything else exactly as it is/.test(prompt)) return faceKeep();
       /* v289: the face alone, in the design's light, on the head the AI drew (its hair, neck and light fit the costume). The

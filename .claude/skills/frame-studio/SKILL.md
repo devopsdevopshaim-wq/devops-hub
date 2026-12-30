@@ -3795,3 +3795,18 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   standing, full body.
 - Live check on one couple photo: 10 of 12 answers kept, 2 refused by the guard (pose changed). About 5 s server, 11 to 14 s in all.
 - Not checked live: groups of more than 3, children, the new wording of the star keepers and "no helmets".
+
+## v292 — a sharp face when the photo's own face is small or soft
+
+- Reported on a full-length phone photo: a 118 px face of a 2576 px photo, enlarged onto a sharp body, came out blurred (and in one
+  picture half smeared). `face-keep.js` (`whole`) now measures the fine detail of the photo's face against the design's (log line
+  `AI face detail: photo, design, soft`). A sharp photo (`soft 0`) is laid in as before. A soft one gives the features
+  between 3% and 16% of the face width (0.9, three quarters without tint), the finest detail and most of the broad light are the
+  design's. Rim light, a dark beard under the mouth, the hair, and eyes that look another way (`AI face gaze`) stay the design's:
+  each of them left a grey or pink patch on live pictures.
+- `REAL_LOOK` (styles.js): every look with "must stay a real photograph of the very same people" takes the way of the costumes
+  (close-ups, the 9B, `whole`), not only the original heroes. Before, the real person / fantasy / premium looks got the old way.
+- A largest face under a tenth of the photo's long side: the picture goes and comes back at 1536 and not 1024.
+- The prompt says the head's tilt in degrees (from `kp`, now in `FS.detectFaces`), hands and arms where they are, eyes to the camera.
+- Live, one full-length photo, 6 requests: 5 pictures (11 to 14 s), faces sharp. The pose was kept in 2 of the 4 drawn with the hands
+  line. Cloudflare's content filter refused the 9B twice: once the 4B drew it (arms moved), once no picture at all (the techno suit).
