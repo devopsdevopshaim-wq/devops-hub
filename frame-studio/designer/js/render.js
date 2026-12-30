@@ -7,6 +7,7 @@
   var probe = TZ.canvas(8, 8).getContext('2d');
 
   /* ---------- pictures and fonts, loaded before drawing ---------- */
+  TZ.forget = function (src) { delete imgs[src]; };
   TZ.image = function (src) {
     if (!src) return null; var r = imgs[src];
     if (!r) { r = imgs[src] = { im: new Image(), ok: false }; r.p = new Promise(function (ok) { r.im.onload = function () { r.ok = true; ok(); if (TZ.onAsset) TZ.onAsset(); }; r.im.onerror = function () { ok(); }; }); r.im.src = src; }

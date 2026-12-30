@@ -14,6 +14,8 @@
     arch: ['קשת', function (c, w, h) { var r = Math.min(w / 2, h); c.moveTo(0, h); c.lineTo(0, r); c.ellipse(w / 2, r, w / 2, r, 0, PI, 2 * PI); c.lineTo(w, h); c.closePath(); }],
     ogee: ['קשת מזרחית', function (c, w, h) { var y = h * 0.34; c.moveTo(0, h); c.lineTo(0, y); c.bezierCurveTo(0, y * 0.45, w * 0.36, y * 0.55, w / 2, 0); c.bezierCurveTo(w * 0.64, y * 0.55, w, y * 0.45, w, y); c.lineTo(w, h); c.closePath(); }],
     tablet: ['לוח מעוטר', function (c, w, h) { var r = Math.min(w, h) * 0.13; c.moveTo(r, 0); c.lineTo(w - r, 0); c.arc(w, 0, r, PI, PI / 2, true); c.lineTo(w, h - r); c.arc(w, h, r, -PI / 2, PI, true); c.lineTo(r, h); c.arc(0, h, r, 0, -PI / 2, true); c.lineTo(0, r); c.arc(0, 0, r, PI / 2, 0, true); c.closePath(); }],
+    torn: ['נייר קרוע', function (c, w, h) { var n = Math.max(12, Math.round(w / h * 22)), m = Math.min(h * 0.09, w * 0.05), R = function (i) { var v = Math.sin(i * 127.1) * 43758.5; return v - Math.floor(v); }, i; for (i = 0; i <= n; i++) c.lineTo(w * i / n, m * R(i)); for (i = n; i >= 0; i--) c.lineTo(w * i / n, h - m * R(i + 77)); c.closePath(); }],
+    slash: ['פס אלכסוני', function (c, w, h) { var d = Math.min(w * 0.4, h * 0.35); pts(c, w, h, [[d / w, 0], [1, 0], [1 - d / w, 1], [0, 1]]); }],
     tri: ['משולש', function (c, w, h) { pts(c, w, h, [[0.5, 0], [1, 1], [0, 1]]); }],
     diamond: ['מעוין', function (c, w, h) { pts(c, w, h, [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]]); }],
     penta: ['מחומש', function (c, w, h) { poly(c, w, h, 5); }],

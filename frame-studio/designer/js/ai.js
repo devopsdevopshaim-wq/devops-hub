@@ -44,6 +44,8 @@
   };
   function fit(im) { var k = Math.min(1, 2200 / Math.max(im.naturalWidth, im.naturalHeight)); return [Math.round(im.naturalWidth * k), Math.round(im.naturalHeight * k)]; }
   function figures(im, m, w, h) { var c = draw(im, w, h), x = c.getContext('2d'); x.globalCompositeOperation = 'destination-in'; x.imageSmoothingQuality = 'high'; x.drawImage(m.alpha, 0, 0, w, h); return c; }
+  /* the people alone, as a canvas of at most max pixels; null when nobody was found */
+  TZ.figure = function (src, max) { return TZ.people(src).then(function (m) { if (m.part < 0.015) return null; var im = TZ.image(src).im, k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)); return figures(im, m, Math.round(im.naturalWidth * k), Math.round(im.naturalHeight * k)); }); };
   /* how: cut | blur | sticker */
   TZ.peopleEdit = function (src, how) {
     return TZ.people(src).then(function (m) {
@@ -64,16 +66,16 @@
   /* ---------- a new picture from words (internet) ---------- */
   function ask(body, ms) { if (TZ.host) return TZ.host.ask(body);   /* the studio's own way: the licence, the plan, the engine on this computer */ var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, ms); return fetch(HUB, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), signal: ctl.signal }).then(function (r) { return r.json(); }).catch(function (e) { return { ok: false, error: e && e.name === 'AbortError' ? 'timeout' : 'offline' }; }).then(function (r) { clearTimeout(t); return r; }); }
   TZ.LOOKS = [['צילום', 'Editorial photograph, natural skin texture, correct anatomy and hands, sharp eyes, soft daylight.'], ['צבעי מים', 'Delicate watercolor illustration on white paper, clean faces.'], ['איור שטוח', 'Modern flat vector illustration, clean shapes, limited warm palette, friendly simple faces.'], ['תלת־ממד', 'Polished 3D character render, soft studio light, friendly proportions.'], ['קומיקס', 'Clean comic book illustration, confident ink lines, flat colours.']];
-  TZ.imagine = function (words, look, w, h, plain) {
+  TZ.imagine = function (words, look, w, h, plain, scene) {
     if (navigator.onLine === false && !(TZ.host && TZ.host.installed)) return Promise.reject(new Error('offline')); var heb = /[\u0590-\u05ff]/.test(words);
     return (heb ? ask({ action: 'ai', tag: 'photo', prompt: 'Translate this image description to a short English image-generation prompt. Answer with the prompt only:\n' + words }, 45000).then(function (r) { return r && r.ok && r.text ? r.text.trim().slice(0, 900) : words; }) : Promise.resolve(words)).then(function (en) {
-      return ask({ action: 'image', w: w, h: h, prompt: 'Create one image: ' + en + '. ' + TZ.LOOKS[look][1] + (plain ? ' Plain light seamless background.' : '') + ' Whole heads inside the frame. No text, no watermark, no logo. Aspect ratio ' + (w > h ? 'landscape' : h > w ? 'portrait' : 'square') + ' (' + w + 'x' + h + ').' }, 90000);
+      return ask({ action: 'image', w: w, h: h, prompt: 'Create one image: ' + en + '. ' + TZ.LOOKS[look][1] + (plain ? ' Plain light seamless background.' : '') + (scene ? ' Empty scene used as a background: no people, no faces, calm uncluttered middle.' : ' Whole heads inside the frame.') + ' No text, no watermark, no logo. Aspect ratio ' + (w > h ? 'landscape' : h > w ? 'portrait' : 'square') + ' (' + w + 'x' + h + ').' }, 90000);
     }).then(function (r) { if (!r || !r.ok || !r.image || !/^[A-Za-z0-9+/=]+$/.test(r.image)) throw new Error((r && r.error) || 'failed'); var b = atob(r.image), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return TZ.readPhoto(new Blob([u], { type: /^image\/(png|jpeg|webp)$/.test(r.mime) ? r.mime : 'image/png' })); });
   };
   /* everything needed without internet, fetched once; the service worker keeps it */
   TZ.keepOffline = function (tick) {
     if (!navigator.serviceWorker) return Promise.reject(new Error('sw')); return navigator.serviceWorker.ready.then(function () { return fetch('css/fonts.css'); }).then(function (r) { return r.text(); }).then(function (t) {
-      var L = (t.match(/fonts\/[\w.-]+woff2/g) || []).concat(['studio.html', 'css/app.css', 'css/fonts.css', 'vendor/qrcode.js', 'people/people.json'], ['data', 'shapes', 'render', 'templates', 'files', 'ai', 'editor', 'ui'].map(function (n) { return 'js/' + n + '.js'; }), (TZ.PEOPLE || []).map(function (p) { return 'people/' + p.f; }), TZ.AI_FILES), n = 0;
+      var L = (t.match(/fonts\/[\w.-]+woff2/g) || []).concat(['studio.html', 'css/app.css', 'css/fonts.css', 'vendor/qrcode.js', 'people/people.json', 'people/sample.webp'], ['data', 'shapes', 'render', 'templates', 'looks', 'files', 'ai', 'editor', 'ui'].map(function (n) { return 'js/' + n + '.js'; }), (TZ.PEOPLE || []).map(function (p) { return 'people/' + p.f; }), TZ.AI_FILES), n = 0;
       return L.reduce(function (p, u) { return p.then(function () { return fetch(u); }).then(function (r) { if (!r.ok) throw new Error(u); return r.arrayBuffer(); }).then(function () { tick(++n / L.length); }); }, Promise.resolve());
     }).then(function () { return caches.match(MAT); }).then(function (hit) { if (!hit) throw new Error('cache'); TZ.pref('off', 1); });
   };
