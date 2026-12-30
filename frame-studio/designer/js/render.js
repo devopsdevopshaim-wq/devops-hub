@@ -115,5 +115,6 @@
     opt = opt || {}; var B = opt.bleed || 0; c.save(); c.scale(scale, scale); if (!opt.clear) TZ.drawBg(c, d, p, d.w + B * 2, d.h + B * 2, scale); c.translate(B, B);
     p.els.forEach(function (e) { if (e.id !== opt.skip) TZ.drawEl(c, e, d, scale); }); c.restore();
   };
+  TZ.host = window.TZ_HOST || null;   /* Optimus, when the editor runs inside it */
   TZ.shot = function (d, p, max, opt) { var s = max / Math.max(d.w, d.h), c = TZ.canvas(d.w * s, d.h * s); TZ.drawPage(c.getContext('2d'), d, p, s, opt); return c; };
 })();

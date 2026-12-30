@@ -2106,7 +2106,7 @@
  "st_keeps_the_original_faces_in": "Keeps the original faces in the design, so people still look like themselves.",
  "st_keeps_them_on_the_server": "keeps them on the server, so they are not lost.",
  "st_keyboard_shortcuts": "Keyboard shortcuts",
- "st_keys_1_6_choose": "Keys 1–6 choose ·",
+ "st_keys_1_6_choose": "Keys 1–7 choose ·",
  "st_kids": "Kids",
  "st_kids_2": "🧸 Kids",
  "st_kids_comics": "Kids' comics",
@@ -4996,5 +4996,8 @@
  "st_pc_b": "there are also",
  "st_pc_c": "waiting pages not sent from here. Cancelling the printing cancels them too.",
  "st_pc_all": "Cancel them all",
- "st_pc_keep": "Keep the queue"
+ "st_pc_keep": "Keep the queue",
+ "st_dz_name": "Big editor",
+ "st_dz_desc": "Templates, text, layers and background removal, full screen",
+ "st_dz_added": "🖌️ The design is in Optimus, marked and ready to print."
 }

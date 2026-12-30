@@ -1,25 +1,27 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-i18n-fixed="he">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>צבעון</title>
-<meta name="description" content="צבעון, תוכנת עיצוב בעברית: הזמנות, פוסטים, פליירים, כרטיסי ביקור, תפריטים ומצגות. תבניות מקוריות והורדה ל־PDF ולתמונה.">
-<meta name="claude:search" content="A Hebrew right-to-left graphic design editor in the browser. A person picks an original template or a size, edits text, photos, shapes and ornaments on a page, and downloads PNG, JPG or a print PDF. White workspace with tulip red accents; also described as an online design studio, invitation maker or poster editor.">
+<title>עורך מוגדל · אופטימוס</title>
+<script>/* the editor belongs to Optimus and opens from its home screen; tests open it alone */
+try { window.TZ_HOST = parent !== window && parent.FS && parent.FS.designer || null; } catch (e) { window.TZ_HOST = null; }
+if (!window.TZ_HOST && !window.claude && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) location.replace('../studio.html');</script>
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="home">
 <header id="top">
-  <button type="button" class="brand" data-a="home" title="לדף הבית"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 31V17" stroke="#5c7a4e" stroke-width="2.4" stroke-linecap="round"/><path d="M16 29C9 29 6 25 5 20c6 0 10 3 11 9Zm0 0c7 0 10-4 11-9-6 0-10 3-11 9Z" fill="#5c7a4e"/><path d="M7 4c1 9 3 14 9 14S24 13 25 4l-5 4-4-7-4 7-5-4Z" fill="#c5283d"/></svg><b>צבעון</b></button>
+  <button type="button" class="tb host" data-a="back" data-i="house" title="חזרה לאופטימוס" aria-label="חזרה לאופטימוס" hidden><span>אופטימוס</span></button>
+  <button type="button" class="brand" data-a="home" title="לדף הבית"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 31V17" stroke="#5c7a4e" stroke-width="2.4" stroke-linecap="round"/><path d="M16 29C9 29 6 25 5 20c6 0 10 3 11 9Zm0 0c7 0 10-4 11-9-6 0-10 3-11 9Z" fill="#5c7a4e"/><path d="M7 4c1 9 3 14 9 14S24 13 25 4l-5 4-4-7-4 7-5-4Z" fill="#c5283d"/></svg><b>עורך מוגדל</b></button>
   <div class="ed">
     <input id="name" aria-label="שם העיצוב" maxlength="80"><span id="saved" role="status"></span><i class="sp"></i>
     <button type="button" class="ib" id="undo" data-a="undo" data-i="undo-2" title="ביטול" aria-label="ביטול"></button><button type="button" class="ib" id="redo" data-a="redo" data-i="redo-2" title="חזרה" aria-label="חזרה"></button>
     <button type="button" class="tb wd" id="sizeb" data-a="size" data-i="scaling" title="שינוי גודל"><span></span></button><button type="button" class="ib" data-a="show" data-i="play" title="הצגה על כל המסך" aria-label="הצגה על כל המסך"></button><button type="button" class="ib wd" data-a="help" data-i="circle-question-mark" title="קיצורי מקלדת" aria-label="קיצורי מקלדת"></button>
-    <button type="button" class="main" data-a="out" data-i="download" aria-label="הורדה"><span>הורדה</span></button>
+    <button type="button" class="tb" data-a="out" id="outb" data-i="download" aria-label="הורדה"><span>הורדה</span></button><button type="button" class="main host" data-a="take" data-i="check" aria-label="הוספה לאופטימוס" hidden><span>הוספה לאופטימוס</span></button>
   </div>
 </header>
 <main id="home"></main>
@@ -38,6 +40,6 @@
 <div id="say" role="status"></div>
 <input type="file" id="file" accept="image/*" multiple hidden><input type="file" id="proj" accept=".json,application/json" hidden>
 <script src="js/data.js"></script><script src="vendor/qrcode.js"></script><script src="js/shapes.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/files.js"></script><script src="js/ai.js"></script><script src="js/editor.js"></script><script src="js/ui.js"></script>
-<script>if ('serviceWorker' in navigator && window.isSecureContext && !window.claude) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
+<script>if ('serviceWorker' in navigator && window.isSecureContext && !window.claude) navigator.serviceWorker.register('../sw.js').catch(function () {});</script>
 </body>
 </html>

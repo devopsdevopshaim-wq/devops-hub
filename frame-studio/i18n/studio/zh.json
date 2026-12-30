@@ -2106,7 +2106,7 @@
  "st_keeps_the_original_faces_in": "在设计中保留原始人脸，让人仍然像本人。",
  "st_keeps_them_on_the_server": "会把它们保存在服务器上，不会丢失。",
  "st_keyboard_shortcuts": "键盘快捷键",
- "st_keys_1_6_choose": "按 1–6 选择 ·",
+ "st_keys_1_6_choose": "按 1–7 选择 ·",
  "st_kids": "儿童",
  "st_kids_2": "🧸 儿童",
  "st_kids_comics": "儿童漫画",
@@ -4996,5 +4996,8 @@
  "st_pc_b": "上还有",
  "st_pc_c": "页不是从这里发送的。取消打印也会取消它们。",
  "st_pc_all": "全部取消",
- "st_pc_keep": "保留队列"
+ "st_pc_keep": "保留队列",
+ "st_dz_name": "大屏编辑器",
+ "st_dz_desc": "全屏使用模板、文字、图层和去背景",
+ "st_dz_added": "🖌️ 设计已进入 Optimus，已选中，可以打印。"
 }
