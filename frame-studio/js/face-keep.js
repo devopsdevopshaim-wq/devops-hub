@@ -166,14 +166,14 @@
         /* a head turned another way than in the photo cannot take the photo's face (it came out smeared): how far the nose stands
            between the two sides of the face, and between the brow and the chin */
         if (whole) { var turn = function (K) { var l = Math.hypot(K[1].x - K[234].x, K[1].y - K[234].y), r = Math.hypot(K[1].x - K[454].x, K[1].y - K[454].y), u = Math.hypot(K[1].x - K[10].x, K[1].y - K[10].y), d = Math.hypot(K[1].x - K[152].x, K[1].y - K[152].y); return [l / (l + r), u / (u + d)]; }, t0 = turn(P), t1 = turn(Q); if (window.console) console.warn('AI head fit: turn ' + (t0[0] - t1[0]).toFixed(3) + ' ' + (t0[1] - t1[1]).toFixed(3)); if (Math.abs(t0[0] - t1[0]) > 0.13 || Math.abs(t0[1] - t1[1]) > 0.1) return; }
-        /* v294: 'natural': the head stays the one the AI drew, in the light of the scene and joined to its body; only its proportions
-           are bent part of the way to the person's own. Nothing of the photo is laid on it (it looked cut out and stuck on). */
+        /* v294: 'natural': the head stays the one the AI drew, in the light of the scene and joined to its body. Nothing of the photo is laid on it (it looked cut out and stuck on). */
         if (natural) {
           var off9 = FS.faceShapeDiff ? FS.faceShapeDiff(P, Q) : 0; if (window.console) console.warn('AI natural face: shape ' + off9.toFixed(3));
           if (off9 > 0.11) return;   /* somebody else's face: drawn again */
           var lk = likeness(P, Q), lo = lk.all + lk.mouth * 0.6 + lk.eyes * 0.6 + lk.brows * 0.6; offMax = Math.max(offMax, lo);
           if (window.console) console.warn('AI likeness: ' + lo.toFixed(3) + ' (all ' + lk.all.toFixed(3) + ' mouth ' + lk.mouth.toFixed(3) + ' eyes ' + lk.eyes.toFixed(3) + ' brows ' + lk.brows.toFixed(3) + ')');
-          reshape(rc, P, Q, W, H); done++; return;
+          /* v296: the drawn face stays exactly as drawn. Bending it to the photo's proportions pinched the mouth and skewed the face. */
+          done++; return;
         }
         if (whole) { Q = reshape(rc, P, Q, W, H); T = fit(P, Q); br = box(Q); }
         var kx = whole ? (tilt < 0.1 ? 0.935 : 0.985) : 0.86, /* a tilted head gets no hair of the photo, so its face goes to the very edge: the end of the brow the AI drew stood beside the real one */ ku = whole ? 0.93 : 0.76, kd = whole ? 0.965 : 0.9;
