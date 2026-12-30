@@ -3727,7 +3727,7 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
   when the design moved the people, as many clear faces on both sides are paired left to right, and `allPlaced` lets the design through
   the people check. `crisp` no longer brings back the photo's detail where the place is new (ghost lines of the old background).
 - `HERO_KEEP` keeps the framing, the hair and man/woman, no hats or face paint; costume looks use `klein-9b` from the first try.
-- 16 original heroes in Premium. Test by hand only: workflow people-test, style `heroes` or `heroes:3,7` (one AI picture each, public
+- 24 original heroes in Premium; the last 8 are tight superhero suits with capes, each with its own colours and emblem (never a copy of a known character's suit). Test by hand only: workflow people-test, style `heroes` or `heroes:3,7` (one AI picture each, public
   sample photos only: its results go to a public branch).
 - Tried and left out: counting fingers with MediaPipe's hand model. It was wrong on real photos too; hands are still checked by eye.
 
