@@ -513,9 +513,9 @@
     var inHand = 0;
     function go(i) {
       return once(i).then(function (im) {
-        if (im.judged || !im.facesNatural || !(im.faceOff > 0.1)) { im.judged = true; return im; }
+        if (im.judged || !im.facesNatural || !(im.faceOff > (im.aiSmall ? 0.08 : 0.09))) { im.judged = true; return im; }
         /* too far to be shown at all: the small model (the server's stand-in when the 9B is busy) drew a woman as a man */
-        var never = im.faceOff > (im.aiSmall ? 0.1 : 0.15);
+        var never = im.faceOff > (im.aiSmall ? 0.08 : 0.12);
         if (i + 1 >= Math.min(plan.length, 3)) { if (never) return Promise.reject(new Error('not-same')); im.judged = true; return im; }
         if (window.console) console.warn('AI: the face is ' + im.faceOff.toFixed(3) + ' off, drawn again');
         if (never) return go(i + 1);
@@ -706,7 +706,7 @@
     return closeUps.then(function () { tAsk = Date.now(); return FS.askServer(body); }).then(function (r) {
       if (window.console) console.warn('AI timing: server ' + ((Date.now() - tAsk) / 1000).toFixed(1) + 's, ' + (r && r.model || '?') + ', try ' + tryN);
       if (!r || !r.ok || !r.image) throw new Error(r && r.error || 'ai-failed');
-      small = /4b|schnell/i.test(r.model || '');
+      small = engine === 'local' || /4b|schnell/i.test(r.model || '') || /מקומי|local/i.test(r.source || '');
       src = r.source || (engine === 'local' ? 'מקומי' : '');
       var bin = atob(r.image), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       return FS.loadImg(URL.createObjectURL(new Blob([u8], { type: r.mime || 'image/png' })));
