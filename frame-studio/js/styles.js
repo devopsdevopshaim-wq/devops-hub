@@ -736,7 +736,9 @@
       if (whole) return keepHeads(orig, im).then(function (h) { return h || faceKeep(); });
       return Promise.resolve(faceKeep()).then(function (k) {
         if (k.facesKept && !k.facesLeft) { k.headsKept = true; k.allPlaced = !!k.facesSame; return k; }   /* every face is the photo's own: the same people by construction */
-        if (k.facesNatural) return k;   /* v294: never a cut-out head on a drawn body */
+        /* v295: never a cut-out head on a drawn body for up to three people: with two heads touching, a strip of one face was cut out
+           with the other head and stood beside it (owner's photo). No good answer means the photo stays as it was. */
+        if (k.facesNatural || costume && faces <= 3) return k;
         return tryN >= 1 ? keepHeads(orig, im).then(function (h) { return h || k; }) : k;
       });
     }).then(function (im) { return im.aiInk ? im : keepPpl ? keepPeople(orig, im) : FS.aiOnlyPerson() ? onlyPerson(orig, im) : im; })
