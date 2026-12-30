@@ -2106,7 +2106,7 @@
  "st_keeps_the_original_faces_in": "Mantém os rostos originais no design, para que as pessoas continuem parecidas com elas mesmas.",
  "st_keeps_them_on_the_server": "os mantém no servidor, para que não se percam.",
  "st_keyboard_shortcuts": "Atalhos de teclado",
- "st_keys_1_6_choose": "As teclas 1–6 escolhem ·",
+ "st_keys_1_6_choose": "As teclas 1–7 escolhem ·",
  "st_kids": "Crianças",
  "st_kids_2": "🧸 Crianças",
  "st_kids_comics": "Quadrinhos infantis",
@@ -4996,5 +4996,8 @@
  "st_pc_b": "também aguardam",
  "st_pc_c": "páginas que não foram enviadas daqui. Cancelar a impressão também as cancela.",
  "st_pc_all": "Cancelar todas",
- "st_pc_keep": "Manter a fila"
+ "st_pc_keep": "Manter a fila",
+ "st_dz_name": "Editor ampliado",
+ "st_dz_desc": "Modelos, texto, camadas e remoção de fundo em tela cheia",
+ "st_dz_added": "🖌️ O design está no Optimus, marcado e pronto para imprimir."
 }

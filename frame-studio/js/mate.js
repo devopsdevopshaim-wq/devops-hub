@@ -1604,6 +1604,8 @@
     /* the command bar (hub.js) keeps its own keys: Ctrl+K, and everything typed in it */
     if (((e.ctrlKey || e.metaKey) && e.code === 'KeyK') || (e.target && e.target.closest && e.target.closest('#cmdk'))) return;
     if (e.key === 'F2' || !on() || ($('#dlg') && $('#dlg').open) || document.body.classList.contains('gated') || document.body.classList.contains('fm-on') || document.body.classList.contains('ad-on')) return;
+    /* the home screen is over the workspace: its own keys (1–7, Escape) go through, the rest do nothing to what is hidden */
+    if (document.body.classList.contains('hm-on')) { if (!/^([1-7]|Escape)$/.test(e.key)) e.stopImmediatePropagation(); return; }
     var typing = /input|textarea|select/i.test(e.target.tagName || ''), k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
     if (typing) { if (e.target.classList && e.target.classList.contains('mt-cpin')) return; e.stopImmediatePropagation(); return; }   /* the copies field handles its own keys */
     if (copyKey(e)) { e.stopImmediatePropagation(); return; }

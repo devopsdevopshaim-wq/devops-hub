@@ -3826,3 +3826,10 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `FS.AI_2027` ("🆕 חדש 2027") is the only home of the new designs: `COUNTRIES` (14 festive national dresses, half-body, v295), `HEROES_NEW`, `HEROES_FILM` and `LOOKS_NEW`. They are not in `AI_HEROES` or `AI_PREMIUM`. "כנפי הפניקס" was dropped (heads moved in every live run). A full day of live tests used up the shared AI allowance (429 `quota`) for customers too: keep a test day to about 40 pictures.
 - **Two heads touching (v295):** the laid-in faces of the live version left a strip of the neighbour's face beside a head (owner's photo). With up to three people a costume look never falls back to `keepHeads`: when no answer is good, the photo stays as it was.
 - A missing body part is not checked automatically: a test with the people mask refused a good dark suit and passed a body that was cut out on purpose. Look at the whole picture.
+
+## The big editor inside Optimus (`designer/`, js/designer.js)
+- Home tile "🖌️ עורך מוגדל" (wide, on top, key 7), the modes bar and the workspace's mode menu open `designer/studio.html` in a full-window frame (`#fs-dz`). It stays loaded when closed, so an open design is kept.
+- `FS.designer` is the bridge: `photos()` / `photo(id, max)` (the marked photos or all, as `FS.renderFull` draws them), `take([{blob, name, mm}])` (finished pages: real size, no studio frame, no automatic look, marked, then the magnets workspace), `mark(canvas)` (`FS.planBand`, the free tier's band), `ask(body)` (`FS.askServer`).
+- The page must be called `studio.html`: desktop/main.js gives COOP/COEP only to that name, and without them the frame is blocked in the installed program.
+- People tools use the studio's own models. The installer has no multiclass model (copy-app.mjs SKIP), so offline there the small selfie model is used: groups come out less exact.
+- `mate.js` keys: while the home screen is up (`hm-on`) only 1–7 and Escape go through. Before this, the number keys did nothing when the workspace was open behind it.
