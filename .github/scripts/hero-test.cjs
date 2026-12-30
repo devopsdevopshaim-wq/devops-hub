@@ -23,10 +23,10 @@ const only = (process.env.STYLE || '').split(':')[1], pick = only ? only.split('
         await r.fulfill({ response: res, headers: { ...res.headers(), 'access-control-allow-origin': '*' } });
       } catch (e) { logs.push('dropped: ' + String(e.message).split('\n')[0]); try { await r.abort(); } catch (x) { /* gone */ } }
     });
-    await p.goto('http://localhost:8099/frame-studio/studio.html?skip'); await p.waitForFunction(() => window.FS && FS.restyle && FS.keepFaces && FS.AI_PREMIUM); await p.waitForTimeout(1500);
+    await p.goto('' + (process.env.BASE || 'http://localhost:8099') + '/frame-studio/studio.html?skip'); await p.waitForFunction(() => window.FS && FS.restyle && FS.keepFaces && FS.AI_PREMIUM); await p.waitForTimeout(1500);
     const f = '/frame-studio/media/real/' + (process.env.PHOTO || MAP[i] + '.webp');
     const r = await p.evaluate(async ({ i, f }) => {
-      const h = FS.AI_PREMIUM.slice(-12)[i], im = await FS.loadImg(f), ph = { id: 't', name: 't', src: im.src, doc: FS.newDoc(im, 'magnet'), undo: [], redo: [], cache: {} }; FS.aiBatch(true);
+      const h = FS.AI_PREMIUM.slice(-12)[i], im = await FS.loadImg(f), ph = { id: 't', name: 't', src: f, doc: FS.newDoc(im, 'magnet'), undo: [], redo: [], cache: {} }; FS.aiBatch(true);
       const n = async (x) => FS.mainFaces(await FS.detectFaces(x)).length, before = await n(im), t = performance.now();
       try { await FS.restyle(ph, h[2]); const s = (performance.now() - t) / 1000, o = await FS.loadImg(ph.src), c = FS.canvas(o.naturalWidth, o.naturalHeight); c.getContext('2d').drawImage(o, 0, 0); return { name: h[0], before, after: await n(o), s, img: c.toDataURL('image/jpeg', 0.92) }; }
       catch (e) { return { name: h[0], before, s: (performance.now() - t) / 1000, err: String(e && e.message || e) }; }
