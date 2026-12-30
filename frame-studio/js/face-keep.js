@@ -22,6 +22,22 @@
     var r = lm.detect(s);
     return (r.faceLandmarks || []).map(function (pts) { return pts.map(function (q) { return { x: q.x * c.width, y: q.y * c.height }; }); });
   }
+  /* v290: the landmarker looks at a whole picture and misses a face that is small in it (a couple standing further back: 0 of 2
+     found). The face finder says where each face is, and each is then measured in a close crop of its own. */
+  function detectAll(lm, c) {
+    var L = detect(lm, c); if (!FS.detectFaces) return Promise.resolve(L);
+    return FS.detectFaces(c).catch(function () { return []; }).then(function (F) {
+      (F || []).forEach(function (f) {
+        var cx = f.x + f.w / 2, cy = f.y + f.h / 2;
+        if (L.some(function (P) { var b = box(P); return Math.hypot(b.cx - cx, b.cy - cy) < Math.max(b.w, f.w) * 0.6; })) return;
+        var s = Math.max(f.w, f.h) * 2.2, X = Math.max(0, cx - s / 2), Y = Math.max(0, cy - s / 2), w = Math.min(c.width - X, s), h = Math.min(c.height - Y, s), z = 512 / Math.max(w, h), t = FS.canvas(Math.round(w * z), Math.round(h * z)), x = t.getContext('2d');
+        x.imageSmoothingQuality = 'high'; x.drawImage(c, X, Y, w, h, 0, 0, t.width, t.height);
+        var best = null, bd = 1e9; (lm.detect(t).faceLandmarks || []).forEach(function (pts) { var P = pts.map(function (q) { return { x: X + q.x * w, y: Y + q.y * h }; }), b = box(P), d = Math.hypot(b.cx - cx, b.cy - cy); if (d < bd) { bd = d; best = P; } });
+        if (best && bd < Math.max(f.w, f.h) * 0.6 && !L.some(function (P) { var b = box(P), e = box(best); return Math.hypot(b.cx - e.cx, b.cy - e.cy) < Math.max(b.w, e.w) * 0.5; })) L.push(best);
+      });
+      return L;
+    });
+  }
   function box(pts) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; OVAL.forEach(function (i) { var q = pts[i]; x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; }
   /* the similarity (scale, rotation, move) that takes the original face's points onto the new face's points */
   function fit(P, Q) {
@@ -38,18 +54,26 @@
     return FS.getLandmarker().then(function (lm) {
       var W = res.naturalWidth || res.width, H = res.naturalHeight || res.height;
       var oc = canvasOf(orig, W, H), rc = canvasOf(res, W, H);
-      var OF = detect(lm, oc), RF = detect(lm, rc), used = {}, done = 0;
+      return Promise.all([detectAll(lm, oc), detectAll(lm, rc)]).then(function (both) {
+      var OF = both[0], RF = both[1], used = {}, done = 0;
       if (!OF.length || !RF.length) return null;
       /* the people posing (small faces far behind are background) */
       var top = OF.reduce(function (m, P) { return Math.max(m, box(P).w); }, 0), clear = OF.filter(function (P) { return box(P).w >= Math.max(W * 0.035, top * 0.33); }).length;
-      var out = rc, ox = out.getContext('2d', { willReadFrequently: true });
-      OF.forEach(function (P) {
+      /* who is who: the face at the same place; and when the design moved the people (a new pose), as many clear faces on both
+         sides are the same people in the same order from left to right */
+      var pair = OF.map(function (P) {
         var bo = box(P), best = -1, bd = 1e9;
         RF.forEach(function (Q, j) { if (used[j]) return; var br = box(Q), d = Math.hypot(br.cx - bo.cx, br.cy - bo.cy), ratio = br.w / bo.w; if (d < bo.w * 0.9 && ratio > 0.55 && ratio < 1.8 && d < bd) { bd = d; best = j; } });
-        if (best < 0) return;
+        if (best >= 0) used[best] = 1; return best;
+      });
+      function posing(L, min) { var t = L.reduce(function (m, P) { return Math.max(m, box(P).w); }, 0); return L.map(function (P, j) { return { j: j, b: box(P) }; }).filter(function (f) { return f.b.w >= Math.max(W * min, t * 0.33); }).sort(function (a, b) { return a.b.cx - b.b.cx; }); }
+      var po0 = posing(OF, 0.035), pr0 = posing(RF, 0.012), moved = po0.length === pr0.length && po0.some(function (f) { return pair[f.j] < 0; });
+      if (moved) { used = {}; pair = OF.map(function () { return -1; }); po0.forEach(function (f, n) { pair[f.j] = pr0[n].j; used[pr0[n].j] = 1; }); }
+      var out = rc, ox = out.getContext('2d', { willReadFrequently: true });
+      OF.forEach(function (P, pi) {
+        var best = pair[pi]; if (best < 0) return;
         var Q = RF[best], T = fit(P, Q), br = box(Q);
         if (T.err > br.w * 0.075) return;   /* turned or changed too much: leave the model's face */
-        used[best] = 1;
         /* the region: the new face's box with a margin */
         var m = br.w * 0.25, X = Math.max(0, Math.floor(br.x - m)), Y = Math.max(0, Math.floor(br.y - m)), BW = Math.min(W - X, Math.ceil(br.w + m * 2)), BH = Math.min(H - Y, Math.ceil(br.h + m * 2));
         if (BW < 8 || BH < 8) return;
@@ -90,7 +114,8 @@
         ox.drawImage(fc, X, Y); done++;
       });
       if (!done) return null;
-      return new Promise(function (ok) { out.toBlob(function (bl) { ok(bl ? FS.loadImg(URL.createObjectURL(bl)) : null); }, 'image/jpeg', 0.94); }).then(function (im) { if (im) { im.facesKept = done; im.facesLeft = Math.max(0, clear - done); } return im; });
+      return new Promise(function (ok) { out.toBlob(function (bl) { ok(bl ? FS.loadImg(URL.createObjectURL(bl)) : null); }, 'image/jpeg', 0.94); }).then(function (im) { if (im) { im.facesKept = done; im.facesLeft = Math.max(0, clear - done); im.facesSame = po0.length === pr0.length; } return im; });
+      });
     }).catch(function (e) { if (window.console) console.warn('keepFaces', e); return null; });
   };
 })();

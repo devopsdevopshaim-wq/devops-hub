@@ -460,7 +460,7 @@
   ];
   FS.AI_REAL = REAL.map(function (e) { return [e[0], e[1], e[2] + '.' + REAL_KEEP]; });
   /* superheroes on the real people (Oct 25): original costumes of our own (no known characters, logos or brands), a movie-still look */
-  var HERO_KEEP = ' Original costume design, no logos of existing characters or brands, the faces uncovered and clearly visible. Like a still from a big-budget superhero movie. Everyone wears the full costume, babies and small children too. The light of the scene falls on the faces and the hair just as on the costumes.' + REAL_KEEP;
+  var HERO_KEEP = ' Original costume design, no logos of existing characters or brands, the faces uncovered and clearly visible. Like a still from a big-budget superhero movie. Keep the framing of the photo: every head at the same place and the same size, the same pose, no zooming out, no full-body view. Each person keeps their own hair, hair length and beard; a woman stays a woman and a man stays a man. No hats and no face paint. Everyone wears the full costume, babies and small children too. The light of the scene falls on the faces and the hair just as on the costumes.' + REAL_KEEP;
   var HEROES = [
     ['גיבור על קלאסי', '🦸', 'Dress each person in a heroic superhero suit with a flowing cape and a bold emblem, standing proudly on a city rooftop at sunset'],
     ['שריון היי־טק', '🤖', 'Dress each person in sleek high-tech metallic armour with glowing blue lines, the helmet open so the face shows, sparks and city lights behind'],

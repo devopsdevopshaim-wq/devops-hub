@@ -518,6 +518,9 @@
           var miss = loose ? 0 : placedMiss(im);
           if (miss > (n0 <= 5 ? 0 : 1)) { if (window.console) console.warn('AI: ' + miss + ' of ' + n0 + ' people not where they stood, from ' + (im.aiSource || '?')); lost = true; n = Math.min(n, n0 - miss); }
           var bodyOk = !miss;
+          /* v290: a new pose is not a lost person: as many clear faces in the AI's answer as in the photo, and each of them now
+             the photo's own face, one to one */
+          if ((lost || extra) && im.allPlaced && im.facesKept >= n0) return same(im, i);
           if (!lost && !extra) return same(im, i);
           /* (v227 tried letting a new face inside the people pass, for a baby held at a brit: in the batch test it let a man
              added to a brit photo through, the grandmother drawn young. Left out: a photo left as shot is better than a wrong one.) */
@@ -676,11 +679,11 @@
       var whole = false; try { whole = localStorage.getItem('fs-ai-heads') === '1'; } catch (e) { /* off */ }
       if (whole) return keepHeads(orig, im).then(function (h) { return h || faceKeep(); });
       return Promise.resolve(faceKeep()).then(function (k) {
-        if (k.facesKept && !k.facesLeft) { k.headsKept = true; return k; }   /* every face is the photo's own: the same people by construction */
+        if (k.facesKept && !k.facesLeft) { k.headsKept = true; k.allPlaced = !!k.facesSame; return k; }   /* every face is the photo's own: the same people by construction */
         return tryN >= 1 ? keepHeads(orig, im).then(function (h) { return h || k; }) : k;
       });
     }).then(function (im) { return im.aiInk ? im : keepPpl ? keepPeople(orig, im) : FS.aiOnlyPerson() ? onlyPerson(orig, im) : im; })
-      .then(function (im) { return im.aiInk ? im : crisp(im, orig, /very same people|Keep everything else exactly as it is/.test(prompt)).catch(function () { return im; }); })
+      .then(function (im) { return im.aiInk ? im : crisp(im, orig, /Keep everything else exactly as it is/.test(prompt), /very same people/.test(prompt)).catch(function () { return im; }); })
       .then(function (im) { im.aiSource = src; im.aiRaw = raw; if (aiPx) im.aiPx = aiPx; return im; });
   };
   /* sharp enough to print (v163): the engines answer at about 1024px and the picture is enlarged to the photo's size (up to
@@ -692,11 +695,11 @@
      'fs-ai-crisp' = '0' turns it off. */
   /* never a reason for a design to fail: any error (a phone out of memory on a big picture) leaves the enlarged picture as is.
      On a phone or a small computer (≤ 4 GB) the work is kept to about 4 megapixels, where it is safe. */
-  function crisp(im, orig, keep) {
-    try { return crisp0(im, orig, keep).catch(function (e) { if (window.console) console.warn('crisp', e); return im; }); }
+  function crisp(im, orig, keep, soft) {
+    try { return crisp0(im, orig, keep, soft).catch(function (e) { if (window.console) console.warn('crisp', e); return im; }); }
     catch (e) { if (window.console) console.warn('crisp', e); return Promise.resolve(im); }
   }
-  function crisp0(im, orig, keep) {
+  function crisp0(im, orig, keep, soft) {
     try { if (localStorage.getItem('fs-ai-crisp') === '0') return Promise.resolve(im); } catch (e) { /* on */ }
     var W = im.naturalWidth, H = im.naturalHeight, up = Math.max(W, H) / 1024;
     if (up < 1.25) return Promise.resolve(im);
@@ -722,10 +725,12 @@
       var M = gx.getImageData(0, 0, W, H).data;
       for (i = 0; i < r.length; i += 4) { var mm = M[i] / 255 * 0.85; if (mm < 0.02) continue; for (k = 0; k < 3; k++) r[i + k] = r[i + k] + (O[i + k] - bo[i + k]) * mm * 0.8; }
     }
-    var amt = keep ? Math.min(0.25, 0.08 + (up - 1) * 0.06) : Math.min(0.9, 0.35 + (up - 1) * 0.25);   /* with the original's detail back, only a touch */
+    /* v290: only an edit that keeps the place gets the photo's detail back. A look with a new place got faint lines of the old one in
+       its sky (a pergola behind a couple); its faces are the photo's own already (keepFaces), so it is only sharpened gently. */
+    var amt = keep ? Math.min(0.25, 0.08 + (up - 1) * 0.06) : soft ? Math.min(0.45, 0.2 + (up - 1) * 0.12) : Math.min(0.9, 0.35 + (up - 1) * 0.25);   /* with the original's detail back, only a touch */
     for (i = 0; i < r.length; i += 4) for (k = 0; k < 3; k++) { var v = r[i + k] + (r[i + k] - br[i + k]) * amt; r[i + k] = v < 0 ? 0 : v > 255 ? 255 : v; }
     x.putImageData(R, 0, 0);
-    return new Promise(function (ok) { c.toBlob(function (bl) { ok(bl ? FS.loadImg(URL.createObjectURL(bl)) : im); }, 'image/jpeg', 0.95); }).then(function (o) { if (im.facesKept) o.facesKept = im.facesKept; if (im.headsKept) o.headsKept = true; return o; });
+    return new Promise(function (ok) { c.toBlob(function (bl) { ok(bl ? FS.loadImg(URL.createObjectURL(bl)) : im); }, 'image/jpeg', 0.95); }).then(function (o) { if (im.facesKept) o.facesKept = im.facesKept; if (im.headsKept) o.headsKept = true; if (im.allPlaced) o.allPlaced = true; return o; });
   }
   /* 🧍 v177: when the AI did not keep every person posing (lost, added, or other faces), the design still comes out: the AI
      draws only the place of the look, empty of people (a new picture from the words, cheap and quick), and the people of the
