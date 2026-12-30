@@ -121,7 +121,7 @@
       '<div class="mt-card mt-adc"><h3>🎨 עיצוב מגנט חדש עם AI <small>מתארים את האירוע, וה־AI מצייר 4 מסגרות חדשות, בלי הזמנה</small></h3><button class="mt-btn primary" type="button" data-ad-open>🎨 לעצב מגנט מתיאור</button></div>' +
       '<div class="mt-card"><h3>🧸 ילדים <small>הילדים האמיתיים בעולם קסום: נסיכות, חלל, דינוזאורים, בתולות ים, סרט מצויר ועוד</small></h3><div class="mt-ai-g" id="mt-ai-kids"></div></div>' +
       '<div class="mt-card"><h3>🐉 פנטזיה <small>דרקונים, אלפים, טירות בעננים, ממלכות קסם</small></h3><div class="mt-ai-g" id="mt-ai-fantasy"></div></div>' +
-      '<div class="mt-card"><h3>🆕 חדש 2027 <small>גיבורי על ומראות חדשים, עם הפנים האמיתיות</small></h3><div class="mt-ai-g" id="mt-ai-2027"></div></div>' +
+      '<div class="mt-card"><h3>🆕 חדש 2027 <small>מדינות, גיבורי על ומראות חדשים, עם הפנים האמיתיות</small></h3><div class="mt-ai-g" id="mt-ai-2027"></div></div>' +
       '<div class="mt-card"><h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="mt-ai-g" id="mt-ai-premium"></div></div>' +
       '<div class="mt-card"><h3>🎮 משחקים וסרטים <small>האווירה של משחק או סרט, בעיצוב מקורי שלנו</small></h3><div class="mt-ai-g" id="mt-ai-games"></div></div>' +
       '<div class="mt-card"><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="mt-ai-g" id="mt-ai-heroes"></div></div>' +
@@ -1146,7 +1146,7 @@
   function offlineCard() {
     var box = $('#mt-ai-offline', root); if (!box) return;
     var built = (FS.OFFLINE_AI || []).length, fx = (FS.FUN_FX || []).length, local = LOCAL.concat(FS.LOCAL_PLUS || []).length;
-    var all = ['AI_PREMIUM', 'AI_GAMES', 'AI_KIDS', 'AI_FANTASY', 'AI_HEROES', 'AI_REAL', 'AI_EDITS', 'AI_VIRAL', 'AI_STYLES', 'AI_WOW'].reduce(function (n, k) { return n + ((FS[k] || []).length); }, 0);
+    var all = ['AI_2027', 'AI_PREMIUM', 'AI_GAMES', 'AI_KIDS', 'AI_FANTASY', 'AI_HEROES', 'AI_REAL', 'AI_EDITS', 'AI_VIRAL', 'AI_STYLES', 'AI_WOW'].reduce(function (n, k) { return n + ((FS[k] || []).length); }, 0);
     var L = FS.localAI, ready = !!(L && L.isReady && L.isReady()), desk = !!L, online = navigator.onLine !== false;
     box.innerHTML = '<h3>📶 מה עובד בלי אינטרנט <small>' + (online ? 'יש עכשיו אינטרנט' : '⚠️ אין עכשיו אינטרנט') + '</small></h3>' +
       '<ul class="mt-offl">' +
