@@ -203,8 +203,9 @@
         }
         /* v292: a face that is small or out of focus in the photo made a blurred face on a sharp body. How much fine detail each face
            has is measured inside the oval; a soft one gives only its shape (the head is bent to it already) and its broad light and
-           colour, and the fine detail stays the design's, which was drawn from the same face. */
-        var soft = 0, lowP = null, lowD = null, rd = null;
+           colour, and the fine detail stays the design's, which was drawn from the same face. The broad light (over 16% of the face) is
+           mostly the design's too: a pink patch of the photo's own lamp stayed on a beard under a stormy sky. */
+        var soft = 0, lowP = null, lowD = null, wideP = null, wideD = null, rd = null, eyes = [], mouthY = Q[17].y - Y;
         if (whole) {
           var fine = function (src, a, b3) { var z = 120 / br.w, w1 = Math.max(8, Math.round(BW * z)), h1 = Math.max(8, Math.round(BH * z)), c1 = FS.canvas(w1, h1), x1 = c1.getContext('2d', { willReadFrequently: true }); x1.imageSmoothingQuality = 'high'; x1.drawImage(src, a, b3, BW, BH, 0, 0, w1, h1);
             var c2 = FS.canvas(w1, h1), x2 = c2.getContext('2d', { willReadFrequently: true }); x2.filter = 'blur(1.6px)'; x2.drawImage(c1, 0, 0); var p1 = x1.getImageData(0, 0, w1, h1).data, p2 = x2.getImageData(0, 0, w1, h1).data, e2 = 0, m2 = 0, n2 = 0;
@@ -214,17 +215,29 @@
           if (window.console) console.warn('AI face detail: photo ' + own.toFixed(3) + ', design ' + drawn.toFixed(3) + ', soft ' + soft.toFixed(2));
         }
         if (soft > 0) {
-          var low = function (src, a, b4) { var pad = FS.canvas(BW, BH), h6 = pad.getContext('2d', { willReadFrequently: true }); h6.filter = 'blur(' + Math.max(2, br.w * 0.03).toFixed(1) + 'px)'; h6.drawImage(src, a, b4, BW, BH, 0, 0, BW, BH); return h6.getImageData(0, 0, BW, BH).data; };
-          lowP = low(fc, 0, 0); lowD = low(rc, X, Y); rd = ox.getImageData(X, Y, BW, BH).data;
+          var low = function (src, a, b4, part) { var pad = FS.canvas(BW, BH), h6 = pad.getContext('2d', { willReadFrequently: true }); h6.filter = 'blur(' + Math.max(2, br.w * part).toFixed(1) + 'px)'; h6.drawImage(src, a, b4, BW, BH, 0, 0, BW, BH); return h6.getImageData(0, 0, BW, BH).data; };
+          lowP = low(fc, 0, 0, 0.03); lowD = low(rc, X, Y, 0.03); wideP = low(fc, 0, 0, 0.16); wideD = low(rc, X, Y, 0.16); rd = ox.getImageData(X, Y, BW, BH).data;
+          /* eyes looking another way than in the photo: two irises in one eye came out grey. There the design's own eye stays whole. */
+          var look = function (K, e) { if (!K[e[2]]) return null; var ax = K[e[1]].x - K[e[0]].x, ay = K[e[1]].y - K[e[0]].y, n2 = ax * ax + ay * ay, ix = K[e[2]].x - K[e[0]].x, iy = K[e[2]].y - K[e[0]].y; return [(ix * ax + iy * ay) / n2, (iy * ax - ix * ay) / n2]; };
+          eyes = [[33, 133, 468], [362, 263, 473]].map(function (e) {
+            var a1 = look(P, e), a2 = look(RF[best], e), d6 = a1 && a2 ? Math.hypot(a1[0] - a2[0], a1[1] - a2[1]) : 0; if (window.console) console.warn('AI face gaze: ' + d6.toFixed(3));
+            return { x: (Q[e[0]].x + Q[e[1]].x) / 2 - X, y: (Q[e[0]].y + Q[e[1]].y) / 2 - Y, r: Math.hypot(Q[e[0]].x - Q[e[1]].x, Q[e[0]].y - Q[e[1]].y) * 0.75, w: Math.max(0, Math.min(1, (d6 - 0.06) / 0.05)) };
+          });
+          var ew = (eyes[0].w + eyes[1].w) / 2; eyes = ew > 0.1 ? eyes.map(function (e) { e.w = ew; return e; }) : [];   /* both eyes alike */
         }
         var fd = fx.getImageData(0, 0, BW, BH), md = mx.getImageData(0, 0, BW, BH).data;
         for (var yy = 0; yy < BH; yy++) for (var xx = 0; xx < BW; xx++) {
-          var i = (yy * BW + xx) * 4, al = md[i + 3]; if (head && head[i + 3] > al) { var fx0 = Math.min(gw - 1, xx * gw / BW | 0), fy0 = Math.min(gh - 1, yy * gh / BH | 0); al = Math.max(al, head[i + 3] * far[fy0 * gw + fx0]); } if (!al) { fd.data[i + 3] = 0; continue; }
+          var i = (yy * BW + xx) * 4, al = md[i + 3]; if (head && head[i + 3] > al) { var fx0 = Math.min(gw - 1, xx * gw / BW | 0), fy0 = Math.min(gh - 1, yy * gh / BH | 0); al = Math.max(al, head[i + 3] * far[fy0 * gw + fx0] * (1 - soft)); /* soft hair of a soft photo is a grey patch: the design's hair stays */ } if (!al) { fd.data[i + 3] = 0; continue; }
           var u = Math.max(0, Math.min(gw - 1.001, (xx + 0.5) * gw / BW - 0.5)), v = Math.max(0, Math.min(gh - 1.001, (yy + 0.5) * gh / BH - 0.5)), u0 = u | 0, v0 = v | 0, fu = u - u0, fv = v - v0, n0 = v0 * gw + u0;
+          var keepD = 1; eyes.forEach(function (e) { var q = Math.hypot(xx - e.x, (yy - e.y) * 1.3) / e.r; keepD = Math.min(keepD, 1 - e.w * Math.max(0, Math.min(1, (1.25 - q) / 0.35))); });
+          /* a dark beard under the mouth is the design's: the photo's lighter one laid a grey patch on it */
+          if (soft > 0 && yy > mouthY) keepD *= 1 - 0.8 * Math.min(1, (yy - mouthY) / (br.h * 0.08)) * Math.max(0, Math.min(1, (75 - (lowD[i] + lowD[i + 1] + lowD[i + 2]) / 3) / 35));
           for (k = 0; k < 3; k++) {
             var t = (gain[n0 * 3 + k] * (1 - fu) + gain[(n0 + 1) * 3 + k] * fu) * (1 - fv) + (gain[(n0 + gw) * 3 + k] * (1 - fu) + gain[(n0 + gw + 1) * 3 + k] * fu) * fv;
-            var lit = 1 + (t - 1) * 0.92, own1 = fd.data[i + k] * lit;
-            fd.data[i + k] = soft > 0 ? own1 * (1 - soft) + soft * (rd[i + k] + (lowP[i + k] * lit - lowD[i + k]) * 0.9) : own1;
+            /* the features: how dark or light each place is, three quarters of it without its own tint (coloured lamps in the photo) */
+            var lit = 1 + (t - 1) * 0.92, rim = 1 - Math.max(0, Math.min(1, (soft > 0 ? (lowD[i] + lowD[i + 1] + lowD[i + 2] - wideD[i] - wideD[i + 1] - wideD[i + 2]) / 3 - 14 : 0) / 30)),   /* a rim light of the scene stays whole */
+                band = function (j) { return (lowP[j] - wideP[j]) * lit - (lowD[j] - wideD[j]); }, own1 = fd.data[i + k] * lit;
+            fd.data[i + k] = soft > 0 ? own1 * (1 - soft) + soft * (rd[i + k] + ((band(i + k) * 0.25 + (band(i) + band(i + 1) + band(i + 2)) * 0.25) * 0.9 + (wideP[i + k] * lit - wideD[i + k]) * 0.25) * rim * keepD) : own1;
           }
           fd.data[i + 3] = fd.data[i + 3] * al / 255;
         }

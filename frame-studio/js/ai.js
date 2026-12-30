@@ -141,7 +141,7 @@
       var tile = 0;
       function run(sx, sy, sw, sh) {
         var k = Math.min(1, 1024 / Math.max(sw, sh)), c = FS.canvas(sw * k, sh * k); c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
-        (det.detect(c).detections || []).forEach(function (d) { var b = d.boundingBox, sc = (d.categories && d.categories[0] && d.categories[0].score) || 0.5; out.push({ x: sx + b.originX / k, y: sy + b.originY / k, w: b.width / k, h: b.height / k, score: sc, tile: tile }); });
+        (det.detect(c).detections || []).forEach(function (d) { var b = d.boundingBox, sc = (d.categories && d.categories[0] && d.categories[0].score) || 0.5; out.push({ x: sx + b.originX / k, y: sy + b.originY / k, w: b.width / k, h: b.height / k, score: sc, tile: tile, kp: (d.keypoints || []).slice(0, 2).map(function (q) { return { x: sx + q.x * c.width / k, y: sy + q.y * c.height / k }; }) }); });
       }
       run(0, 0, W, H);
       /* v182: the finder reads a small copy (128 px), so the faces of a table group, small in the frame, were missed: the
