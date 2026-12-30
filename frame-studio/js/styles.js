@@ -653,6 +653,8 @@
     /* v292: a full-length photo of one or two people: a face of 118 px in a 2576 px photo had 47 px left at 1024. When the largest
        face is under a tenth of the long side, the photo goes and comes back at 1536 */
     if (L > 1024 || engine !== 'local' && !inkP) { var bigF = 0; (p._main || p.faces || []).forEach(function (f) { bigF = Math.max(bigF, f.w || 0); }); if (bigF && REAL_LOOK.test(prompt) && bigF / Math.max(orig.naturalWidth, orig.naturalHeight) < 0.1) L = 1536; }
+    /* v293: costumes and the other real-photo looks always at 1536: at 1280 the suit and the place were soft next to the sharp face */
+    if (engine !== 'local' && !inkP && REAL_LOOK.test(prompt)) L = 1536;
     var w = ar >= 1 ? L : Math.round(L * ar / 16) * 16, h = ar >= 1 ? Math.round(L / ar / 16) * 16 : L;
     /* FLUX gets the same 1024px photo (compared Oct 26, frame-ai-compare.yml: from a 496px copy it drew new faces; from 1024 it keeps the people) */
     if (prompt.length > 3900) prompt = prompt.replace(/ High-end professional result:[^.]*\./, '').slice(0, 3900);   /* the server takes 4000 */

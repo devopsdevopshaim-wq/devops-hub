@@ -475,6 +475,33 @@
     ['כרזת סרט גיבורים', '🎬', 'Make it a photorealistic superhero movie poster: the people in hero suits, dramatic sky, lens flares and cinematic colour grade, no text'],
     ['מגן החלל', '🌌', 'Dress each person in a cosmic hero suit with glowing star patterns, floating in space with planets and a nebula behind']
   ];
+  /* v293: more heroes of our own, each with its own world; every one tried on the live server on sample photos before it went in */
+  var SUIT = '. A premium film-quality hero costume: thick opaque textured fabric and sculpted armour plates, crisp seams, a detailed belt and gauntlets, a heavy cape with natural folds; heroic, elegant and modest, right for a family event, each person\'s real body size unchanged, the neck visible';
+  var HEROES_NEW = [
+    ['הנשר הזהוב', '🦅', 'Dress each person as an original superhero: ivory and burnished-bronze armour with huge mechanical golden wings spread behind the back and a small wing emblem on the chest, high above a sea of clouds at sunrise with sun rays bursting through'],
+    ['הזאב הכסוף', '🐺', 'Dress each person as an original superhero: dark steel-grey armour with engraved silver lines, a thick silver fur collar and a long charcoal cape, a small silver moon emblem, in a snowy pine forest under a giant full moon with a silver wolf standing behind'],
+    ['לב האריה', '🦁', 'Dress each person as an original superhero: deep crimson and gold armour with sculpted golden lion heads on the shoulders and a flowing crimson cape, before a golden citadel with fluttering banners at sunset'],
+    ['כנפי הפניקס', '🔥', 'Dress each person as an original superhero: black and ember-red armour with glowing molten seams and a feather emblem, enormous majestic wings of living fire spreading behind them, sparks drifting in a dark dramatic sky'],
+    ['אדוני הסערה', '⛈️', 'Dress each person as an original superhero, in exactly the same pose, head position and facial expression as in the photo: sculpted storm-grey and pearl-white armour with glowing electric-turquoise veins of lightning, a plain round turquoise gem in the middle of the chest, no letter or symbol on it, and a long dark-teal cape blowing in the wind, on a cliff above a wild ocean with brilliant lightning across the sky'],
+    ['שומרי האמרלד', '💚', 'Dress each person as an original superhero: emerald-green and antique-gold armour set with faceted glowing green crystals on the shoulders and the chest, a dark green velvet cape, in a vast cave of towering luminous crystals'],
+    ['שריון החלל הלבן', '🛰️', 'Dress each person as an original superhero: a sleek white ceramic exosuit with rose-gold joints and soft light-blue glowing lines, in the glass observation deck of a space station with the Earth glowing behind'],
+    ['מלכי הגלקסיה', '🌌', 'Dress each person as an original superhero: black and deep-violet armour with silver constellations, a magnificent cape that turns into a swirling nebula full of stars, a giant ringed planet and shooting stars behind'],
+    ['לוחמי הדרקון', '🐉', 'Dress each person as an original superhero: black and scarlet armour of overlapping polished dragon scales with horned shoulder plates and a dark red cape, on a volcanic ridge with glowing lava and a colossal dragon with open wings behind'],
+    ['סמוראי העתיד', '⚔️', 'Dress each person as an original superhero: futuristic lacquered black samurai armour with magenta and cyan light lines and silk cords, a short cape, in a rainy neon city at night with paper lanterns and reflections on the street'],
+    ['שומרי ירושלים', '🕍', 'Dress each person as an original superhero: armour in white and warm gold with royal-blue details, a carved olive branch emblem on the chest and a flowing royal-blue cape, on a high terrace over the golden stone walls of old Jerusalem at sunset with doves in the sky']
+  ].map(function (e) { return [e[0], e[1], e[2] + SUIT]; });
+  /* the kinds of heroes everybody knows from the cinema, each in a costume of our own: never a copy of a known hero's suit, colours,
+     emblem or name (the magnets are sold) */
+  var FILM = '. A costume of the highest film quality: a fitted suit of layered textured fabric, leather and sculpted armour panels with fine stitching, worn details and real depth, modest and right for a family event, each person\'s real body size unchanged, the neck visible, tack-sharp focus on the whole costume';
+  var HEROES_FILM = [
+    ['ליבת הטיטאן', '🔷', 'Dress each person as an original superhero, POSE: powered flight armour of brushed gunmetal and copper plates with fine teal light lines, a glowing hexagonal teal core on the chest, in a high-tech hangar with holograms and floating tools'],
+    ['רעם הצפון', '🌩️', 'Dress each person as an original superhero, POSE: dark leather and hammered-steel northern armour with braided cords and glowing white-blue runes, a thick forest-green cloak with a fur edge, on a mountain peak with lightning striking around'],
+    ['אשף הממדים', '🔮', 'Dress each person as an original superhero, POSE: an indigo layered tunic with silver embroidery, a wide leather belt and a high-collared teal cloak, large rings of glowing amber geometric patterns floating in the air, a city folding into itself like a kaleidoscope behind'],
+    ['אקרובט העיר', '🏙️', 'Dress each person as an original superhero, POSE: an athletic graphite and lime-green suit with a honeycomb texture and thin white seams, high between skyscrapers above a busy avenue at golden hour, strong perspective'],
+    ['סופרנובה', '🌟', 'Dress each person as an original superhero, POSE: a black and deep-magenta suit with golden seams, a blazing aura of golden cosmic energy around the shoulders and arms, high above the Earth with a bursting star behind'],
+    ['סוכני הצללים', '🕶️', 'Dress each person as an original superhero, POSE: a sleek black tactical suit with silver panels, a utility belt and thin violet light on the wrists, on a rainy rooftop at night with searchlights and a hovering jet behind']
+  ].map(function (e) { return [e[0], e[1], e[2].replace('POSE', 'in exactly the same pose, head position and facial expression as in the photo') + FILM]; });
+  HEROES = HEROES.concat(HEROES_NEW, HEROES_FILM);
   FS.AI_HEROES = HEROES.map(function (e) { return [e[0], e[1], e[2] + '.' + HERO_KEEP]; });
   /* 🧸 kids and 🐉 fantasy (v164): the same children, faces kept, in a world made for them. Original designs only: no existing
      characters, films, brands or logos. 'd' = drawn (a picture-book or animated-film look, the face redrawn in that style but
@@ -539,7 +566,17 @@
     ['שחור־לבן דוקומנטרי', '📷', 'Make it a timeless documentary black-and-white photograph with a natural candid moment, true film grain and deep contrast'],
     ['אלבום חתונה יוקרתי', '💍', 'Make it a fine-art wedding photograph: soft pastel tones, a romantic garden with white roses, gentle backlight, an airy film look'],
     ['דיוקן מלכותי בשמן', '🖼️', 'd', 'Turn the picture into a regal oil painting portrait in the manner of the Dutch golden age: velvet, lace and gold, a dark painted background, fine brushwork, the people clearly recognisable'],
-    ['פסל שיש במוזיאון', '🗿', 'd', 'Turn the people into a classical white marble sculpture standing in a grand museum hall with soft skylight, the faces carved but clearly recognisable']
+    ['פסל שיש במוזיאון', '🗿', 'd', 'Turn the people into a classical white marble sculpture standing in a grand museum hall with soft skylight, the faces carved but clearly recognisable'],
+    /* v293: tried on the live server on sample photos */
+    ['בתוך גן ענקים', '🌺', 'Place the people surrounded by gigantic blooming peonies, roses and orchids taller than they are, the women in flowing modest gowns of layered blush and ivory petals, the men in elegant ivory linen suits with one small flower on the lapel, dreamy soft light with floating pollen, a surreal luxury fashion campaign'],
+    ['זהב נוזלי', '🏆', 'Dress the people in spectacular haute couture that looks like flowing liquid gold, elegant and modest, against a deep black backdrop with swirling ribbons of gold in the air, sculpted golden light, a luxury campaign'],
+    ['מסיבה בשנות ה־20', '🥂', 'Dress the people for a dazzling 1920s mansion ball, in exactly the same pose, head position and facial expression as in the photo: modest long-sleeved beaded gowns and pearls for the women, sharp black tuxedos for the men, behind them a golden art deco hall with chandeliers, floating confetti and warm glittering light'],
+    ['חתונה הודית מלכותית', '🪷', 'Dress the people, in exactly the same pose, head position and facial expression as in the photo, in magnificent Indian royal wedding attire with rich red, emerald and gold embroidery and fine jewellery, no mark on the forehead, in a palace courtyard with thousands of marigolds, candles and lanterns at dusk'],
+    ['נשף בוורסאי', '👑', 'Dress the people in opulent 18th-century court fashion of silk brocade with fine lace in powder blue, rose and gold, in a mirrored palace hall with crystal chandeliers and candlelight'],
+    ['אלף לילה ולילה', '🧞', 'Dress the people in sumptuous oriental tale costumes of silk and gold thread, on a palace balcony at night with hanging lanterns, domes, a starry sky and a glowing crescent moon'],
+    ['נשף חורף', '❄️', 'Dress the people in elegant modest white and silver evening wear, high-necked gowns for the women and white suits for the men, with velvet capes, outside an illuminated ice palace on a snowy night, sparkling snowflakes and thousands of tiny warm lights'],
+    ['על גג העולם', '🌃', 'Dress the people in glamorous modest black evening wear, in exactly the same pose, head position and facial expression as in the photo: long-sleeved gowns for the women and tuxedos for the men, at a luxury rooftop party high above a glittering futuristic skyline at blue hour, an infinity pool, golden lights and fireworks behind'],
+    ['התזת צבע', '🎨', 'Make it a spectacular modern colour-splash studio portrait on a clean white background: the clothes of each person dissolve at the edges into vivid flying splashes of glossy paint in turquoise, magenta, orange and gold, more paint bursting in the air behind them, the faces, the hair and the beards completely clean with no paint on them']
   ];
   /* 🎮 games and movies (v287): the feel of a kind of game or film, every design our own. No existing game, film, show,
      character, logo or brand: the names stay out of the prompts and of the labels. */
