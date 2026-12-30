@@ -5,7 +5,7 @@
 /* ---------- the grid ---------- */
 .shell { display: grid; grid-template-columns: var(--side-r) minmax(0, 1fr) var(--side-l); column-gap: var(--gap); align-items: start;
   max-width: 1840px; margin-inline: auto; padding-inline: var(--rail-w) 24px; padding-bottom: 28px; }
-.shell > .wl { grid-column: 1 / -1; grid-row: 2; }
+.shell > .wl { grid-column: 1 / -1; grid-row: 1; }
 .shell > .td-band { grid-column: 2; grid-row: 4; padding: 0; margin-top: 18px; position: relative; z-index: 30; }
 .shell > .hero { grid-column: 2; grid-row: 5; padding: 10px 0 14px; }
 .shell > #all { grid-column: 2; grid-row: 6; }
@@ -63,7 +63,7 @@ html.layout-edit .shell .card { outline: 1px dashed rgba(224, 178, 90, .35); out
 .shell .hero .lead { font-size: 15.5px; margin-bottom: 18px; }
 .shell .hero .eyebrow { margin-bottom: 8px; }
 .shell .hero .cta { gap: 8px; }
-.shell .orbit { position: fixed; inset: 0; z-index: 0; max-width: none; margin: 0; opacity: .3; pointer-events: none; display: grid; place-items: center; }
+.shell .orbit { position: fixed; inset: 0; z-index: 0; max-width: none; margin: 0; opacity: .16; pointer-events: none; display: grid; place-items: center; }
 .shell .orbit svg { width: min(1250px, 105vw); height: auto; max-height: 100vh; }
 .shell .orbit #orbit-fx { display: none; }
 .shell .orbit * { pointer-events: none; }
@@ -101,8 +101,8 @@ html.layout-edit .shell .card { outline: 1px dashed rgba(224, 178, 90, .35); out
 /* everything that sat in the bottom corners rises above the ticker */
 html.has-ticker .rail { bottom: calc(max(18px, env(safe-area-inset-bottom)) + var(--tk-h)); }
 html.has-ticker .guide { bottom: calc(20px + var(--tk-h)); }
-html.has-ticker .rail .mu-panel, html.has-ticker .rail .dk-panel, html.has-ticker .a11y-panel { bottom: calc(max(18px, env(safe-area-inset-bottom)) + var(--tk-h)); }
-html.has-ticker .wa-fab, html.has-ticker .a11y-fab { bottom: calc(22px + var(--tk-h)); }
+html.has-ticker .rail .mu-panel, html.has-ticker .rail .dk-panel, html.has-ticker #a11y-panel { bottom: calc(max(18px, env(safe-area-inset-bottom)) + var(--tk-h)); }
+html.has-ticker .wa-fab { bottom: calc(22px + var(--tk-h)); }
 @media (prefers-reduced-motion: reduce) { .tk-track { animation-duration: 400s; } .tk-dot { animation: none; } }
 
 /* ---------- narrow screens: one column, the domains as a bar of chips under the nav ---------- */
@@ -111,7 +111,7 @@ html.has-ticker .wa-fab, html.has-ticker .a11y-fab { bottom: calc(22px + var(--t
 }
 @media (max-width: 1000px) {
   .shell { display: flex; flex-direction: column; padding-inline: 14px; gap: 0; }
-  .shell > .wl { order: 1; } .shell > .reel { order: 0; } .shell > .td-band { order: 1; margin-top: 14px; } .shell > .day-dock { order: 4; position: static; max-height: none; overflow: visible; margin-top: 8px; }
+  .shell > .wl { order: 0; } .shell > .reel { order: 1; } .shell > .td-band { order: 1; margin-top: 14px; } .shell > .day-dock { order: 4; position: static; max-height: none; overflow: visible; margin-top: 8px; }
   .shell > .cats { order: 2; position: sticky; top: var(--nav-h); z-index: 22; max-height: none; overflow: visible; margin: 10px -14px 0; padding: 8px 14px; border-radius: 0; border-inline: 0; background: rgba(15, 13, 36, .94); }
   .shell > #all { order: 3; } .shell > .hero { order: 5; } .shell > #extra-wrap { order: 6; } .shell > #videos { order: 7; } .shell > #add { order: 8; } .shell > #how { order: 9; }
   .cats .side-eyebrow { display: none; }
@@ -152,7 +152,7 @@ html.has-ticker .wa-fab, html.has-ticker .a11y-fab { bottom: calc(22px + var(--t
 
 /* ---------- the rail's panels (music, news, accessibility) open inside the right column, in place of the dock, and never cover the page ---------- */
 @media (min-width: 1001px) {
-  html.has-rail .rail .mu-panel, html.has-rail .rail .dk-panel, html.has-rail .a11y-panel {
+  html.has-rail .rail .mu-panel, html.has-rail .rail .dk-panel, html.has-rail #a11y-panel {
     position: fixed !important; inset-inline-start: var(--rail-w) !important; inset-inline-end: auto !important; width: var(--side-r) !important;
     top: calc(var(--nav-h) + 36px) !important; bottom: calc(var(--tk-h) + 14px) !important; max-height: none !important; height: auto !important;
     overflow-y: auto; border-radius: 22px; z-index: 46; background: linear-gradient(170deg, #1d1a47, #0e0c26) !important; box-shadow: 0 30px 70px -30px #000; }
@@ -215,23 +215,62 @@ html.has-ticker .wa-fab, html.has-ticker .a11y-fab { bottom: calc(22px + var(--t
 #all { scroll-margin-top: calc(var(--nav-h) + 10px); }
 
 /* ---------- the film at the top of the page, always running ---------- */
-.shell > .reel { grid-column: 1 / -1; grid-row: 1; margin: 18px auto 0; width: min(100%, 980px); }
+.shell > .reel { grid-column: 1 / -1; grid-row: 2; margin: 18px 0 0; }
 .reel[hidden] { display: none; }
-.reel-card { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 26px; align-items: center; padding: 18px; border-radius: 26px; border: 1px solid rgba(224, 178, 90, .32);
+.reel-card { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 26px; align-items: center; padding: 14px; border-radius: 26px; border: 1px solid rgba(224, 178, 90, .32);
   background: radial-gradient(520px 260px at 100% 0%, rgba(139, 123, 255, .22), transparent 70%), linear-gradient(160deg, rgba(34, 29, 84, .8), rgba(12, 10, 32, .88)); box-shadow: 0 30px 70px -40px #000, inset 0 1px 0 rgba(255, 255, 255, .06); }
 .reel-vid { position: relative; aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; background: #0d0b22; border: 1px solid rgba(241, 238, 252, .18); box-shadow: 0 0 0 6px rgba(224, 178, 90, .08); }
 .reel-vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.reel-snd { position: absolute; inset-block-end: 10px; inset-inline-start: 10px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(241, 238, 252, .3); background: rgba(10, 8, 28, .78); color: var(--porcelain); font-size: 19px; cursor: pointer; backdrop-filter: blur(6px); }
+.reel-snd { position: absolute; inset-block-end: 10px; inset-inline-start: 10px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(241, 238, 252, .3); display: grid; place-items: center; padding: 0; background: rgba(10, 8, 28, .78); color: var(--porcelain); font-size: 19px; cursor: pointer; backdrop-filter: blur(6px); }
 .reel-snd:hover { border-color: var(--brass); }
 .reel-txt .eyebrow { margin-bottom: 8px; }
-.reel-txt h2 { margin: 0 0 10px; font: 400 clamp(28px, 2.6vw, 40px)/1.08 var(--display); }
-.reel-txt p { margin: 0 0 16px; color: var(--mist); font-size: 15.5px; line-height: 1.6; }
-.reel-lang { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 16px; border-radius: 999px; background: rgba(10, 8, 28, .6); border: 1px solid var(--line); }
+.reel-txt h2 { margin: 0 0 6px; font: 400 clamp(24px, 2.2vw, 32px)/1.08 var(--display); }
+.reel-txt p { margin: 0 0 12px; color: var(--mist); font-size: 15.5px; line-height: 1.6; }
+.reel-lang { display: inline-flex; vertical-align: middle; gap: 4px; padding: 4px; margin: 0; margin-inline-end: 10px; border-radius: 999px; background: rgba(10, 8, 28, .6); border: 1px solid var(--line); }
 .reel-lang button { padding: 8px 18px; border: 0; border-radius: 999px; background: transparent; color: var(--mist); font: 600 14px var(--body); cursor: pointer; }
 .reel-lang button[aria-pressed="true"] { background: linear-gradient(135deg, var(--brass-2), var(--brass)); color: #1b1405; }
-.reel-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.reel-acts { display: inline-flex; vertical-align: middle; flex-wrap: wrap; gap: 10px; }
 .reel-acts a, .reel-acts button { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(241, 238, 252, .05); color: var(--porcelain); font: 600 14px var(--body); text-decoration: none; cursor: pointer; transition: border-color .2s, transform .2s; }
 .reel-acts a:hover, .reel-acts button:hover { border-color: var(--brass); transform: translateY(-1px); }
 .reel-acts .main { background: linear-gradient(135deg, var(--brass-2), var(--brass)); color: #1b1405; border-color: transparent; }
-@media (max-width: 1000px) { .reel-card { grid-template-columns: 1fr; justify-items: center; text-align: center; } .reel-vid { width: min(100%, 320px); } .reel-acts, .reel-lang { justify-content: center; } }
+@media (max-width: 1000px) { .reel-lang { margin-block-end: 10px; } }
+@media (max-width: 640px) {
+  .reel-card { grid-template-columns: 112px minmax(0, 1fr); gap: 14px; padding: 12px; border-radius: 20px; }
+  .reel-vid { border-radius: 14px; box-shadow: none; }
+  .reel-txt > p:not(.eyebrow) { display: none; }
+  .reel-acts { display: flex; gap: 8px; }
+  .reel-acts a:not(.main) { display: none; }   /* a link to this very page */
+  .reel-acts a, .reel-acts button, .reel-lang button { padding-inline: 12px; font-size: 13px; }
+}
+
+/* ---------- the project grid opens with a first page; the rest is one press away ---------- */
+.shell #grid.short > .card.over { display: none; }
+.grid-more { display: flex; margin: 24px auto 0; min-height: 48px; }
+.grid-more[hidden] { display: none; }
+
+/* ---------- phones: a card is a row (picture beside the name), so sixty projects stay easy to scan ---------- */
+@media (max-width: 640px) {
+  .shell #grid { gap: 10px; grid-template-columns: minmax(0, 1fr); }
+  .shell #grid > .card { display: grid; grid-template-columns: 112px minmax(0, 1fr); border-radius: 16px; }
+  .shell #grid > .card .media-link { display: block; height: 100%; }
+  .shell #grid > .card .media { height: 100%; min-height: 128px; }
+  .shell #grid > .card .cat { line-height: 1.2; }
+  .shell #grid > .card .media img { height: 100%; object-fit: cover; object-position: top; }
+  .shell #grid > .card .badge { inset: auto; top: 8px; inset-inline-start: 8px; font-size: 11px; padding: 3px 8px; }
+  .shell #grid > .card .body { padding: 12px 14px; gap: 6px; min-width: 0; }
+  .shell #grid > .card h3 { font-size: 17px; line-height: 1.25; }
+  .shell #grid > .card .card-foot { display: none; }   /* the address is on the project's own page too */
+  .shell #grid > .card .tabs { display: none; }   /* reviews are on the project's own page */
+  .shell #grid > .card .info p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-bottom: 8px; font-size: 14px; line-height: 1.45; }
+  .shell #grid > .card .row { gap: 8px; }
+  .shell #grid > .card > .admin-strip, .shell #grid > .card > .edit-strip { grid-column: 1 / -1; }
+}
 @media print { .reel { display: none; } }
+
+/* ---------- narrow screens: the bar of domains and the search are exactly as wide as the page ---------- */
+@media (max-width: 1000px) {
+  .shell > .cats { align-self: stretch; box-sizing: border-box; width: auto; min-width: 0; }
+  .shell .tiles, .shell .cats-tools { min-width: 0; max-width: 100%; }
+  .shell > .section, .shell > .wl, .shell > .reel, .shell > .hero, .shell > .day-dock { align-self: stretch; min-width: 0; }
+  .shell #all .sec-head { justify-items: stretch; align-items: start; }
+}

@@ -6,7 +6,7 @@
   var doc = document, root = doc.documentElement;
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   var calm = matchMedia('(prefers-reduced-motion: reduce)');
-  function off() { return calm.matches || root.classList.contains('a11y-calm'); }
+  function off() { return calm.matches || root.classList.contains('a11y-pause') || root.classList.contains('a11y-cursor'); }
 
   var HOT = 'a, button, [role="button"], [role="tab"], label, select, summary, .chip, .node, input[type="range"], input[type="checkbox"], input[type="radio"]';
   var TEXT = 'input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]';

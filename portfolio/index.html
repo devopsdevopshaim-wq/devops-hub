@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://utteranc.es; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:*; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://utteranc.es 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="stylesheet" href="css/a11y.css?v=2">
-<script src="js/a11y.js" defer></script>
+<link rel="stylesheet" href="css/a11y.css?v=3">
+<script src="js/a11y.js?v=3" defer></script>
 <script src="js/failover.js"></script>
 <title>SPIDER · כל הפרויקטים · חיים קריספין</title>
 <meta name="description" content="כל הפרויקטים שלי במקום אחד: סוכני AI, אתרים, כלים ומערכות ניהול.">
@@ -17,7 +17,7 @@
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="SPIDER">
 <meta property="og:title" content="כל מה שבניתי, במקום אחד">
-<meta property="og:description" content="37 פרויקטים: סוכני AI, אתרים, כלי DevOps ומערכות ניהול. בואו לסיור עם מאיה, העוזרת האישית.">
+<meta property="og:description" content="סוכני AI, אתרים, כלי DevOps ומערכות ניהול. בואו לסיור עם מאיה, העוזרת האישית.">
 <meta property="og:url" content="https://devopsdevopshaim-wq.github.io/devops-hub/portfolio/">
 <meta property="og:image" content="https://devopsdevopshaim-wq.github.io/devops-hub/portfolio/og.png">
 <meta property="og:image:width" content="1200">
@@ -28,19 +28,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Michroma&family=Assistant:wght@400;500;600;700&family=Bellefair&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=2">
 <link rel="stylesheet" href="css/extras.css?v=lite4">
 <link rel="stylesheet" href="css/torah-day.css?v=6">
-<link rel="stylesheet" href="css/auth.css">
-<link rel="stylesheet" href="css/welcome.css">
-<link rel="stylesheet" href="css/mail.css?v=2">
+<link rel="stylesheet" href="css/auth.css?v=2">
+<link rel="stylesheet" href="css/welcome.css?v=2">
+<link rel="stylesheet" href="css/mail.css?v=3">
 <script src="js/auth.js"></script>
 <link rel="preload" as="image" href="img/sky.webp" type="image/webp">
 <script src="js/track.js" defer></script>
 <link rel="stylesheet" href="css/mobile.css">
 <link rel="stylesheet" href="css/future.css">
-<link rel="stylesheet" href="css/rail.css">
-<link rel="stylesheet" href="css/shell.css?v=12">
+<link rel="stylesheet" href="css/rail.css?v=2">
+<link rel="stylesheet" href="css/shell.css?v=13">
 <script src="js/future.js" defer></script>
 </head>
 <body class="has-scene">
@@ -69,7 +69,7 @@
 
 <main id="top" class="shell">
 
-      <figure class="orbit" id="orbit">
+      <figure class="orbit" id="orbit" inert>
         <svg id="orbit-svg" viewBox="-265 -160 530 320" role="img" aria-label="מפת כל הפרויקטים">
           <defs>
             <radialGradient id="core-fill" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#3a3280" stop-opacity=".5"/><stop offset="1" stop-color="#17143a" stop-opacity=".58"/></radialGradient>
@@ -142,7 +142,8 @@
         <span class="admin-on" id="admin-on" hidden>מצב מנהל · <a href="admin.html">למסך הניהול</a></span>
       </div>
       <p class="note" id="note" hidden></p>
-      <div class="grid" id="grid" aria-live="polite"></div>
+      <div class="grid" id="grid"></div>
+      <button class="btn btn-ghost grid-more" type="button" id="grid-more" hidden></button>
     </div>
   </section>
 
@@ -263,19 +264,19 @@
 <div id="news-ticker" class="ticker" role="region" aria-label="כותרות חדשות" hidden></div>
 <script src="js/art.js"></script>
 <script src="js/talking-face.js"></script>
-<script src="js/guide.js"></script>
+<script src="js/guide.js?v=2"></script>
 <script src="js/heygen.js?v=lite4" defer></script>
 <script src="js/torah-day.js?v=7" defer></script>
 <script src="js/ticker.js?v=1" defer></script>
 <script src="js/showreel.js?v=1" defer></script>
-<script src="js/app.js?v=shell3"></script>
-<script src="js/welcome.js" defer></script>
+<script src="js/app.js?v=shell4"></script>
+<script src="js/welcome.js?v=2" defer></script>
 <script src="js/orbit-fx.js" defer></script>
-<script src="js/mail.js" defer></script>
+<script src="js/mail.js?v=2" defer></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/add.js"></script>
-<script src="js/rail.js" defer></script>
-<script src="js/cursor.js" defer></script>
+<script src="js/rail.js?v=2" defer></script>
+<script src="js/cursor.js?v=2" defer></script>
 </body>
 </html>

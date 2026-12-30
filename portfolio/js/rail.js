@@ -30,6 +30,7 @@
 
   function icon(btn, k) {
     if (!ICONS[k] || btn.querySelector('.rail-ico')) return;
+    if (k === 'a11y') btn.textContent = '';   // it arrives with its own icon
     var i = doc.createElement('span');
     i.className = 'rail-ico';
     i.innerHTML = ICONS[k];
@@ -51,7 +52,7 @@
     var dock = doc.querySelector('body > .dock'), music = doc.querySelector('body > .music');
     if (dock) put('news', dock, dock.querySelector('.dk-pill'));
     if (music) put('music', music, music.querySelector('.mu-pill'));
-    put('a11y', doc.querySelector('body > .a11y-fab'));
+    put('a11y', doc.querySelector('body > #a11y-btn'));
     put('scene', doc.getElementById('future-switch'));
     put('wa', doc.querySelector('body > .wa-fab'));
     return dock && music && slots.a11y.firstChild && slots.scene.firstChild;
@@ -62,6 +63,16 @@
     admin.className = 'foot-admin';           // same class as the footer link, so clients never see it
     admin.href = 'admin.html';
     put('admin', admin);
+    // on a phone the column folds into one button, so it does not cover the page (rail.css)
+    var more = doc.createElement('button');
+    more.type = 'button'; more.className = 'rail-btn rail-more';
+    more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-label', 'עוד פעולות');
+    more.innerHTML = '<span class="rail-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>';
+    more.addEventListener('click', function () {
+      var on = rail.classList.toggle('unfolded');
+      more.setAttribute('aria-expanded', String(on)); more.setAttribute('aria-label', on ? 'סגירת הפעולות' : 'עוד פעולות');
+    });
+    rail.appendChild(more);
     doc.body.appendChild(rail);
     doc.documentElement.classList.add('has-rail');
     if (adopt()) return;
