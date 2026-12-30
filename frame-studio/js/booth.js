@@ -23,6 +23,7 @@
   function aiAll() {
     var K = FS.AI_KEEP || '', KF = FS.AI_KEEP_FREE || '';
     var t = [
+      ['n7', '🆕 חדש 2027', (FS.AI_2027 || []).map(function (v) { return [v[0], v[1], v[2]]; })],
       ['wow', '✨ מדהימים', (FS.AI_WOW || []).map(function (v) { return [v[1], v[2], v[3] + K]; })],
       ['pr', '✨ פרימיום', (FS.AI_PREMIUM || []).map(function (v) { return [v[0], v[1], v[2]]; })],
       ['gm', '🎮 משחקים וסרטים', (FS.AI_GAMES || []).map(function (v) { return [v[0], v[1], v[2]]; })],
@@ -52,7 +53,7 @@
     if (v !== undefined) ls('fs-booth-picks', JSON.stringify(v.slice(0, PICK_MAX)));
     try { var a = JSON.parse(ls('fs-booth-picks') || '[]'); return Array.isArray(a) ? a.slice(0, PICK_MAX) : []; } catch (e) { return []; }
   }
-  function picks() { var all = allDesigns(), m = {}; all.forEach(function (d) { m[d.id] = d; }); return pickIds().map(function (id) { return m[id]; }).filter(Boolean); }
+  function picks() { var all = allDesigns(), m = {}; all.forEach(function (d) { m[d.id] = d; }); var seen = {}; return pickIds().map(function (id) { return m[id] || m[(FS.AI_MOVED || {})[id]]; }).filter(function (d) { return d && !seen[d.id] && (seen[d.id] = 1); }); }
   /* the tablet with nothing picked yet: the first designs of each family in turn, ten in all */
   function picksOrDefault() {
     var l = picks(); if (l.length) return l;

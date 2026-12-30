@@ -36,11 +36,12 @@
   /* build the magnet on a page: frame, names, date and an optional hashtag / logo, laid out in the frame's free band */
   FS.buildMagnet = function (p, o) {
     var ev = FS.event(o.type), d = p.doc;
-    FS.setFrame(p, o.frameRef || { kind: 'gen', id: o.frame || ev.frame, color: o.color || ev.color, thick: o.thick || 1, opacity: 1 }, { quiet: true, noTexts: true });
+    FS.setFrame(p, o.frameRef || { kind: 'gen', id: o.frame || ev.frame, color: o.color || ev.color, thick: o.thick || 1, opacity: 1 }, { quiet: true, noTexts: true, keepPrefs: o.keepPrefs });
     d.layers = d.layers.filter(function (L) { return !L.magnet; });
     var H = FS.hole(d), band = d.h - (H.y + H.h), m = Math.min(d.w, d.h), font = o.font || ev.font;
     var fid = o.frameRef ? 'png' : o.frame || ev.frame;
-    var ink = o.ink || (fid === 'stars' ? '#e6c25a' : /neon|film/.test(fid) ? '#ffffff' : (o.color && o.color !== ev.color) || fid !== ev.frame ? FS.inkFor(o.color || ev.color) : ev.ink);
+    var uf = o.frameRef && FS.USER_FRAMES && FS.USER_FRAMES[o.frameRef.id];   /* an AI design knows the colour that reads on it */
+    var ink = o.ink || (uf && uf.ink) || (fid === 'stars' ? '#e6c25a' : /neon|film/.test(fid) ? '#ffffff' : (o.color && o.color !== ev.color) || fid !== ev.frame ? FS.inkFor(o.color || ev.color) : ev.ink);
     var lines = [];
     if (o.names) lines.push({ text: o.names, size: m * (font === 'Amatic SC' ? 0.1 : 0.072), font: font, weight: 700 });
     var sub = [FS.fmtDate(o.date), o.hashtag ? '#' + String(o.hashtag).replace(/^#/, '') : ''].filter(Boolean).join('   ·   ');

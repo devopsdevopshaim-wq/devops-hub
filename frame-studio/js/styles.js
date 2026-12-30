@@ -323,7 +323,7 @@
     ['origami', 'אוריגמי', '🦢', 'Rebuild the whole scene from folded origami paper: the people, their clothes and the background made of crisp coloured paper folds, studio light.'],
     ['crayon', 'ציור ילדים', '🖍️', 'Redraw this photo as a cheerful crayon drawing by a child on white paper, with wobbly lines and bright colours, still recognisable.'],
     ['wood', 'פסל עץ', '🪵', 'Turn every person into a hand-carved wooden figurine of themselves, warm polished wood grain, studio light.'],
-    ['flowers', 'זר פרחים', '🌸', 'Give every person a beautiful crown of fresh flowers and surround them with blooming flowers and soft spring light, a dreamy portrait.'],
+    ['flowers', 'כתרי פרחים', '🌸', 'Give every person a beautiful crown of fresh flowers and surround them with blooming flowers and soft spring light, a dreamy portrait.'],
     ['circus', 'קרקס וינטג׳', '🎪', 'Turn every person into vintage circus performers under a striped big top with warm lights, colourful painterly style.'],
     /* Oct 23: more looks for event photographers */
     ['cinema-bw', 'שחור־לבן קולנועי', '🎞️', 'Make this a timeless black and white fine-art portrait: deep blacks, silver highlights, soft film grain, the light of a classic movie still.'],
@@ -345,6 +345,17 @@
     ['polaroid', 'פולארויד וינטג׳', '📷', 'Make this look like a faded vintage instant photo from the 1970s: warm cast, soft focus, slight light leak.'],
     ['caricature', 'קריקטורה עדינה', '😄', 'Redraw this photo as a friendly, flattering caricature with slightly bigger heads and warm smiles, colourful hand-drawn style.']
   ];
+  /* v293: looks that were in the list twice. The version in AI_WOW (tried on event photos) or the first of the two stays;
+     TWICE: the one taken out → the one that stays. AI_MOVED: the old 'family|name' a booth's own picks were kept under → the new */
+  var TWICE = { paris: 'paris', santorini: 'santorini', jerusalem: 'jerusalem', hanukkah: 'hanukkah', polaroid: 'polaroid', stainedai: 'stained-glass', stained: 'stained-glass', caricature: 'caricature', charcoal: 'charcoal', pop: 'pop-art', clay: 'clay',
+    gold: 'gold-statue', underwater: 'underwater', studio: 'studio-pro', vogue: 'vogue', water: 'watercolor', oil: 'oil-real', golden: 'golden-hour', medbeach: 'beach-sunset', retro80: '80s', ukiyo: 'ukiyoe', 'mosaic-art': 'mosaic' };
+  FS.AI_MOVED = {};
+  FS.AI_STYLES = FS.AI_STYLES.filter(function (v, i, all) {
+    var to = TWICE[v[0]]; if (!to) return true;
+    var w = FS.AI_WOW.filter(function (x) { return x[0] === to; })[0], s = w || all.filter(function (x) { return x[0] === to; })[0]; if (!s) return true;
+    FS.AI_MOVED['st|' + v[1]] = (w ? 'wow|' : 'st|') + s[1]; return false;
+  });
+
   FS.AI_KEEP = KEEP;
   /* the photo for the image model: a big copy for Gemini, and one under 512px for FLUX.2 on Cloudflare */
   function photoB64(p, long) {
@@ -496,7 +507,23 @@
       });
       return add;
     }
+    /* v294: the right people but another expression (a closed mouth, a frown) is somebody else to the family: the picture is drawn
+       again, and of the good ones the closest to the photo stays (im.faceOff, js/face-keep.js). At most two more, and an answer
+       already in hand is never lost to a try that failed. */
+    var inHand = 0;
     function go(i) {
+      return once(i).then(function (im) {
+        if (im.judged || !im.facesNatural || !(im.faceOff > 0.1)) { im.judged = true; return im; }
+        /* too far to be shown at all: the small model (the server's stand-in when the 9B is busy) drew a woman as a man */
+        var never = im.faceOff > (im.aiSmall ? 0.1 : 0.15);
+        if (i + 1 >= Math.min(plan.length, 3)) { if (never) return Promise.reject(new Error('not-same')); im.judged = true; return im; }
+        if (window.console) console.warn('AI: the face is ' + im.faceOff.toFixed(3) + ' off, drawn again');
+        if (never) return go(i + 1);
+        im.judged = true; inHand++;
+        return go(i + 1).then(function (b) { inHand--; return b.facesNatural && b.faceOff < im.faceOff ? b : im; }, function () { inHand--; return im; });
+      });
+    }
+    function once(i) {
       return restyleOnce(p, prompt, plan[i], i).then(function (im) {
         if (ink) return im;
         if (!n0 || !FS.countFaces) return same(im, i);
@@ -541,7 +568,7 @@
     /* not sure: the owner sees the answer and decides (in a batch, it is skipped as before) */
     function ask(im, lost, chk) {
       var code = chk ? 'not-same' : lost ? 'lost-people' : 'extra-people';
-      if (batch || FS._aiQuiet || !FS.dialog || (n0 > 0 && FS.aiKeepPeople && FS.aiKeepPeople())) return Promise.reject(new Error(code));
+      if (inHand || batch || FS._aiQuiet || !FS.dialog || (n0 > 0 && FS.aiKeepPeople && FS.aiKeepPeople())) return Promise.reject(new Error(code));
       return new Promise(function (ok, no) {
         var body = FS.dialog(chk ? '🛡️ העריכה לא נראית כמו המקור' : '🤔 לא בטוח שהאנשים נשמרו', '<p>' + (chk ? 'בדיקת ה־AI מצאה: <b>' + FS.esc(chk.why) + '</b> (התאמה ' + chk.score + '%). ניסיתי את כל המנועים. מומלץ לא להחיל ולהשאיר את המקור.' : lost ? 'לא זיהיתי בבירור את האנשים בתוצאה (קורה בסגנונות מצוירים ובתמונות שבהן האנשים קטנים).' : 'נראה שה־AI הוסיף אנשים לתמונה.') + ' הנה התוצאה. מחליטים בעצמכם:</p>' +
           '<img src="' + im.src + '" alt="" style="display:block;max-width:100%;max-height:58vh;margin:8px auto;border-radius:10px">' +
@@ -642,6 +669,8 @@
     /* v292: a full-length photo of one or two people: a face of 118 px in a 2576 px photo had 47 px left at 1024. When the largest
        face is under a tenth of the long side, the photo goes and comes back at 1536 */
     if (L > 1024 || engine !== 'local' && !inkP) { var bigF = 0; (p._main || p.faces || []).forEach(function (f) { bigF = Math.max(bigF, f.w || 0); }); if (bigF && REAL_LOOK.test(prompt) && bigF / Math.max(orig.naturalWidth, orig.naturalHeight) < 0.1) L = 1536; }
+    /* v293: costumes and the other real-photo looks always at 1536: at 1280 the suit and the place were soft next to the sharp face */
+    if (engine !== 'local' && !inkP && REAL_LOOK.test(prompt)) L = FS._bigL || 1536;
     var w = ar >= 1 ? L : Math.round(L * ar / 16) * 16, h = ar >= 1 ? Math.round(L / ar / 16) * 16 : L;
     /* FLUX gets the same 1024px photo (compared Oct 26, frame-ai-compare.yml: from a 496px copy it drew new faces; from 1024 it keeps the people) */
     if (prompt.length > 3900) prompt = prompt.replace(/ High-end professional result:[^.]*\./, '').slice(0, 3900);   /* the server takes 4000 */
@@ -670,13 +699,14 @@
       /* v292: a tilted head came back straight: the tilt is said in degrees, from the eyes (kp 0 and 1) */
       var lean = rl.map(function (f, n) { var e = f.kp && f.kp.length > 1 && [f.kp[0], f.kp[1]].sort(function (a, b) { return a.x - b.x; }); if (!e) return ''; var d = Math.round(Math.atan2(e[0].y - e[1].y, e[1].x - e[0].x) * 180 / Math.PI);
         return Math.abs(d) < 8 || Math.abs(d) > 60 ? '' : ' The head of ' + (rl.length > 1 ? 'person ' + (n + 1) : 'the person') + ' leans about ' + Math.abs(d) + ' degrees toward the ' + (d > 0 ? 'left' : 'right') + ' edge of the picture and stays so.'; }).join('');
-      body.prompt = 'Image 1 is the photo to edit. ' + rl.map(function (f, n) { return 'Image ' + (n + 2) + ' is a close-up of ' + (rl.length > 1 ? 'person ' + (n + 1) + ' from the left' : 'the person') + ' in image 1'; }).join('. ') + '. The camera, the crop and the pose are those of image 1: every head stays at the same place, the same size and the same tilt, the arms where they are, the same distance from the camera; only the clothes and the background change.' + lean + ' The hands and arms stay exactly where they are in image 1; anything the scene adds stands beside them. The close-ups only show what the faces look like. Draw each face exactly as in its close-up: the same head shape, hairline, hair colour no lighter, jaw, skin with its marks and wrinkles, and the same expression and gaze: both eyes look straight into the camera, as in the close-up; lit by the light of the new scene. One natural camera photograph, natural head size for the body. ' + body.prompt;
+      body.prompt = 'Image 1 is the photo to edit. ' + rl.map(function (f, n) { return 'Image ' + (n + 2) + ' is a close-up of ' + (rl.length > 1 ? 'person ' + (n + 1) + ' from the left' : 'the person') + ' in image 1'; }).join('. ') + '. The camera, the crop and the pose are those of image 1: every head stays at the same place, the same size and the same tilt, the arms where they are, the same distance from the camera; only the clothes and the background change.' + lean + ' The hands and arms stay exactly where they are in image 1; anything the scene adds stands beside them. The close-ups only show what the faces look like. Draw each face exactly as in its close-up: the same head shape, hairline, hairstyle (hair tied in a bun stays in a bun), the hair as dark as there, the same age, jaw, skin with its marks and wrinkles, and exactly the same expression: the lips parted or closed just as there, the same teeth showing, the brows relaxed as there, no frown, no pout; both eyes look straight into the camera, as in the close-up; lit by the light of the new scene. One natural camera photograph, natural head size for the body. ' + body.prompt;
       if (body.prompt.length > 3950) body.prompt = body.prompt.slice(0, 3950);
     }).catch(function () { /* without them */ });
-    var tAsk = Date.now(), aiPx = 0;   /* v239: the AI's own picture size, before it is enlarged to the photo (how sharp it can print) */
+    var small = false, tAsk = Date.now(), aiPx = 0;   /* v239: the AI's own picture size, before it is enlarged to the photo (how sharp it can print) */
     return closeUps.then(function () { tAsk = Date.now(); return FS.askServer(body); }).then(function (r) {
       if (window.console) console.warn('AI timing: server ' + ((Date.now() - tAsk) / 1000).toFixed(1) + 's, ' + (r && r.model || '?') + ', try ' + tryN);
       if (!r || !r.ok || !r.image) throw new Error(r && r.error || 'ai-failed');
+      small = /4b|schnell/i.test(r.model || '');
       src = r.source || (engine === 'local' ? 'מקומי' : '');
       var bin = atob(r.image), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       return FS.loadImg(URL.createObjectURL(new Blob([u8], { type: r.mime || 'image/png' })));
@@ -697,7 +727,7 @@
       /* v290: a costume gets the whole face, on a head reshaped to the person's own; the picture is sharpened before, so the
          photo's own skin is not sharpened a second time */
       var costume = REAL_LOOK.test(prompt);
-      var faceKeep = function () { return !FS.keepFaces ? im : costume ? crisp(im, orig, false, true).then(function (s) { return FS.keepFaces(orig, s, true); }).then(function (k) { if (k) k.crisped = true; return k || im; }, function () { return im; }) : FS.keepFaces(orig, im).then(function (k) { return k || im; }, function () { return im; }); };
+      var faceKeep = function () { return !FS.keepFaces ? im : costume ? crisp(im, orig, false, true).then(function (s) { return FS.keepFaces(orig, s, 'natural'); }).then(function (k) { if (k) k.crisped = true; return k || im; }, function () { return im; }) : FS.keepFaces(orig, im).then(function (k) { return k || im; }, function () { return im; }); };
       if (!(faces > 0) || /Keep everything else exactly as it is/.test(prompt)) return faceKeep();
       /* v289: the face alone, in the design's light, on the head the AI drew (its hair, neck and light fit the costume). The
          photo's whole head cut out and laid on (v179) looked pasted: flash light at sunset, a halo round the hair. It stays only
@@ -706,11 +736,14 @@
       if (whole) return keepHeads(orig, im).then(function (h) { return h || faceKeep(); });
       return Promise.resolve(faceKeep()).then(function (k) {
         if (k.facesKept && !k.facesLeft) { k.headsKept = true; k.allPlaced = !!k.facesSame; return k; }   /* every face is the photo's own: the same people by construction */
+        /* v295: never a cut-out head on a drawn body for up to three people: with two heads touching, a strip of one face was cut out
+           with the other head and stood beside it (owner's photo). No good answer means the photo stays as it was. */
+        if (k.facesNatural || costume && faces <= 3) return k;
         return tryN >= 1 ? keepHeads(orig, im).then(function (h) { return h || k; }) : k;
       });
     }).then(function (im) { return im.aiInk ? im : keepPpl ? keepPeople(orig, im) : FS.aiOnlyPerson() ? onlyPerson(orig, im) : im; })
       .then(function (im) { return im.aiInk || im.crisped ? im : crisp(im, orig, /Keep everything else exactly as it is/.test(prompt), /very same people/.test(prompt)).catch(function () { return im; }); })
-      .then(function (im) { im.aiSource = src; im.aiRaw = raw; if (aiPx) im.aiPx = aiPx; return im; });
+      .then(function (im) { im.aiSource = src; im.aiRaw = raw; im.aiSmall = small; if (aiPx) im.aiPx = aiPx; return im; });
   };
   /* sharp enough to print (v163): the engines answer at about 1024px and the picture is enlarged to the photo's size (up to
      3000px), which looked soft on a 15×20 print. Two steps on the enlarged picture:

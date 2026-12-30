@@ -204,42 +204,25 @@
       .catch(function (e) { FS.busy(); FS.toast(FS.aiError(e && e.message) + ' אפשר לבחור מהברכות המוכנות.', 6000); });
   });
 
-  /* ---------- magnet design from a description ---------- */
+  /* ---------- magnet design from a description (the window and the image AI: ai-designs.js) ---------- */
   var COLORS = { 'זהב': '#c9a45c', 'זהוב': '#c9a45c', 'ורוד': '#e9a8a6', 'פודרה': '#e9b8b0', 'אדום': '#b91c1c', 'בורדו': '#7f1d1d', 'כחול': '#1d4ed8', 'נייבי': '#1d2d6e', 'תכלת': '#9cc3e6', 'ירוק': '#15803d', 'זית': '#a3b18a', 'מרווה': '#a3b18a', 'סגול': '#7b5cff', 'לילך': '#c4b5fd', 'שחור': '#111111', 'לבן': '#ffffff', 'שמנת': '#f4efe6', 'כסף': '#c0c4cc', 'כתום': '#f97316', 'צהוב': '#facc15', 'טורקיז': '#14b8a6' };
-  var FRAMEWORDS = { 'בוהו': 'boho', 'עלים': 'boho', 'פרחים': 'floral', 'פרחוני': 'floral', 'קלאסי': 'classic', 'אלגנט': 'classic', 'ניאון': 'neon', 'כוכבים': 'stars', 'פולארויד': 'polaroid', 'קשת': 'arch', 'לבבות': 'hearts', 'סרט': 'film', 'מגזין': 'magazine', 'עיגול': 'circle', 'מוזהב': 'gold', 'וינטג': 'deckle', 'מינימל': 'simple' };
   var TYPEWORDS = [['חתונ', 'wedding'], ['מצו', 'barmitzvah'], ['ברית', 'brit'], ['בריתה', 'brit'], ['הולדת', 'birthday'], ['חינה', 'henna'], ['חברה', 'company'], ['כנס', 'company'], ['אירוס', 'engagement'], ['חג', 'holiday'], ['חנוכ', 'holiday'], ['פסח', 'holiday'], ['ראש השנה', 'holiday']];
+  /* without an answer from the text AI: the event and the names that the words say (colours and directions: ai-designs.js) */
   function localDesign(t) {
-    var o = { type: 'wedding' };
+    var o = { type: $('#ev-type').value || 'wedding' };
     TYPEWORDS.some(function (w) { if (t.indexOf(w[0]) > -1) { o.type = w[1]; return true; } });
-    var ev = FS.event(o.type); o.frame = ev.frame; o.color = ev.color; o.font = ev.font;
-    Object.keys(FRAMEWORDS).some(function (w) { if (t.indexOf(w) > -1) { o.frame = FRAMEWORDS[w]; return true; } });
-    Object.keys(COLORS).some(function (w) { if (t.indexOf(w) > -1) { o.color = COLORS[w]; return true; } });
     var m = t.match(/([\u05d0-\u05ea]{2,})\s*(?:&|\+|ו־|ו-)\s*([\u05d0-\u05ea]{2,})/) || t.match(/של\s+([\u05d0-\u05ea]{2,})\s+ו([\u05d0-\u05ea]{2,})/);
     if (m) o.names = m[1] + ' & ' + m[2];
     return o;
   }
-  $('#mg-make').addEventListener('click', function () {
-    var t = $('#mg-prompt').value.trim(); if (!t) { FS.toast('מתארים את האירוע במשפט'); return; }
-    var frames = FS.GEN_FRAMES.map(function (f) { return f.id; }).join(', '), fonts = FS.FONTS.map(function (f) { return f[0]; }).join(', '), types = FS.EVENTS.map(function (e) { return e.id + '=' + e.name; }).join(', ');
-    var prompt = 'Design an event photo magnet from this Hebrew description: "' + t + '". Answer ONLY JSON: {"type":"one of: ' + types + '","frame":"one of: ' + frames + '","color":"#hex main frame colour","font":"one of: ' + fonts + '","names":"Hebrew names/title for the magnet or empty","hashtag":"short latin hashtag or empty","greeting":"short Hebrew greeting"}';
-    FS.busy('מעצב…');
-    FS.askServer({ action: 'ai', tag: 'photo', prompt: prompt }).then(function (r) {
-      if (!r || !r.ok) throw new Error(); return JSON.parse(String(r.text).replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
-    }).catch(function () { return localDesign(t); }).then(function (j) {
-      FS.busy();
-      var ev = FS.event(j.type), o = { type: ev.id, frame: FS.GEN_FRAMES.some(function (f) { return f.id === j.frame; }) ? j.frame : ev.frame, color: /^#[0-9a-f]{6}$/i.test(j.color || '') ? j.color : ev.color,
-        font: FS.FONTS.some(function (f) { return f[0] === j.font; }) ? j.font : ev.font, names: j.names || $('#ev-names').value, hashtag: j.hashtag || '', date: $('#ev-date').value, fmt: $('#ev-fmt').value || 'magnet' };
-      write(o); save(); if (j.greeting) greets([j.greeting]);
-      var go = FS.cur() ? Promise.resolve(FS.cur()) : demoPhoto(ev);
-      return go.then(function (p) { return FS.applyEvent(p, read(), true); }).then(function () { FS.openTab('event'); FS.toast('🪄 המגנט עוצב. אפשר לשנות כל פרט בלשונית "אירוע".', 4000); });
-    });
-  });
   function demoPhoto(ev) {
     var real = FS.realPhoto(ev.id, 2);
     if (real) return fetch(real).then(function (r) { return r.blob(); }).then(function (b) { return FS.addPhotoFile(new File([b], 'דוגמה.webp', { type: b.type || 'image/webp' })); }).then(function (p) { FS.buildStrip(); FS.select(S.photos.indexOf(p)); return p; });
     var c = FS.sampleScene(ev.scene, 900, 1350, 5);
     return new Promise(function (res) { c.toBlob(function (b) { FS.addFiles([new File([b], 'דוגמה.jpg', { type: 'image/jpeg' })]); var t = setInterval(function () { if (FS.cur()) { clearInterval(t); res(FS.cur()); } }, 100); }, 'image/jpeg', 0.92); });
   }
+
+  FS.eventForm = { read: read, write: write, save: save, greets: greets, demo: demoPhoto, local: localDesign };
 
   /* ---------- the live event station ---------- */
   var st = { dir: null, timer: 0, seen: {}, pending: {}, queue: [], n: { in: 0, skip: 0, printed: Number(localStorage.getItem('frame-studio-printed') || 0) } };

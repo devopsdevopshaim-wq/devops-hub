@@ -460,7 +460,7 @@
   ];
   FS.AI_REAL = REAL.map(function (e) { return [e[0], e[1], e[2] + '.' + REAL_KEEP]; });
   /* superheroes on the real people (Oct 25): original costumes of our own (no known characters, logos or brands), a movie-still look */
-  var HERO_KEEP = ' Original costume design, no logos of existing characters or brands, the faces uncovered and clearly visible. Like a still from a big-budget superhero movie. Keep the framing of the photo: every head at the same place and the same size, the same pose, no zooming out, no full-body view. Each person keeps their own hair, hair length and beard; a woman stays a woman and a man stays a man. No hats, no helmets and no face paint. Everyone wears the full costume, babies and small children too. The light of the scene falls on the faces and the hair just as on the costumes.' + REAL_KEEP;
+  var HERO_KEEP = ' Original costume design, no logos of existing characters or brands, the faces uncovered and clearly visible. Like a still from a big-budget superhero movie. Keep the framing of the photo: every head at the same place and size, the same pose, no zooming out. Real human proportions: a natural neck and shoulders about three head-widths wide. Each person keeps their own hair, hair length and beard; a woman stays a woman and a man stays a man. No hats, no helmets and no face paint. Everyone wears the full costume, babies and small children too. The light of the scene falls on the faces and the hair just as on the costumes.' + REAL_KEEP;
   var HEROES = [
     ['גיבור על קלאסי', '🦸', 'Dress each person in a heroic superhero suit with a flowing cape and a bold emblem, standing proudly on a city rooftop at sunset'],
     ['שריון היי־טק', '🤖', 'Dress each person in sleek high-tech metallic armour with glowing blue lines, the helmet open so the face shows, sparks and city lights behind'],
@@ -475,7 +475,33 @@
     ['כרזת סרט גיבורים', '🎬', 'Make it a photorealistic superhero movie poster: the people in hero suits, dramatic sky, lens flares and cinematic colour grade, no text'],
     ['מגן החלל', '🌌', 'Dress each person in a cosmic hero suit with glowing star patterns, floating in space with planets and a nebula behind']
   ];
-  FS.AI_HEROES = HEROES.map(function (e) { return [e[0], e[1], e[2] + '.' + HERO_KEEP]; });
+  /* v293: more heroes of our own, each with its own world; every one tried on the live server on sample photos before it went in */
+  var SUIT = '. A premium film-quality hero costume: thick opaque textured fabric and sculpted armour plates, crisp seams, a detailed belt and gauntlets, a heavy cape with natural folds; heroic, elegant and modest, right for a family event, each person\'s real body size unchanged, the neck visible';
+  var HEROES_NEW = [
+    ['הנשר הזהוב', '🦅', 'Dress each person as an original superhero, in exactly the same pose, head position and facial expression as in the photo: ivory and burnished-bronze armour with huge mechanical golden wings spread behind the back and a small wing emblem on the chest, high above a sea of clouds at sunrise with sun rays bursting through'],
+    ['הזאב הכסוף', '🐺', 'Dress each person as an original superhero: dark steel-grey armour with engraved silver lines, a thick silver fur collar and a long charcoal cape, a small silver moon emblem, in a snowy pine forest under a giant full moon with a silver wolf standing behind'],
+    ['לב האריה', '🦁', 'Dress each person as an original superhero: deep crimson and gold armour with sculpted golden lion heads on the shoulders and a flowing crimson cape, before a golden citadel with fluttering banners at sunset'],
+    ['אדוני הסערה', '⛈️', 'Dress each person as an original superhero, in exactly the same pose, head position and facial expression as in the photo: sculpted storm-grey and pearl-white armour with glowing electric-turquoise veins of lightning, a plain round turquoise gem in the middle of the chest, no letter or symbol on it, and a long dark-teal cape blowing in the wind, on a cliff above a wild ocean with brilliant lightning across the sky'],
+    ['שומרי האמרלד', '💚', 'Dress each person as an original superhero, in exactly the same pose, head position and facial expression as in the photo: emerald-green and antique-gold armour set with faceted glowing green crystals on the shoulders and the chest, a dark green velvet cape, in a vast cave of towering luminous crystals'],
+    ['שריון החלל הלבן', '🛰️', 'Dress each person as an original superhero: a sleek white ceramic exosuit with rose-gold joints and soft light-blue glowing lines, in the glass observation deck of a space station with the Earth glowing behind'],
+    ['מלכי הגלקסיה', '🌌', 'Dress each person as an original superhero: black and deep-violet armour with silver constellations, a magnificent cape that turns into a swirling nebula full of stars, a giant ringed planet and shooting stars behind'],
+    ['לוחמי הדרקון', '🐉', 'Dress each person as an original superhero: black and scarlet armour of overlapping polished dragon scales with horned shoulder plates and a dark red cape, on a volcanic ridge with glowing lava and a colossal dragon with open wings behind'],
+    ['סמוראי העתיד', '⚔️', 'Dress each person as an original superhero: futuristic lacquered black samurai armour with magenta and cyan light lines and silk cords, a short cape, in a rainy neon city at night with paper lanterns and reflections on the street'],
+    ['שומרי ירושלים', '🕍', 'Dress each person as an original superhero, in exactly the same pose, head position and facial expression as in the photo: armour in white and warm gold with royal-blue details, a carved olive branch emblem on the chest and a flowing royal-blue cape, on a high terrace over the golden stone walls of old Jerusalem at sunset with doves in the sky']
+  ].map(function (e) { return [e[0], e[1], e[2] + SUIT]; });
+  /* the kinds of heroes everybody knows from the cinema, each in a costume of our own: never a copy of a known hero's suit, colours,
+     emblem or name (the magnets are sold) */
+  var FILM = '. A costume of the highest film quality: a fitted suit of layered textured fabric, leather and sculpted armour panels with fine stitching, worn details and real depth, modest and right for a family event, each person\'s real body size unchanged, the neck visible, tack-sharp focus on the whole costume';
+  var HEROES_FILM = [
+    ['ליבת הטיטאן', '🔷', 'Dress each person as an original superhero, POSE: powered flight armour of brushed gunmetal and copper plates with fine teal light lines, a glowing hexagonal teal core on the chest, in a high-tech hangar with holograms and floating tools'],
+    ['רעם הצפון', '🌩️', 'Dress each person as an original superhero, POSE: dark leather and hammered-steel northern armour with braided cords and glowing white-blue runes, a thick forest-green cloak with a fur edge, on a mountain peak with lightning striking around'],
+    ['אשף הממדים', '🔮', 'Dress each person as an original superhero, POSE: an indigo layered tunic with silver embroidery, a wide leather belt and a high-collared teal cloak, large rings of glowing amber geometric patterns floating in the air, a city folding into itself like a kaleidoscope behind'],
+    ['אקרובט העיר', '🏙️', 'Dress each person as an original superhero, POSE: an athletic graphite and lime-green suit with a honeycomb texture and thin white seams, high between skyscrapers above a busy avenue at golden hour, strong perspective'],
+    ['סופרנובה', '🌟', 'Dress each person as an original superhero, POSE: a black and deep-magenta suit with golden seams, a blazing aura of golden cosmic energy around the shoulders and arms, high above the Earth with a bursting star behind'],
+    ['סוכני הצללים', '🕶️', 'Dress each person as an original superhero, POSE: a sleek plain black suit of matte armour with silver panels and thin violet light lines, no writing on it. Behind them, a city at night with soft violet and blue lights']
+  ].map(function (e) { return [e[0], e[1], e[2].replace('POSE', 'in exactly the same pose, head position and facial expression as in the photo') + FILM]; });
+  function hero(e) { return [e[0], e[1], e[2] + '.' + HERO_KEEP]; }
+  FS.AI_HEROES = HEROES.map(hero);
   /* 🧸 kids and 🐉 fantasy (v164): the same children, faces kept, in a world made for them. Original designs only: no existing
      characters, films, brands or logos. 'd' = drawn (a picture-book or animated-film look, the face redrawn in that style but
      still the child); the rest stay a photograph of the very same people. */
@@ -539,7 +565,19 @@
     ['שחור־לבן דוקומנטרי', '📷', 'Make it a timeless documentary black-and-white photograph with a natural candid moment, true film grain and deep contrast'],
     ['אלבום חתונה יוקרתי', '💍', 'Make it a fine-art wedding photograph: soft pastel tones, a romantic garden with white roses, gentle backlight, an airy film look'],
     ['דיוקן מלכותי בשמן', '🖼️', 'd', 'Turn the picture into a regal oil painting portrait in the manner of the Dutch golden age: velvet, lace and gold, a dark painted background, fine brushwork, the people clearly recognisable'],
-    ['פסל שיש במוזיאון', '🗿', 'd', 'Turn the people into a classical white marble sculpture standing in a grand museum hall with soft skylight, the faces carved but clearly recognisable']
+    ['פסל שיש במוזיאון', '🗿', 'd', 'Turn the people into a classical white marble sculpture standing in a grand museum hall with soft skylight, the faces carved but clearly recognisable'],
+    /* v293: tried on the live server on sample photos */
+  ];
+  var LOOKS_NEW = [
+    ['בתוך גן ענקים', '🌺', 'Place the people surrounded by gigantic blooming peonies, roses and orchids taller than they are, the women in flowing modest gowns of layered blush and ivory petals, the men in elegant ivory linen suits with one small flower on the lapel, dreamy soft light with floating pollen, a surreal luxury fashion campaign'],
+    ['זהב נוזלי', '🏆', 'Dress the people in spectacular haute couture that looks like flowing liquid gold, elegant and modest, against a deep black backdrop with swirling ribbons of gold in the air, sculpted golden light, a luxury campaign'],
+    ['מסיבה בשנות ה־20', '🥂', 'Dress the people for a dazzling 1920s mansion ball, in exactly the same pose, head position and facial expression as in the photo: modest long-sleeved beaded gowns and pearls for the women, sharp black tuxedos for the men, behind them a golden art deco hall with chandeliers, floating confetti and warm glittering light'],
+    ['חתונה הודית מלכותית', '🪷', 'Dress the people, in exactly the same pose, head position and facial expression as in the photo, in magnificent Indian royal wedding attire with rich red, emerald and gold embroidery and fine jewellery, no mark on the forehead, in a palace courtyard with thousands of marigolds, candles and lanterns at dusk'],
+    ['נשף בוורסאי', '👑', 'Dress the people in opulent 18th-century court fashion of silk brocade with fine lace in powder blue, rose and gold, in a mirrored palace hall with crystal chandeliers and candlelight'],
+    ['אלף לילה ולילה', '🧞', 'Dress the people in sumptuous oriental tale costumes of silk and gold thread, on a palace balcony at night with hanging lanterns, domes, a starry sky and a glowing crescent moon'],
+    ['נשף חורף', '❄️', 'Dress the people in elegant modest white and silver evening wear, high-necked gowns for the women and white suits for the men, with velvet capes, outside an illuminated ice palace on a snowy night, sparkling snowflakes and thousands of tiny warm lights'],
+    ['על גג העולם', '🌃', 'Dress the people in glamorous modest black evening wear, in exactly the same pose, head position and facial expression as in the photo: long-sleeved gowns for the women and tuxedos for the men, at a luxury rooftop party high above a glittering futuristic skyline at blue hour, an infinity pool, golden lights and fireworks behind'],
+    ['התזת צבע', '🎨', 'Make it a spectacular modern colour-splash studio portrait on a clean white background: the clothes of each person dissolve at the edges into vivid flying splashes of glossy paint in turquoise, magenta, orange and gold, more paint bursting in the air behind them, the faces, the hair and the beards completely clean with no paint on them']
   ];
   /* 🎮 games and movies (v287): the feel of a kind of game or film, every design our own. No existing game, film, show,
      character, logo or brand: the names stay out of the prompts and of the labels. */
@@ -560,6 +598,23 @@
     ['נינג׳ות על הגגות', '🥷', 'Dress each person as a ninja in an original dark outfit, the face uncovered, crouching on tiled rooftops under a full moon with cherry blossoms'],
     ['כרזת משחק ספורט', '🏀', 'Make it the cover of a sports video game: the people as star athletes in original team kits, dramatic arena lights, sparks and smoke behind']
   ];
+  /* 🌍 v295: the festive dress of 14 countries (owner: Moroccan, Egyptian, Greek and more), half-body, true to each tradition */
+  var COUNTRIES = [
+    ['מרוקו המלכותית', '🕌', "in royal Moroccan festive dress: each woman in a two-layer silk takchita kaftan in deep emerald with dense gold sfifa braid, a row of tiny knotted buttons down the front and a wide engraved gold mdamma belt, each man in an ivory silk jabador with gold braid and a light burnous cloak. Behind them, a palace courtyard in Marrakesh with zellige mosaic, carved plaster arches, a fountain and glowing brass lanterns"],
+    ['מצרים הפרעונית', '🏺', "in the ceremonial dress of ancient Egyptian royalty: fine pleated white linen robes with sleeves, a broad usekh collar of gold, turquoise, carnelian and lapis lazuli beads, gold cuffs and an embroidered golden sash. Behind them, a temple hall with giant painted lotus columns and carved walls, bowls of fire and golden light"],
+    ['יוון העתיקה', '🏛️', "in classical ancient Greek dress: finely draped ivory chiton and himation with a woven gold key-pattern border, golden shoulder brooches, a golden cord at the waist, a deep Aegean-blue cloak. Behind them, white marble columns on a cliff above the blue Aegean sea, olive trees and bougainvillea in warm late light"],
+    ['תימן המסורתית', '🪬', "in traditional Yemenite Jewish festive dress: each woman in a richly embroidered gold brocade coat with many layered necklaces of silver filigree and gilded beads and wide filigree bracelets, each man in a striped silk festive robe with an embroidered front and a woven sash. Behind them, the old stone tower houses of Sanaa with white window patterns, brass trays and lanterns at dusk"],
+    ['טורקיה העות׳מאנית', '🌷', "in 16th-century Ottoman court dress: long kaftans of heavy silk brocade with large tulip and carnation patterns in crimson, sapphire and gold, jewelled clasps and a wide jewelled belt. Behind them, a palace hall with blue Iznik tiles, carved arches, silk cushions and a view of the Bosphorus at sunset"],
+    ['ספרד בפלמנקו', '💃', "in elegant Andalusian dress: each woman in a deep red flamenco dress with ruffled sleeves and an embroidered silk shawl with long fringes, each man in a fitted short black jacket with fine black embroidery, a white shirt and a red sash. Behind them, a courtyard in Seville with orange trees, painted tiles, flower pots and warm evening lamps"],
+    ['איטליה של הרנסנס', '🎻', "in Italian Renaissance dress of the 1500s: velvet and gold brocade with slashed sleeves showing white silk, square necklines filled with fine white linen, pearls and a gold chain, in burgundy, forest green and gold. Behind them, a Florentine loggia with marble arches over cypress hills and terracotta roofs in golden light"],
+    ['יפן הקיסרית', '⛩️', "in formal Japanese dress: each woman in a silk kimono with hand-painted cranes and cherry blossoms and a wide woven gold obi, each man in a black silk kimono with a haori jacket and a striped hakama. Behind them, a wooden temple gate, a garden with a red bridge, blooming cherry trees and paper lanterns at dusk"],
+    ['מקסיקו החגיגית', '🌺', "in festive Mexican dress: each woman in a black velvet Tehuana blouse and skirt with large hand-embroidered bright flowers and gold filigree jewellery, each man in a black charro suit with silver buttons and embroidery and a wide bow tie. Behind them, a colourful colonial plaza with papel picado banners, marigolds and string lights at dusk"],
+    ['גאורגיה ההררית', '⛰️', "in traditional Georgian dress: each man in a dark chokha coat with a row of silver cartridge holders on the chest and a narrow silver belt, each woman in a long kartuli dress of burgundy velvet with gold embroidery and a long embroidered belt. Behind them, stone towers of Svaneti and the snowy peaks of the Caucasus in warm evening light"],
+    ['בוכרה ודרך המשי', '🧵', "in festive Bukharan dress: long open robes of velvet covered with dense gold-thread embroidery over bright silk ikat in crimson, violet and turquoise, layered gold necklaces with rubies for each woman, a wide embroidered belt for each man. Behind them, the turquoise domes and tiled gates of Bukhara, silk carpets and lanterns at sunset"],
+    ['אתיופיה החגיגית', '🌾', "in festive Ethiopian dress: snow-white handwoven cotton with wide embroidered bands of gold, green and red crosswork geometric patterns down the front and at the sleeves, a light white netela shawl with a woven border on the shoulders, fine gold jewellery. Behind them, green highlands with round stone houses, woven baskets and golden morning light"],
+    ['קוריאה הקיסרית', '🏯', "in royal Korean hanbok: each woman in a silk jeogori jacket in jade and a full coral skirt with gold-leaf patterns and a long ribbon, each man in a deep blue silk robe with a round gold embroidered medallion and a jade belt. Behind them, the painted wooden pavilions of a Seoul palace, a lotus pond and red maple trees"],
+    ['סקוטלנד של ההיילנדס', '🏴', "in formal Scottish Highland dress: each man in a dark tweed jacket and waistcoat with silver buttons, a tartan kilt and a fly plaid over the shoulder held by a silver brooch, each woman in a deep green velvet gown with a tartan sash held by a silver brooch. Behind them, a stone castle by a misty loch and purple heather hills in dramatic light"]
+  ].map(function (e) { return [e[0], e[1], 'Dress the people, in exactly the same pose, head position and facial expression as in the photo, ' + e[2] + '. A half-body portrait: the whole costume from the neck to the waist in focus, authentic museum-quality fabrics, embroidery and jewellery of that tradition, modest and elegant, the hair uncovered, no mark or paint on the face']; });
   function pro(keep) { return function (e) { var drawn = e[2] === 'd'; return [e[0], e[1], drawn ? e[3] + '.' + keep + ' ' + (KEEP_FREE || '') : e[2] + '.' + keep + REAL_KEEP]; }; }
   /* v289: heroes of our own (names, colours and shapes made for this program), dressed like a big film */
   var OWN_HEROES = [
@@ -594,6 +649,8 @@
   /* the twelve heroes the owner picked (Dec 30); the others wait until their pictures are good enough: localStorage 'fs-ai-suits' = '1' shows them all */
   var suits = false; try { suits = localStorage.getItem('fs-ai-suits') === '1'; } catch (e) { /* hidden */ }
   FS.AI_PREMIUM = PREMIUM.map(pro(PREM_KEEP)).concat(suits ? OWN_HEROES : OWN_HEROES.filter(function (h, i) { return [0, 3, 10, 11, 12, 13, 14, 15, 17, 20, 23, 26].indexOf(i) >= 0; })); FS.AI_GAMES = GAMES.map(pro(ORIG_KEEP));
+  /* 🆕 2027: every new design in one place at the top, and only there: the countries, the new heroes, the new looks */
+  FS.AI_2027 = COUNTRIES.map(pro(PREM_KEEP)).concat(HEROES_NEW.concat(HEROES_FILM).map(hero), LOOKS_NEW.map(pro(PREM_KEEP)));
 
   var pane = $('[data-pane=styles]'); if (!pane) return;
   var cur = { style: '3d', world: '', outfit: '', mood: '' };
@@ -613,7 +670,7 @@
     '<div class="row2 ax-undo"><button class="btn" id="style-back" title="מבטל את עיצוב ה־AI האחרון (בתמונה או בכל המסומנות)">↶ ביטול העיצוב האחרון</button><button class="btn" id="style-orig" title="מחזיר את התמונה המקורית, בלי שום עיצוב AI">↩ חזרה למקור</button></div>' +
     '<div class="card ax-build"><h3>🎛️ שילוב משלך</h3>' + chips('🎨 סגנון', STYLE, 'style') + chips('🌍 איפה', WORLD, 'world') + chips('👗 תלבושת', OUTFIT, 'outfit') + chips('✨ אווירה', MOOD, 'mood') +
     '<p class="ax-name" id="ax-name"></p><div class="row2"><button class="btn" id="ax-random">🎲 הפתעה</button><button class="btn primary" id="ax-go">✨ ליצור</button></div></div>' +
-    '<p class="ax-cloud-note">🌐 העיצובים מכאן ולמטה נוצרים בשרת AI וצריכים אינטרנט' + (FS.localAI ? ' (או את מנוע ה־AI המקומי)' : '') + '.</p><h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="ai-styles" id="ax-premium"></div><h3>🎮 משחקים וסרטים <small>האווירה של משחק או סרט, בעיצוב מקורי שלנו</small></h3><div class="ai-styles" id="ax-games"></div><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="ai-styles" id="ax-heroes"></div><h3>🧑 על אדם אמיתי <small>נשאר צילום אמיתי, משתנים הלבוש והמקום</small></h3><div class="ai-styles" id="ax-real"></div><h3>🪄 עריכות חכמות <small>התמונה נשארת, משתנה דבר אחד</small></h3><div class="ai-styles" id="ax-edits"></div><h3>🔥 טרנדים ויראליים</h3><div class="ai-styles" id="ax-viral"></div>' +
+    '<p class="ax-cloud-note">🌐 העיצובים מכאן ולמטה נוצרים בשרת AI וצריכים אינטרנט' + (FS.localAI ? ' (או את מנוע ה־AI המקומי)' : '') + '.</p><h3>🆕 חדש 2027 <small>מדינות, גיבורי על ומראות חדשים, עם הפנים האמיתיות</small></h3><div class="ai-styles" id="ax-2027"></div><h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="ai-styles" id="ax-premium"></div><h3>🎮 משחקים וסרטים <small>האווירה של משחק או סרט, בעיצוב מקורי שלנו</small></h3><div class="ai-styles" id="ax-games"></div><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="ai-styles" id="ax-heroes"></div><h3>🧑 על אדם אמיתי <small>נשאר צילום אמיתי, משתנים הלבוש והמקום</small></h3><div class="ai-styles" id="ax-real"></div><h3>🪄 עריכות חכמות <small>התמונה נשארת, משתנה דבר אחד</small></h3><div class="ai-styles" id="ax-edits"></div><h3>🔥 טרנדים ויראליים</h3><div class="ai-styles" id="ax-viral"></div>' +
     '<h3>⭐ שילובים מוכנים</h3><div class="ai-styles" id="ax-combos"></div>' +
     '<h3 class="ai-wow-h">✨ אפקטים מהממים <small>עובד גם בלי אינטרנט, במנוע המקומי</small></h3><div class="ai-styles" id="ai-wow"></div>' +
     '<h3>🎨 סגנונות</h3><div class="ai-styles" id="ai-styles"></div>' +
@@ -635,6 +692,11 @@
       b.innerHTML = '<i>' + v[1] + '</i><span>' + FS.esc(v[0]) + '</span>';
       b.addEventListener('click', function () { FS.runAI(v[2], v[0]); }); $('#' + g[0]).appendChild(b);
     });
+  });
+  (FS.AI_2027 || []).forEach(function (v) {
+    var b = document.createElement('button'); b.className = 'ai-style hot'; b.title = v[0];
+    b.innerHTML = '<i>' + v[1] + '</i><span>' + FS.esc(v[0]) + '</span>';
+    b.addEventListener('click', function () { FS.runAI(v[2], v[0]); }); $('#ax-2027').appendChild(b);
   });
   FS.AI_HEROES.forEach(function (v) {
     var b = document.createElement('button'); b.className = 'ai-style hot'; b.title = v[0];
