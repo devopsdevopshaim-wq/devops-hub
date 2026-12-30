@@ -4975,7 +4975,7 @@
  "st_ppl_34": "Supernova",
  "st_ppl_35": "Agentes de las sombras",
  "st_ppl_2027": "🆕 Novedades 2027",
- "st_ppl_2027b": "Países, superhéroes y looks nuevos, con las caras reales",
+ "st_ppl_2027b": "Países, videojuegos, superhéroes y looks nuevos, con las caras reales",
  "st_cty_00": "Marruecos real",
  "st_cty_01": "Egipto faraónico",
  "st_cty_02": "Grecia antigua",
@@ -4989,5 +4989,13 @@
  "st_cty_10": "Bujará y la Ruta de la Seda",
  "st_cty_11": "Etiopía festiva",
  "st_cty_12": "Corea real",
- "st_cty_13": "Escocia de las Highlands"
+ "st_cty_13": "Escocia de las Highlands",
+ "st_gm7_00": "Noches de la costa",
+ "st_gm7_01": "Torneo de luchadores",
+ "st_gm7_02": "Soldados del futuro",
+ "st_gm7_03": "Caballeros de la oscuridad",
+ "st_gm7_04": "Salvaje Oeste",
+ "st_gm7_05": "Isla de supervivencia",
+ "st_gm7_06": "Samuráis de las sombras",
+ "st_gm7_07": "Carrera callejera"
 }

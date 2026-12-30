@@ -121,7 +121,7 @@
       '<div class="mt-card mt-adc"><h3>🎨 עיצוב מגנט חדש עם AI <small>מתארים את האירוע, וה־AI מצייר 4 מסגרות חדשות, בלי הזמנה</small></h3><button class="mt-btn primary" type="button" data-ad-open>🎨 לעצב מגנט מתיאור</button></div>' +
       '<div class="mt-card"><h3>🧸 ילדים <small>הילדים האמיתיים בעולם קסום: נסיכות, חלל, דינוזאורים, בתולות ים, סרט מצויר ועוד</small></h3><div class="mt-ai-g" id="mt-ai-kids"></div></div>' +
       '<div class="mt-card"><h3>🐉 פנטזיה <small>דרקונים, אלפים, טירות בעננים, ממלכות קסם</small></h3><div class="mt-ai-g" id="mt-ai-fantasy"></div></div>' +
-      '<div class="mt-card"><h3>🆕 חדש 2027 <small>מדינות, גיבורי על ומראות חדשים, עם הפנים האמיתיות</small></h3><div class="mt-ai-g" id="mt-ai-2027"></div></div>' +
+      '<div class="mt-card"><h3>🆕 חדש 2027 <small>מדינות, משחקי מחשב, גיבורי על ומראות חדשים, עם הפנים האמיתיות</small></h3><div class="mt-ai-g" id="mt-ai-2027"></div></div>' +
       '<div class="mt-card"><h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="mt-ai-g" id="mt-ai-premium"></div></div>' +
       '<div class="mt-card"><h3>🎮 משחקים וסרטים <small>האווירה של משחק או סרט, בעיצוב מקורי שלנו</small></h3><div class="mt-ai-g" id="mt-ai-games"></div></div>' +
       '<div class="mt-card"><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="mt-ai-g" id="mt-ai-heroes"></div></div>' +

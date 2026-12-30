@@ -4975,7 +4975,7 @@
  "st_ppl_34": "Supernova",
  "st_ppl_35": "Shadow Agents",
  "st_ppl_2027": "🆕 New for 2027",
- "st_ppl_2027b": "Countries, superheroes and new looks, with your real faces",
+ "st_ppl_2027b": "Countries, computer games, superheroes and new looks, with your real faces",
  "st_cty_00": "Royal Morocco",
  "st_cty_01": "Pharaonic Egypt",
  "st_cty_02": "Ancient Greece",
@@ -4989,5 +4989,13 @@
  "st_cty_10": "Bukhara and the Silk Road",
  "st_cty_11": "Festive Ethiopia",
  "st_cty_12": "Royal Korea",
- "st_cty_13": "Highland Scotland"
+ "st_cty_13": "Highland Scotland",
+ "st_gm7_00": "Coast Nights",
+ "st_gm7_01": "Fighters' Tournament",
+ "st_gm7_02": "Soldiers of the Future",
+ "st_gm7_03": "Dark Knights of the Castle",
+ "st_gm7_04": "Wild West",
+ "st_gm7_05": "Survival Island",
+ "st_gm7_06": "Shadow Samurai",
+ "st_gm7_07": "Street Race"
 }
