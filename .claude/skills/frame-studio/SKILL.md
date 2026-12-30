@@ -3722,6 +3722,15 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - UI: `js/local.js` `FS.localPanel(host)` builds the panel and handles the drawing on the photo for one editor: the full editor on the main screen (mate.js, tab "🎯 מקומי", `#la-mt`) and the classic studio's edit pane (a section under the sliders, `#la-st`, `FS.studioLocal`). While a local is open, a drag on the photo shapes it instead of moving the photo (the editors call `LP.ptr` first). The open local's area is shown in pink (`.la-show`, on by default); the handles of the radial and graduated filters are gold dots; the brush shows its size and soft edge under the pointer.
 - Texts: 29 new studio texts in all 11 languages (`st_la_*` in `i18n/studio/*.json`).
 
+## v290: heroes that stay the same people
+- `js/face-keep.js`: faces are found first and then measured each in its own crop (the landmarker missed small faces in a whole picture);
+  when the design moved the people, as many clear faces on both sides are paired left to right, and `allPlaced` lets the design through
+  the people check. `crisp` no longer brings back the photo's detail where the place is new (ghost lines of the old background).
+- `HERO_KEEP` keeps the framing, the hair and man/woman, no hats or face paint; costume looks use `klein-9b` from the first try.
+- 16 original heroes in Premium. Test by hand only: workflow people-test, style `heroes` or `heroes:3,7` (one AI picture each, public
+  sample photos only: its results go to a public branch).
+- Tried and left out: counting fingers with MediaPipe's hand model. It was wrong on real photos too; hands are still checked by eye.
+
 ## v289: the customer's frame link, faces lit by the design, heroes of our own
 - **Customer frame link** (home screen tile "מסגרות מלקוחות", `js/frame-link.js`, `FS.frameLink.open('got'|'lib'|'send')`): a library
   by category per signed-in account (admin or studio), one secret link, and an inbox by customer name. The customer's page is

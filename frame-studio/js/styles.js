@@ -649,6 +649,9 @@
     /* v247: a coloring page in the simple book look is drawn by FLUX dev (compared on the sample photos, frame-ai-compare.yml: clean
        bold outlines and big shapes like a bought coloring book, about 15 s); "detailed" stays on the quick 4B (closer faces, more lines) */
     if (inkP && engine !== 'local' && !(FS.colorStyle && FS.colorStyle() === 'detail')) body.fluxModel = 'dev';
+    /* v290: a costume look goes to the 9B from the first try: on one couple and 12 heroes it kept both people and their hair in all
+       12, where the 4B changed a woman into a man in 2; about 4 s on the server, as the 4B */
+    if (tryN === 0 && engine !== 'local' && /Everyone wears the full costume/.test(prompt)) body.fluxModel = 'klein-9b';
     if (fm) body.fluxModel = fm[1];
     var tAsk = Date.now(), aiPx = 0;   /* v239: the AI's own picture size, before it is enlarged to the photo (how sharp it can print) */
     return FS.askServer(body).then(function (r) {
