@@ -4999,5 +4999,8 @@
  "st_pc_keep": "Mantieni la coda",
  "st_dz_name": "Editor grande",
  "st_dz_desc": "Modelli, testo, livelli e rimozione sfondo a tutto schermo",
- "st_dz_added": "🖌️ Il design è in Optimus, selezionato e pronto per la stampa."
+ "st_dz_added": "🖌️ Il design è in Optimus, selezionato e pronto per la stampa.",
+ "st_ai_local_slow": "Questo computer è troppo lento per questo design, quindi l'ho fermato per non rallentare l'evento. I design integrati sono pronti in pochi secondi.",
+ "st_ai_instant": "⚡ Design immediati",
+ "st_ai_instant_now": "Questi funzionano ora sul computer:"
 }
