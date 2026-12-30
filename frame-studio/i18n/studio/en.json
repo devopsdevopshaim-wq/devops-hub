@@ -4999,5 +4999,8 @@
  "st_pc_keep": "Keep the queue",
  "st_dz_name": "Big editor",
  "st_dz_desc": "Templates, text, layers and background removal, full screen",
- "st_dz_added": "🖌️ The design is in Optimus, marked and ready to print."
+ "st_dz_added": "🖌️ The design is in Optimus, marked and ready to print.",
+ "st_ai_local_slow": "This computer is too slow for this design, so I stopped it to keep the event moving. The built-in designs are ready in seconds.",
+ "st_ai_instant": "⚡ Instant designs",
+ "st_ai_instant_now": "These work on the computer now:"
 }

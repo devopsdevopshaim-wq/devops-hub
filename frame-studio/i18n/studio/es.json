@@ -4999,5 +4999,8 @@
  "st_pc_keep": "Dejar la cola",
  "st_dz_name": "Editor grande",
  "st_dz_desc": "Plantillas, texto, capas y quitar fondo a pantalla completa",
- "st_dz_added": "🖌️ El diseño está en Optimus, marcado y listo para imprimir."
+ "st_dz_added": "🖌️ El diseño está en Optimus, marcado y listo para imprimir.",
+ "st_ai_local_slow": "Este ordenador es demasiado lento para este diseño, así que lo detuve para no retrasar el evento. Los diseños integrados están listos en segundos.",
+ "st_ai_instant": "⚡ Diseños al instante",
+ "st_ai_instant_now": "Estos funcionan ahora en el ordenador:"
 }

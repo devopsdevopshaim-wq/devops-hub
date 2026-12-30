@@ -4999,5 +4999,8 @@
  "st_pc_keep": "Manter a fila",
  "st_dz_name": "Editor ampliado",
  "st_dz_desc": "Modelos, texto, camadas e remoção de fundo em tela cheia",
- "st_dz_added": "🖌️ O design está no Optimus, marcado e pronto para imprimir."
+ "st_dz_added": "🖌️ O design está no Optimus, marcado e pronto para imprimir.",
+ "st_ai_local_slow": "Este computador é lento demais para este design, por isso parei para não atrasar o evento. Os designs integrados ficam prontos em segundos.",
+ "st_ai_instant": "⚡ Designs instantâneos",
+ "st_ai_instant_now": "Estes funcionam agora no computador:"
 }

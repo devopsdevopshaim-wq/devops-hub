@@ -298,7 +298,24 @@
   /* Picture edits ('restyle') and new pictures ('image') can also run on this computer in the desktop program
      (js/local-ai.js, FS.localAI). Mode 'fs-ai-mode': local = always here; auto = the cloud when online, here when offline
      or when the cloud fails; cloud = never here. Text actions always go to the server. */
+  /* how long the last picture took on this computer (ms); 0: not known yet. A picture stopped for being slow counts as slow */
+  var MS_KEY = 'fs-ai-local-ms', offSlow = 0;
+  function localMs(v) { try { if (v !== undefined) localStorage.setItem(MS_KEY, String(Math.round(v))); return Number(localStorage.getItem(MS_KEY)) || 0; } catch (e) { return v || 0; } }
+  FS.localQuick = function () { var m = localMs(); return m > 0 && m <= 45000; };
+  /* v294: a picture on this computer always has a limit (owner: 20 minutes for 2 photos at an event). When the cloud missed one
+     answer, the picture went to the local engine with nothing to stop it, up to 15 minutes on a 6 GB card. With internet: 40 s;
+     without: 2 minutes. 'fs-ai-local-wait' = '1' waits as long as it takes. */
   function askLocal(body) {
+    var wait = false; try { wait = localStorage.getItem('fs-ai-local-wait') === '1'; } catch (e) { /* no */ }
+    if (wait) return runLocal(body);
+    if (navigator.onLine === false && offSlow > Date.now()) return Promise.resolve({ ok: false, error: 'local-slow' });   /* found too slow a moment ago: no second wait */
+    var off = navigator.onLine === false, cap = off ? (FS._aiOffMs || 120000) : LOCAL_FAST, t0 = Date.now(), over = false;
+    return new Promise(function (ok) {
+      var timer = setTimeout(function () { over = true; localMs(Math.max(cap * 2, 90000)); if (off) offSlow = Date.now() + 30 * 60000; if (window.console) console.warn('AI: this computer is too slow (over ' + cap / 1000 + ' s), stopped'); try { FS.localAI.cancel(); } catch (e) { /* gone */ } ok({ ok: false, error: 'local-slow' }); }, cap);
+      runLocal(body).then(function (r) { if (over) return; clearTimeout(timer); if (r && r.ok) localMs(Date.now() - t0); ok(r); }, function (e) { if (over) return; clearTimeout(timer); ok({ ok: false, error: 'local-failed', detail: String(e && e.message || e) }); });
+    });
+  }
+  function runLocal(body) {
     var me = { stopped: false, ctl: { abort: function () { FS.localAI.cancel(); } } };
     live.push(me);
     return FS.localAI.run(body).then(function (r) {
@@ -318,13 +335,13 @@
     return new Promise(function (ok) {
       var timer = setTimeout(function () {
         if (done) return; done = true; slowUntil = Date.now() + 60 * 60000;
-        if (window.console) console.warn('AI: the local engine is slow (over ' + LOCAL_FAST / 1000 + ' s), this one goes to the cloud');
+        localMs(Math.max(LOCAL_FAST * 2, 90000)); if (window.console) console.warn('AI: the local engine is slow (over ' + LOCAL_FAST / 1000 + ' s), this one goes to the cloud');
         if (FS.toast) FS.toast('🖥️ המחשב איטי בעיצוב הזה, אז הוא עובר לענן (מהיר). בלי אינטרנט המחשב ממשיך לבד.', 6000);
         try { FS.localAI.cancel(); } catch (e) { /* gone */ }
         ok(askCloud(body));
       }, LOCAL_FAST);
-      askLocal(body).then(function (r) {
-        if (done) return; done = true; clearTimeout(timer);
+      runLocal(body).then(function (r) {
+        if (done) return; done = true; clearTimeout(timer); if (r && r.ok) localMs(Date.now() - t0);
         if (r && r.ok && Date.now() - t0 > 60000) slowUntil = Date.now() + 60 * 60000;   /* it worked, but slowly: the cloud first for a while */
         ok(r);
       });
@@ -345,13 +362,15 @@
       var ready = !!(L && L.isReady && L.isReady());
       /* v239: the venue's internet did not answer a moment ago: the next photos go straight to this computer, without waiting
          two minutes each for the cloud (owner: "בזמן אירוע אני מחכה הרבה זמן לכמה תמונות") */
-      if (ready && cloudOff > Date.now()) { if (window.console) console.warn('AI: the internet failed a moment ago, this picture on the computer'); var bn = Object.assign({}, body); delete bn.engine; return askLocal(bn); }
-      return askCloud(bc).then(function (r) {
+      if (ready && cloudOff > Date.now() && FS.localQuick()) { if (window.console) console.warn('AI: the internet failed a moment ago, this picture on the computer'); var bn = Object.assign({}, body); delete bn.engine; return askLocal(bn); }
+      return askTwice(bc).then(function (r) {
         if ((r && r.ok && r.image) || (r && r.error === 'cancelled') || !(L && L.isReady && L.isReady())) return r;
         /* v239: no answer at all from the cloud (the connection failed, or nothing came back in time): the network is the problem,
            not the design, so this picture is made on the computer and for 5 minutes the next ones too. A design the cloud did
            answer but got wrong is still asked again in the cloud (v236). */
         if (/^(offline|timeout)$/.test(String(r && r.error || ''))) {
+          /* v294: with internet, only a computer that is known to be quick takes it; a slow one would hold the event. The batch asks the cloud again. */
+          if (navigator.onLine !== false && !FS.localQuick()) return r;
           cloudOff = Date.now() + 5 * 60000;
           if (window.console) console.warn('AI: no answer from the cloud (' + r.error + '), this picture and the next 5 minutes on the computer');
           if (FS.toast) FS.toast('📶 האינטרנט במקום לא עונה, אז המחשב מעצב לבד ל־5 דקות (ואז מנסה שוב את הענן).', 6000);
@@ -412,9 +431,24 @@
   FS.aiLeftInfo = null;
   function aiNews(a) { if (!a) return; FS.aiLeftInfo = a; if (FS.emit) try { FS.emit('ai-left', a); } catch (e) { /* no listeners */ } }
   FS.aiLeft = function () { var t = FS.aiToken(); return askCloud({ action: 'ai-left', token: t }).then(function (r) { if (r && r.ok) aiNews(r.ai); return r && r.ai; }); };
+  /* v294: an answer normally comes in 6-20 s. One that has not come in 22 s is asked a second time beside the first, and the
+     first good answer is taken: one request lost on the venue's network costs seconds, not the whole wait */
+  function askTwice(body) {
+    return new Promise(function (ok) {
+      var open = 1, done = false, mine = [], timer = 0;
+      function end(r) {
+        open--; if (done) return;
+        if (!(r && r.ok && r.image) && open > 0 && !(r && r.error === 'cancelled')) return;   /* the other one may still answer */
+        done = true; clearTimeout(timer); mine.forEach(function (m) { if (live.indexOf(m) >= 0) { m.stopped = true; if (m.ctl) m.ctl.abort(); } }); ok(r);
+      }
+      function send() { var n = live.length; askCloud(body).then(end); if (live[n]) mine.push(live[n]); }
+      timer = setTimeout(function () { if (done) return; open++; if (window.console) console.warn('AI: no answer in 22 s, asked again beside it'); send(); }, FS._aiSecondMs || 22000);
+      send();
+    });
+  }
   function askCloud(body) {
     if (body && (body.action === 'restyle' || body.action === 'image') && !body.token) { var tk = FS.aiToken(); if (tk) body = Object.assign({}, body, { token: tk }); }
-    var ctl = window.AbortController ? new AbortController() : null, me = { ctl: ctl, stopped: false }, to = setTimeout(function () { if (ctl) ctl.abort(); }, body.action === 'ai' && !body.image ? 45000 : (body.action === 'restyle' || body.action === 'image') && body.engine !== 'horde' ? 60000 : 115000);   /* v249: a picture answers in 6-20 s (measured); one that took a minute is stuck, and the batch asks again */
+    var ctl = window.AbortController ? new AbortController() : null, me = { ctl: ctl, stopped: false }, to = setTimeout(function () { if (ctl) ctl.abort(); }, body.action === 'ai' && !body.image ? 45000 : (body.action === 'restyle' || body.action === 'image') && body.engine !== 'horde' ? (FS._aiCloudMs || 45000) : 115000);   /* v249: a picture answers in 6-20 s (measured); one that took a minute is stuck, and the batch asks again */
     live.push(me);
     return fetch(HUB, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'http-' + r.status }; }); })
@@ -445,6 +479,7 @@
     if (m === 'quota') return 'המכסה החינמית היומית של עיצובי ה־AI בענן נגמרה (בערך כמה עשרות עיצובים ביום; מתאפסת כל לילה). בינתיים עובדים העיצובים ב"🖥️ מיד, על המחשב", ובתוכנה למחשב עם כרטיס מסך: מנוע ה־AI המקומי, בלי הגבלה.';
     if (m === 'rate-limited') return 'יותר מדי בקשות ברצף. מחכים דקה ומנסים שוב.';
     if (m === 'timeout') return 'ה־AI לא ענה בזמן. נסו שוב.';
+    if (m === 'local-slow') return 'המחשב הזה איטי מדי לעיצוב הזה, אז עצרתי כדי לא לעכב את האירוע. העיצובים המובנים מוכנים תוך שניות.';
     if (m === 'offline') return FS.localAI && FS.localAI.isReady && FS.localAI.isReady() ? 'אין חיבור לשרת ה־AI, ומנוע ה־AI שבמחשב לא הצליח הפעם. מנסים שוב.' : 'אין חיבור לשרת ה־AI. כדי שהעיצובים יעבדו גם בלי אינטרנט, מתקינים את מנוע ה־AI שבמחשב: ☰ ← 🖥️ AI מקומי.';
     /* an error of this program (not a code from the server) says what it was, so it can be found and fixed */
     var own = m && !/^[a-z0-9-]+$/.test(m) ? ' (' + m.slice(0, 100) + ')' : '';

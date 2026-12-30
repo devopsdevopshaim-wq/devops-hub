@@ -4999,5 +4999,8 @@
  "st_pc_keep": "Garder la file",
  "st_dz_name": "Grand éditeur",
  "st_dz_desc": "Modèles, texte, calques et détourage en plein écran",
- "st_dz_added": "🖌️ Le design est dans Optimus, sélectionné et prêt à imprimer."
+ "st_dz_added": "🖌️ Le design est dans Optimus, sélectionné et prêt à imprimer.",
+ "st_ai_local_slow": "Cet ordinateur est trop lent pour ce design, il a donc été arrêté pour ne pas retarder l'événement. Les designs intégrés sont prêts en quelques secondes.",
+ "st_ai_instant": "⚡ Designs instantanés",
+ "st_ai_instant_now": "Ceux-ci fonctionnent maintenant sur l'ordinateur :"
 }
