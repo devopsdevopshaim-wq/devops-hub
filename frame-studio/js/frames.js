@@ -210,15 +210,16 @@
     o.globalCompositeOperation = 'destination-out'; o.filter = 'blur(' + Math.max(1, Math.round(1 / k)) + 'px)'; o.imageSmoothingQuality = 'high'; o.drawImage(m, 0, 0, W, H);
     return out;
   };
-  FS.addUserFrame = function (src, name, save) {
+  /* more: { ink: the colour for words on this frame, hole: its window when it is known } */
+  FS.addUserFrame = function (src, name, save, more) {
     return (save === false ? Promise.resolve(src) : FS.compactFrame(src)).then(function (s2) { src = s2; return FS.loadImg(src); }).then(function (img) {
       if (save === false || FS.detectHole(img)) return img;
       var cut = FS.cutFlatWindow(img); if (!cut) return img;
       return FS.canvasURL(cut, 'image/webp', 0.9).then(function (u) { src = u; return FS.loadImg(u); });
     }).then(function (img) {
-      var id = 'u' + FS.uid(), hole = FS.detectHole(img);
-      USER[id] = { id: id, name: name || 'מסגרת שלי', src: src, hole: hole || { x: 0, y: 0, w: 1, h: 1 }, solid: !hole, aspect: img.naturalWidth / img.naturalHeight };
-      if (save !== false) FS.store.put('frames', { id: id, name: USER[id].name, src: src, hole: USER[id].hole, solid: USER[id].solid, at: Date.now() }).catch(function () {});
+      var id = 'u' + FS.uid(), hole = more && more.hole || FS.detectHole(img);
+      USER[id] = { id: id, name: name || 'מסגרת שלי', src: src, hole: hole || { x: 0, y: 0, w: 1, h: 1 }, solid: !hole, aspect: img.naturalWidth / img.naturalHeight, ink: more && more.ink || '' };
+      if (save !== false) FS.store.put('frames', { id: id, name: USER[id].name, src: src, hole: USER[id].hole, solid: USER[id].solid, ink: USER[id].ink, at: Date.now() }).catch(function () {});
       return USER[id];
     });
   };
@@ -227,7 +228,7 @@
       return Promise.all((list || []).sort(function (a, b) { return a.at - b.at; }).map(function (f) {
         /* frames kept before were full size: they are made light once, here, and stored again */
         var light = f.src.length > 1500000 ? FS.compactFrame(f.src).then(function (s2) { if (s2 !== f.src) { f.src = s2; FS.store.put('frames', f).catch(function () {}); } return s2; }) : Promise.resolve(f.src);
-        return light.then(FS.loadImg).then(function (img) { USER[f.id] = { id: f.id, name: f.name, src: f.src, hole: f.hole, solid: f.solid, aspect: img.naturalWidth / img.naturalHeight }; }).catch(function () {});
+        return light.then(FS.loadImg).then(function (img) { USER[f.id] = { id: f.id, name: f.name, src: f.src, hole: f.hole, solid: f.solid, aspect: img.naturalWidth / img.naturalHeight, ink: f.ink || '' }; }).catch(function () {});
       }));
     }).catch(function () {});
   };

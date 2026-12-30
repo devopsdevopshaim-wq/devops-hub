@@ -64,7 +64,7 @@
           '<div class="mt-seg" id="mt-tpos"><button data-p="top">למעלה</button><button data-p="mid">באמצע</button><button data-p="bottom" class="on">למטה</button></div>' +
           '<label class="mt-chk-l"><input type="checkbox" id="mt-tsh" checked> צל לקריאות</label>' +
           '<div class="mt-row"><button class="mt-btn primary" id="mt-tadd">➕ הוספת כותרת</button><button class="mt-btn" id="mt-tdel">🗑 הסרה</button></div></div>' +
-        '<div class="mt-pp" data-pp="frames" hidden><button class="mt-btn primary mt-fmgo" data-fm-open>🖌️ עורך מסגרות מקצועי · דוגמאות מההזמנה</button><div class="mt-row"><label>צבע</label><input type="color" id="mt-fcol" value="#ffffff"></div><div class="mt-row"><label class="mt-btn">➕ מסגרות משלי (כמה ביחד)<input type="file" id="mt-fpng" accept="image/*" multiple hidden></label><label class="mt-btn">📁 תיקיית מסגרות<input type="file" id="mt-fdir" webkitdirectory multiple hidden></label></div>' +
+        '<div class="mt-pp" data-pp="frames" hidden><button class="mt-btn primary" type="button" data-ad-open>🎨 לעצב מגנט מתיאור</button><button class="mt-btn primary mt-fmgo" data-fm-open>🖌️ עורך מסגרות מקצועי · דוגמאות מההזמנה</button><div class="mt-row"><label>צבע</label><input type="color" id="mt-fcol" value="#ffffff"></div><div class="mt-row"><label class="mt-btn">➕ מסגרות משלי (כמה ביחד)<input type="file" id="mt-fpng" accept="image/*" multiple hidden></label><label class="mt-btn">📁 תיקיית מסגרות<input type="file" id="mt-fdir" webkitdirectory multiple hidden></label></div>' +
           '<div class="mt-fori"><h4>מסגרת לפי כיוון</h4><div class="mt-row"><label>↕ לאורך <i data-oc="tall"></i></label><select id="mt-ftall"></select><button class="mt-btn" data-fori="tall">החל</button></div>' +
           '<div class="mt-row"><label>↔ לרוחב <i data-oc="wide"></i></label><select id="mt-fwide"></select><button class="mt-btn" data-fori="wide">החל</button></div><p class="mt-hint">כל מסגרת עולה רק על התמונות בכיוון שלה. מסגרת PNG לאורך לא תהפוך תמונה לרוחב.</p></div>' +
           '<p class="mt-hint">PNG עם חלון שקוף הכי טוב. מסגרת אחת חדשה מולבשת מיד על התמונות שבמסך.</p><div class="mt-chips mt-frl" id="mt-frames"></div></div>' +
@@ -118,6 +118,7 @@
       '<div class="mt-card mt-func"><h3>😜 אפקטים מצחיקים <small>על הצילום האמיתי, לכל פרצוף בתמונה · על המחשב, בלי אינטרנט</small></h3><div class="mt-chips" id="mt-ai-fun"></div></div>' +
       '<div class="mt-card"><h3>⚙️ מנוע ה־AI</h3><div class="mt-chips" id="mt-ai-eng"></div><label class="mt-chk-l" style="margin-top:8px"><input type="checkbox" id="mt-keep"> 🙂 שמירת הפנים המקוריות (בלי עיוות) בעיצובים על אדם אמיתי</label><label class="mt-chk-l"><input type="checkbox" id="mt-one"> 👤 רק על אדם אחד: בתמונה עם כמה אנשים בוחרים את מי לעצב, והשאר נשארים כמו בצילום</label><label class="mt-chk-l"><input type="checkbox" id="mt-only"> 🎯 רק על הדמות: הרקע והמקום נשארים מהצילום המקורי, ה־AI משנה רק את האדם</label></div>' +
       '<div class="mt-card mt-offline" id="mt-ai-offline"></div>' +
+      '<div class="mt-card mt-adc"><h3>🎨 עיצוב מגנט חדש עם AI <small>מתארים את האירוע, וה־AI מצייר 4 מסגרות חדשות, בלי הזמנה</small></h3><button class="mt-btn primary" type="button" data-ad-open>🎨 לעצב מגנט מתיאור</button></div>' +
       '<div class="mt-card"><h3>🧸 ילדים <small>הילדים האמיתיים בעולם קסום: נסיכות, חלל, דינוזאורים, בתולות ים, סרט מצויר ועוד</small></h3><div class="mt-ai-g" id="mt-ai-kids"></div></div>' +
       '<div class="mt-card"><h3>🐉 פנטזיה <small>דרקונים, אלפים, טירות בעננים, ממלכות קסם</small></h3><div class="mt-ai-g" id="mt-ai-fantasy"></div></div>' +
       '<div class="mt-card"><h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="mt-ai-g" id="mt-ai-premium"></div></div>' +
@@ -1600,7 +1601,7 @@
   window.addEventListener('keydown', function (e) {
     /* the command bar (hub.js) keeps its own keys: Ctrl+K, and everything typed in it */
     if (((e.ctrlKey || e.metaKey) && e.code === 'KeyK') || (e.target && e.target.closest && e.target.closest('#cmdk'))) return;
-    if (e.key === 'F2' || !on() || ($('#dlg') && $('#dlg').open) || document.body.classList.contains('gated') || document.body.classList.contains('fm-on')) return;
+    if (e.key === 'F2' || !on() || ($('#dlg') && $('#dlg').open) || document.body.classList.contains('gated') || document.body.classList.contains('fm-on') || document.body.classList.contains('ad-on')) return;
     var typing = /input|textarea|select/i.test(e.target.tagName || ''), k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
     if (typing) { if (e.target.classList && e.target.classList.contains('mt-cpin')) return; e.stopImmediatePropagation(); return; }   /* the copies field handles its own keys */
     if (copyKey(e)) { e.stopImmediatePropagation(); return; }

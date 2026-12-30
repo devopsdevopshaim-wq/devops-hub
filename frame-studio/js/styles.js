@@ -323,7 +323,7 @@
     ['origami', 'אוריגמי', '🦢', 'Rebuild the whole scene from folded origami paper: the people, their clothes and the background made of crisp coloured paper folds, studio light.'],
     ['crayon', 'ציור ילדים', '🖍️', 'Redraw this photo as a cheerful crayon drawing by a child on white paper, with wobbly lines and bright colours, still recognisable.'],
     ['wood', 'פסל עץ', '🪵', 'Turn every person into a hand-carved wooden figurine of themselves, warm polished wood grain, studio light.'],
-    ['flowers', 'זר פרחים', '🌸', 'Give every person a beautiful crown of fresh flowers and surround them with blooming flowers and soft spring light, a dreamy portrait.'],
+    ['flowers', 'כתרי פרחים', '🌸', 'Give every person a beautiful crown of fresh flowers and surround them with blooming flowers and soft spring light, a dreamy portrait.'],
     ['circus', 'קרקס וינטג׳', '🎪', 'Turn every person into vintage circus performers under a striped big top with warm lights, colourful painterly style.'],
     /* Oct 23: more looks for event photographers */
     ['cinema-bw', 'שחור־לבן קולנועי', '🎞️', 'Make this a timeless black and white fine-art portrait: deep blacks, silver highlights, soft film grain, the light of a classic movie still.'],
@@ -345,6 +345,17 @@
     ['polaroid', 'פולארויד וינטג׳', '📷', 'Make this look like a faded vintage instant photo from the 1970s: warm cast, soft focus, slight light leak.'],
     ['caricature', 'קריקטורה עדינה', '😄', 'Redraw this photo as a friendly, flattering caricature with slightly bigger heads and warm smiles, colourful hand-drawn style.']
   ];
+  /* v293: looks that were in the list twice. The version in AI_WOW (tried on event photos) or the first of the two stays;
+     TWICE: the one taken out → the one that stays. AI_MOVED: the old 'family|name' a booth's own picks were kept under → the new */
+  var TWICE = { paris: 'paris', santorini: 'santorini', jerusalem: 'jerusalem', hanukkah: 'hanukkah', polaroid: 'polaroid', stainedai: 'stained-glass', stained: 'stained-glass', caricature: 'caricature', charcoal: 'charcoal', pop: 'pop-art', clay: 'clay',
+    gold: 'gold-statue', underwater: 'underwater', studio: 'studio-pro', vogue: 'vogue', water: 'watercolor', oil: 'oil-real', golden: 'golden-hour', medbeach: 'beach-sunset', retro80: '80s', ukiyo: 'ukiyoe', 'mosaic-art': 'mosaic' };
+  FS.AI_MOVED = {};
+  FS.AI_STYLES = FS.AI_STYLES.filter(function (v, i, all) {
+    var to = TWICE[v[0]]; if (!to) return true;
+    var w = FS.AI_WOW.filter(function (x) { return x[0] === to; })[0], s = w || all.filter(function (x) { return x[0] === to; })[0]; if (!s) return true;
+    FS.AI_MOVED['st|' + v[1]] = (w ? 'wow|' : 'st|') + s[1]; return false;
+  });
+
   FS.AI_KEEP = KEEP;
   /* the photo for the image model: a big copy for Gemini, and one under 512px for FLUX.2 on Cloudflare */
   function photoB64(p, long) {
