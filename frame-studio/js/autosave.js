@@ -119,18 +119,21 @@
     return list.reduce(function (ch, p, i) { return ch.then(function () { FS.busy && FS.busy('💾 שומר את הערוכות… ' + (i + 1) + '/' + list.length); return one(p).then(function () { n++; }); }); }, Promise.resolve())
       .then(function () { FS.busy && FS.busy(); return n; }, function () { FS.busy && FS.busy(); return n; });
   };
+  /* v298: the pages that did not come out yet are cancelled before the program closes (print-close.js) */
+  function cancelPrints() { return FS.cancelPrints ? FS.cancelPrints().catch(function () {}) : Promise.resolve(); }
+  function leave() { cancelPrints().then(function () { D.flushed(); }); }
   if (D && D.onFlush) D.onFlush(function () {
     if (mode() === 'manual') {
       var waiting = FS.state.photos.filter(ready).length;
-      if (!waiting || !FS.dialog) return D.flushed();
+      if (!waiting || !FS.dialog) return leave();
       var b = FS.dialog('💾 לשמור לפני יציאה?', '<p>יש <b>' + waiting + '</b> תמונות ערוכות שעוד לא נשמרו.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mt-btn primary" id="as-x-save">💾 לשמור ולצאת</button><button class="mt-btn" id="as-x-go">יציאה בלי לשמור</button><button class="mt-btn" id="as-x-stay">ביטול</button></div>');
-      b.querySelector('#as-x-save').addEventListener('click', function () { FS.closeDialog(); FS.saveEditedByClick().then(function (n) { if (n != null) { FS.savedOnce = true; D.flushed(); } }); });
-      b.querySelector('#as-x-go').addEventListener('click', function () { FS.closeDialog(); FS.savedOnce = true; D.flushed(); });
+      b.querySelector('#as-x-save').addEventListener('click', function () { FS.closeDialog(); FS.saveEditedByClick().then(function (n) { if (n != null) { FS.savedOnce = true; leave(); } }); });
+      b.querySelector('#as-x-go').addEventListener('click', function () { FS.closeDialog(); FS.savedOnce = true; leave(); });
       b.querySelector('#as-x-stay').addEventListener('click', function () { FS.closeDialog(); });
       return;
     }
     var t = setTimeout(function () { D.flushed(); }, 22000);
-    FS.saveAllEdited().then(function () { clearTimeout(t); D.flushed(); }, function () { clearTimeout(t); D.flushed(); });
+    Promise.all([cancelPrints(), FS.saveAllEdited().catch(function () {})]).then(function () { clearTimeout(t); D.flushed(); });
   });
 
   /* 💾 שמירה: a click, a folder (Windows' own window; the last folder offered first), and every edited photo (or only the

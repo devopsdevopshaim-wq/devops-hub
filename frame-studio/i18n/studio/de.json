@@ -4989,5 +4989,12 @@
  "st_cty_10": "Buchara und die Seidenstraße",
  "st_cty_11": "Festliches Äthiopien",
  "st_cty_12": "Königliches Korea",
- "st_cty_13": "Schottland der Highlands"
+ "st_cty_13": "Schottland der Highlands",
+ "st_pc_busy": "🛑 Noch nicht gedruckte Seiten werden abgebrochen…",
+ "st_pc_title": "🖨️ In der Warteschlange sind auch Seiten eines anderen Programms",
+ "st_pc_a": "Auf dem Drucker",
+ "st_pc_b": "warten auch",
+ "st_pc_c": "Seiten, die nicht von hier gesendet wurden. Beim Abbrechen des Drucks werden auch sie abgebrochen.",
+ "st_pc_all": "Alle abbrechen",
+ "st_pc_keep": "Warteschlange behalten"
 }

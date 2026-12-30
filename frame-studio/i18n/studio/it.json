@@ -4989,5 +4989,12 @@
  "st_cty_10": "Bukhara e la Via della Seta",
  "st_cty_11": "Etiopia in festa",
  "st_cty_12": "Corea reale",
- "st_cty_13": "Scozia delle Highlands"
+ "st_cty_13": "Scozia delle Highlands",
+ "st_pc_busy": "🛑 Annullamento delle pagine non ancora stampate…",
+ "st_pc_title": "🖨️ In coda ci sono anche pagine di un altro programma",
+ "st_pc_a": "Sulla stampante",
+ "st_pc_b": "attendono anche",
+ "st_pc_c": "pagine non inviate da qui. Annullando la stampa si annullano anche queste.",
+ "st_pc_all": "Annulla tutte",
+ "st_pc_keep": "Mantieni la coda"
 }

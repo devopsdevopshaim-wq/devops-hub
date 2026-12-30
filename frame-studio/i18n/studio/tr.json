@@ -4989,5 +4989,12 @@
  "st_cty_10": "Buhara ve İpek Yolu",
  "st_cty_11": "Şenlikli Etiyopya",
  "st_cty_12": "Kraliyet Koresi",
- "st_cty_13": "İskoçya Yaylaları"
+ "st_cty_13": "İskoçya Yaylaları",
+ "st_pc_busy": "🛑 Henüz basılmamış sayfalar iptal ediliyor…",
+ "st_pc_title": "🖨️ Kuyrukta başka bir programın sayfaları da var",
+ "st_pc_a": "Yazıcıda",
+ "st_pc_b": "ayrıca bekleyen",
+ "st_pc_c": "sayfa buradan gönderilmedi. Yazdırmayı iptal etmek onları da iptal eder.",
+ "st_pc_all": "Hepsini iptal et",
+ "st_pc_keep": "Kuyruğu bırak"
 }

@@ -67,7 +67,7 @@
     var done = function () { document.body.classList.remove('printing'); root.innerHTML = ''; };
     var dev = name || (FS.printerChoice && FS.printerChoice());
     if (window.FSDesktop && FSDesktop.print && FSDesktop.print.run && dev) {
-      setTimeout(function () { FSDesktop.print.run({ deviceName: dev, wMm: pw, hMm: ph }).then(function (r) { done(); FS.toast(r && r.ok ? '🧪 דף הבדיקה נשלח ל' + dev + '. משווים למסך ומזיזים את המחוונים.' : '⚠️ דף הבדיקה לא יצא', 6000); }); }, 80);
+      setTimeout(function () { FS.printSend(dev, function () { return FSDesktop.print.run({ deviceName: dev, wMm: pw, hMm: ph }); }).then(function (r) { done(); FS.toast(r && r.ok ? '🧪 דף הבדיקה נשלח ל' + dev + '. משווים למסך ומזיזים את המחוונים.' : '⚠️ דף הבדיקה לא יצא', 6000); }); }, 80);
     } else setTimeout(function () { window.print(); setTimeout(done, 800); }, 80);
   };
 
