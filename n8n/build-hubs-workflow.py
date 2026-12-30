@@ -267,10 +267,13 @@ if (b.action === 'restyle' || b.action === 'image') {
     const fk = FL / Math.max(Number(b.w) || FL, Number(b.h) || FL, 1);
     const dim = (v) => Math.max(256, Math.min(FL, Math.round(((Number(v) || FL) * Math.min(1, fk)) / 16) * 16));
     const W = dim(b.w), Hh = dim(b.h);
+    const refs = (Array.isArray(b.refs) ? b.refs : []).filter((d) => typeof d === 'string' && d.length > 100 && d.length < 600000 && /^[A-Za-z0-9+/=]+$/.test(d)).slice(0, 3);
     // FLUX.2 takes a multipart form; the photo is input_image_0
     const form = () => {
       const f = new FormData(); f.append('prompt', prompt); f.append('width', String(W)); f.append('height', String(Hh));
-      if (!fresh) { const bin = atob(fluxData), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); f.append('input_image_0', new Blob([u], { type: mime })); }
+      if (!fresh) { const bin = atob(fluxData), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); f.append('input_image_0', new Blob([u], { type: mime }));
+        // close-ups of the people's faces (b.refs, JPEG, up to 3): in the whole photo a face has about 130 pixels, too few to draw the same person
+        refs.forEach((d, n) => { const rb = atob(d), ru = new Uint8Array(rb.length); for (let i = 0; i < rb.length; i++) ru[i] = rb.charCodeAt(i); f.append('input_image_' + (n + 1), new Blob([ru], { type: 'image/jpeg' })); }); }
       const rq = new Response(f); return { multipart: { body: rq.body, contentType: rq.headers.get('content-type') } };
     };
     const plan = fresh

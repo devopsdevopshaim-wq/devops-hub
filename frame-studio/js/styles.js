@@ -653,8 +653,18 @@
        12, where the 4B changed a woman into a man in 2; about 4 s on the server, as the 4B */
     if (tryN === 0 && engine !== 'local' && /Everyone wears the full costume/.test(prompt)) body.fluxModel = 'klein-9b';
     if (fm) body.fluxModel = fm[1];
+    /* v290: with a costume, a close-up of each face goes along (up to 3): in the whole photo a face has some 130 pixels, and the AI
+       made up the rest. Off until it is proven on real answers: localStorage 'fs-ai-refs' = '1' */
+    var refsOn = false, closeUps = Promise.resolve(); try { refsOn = localStorage.getItem('fs-ai-refs') === '1'; } catch (e) { /* off */ }
+    if (refsOn && engine !== 'local' && /Everyone wears the full costume/.test(prompt) && FS.detectFaces) closeUps = FS.detectFaces(orig).then(function (all) {
+      var rl = (FS.posingFaces ? FS.posingFaces(all) : all).slice().sort(function (a, b) { return b.w - a.w; }).slice(0, 3).sort(function (a, b) { return a.x - b.x; });
+      if (!rl.length) return;
+      body.refs = rl.map(function (f) { var s = Math.max(f.w, f.h) * 1.9, z = Math.round(Math.min(768, Math.max(384, s))), c = FS.canvas(z, z), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(orig, f.x + f.w / 2 - s / 2, f.y + f.h / 2 - s * 0.54, s, s, 0, 0, z, z); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; });
+      body.prompt = 'Image 1 is the photo to edit. ' + rl.map(function (f, n) { return 'Image ' + (n + 2) + ' is a close-up of ' + (rl.length > 1 ? 'person ' + (n + 1) + ' from the left' : 'the person') + ' in image 1'; }).join('. ') + '. Draw each face exactly as in its close-up: the same head shape, hairline, hair colour, jaw, skin with its marks and wrinkles, and the same expression, lit by the light of the new scene. One natural camera photograph, natural head size for the body. ' + body.prompt;
+      if (body.prompt.length > 3950) body.prompt = body.prompt.slice(0, 3950);
+    }).catch(function () { /* without them */ });
     var tAsk = Date.now(), aiPx = 0;   /* v239: the AI's own picture size, before it is enlarged to the photo (how sharp it can print) */
-    return FS.askServer(body).then(function (r) {
+    return closeUps.then(function () { tAsk = Date.now(); return FS.askServer(body); }).then(function (r) {
       if (window.console) console.warn('AI timing: server ' + ((Date.now() - tAsk) / 1000).toFixed(1) + 's, ' + (r && r.model || '?') + ', try ' + tryN);
       if (!r || !r.ok || !r.image) throw new Error(r && r.error || 'ai-failed');
       src = r.source || (engine === 'local' ? 'מקומי' : '');
@@ -674,7 +684,10 @@
     }).then(function (im) {
       /* looks that must stay a photograph of the same people: the real faces are laid back in (js/face-keep.js, on this computer) */
       if (!/very same people|Keep everything else exactly as it is/.test(prompt)) return im;
-      var faceKeep = function () { return FS.keepFaces ? FS.keepFaces(orig, im).then(function (k) { return k || im; }, function () { return im; }) : im; };
+      /* v290: a costume gets the whole face, on a head reshaped to the person's own; the picture is sharpened before, so the
+         photo's own skin is not sharpened a second time */
+      var costume = /Everyone wears the full costume/.test(prompt);
+      var faceKeep = function () { return !FS.keepFaces ? im : costume ? crisp(im, orig, false, true).then(function (s) { return FS.keepFaces(orig, s, true); }).then(function (k) { if (k) k.crisped = true; return k || im; }, function () { return im; }) : FS.keepFaces(orig, im).then(function (k) { return k || im; }, function () { return im; }); };
       if (!(faces > 0) || /Keep everything else exactly as it is/.test(prompt)) return faceKeep();
       /* v289: the face alone, in the design's light, on the head the AI drew (its hair, neck and light fit the costume). The
          photo's whole head cut out and laid on (v179) looked pasted: flash light at sunset, a halo round the hair. It stays only
@@ -686,7 +699,7 @@
         return tryN >= 1 ? keepHeads(orig, im).then(function (h) { return h || k; }) : k;
       });
     }).then(function (im) { return im.aiInk ? im : keepPpl ? keepPeople(orig, im) : FS.aiOnlyPerson() ? onlyPerson(orig, im) : im; })
-      .then(function (im) { return im.aiInk ? im : crisp(im, orig, /Keep everything else exactly as it is/.test(prompt), /very same people/.test(prompt)).catch(function () { return im; }); })
+      .then(function (im) { return im.aiInk || im.crisped ? im : crisp(im, orig, /Keep everything else exactly as it is/.test(prompt), /very same people/.test(prompt)).catch(function () { return im; }); })
       .then(function (im) { im.aiSource = src; im.aiRaw = raw; if (aiPx) im.aiPx = aiPx; return im; });
   };
   /* sharp enough to print (v163): the engines answer at about 1024px and the picture is enlarged to the photo's size (up to

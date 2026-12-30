@@ -23,6 +23,7 @@ const only = (process.env.STYLE || '').split(':')[1], pick = only ? only.split('
         await r.fulfill({ response: res, headers: { ...res.headers(), 'access-control-allow-origin': '*' } });
       } catch (e) { logs.push('dropped: ' + String(e.message).split('\n')[0]); try { await r.abort(); } catch (x) { /* gone */ } }
     });
+    await p.addInitScript(() => { try { localStorage.setItem('fs-ai-suits', '1'); localStorage.setItem('fs-ai-refs', '1'); } catch (e) { /* none */ } });
     await p.goto('' + (process.env.BASE || 'http://localhost:8099') + '/frame-studio/studio.html?skip'); await p.waitForFunction(() => window.FS && FS.restyle && FS.keepFaces && FS.AI_PREMIUM); await p.waitForTimeout(1500);
     const f = '/frame-studio/media/real/' + (process.env.PHOTO || MAP[i] + '.webp');
     const r = await p.evaluate(async ({ i, f }) => {

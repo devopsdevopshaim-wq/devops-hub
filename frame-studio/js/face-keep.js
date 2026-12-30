@@ -49,9 +49,61 @@
     ALIGN.forEach(function (i) { var X = c * P[i].x - s * P[i].y + tx, Y = s * P[i].x + c * P[i].y + ty; err += Math.hypot(X - Q[i].x, Y - Q[i].y); });
     return { c: c, s: s, tx: tx, ty: ty, err: err / n, scale: Math.hypot(c, s) };
   }
-  FS.keepFaces = function (orig, res) {
+  /* v290: costumes. The photo's eyes, nose and mouth inside the head the AI drew (another jaw, cheeks and forehead) looked like somebody
+     else; the photo's whole head cut out and laid on looked pasted, with no neck. So the AI's head is reshaped first: the picture is
+     bent smoothly, only around the face, until the outline and the features stand as in the photo; the hair, the neck and the collar go
+     along and stay joined. The photo's whole face then fits it edge to edge. Returns the new points of the face. */
+  var BEND = OVAL.concat([33, 133, 362, 263, 70, 105, 107, 336, 334, 300, 1, 4, 98, 327, 61, 291, 0, 17, 168, 50, 280, 205, 425]);
+  function areaOf(K) { var a = 0; OVAL.forEach(function (i, n) { var q = K[i], z = K[OVAL[(n + 1) % OVAL.length]]; a += q.x * z.y - z.x * q.y; }); return Math.abs(a) / 2; }
+  function reshape(rc, P, Q, W, H) {
+    var T = fit(P, Q), g = Math.atan2(T.s, T.c), s = Math.max(T.scale * 0.95, Math.min(T.scale * 1.2, Math.sqrt(areaOf(Q) / areaOf(P)))), c = Math.cos(g) * s, n = Math.sin(g) * s, bp = { x: 0, y: 0 }, bq = { x: 0, y: 0 };
+    OVAL.forEach(function (i) { bp.x += P[i].x; bp.y += P[i].y; bq.x += Q[i].x; bq.y += Q[i].y; }); var m = OVAL.length;
+    var tx = bq.x / m - (c * bp.x - n * bp.y) / m, ty = bq.y / m - (n * bp.x + c * bp.y) / m, N = P.map(function (q) { return { x: c * q.x - n * q.y + tx, y: n * q.x + c * q.y + ty }; });
+    var b = box(N), R = b.w * 0.75, X = Math.max(0, Math.floor(b.x - R)), Y = Math.max(0, Math.floor(b.y - R)), BW = Math.min(W - X, Math.ceil(b.w + 2 * R)), BH = Math.min(H - Y, Math.ceil(b.h + 2 * R)), st = Math.max(4, Math.round(b.w / 45)), gw = Math.ceil(BW / st) + 2, gh = Math.ceil(BH / st) + 2, DX = new Float32Array(gw * gh), DY = new Float32Array(gw * gh);
+    var pts = BEND.map(function (i) { return { x: N[i].x, y: N[i].y, dx: Q[i].x - N[i].x, dy: Q[i].y - N[i].y }; }), s2 = Math.pow(b.w * 0.09, 2), rad = b.w / 2, ry = b.h / 2;
+    for (var y = 0; y < gh; y++) for (var x = 0; x < gw; x++) {
+      var px = X + x * st, py = Y + y * st, sw = 0, sx = 0, sy = 0; pts.forEach(function (q) { var d = (q.x - px) * (q.x - px) + (q.y - py) * (q.y - py), w = 1 / ((d + s2) * (d + s2)); sw += w; sx += q.dx * w; sy += q.dy * w; });
+      /* full on the face, fading to nothing at the edge of the area */
+      var e = Math.hypot((px - b.cx) / rad, (py - b.cy) / ry), f = e <= 1 ? 1 : e >= 2.3 ? 0 : 0.5 + 0.5 * Math.cos((e - 1) / 1.3 * Math.PI);
+      DX[y * gw + x] = sx / sw * f; DY[y * gw + x] = sy / sw * f;
+    }
+    var ctx = rc.getContext('2d', { willReadFrequently: true }), S = ctx.getImageData(X, Y, BW, BH), O = ctx.createImageData(BW, BH), a = S.data, o = O.data;
+    for (y = 0; y < BH; y++) for (x = 0; x < BW; x++) {
+      var u = x / st, v = y / st, u0 = u | 0, v0 = v | 0, fu = u - u0, fv = v - v0, k = v0 * gw + u0;
+      var dx = (DX[k] * (1 - fu) + DX[k + 1] * fu) * (1 - fv) + (DX[k + gw] * (1 - fu) + DX[k + gw + 1] * fu) * fv, dy = (DY[k] * (1 - fu) + DY[k + 1] * fu) * (1 - fv) + (DY[k + gw] * (1 - fu) + DY[k + gw + 1] * fu) * fv;
+      var ax = Math.max(0, Math.min(BW - 1.001, x + dx)), ay = Math.max(0, Math.min(BH - 1.001, y + dy)), a0 = ax | 0, b0 = ay | 0, p2 = ax - a0, p3 = ay - b0, i = (b0 * BW + a0) * 4, j = (y * BW + x) * 4;
+      for (var h = 0; h < 3; h++) o[j + h] = (a[i + h] * (1 - p2) + a[i + 4 + h] * p2) * (1 - p3) + (a[i + BW * 4 + h] * (1 - p2) + a[i + BW * 4 + 4 + h] * p2) * p3; o[j + 3] = 255;
+    }
+    ctx.putImageData(O, X, Y);
+    return N;
+  }
+  /* the hair the AI drew takes the colour of the person's own hair (a dark-haired woman came out blond), in the design's light:
+     both hairs are found by the person model; `lit` is how the light on the face changed, for each colour */
+  function hairOf(seg, c, b) {
+    var S = b.w * 2.7, X = b.cx - S / 2, Y = b.cy - S * 0.58, z = 256, t = FS.canvas(z, z), x = t.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, X, Y, S, S, 0, 0, z, z);
+    var r = seg.segment(t), m = r.confidenceMasks[1], a = m.getAsFloat32Array().slice(0), w = m.width, h = m.height, d = x.getImageData(0, 0, z, z).data, s = [0, 0, 0], n = 0; if (r.close) r.close();
+    for (var v = 0; v < z; v++) for (var u = 0; u < z; u++) { if (a[(v * h / z | 0) * w + (u * w / z | 0)] < 0.85 || Math.abs(u / z - 0.5) > 0.34) continue; var i = (v * z + u) * 4; s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; n++; }
+    return { X: X, Y: Y, S: S, a: a, w: w, h: h, n: n, rgb: s.map(function (q) { return q / Math.max(1, n); }) };
+  }
+  function ownHair(seg, oc, rc, P, Q, lit, W, H) {
+    var A = hairOf(seg, oc, box(P)), B = hairOf(seg, rc, box(Q)); if (A.n < 700 || B.n < 700) return;   /* bald, covered or too little to tell */
+    /* only darker and less coloured, never tinted: a gain for each colour turned the shine of the hair blue */
+    var lum = function (q) { return q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11; }, sat = function (q) { return (Math.max(q[0], q[1], q[2]) - Math.min(q[0], q[1], q[2])) / (Math.max(q[0], q[1], q[2]) + 4); };
+    var own = A.rgb.map(function (q, k) { return q * lit[k]; }), dark = Math.max(0.5, Math.min(1, (lum(own) + 4) / (lum(B.rgb) + 4))), pale = Math.max(0.35, Math.min(1, (sat(own) + 0.04) / (sat(B.rgb) + 0.04)));
+    var x0 = Math.max(0, Math.floor(B.X)), y0 = Math.max(0, Math.floor(B.Y)), bw = Math.min(W, Math.ceil(B.X + B.S)) - x0, bh = Math.min(H, Math.ceil(B.Y + B.S)) - y0; if (bw < 8 || bh < 8) return;
+    var ctx = rc.getContext('2d', { willReadFrequently: true }), I = ctx.getImageData(x0, y0, bw, bh), d = I.data;
+    for (var y = 0; y < bh; y++) for (var x = 0; x < bw; x++) {
+      var u = Math.max(0, Math.min(B.w - 1.001, (x0 + x - B.X) / B.S * B.w - 0.5)), v = Math.max(0, Math.min(B.h - 1.001, (y0 + y - B.Y) / B.S * B.h - 0.5)), p = (v | 0) * B.w + (u | 0), fu = u - (u | 0), fv = v - (v | 0);
+      var m = (B.a[p] * (1 - fu) + B.a[p + 1] * fu) * (1 - fv) + (B.a[p + B.w] * (1 - fu) + B.a[p + B.w + 1] * fu) * fv, edge = Math.min(1, Math.min(x, y, bw - 1 - x) / (bw * 0.08)); m = Math.max(0, Math.min(1, (m - 0.15) / 0.6)) * edge; if (!m) continue;
+      var i = (y * bw + x) * 4; var l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11, dk = 1 + (dark - 1) * 0.85 * m, pl = 1 + (pale - 1) * 0.8 * m; for (var k = 0; k < 3; k++) d[i + k] = (l + (d[i + k] - l) * pl) * dk;
+    }
+    ctx.putImageData(I, x0, y0);
+  }
+  /* whole: costumes, the head reshaped and the whole face laid in; without it only the features (as in v289) */
+  FS.keepFaces = function (orig, res, whole) {
     if (!FS.getLandmarker || !FS.keepFacesOn()) return Promise.resolve(null);
-    return FS.getLandmarker().then(function (lm) {
+    return Promise.all([FS.getLandmarker(), whole && FS.getSegmenter ? FS.getSegmenter().catch(function () { return null; }) : null]).then(function (tools) {
+      var lm = tools[0], seg = tools[1] && tools[1].multi ? tools[1] : null;
       var W = res.naturalWidth || res.width, H = res.naturalHeight || res.height;
       var oc = canvasOf(orig, W, H), rc = canvasOf(res, W, H);
       return Promise.all([detectAll(lm, oc), detectAll(lm, rc)]).then(function (both) {
@@ -73,7 +125,12 @@
       OF.forEach(function (P, pi) {
         var best = pair[pi]; if (best < 0) return;
         var Q = RF[best], T = fit(P, Q), br = box(Q);
-        if (T.err > br.w * 0.075) return;   /* turned or changed too much: leave the model's face */
+        if (T.err > br.w * 0.075) return;
+        /* a head turned another way than in the photo cannot take the photo's face (it came out smeared): how far the nose stands
+           between the two sides of the face, and between the brow and the chin */
+        if (whole) { var turn = function (K) { var l = Math.hypot(K[1].x - K[234].x, K[1].y - K[234].y), r = Math.hypot(K[1].x - K[454].x, K[1].y - K[454].y), u = Math.hypot(K[1].x - K[10].x, K[1].y - K[10].y), d = Math.hypot(K[1].x - K[152].x, K[1].y - K[152].y); return [l / (l + r), u / (u + d)]; }, t0 = turn(P), t1 = turn(Q); if (Math.abs(t0[0] - t1[0]) > 0.16 || Math.abs(t0[1] - t1[1]) > 0.1) return; }
+        if (whole) { Q = reshape(rc, P, Q, W, H); T = fit(P, Q); br = box(Q); }
+        var kx = whole ? 0.925 : 0.86, ku = whole ? 0.93 : 0.76, kd = whole ? 0.965 : 0.9;
         /* the region: the new face's box with a margin */
         var m = br.w * 0.25, X = Math.max(0, Math.floor(br.x - m)), Y = Math.max(0, Math.floor(br.y - m)), BW = Math.min(W - X, Math.ceil(br.w + m * 2)), BH = Math.min(H - Y, Math.ceil(br.h + m * 2));
         if (BW < 8 || BH < 8) return;
@@ -85,8 +142,8 @@
           h.beginPath(); u.forEach(function (q, i) { var x = cx + (q.x - cx) * sx, y = cy + (q.y - cy) * (q.y < cy ? up : dn); if (i) h.lineTo(x, y); else h.moveTo(x, y); }); h.closePath(); return h; }
         var po = OVAL.map(function (i) { var q = P[i]; return { x: T.c * q.x - T.s * q.y + T.tx - X, y: T.s * q.x + T.c * q.y + T.ty - Y }; }), qo = OVAL.map(function (i) { return { x: Q[i].x - X, y: Q[i].y - Y }; });
         var hard = FS.canvas(BW, BH), hx = hard.getContext('2d'); hx.fillStyle = '#fff';
-        hx.save(); oval(po, 0.86, 0.76, 0.9, hard).clip(); oval(qo, 0.86, 0.76, 0.9, hard).fill(); hx.restore();
-        var mc = FS.canvas(BW, BH), mx = mc.getContext('2d', { willReadFrequently: true }); mx.filter = 'blur(' + Math.max(2, br.w * 0.055).toFixed(1) + 'px)'; mx.drawImage(hard, 0, 0); mx.filter = 'none';
+        hx.save(); oval(po, kx, ku, kd, hard).clip(); oval(qo, kx, ku, kd, hard).fill(); hx.restore();
+        var mc = FS.canvas(BW, BH), mx = mc.getContext('2d', { willReadFrequently: true }); mx.filter = 'blur(' + Math.max(2, br.w * (whole ? 0.035 : 0.055)).toFixed(1) + 'px)'; mx.drawImage(hard, 0, 0); mx.filter = 'none';
         /* the broad light of each face: a small copy, only the skin inside the whole face, blurred (the transparent outside does not count) */
         var g = Math.min(1, 120 / Math.max(BW, BH)), gw = Math.max(4, Math.round(BW * g)), gh = Math.max(4, Math.round(BH * g));
         function light(src, sxx, syy) {
@@ -97,6 +154,10 @@
           return bx.getImageData(0, 0, gw, gh).data;
         }
         var L0 = light(fc, 0, 0), L1 = light(rc, X, Y);
+        if (whole && seg) {
+          var a0 = [0, 0, 0], a1 = [0, 0, 0]; for (var jj = 0; jj < gw * gh; jj++) if (L0[jj * 4 + 3] > 200 && L1[jj * 4 + 3] > 200) for (var kk = 0; kk < 3; kk++) { a0[kk] += L0[jj * 4 + kk]; a1[kk] += L1[jj * 4 + kk]; }
+          try { ownHair(seg, oc, rc, P, Q, a0.map(function (q, n) { return Math.max(0.5, Math.min(1.7, (a1[n] + 1) / (q + 1))); }), W, H); } catch (e) { if (window.console) console.warn('ownHair', e); }
+        }
         /* how much brighter or darker, and warmer or cooler, the new light is at each place (three gains on the small copy) */
         var gain = new Float32Array(gw * gh * 3);
         for (var j = 0; j < gw * gh; j++) for (var k = 0; k < 3; k++) gain[j * 3 + k] = L0[j * 4 + 3] > 12 && L1[j * 4 + 3] > 12 ? Math.max(0.3, Math.min(2.6, (L1[j * 4 + k] + 6) / (L0[j * 4 + k] + 6))) : 1;
