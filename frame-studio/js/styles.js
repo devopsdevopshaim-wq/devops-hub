@@ -518,6 +518,9 @@
           var miss = loose ? 0 : placedMiss(im);
           if (miss > (n0 <= 5 ? 0 : 1)) { if (window.console) console.warn('AI: ' + miss + ' of ' + n0 + ' people not where they stood, from ' + (im.aiSource || '?')); lost = true; n = Math.min(n, n0 - miss); }
           var bodyOk = !miss;
+          /* v290: a new pose is not a lost person: as many clear faces in the AI's answer as in the photo, and each of them now
+             the photo's own face, one to one */
+          if ((lost || extra) && im.allPlaced && im.facesKept >= n0) return same(im, i);
           if (!lost && !extra) return same(im, i);
           /* (v227 tried letting a new face inside the people pass, for a baby held at a brit: in the batch test it let a man
              added to a brit photo through, the grandmother drawn young. Left out: a photo left as shot is better than a wrong one.) */
@@ -646,9 +649,22 @@
     /* v247: a coloring page in the simple book look is drawn by FLUX dev (compared on the sample photos, frame-ai-compare.yml: clean
        bold outlines and big shapes like a bought coloring book, about 15 s); "detailed" stays on the quick 4B (closer faces, more lines) */
     if (inkP && engine !== 'local' && !(FS.colorStyle && FS.colorStyle() === 'detail')) body.fluxModel = 'dev';
+    /* v290: a costume look goes to the 9B from the first try: on one couple and 12 heroes it kept both people and their hair in all
+       12, where the 4B changed a woman into a man in 2; about 4 s on the server, as the 4B */
+    if (tryN === 0 && engine !== 'local' && /Everyone wears the full costume/.test(prompt)) body.fluxModel = 'klein-9b';
     if (fm) body.fluxModel = fm[1];
+    /* v290: with a costume, a close-up of each face goes along (up to 3): in the whole photo a face has some 130 pixels, and the AI
+       made up the rest. Off until it is proven on real answers: localStorage 'fs-ai-refs' = '1' */
+    var refsOn = false, closeUps = Promise.resolve(); try { refsOn = localStorage.getItem('fs-ai-refs') === '1'; } catch (e) { /* off */ }
+    if (refsOn && engine !== 'local' && /Everyone wears the full costume/.test(prompt) && FS.detectFaces) closeUps = FS.detectFaces(orig).then(function (all) {
+      var rl = (FS.posingFaces ? FS.posingFaces(all) : all).slice().sort(function (a, b) { return b.w - a.w; }).slice(0, 3).sort(function (a, b) { return a.x - b.x; });
+      if (!rl.length) return;
+      body.refs = rl.map(function (f) { var s = Math.max(f.w, f.h) * 1.9, z = Math.round(Math.min(768, Math.max(384, s))), c = FS.canvas(z, z), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(orig, f.x + f.w / 2 - s / 2, f.y + f.h / 2 - s * 0.54, s, s, 0, 0, z, z); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; });
+      body.prompt = 'Image 1 is the photo to edit. ' + rl.map(function (f, n) { return 'Image ' + (n + 2) + ' is a close-up of ' + (rl.length > 1 ? 'person ' + (n + 1) + ' from the left' : 'the person') + ' in image 1'; }).join('. ') + '. Draw each face exactly as in its close-up: the same head shape, hairline, hair colour, jaw, skin with its marks and wrinkles, and the same expression, lit by the light of the new scene. One natural camera photograph, natural head size for the body. ' + body.prompt;
+      if (body.prompt.length > 3950) body.prompt = body.prompt.slice(0, 3950);
+    }).catch(function () { /* without them */ });
     var tAsk = Date.now(), aiPx = 0;   /* v239: the AI's own picture size, before it is enlarged to the photo (how sharp it can print) */
-    return FS.askServer(body).then(function (r) {
+    return closeUps.then(function () { tAsk = Date.now(); return FS.askServer(body); }).then(function (r) {
       if (window.console) console.warn('AI timing: server ' + ((Date.now() - tAsk) / 1000).toFixed(1) + 's, ' + (r && r.model || '?') + ', try ' + tryN);
       if (!r || !r.ok || !r.image) throw new Error(r && r.error || 'ai-failed');
       src = r.source || (engine === 'local' ? 'מקומי' : '');
@@ -668,7 +684,10 @@
     }).then(function (im) {
       /* looks that must stay a photograph of the same people: the real faces are laid back in (js/face-keep.js, on this computer) */
       if (!/very same people|Keep everything else exactly as it is/.test(prompt)) return im;
-      var faceKeep = function () { return FS.keepFaces ? FS.keepFaces(orig, im).then(function (k) { return k || im; }, function () { return im; }) : im; };
+      /* v290: a costume gets the whole face, on a head reshaped to the person's own; the picture is sharpened before, so the
+         photo's own skin is not sharpened a second time */
+      var costume = /Everyone wears the full costume/.test(prompt);
+      var faceKeep = function () { return !FS.keepFaces ? im : costume ? crisp(im, orig, false, true).then(function (s) { return FS.keepFaces(orig, s, true); }).then(function (k) { if (k) k.crisped = true; return k || im; }, function () { return im; }) : FS.keepFaces(orig, im).then(function (k) { return k || im; }, function () { return im; }); };
       if (!(faces > 0) || /Keep everything else exactly as it is/.test(prompt)) return faceKeep();
       /* v289: the face alone, in the design's light, on the head the AI drew (its hair, neck and light fit the costume). The
          photo's whole head cut out and laid on (v179) looked pasted: flash light at sunset, a halo round the hair. It stays only
@@ -676,11 +695,11 @@
       var whole = false; try { whole = localStorage.getItem('fs-ai-heads') === '1'; } catch (e) { /* off */ }
       if (whole) return keepHeads(orig, im).then(function (h) { return h || faceKeep(); });
       return Promise.resolve(faceKeep()).then(function (k) {
-        if (k.facesKept && !k.facesLeft) { k.headsKept = true; return k; }   /* every face is the photo's own: the same people by construction */
+        if (k.facesKept && !k.facesLeft) { k.headsKept = true; k.allPlaced = !!k.facesSame; return k; }   /* every face is the photo's own: the same people by construction */
         return tryN >= 1 ? keepHeads(orig, im).then(function (h) { return h || k; }) : k;
       });
     }).then(function (im) { return im.aiInk ? im : keepPpl ? keepPeople(orig, im) : FS.aiOnlyPerson() ? onlyPerson(orig, im) : im; })
-      .then(function (im) { return im.aiInk ? im : crisp(im, orig, /very same people|Keep everything else exactly as it is/.test(prompt)).catch(function () { return im; }); })
+      .then(function (im) { return im.aiInk || im.crisped ? im : crisp(im, orig, /Keep everything else exactly as it is/.test(prompt), /very same people/.test(prompt)).catch(function () { return im; }); })
       .then(function (im) { im.aiSource = src; im.aiRaw = raw; if (aiPx) im.aiPx = aiPx; return im; });
   };
   /* sharp enough to print (v163): the engines answer at about 1024px and the picture is enlarged to the photo's size (up to
@@ -692,11 +711,11 @@
      'fs-ai-crisp' = '0' turns it off. */
   /* never a reason for a design to fail: any error (a phone out of memory on a big picture) leaves the enlarged picture as is.
      On a phone or a small computer (≤ 4 GB) the work is kept to about 4 megapixels, where it is safe. */
-  function crisp(im, orig, keep) {
-    try { return crisp0(im, orig, keep).catch(function (e) { if (window.console) console.warn('crisp', e); return im; }); }
+  function crisp(im, orig, keep, soft) {
+    try { return crisp0(im, orig, keep, soft).catch(function (e) { if (window.console) console.warn('crisp', e); return im; }); }
     catch (e) { if (window.console) console.warn('crisp', e); return Promise.resolve(im); }
   }
-  function crisp0(im, orig, keep) {
+  function crisp0(im, orig, keep, soft) {
     try { if (localStorage.getItem('fs-ai-crisp') === '0') return Promise.resolve(im); } catch (e) { /* on */ }
     var W = im.naturalWidth, H = im.naturalHeight, up = Math.max(W, H) / 1024;
     if (up < 1.25) return Promise.resolve(im);
@@ -722,10 +741,12 @@
       var M = gx.getImageData(0, 0, W, H).data;
       for (i = 0; i < r.length; i += 4) { var mm = M[i] / 255 * 0.85; if (mm < 0.02) continue; for (k = 0; k < 3; k++) r[i + k] = r[i + k] + (O[i + k] - bo[i + k]) * mm * 0.8; }
     }
-    var amt = keep ? Math.min(0.25, 0.08 + (up - 1) * 0.06) : Math.min(0.9, 0.35 + (up - 1) * 0.25);   /* with the original's detail back, only a touch */
+    /* v290: only an edit that keeps the place gets the photo's detail back. A look with a new place got faint lines of the old one in
+       its sky (a pergola behind a couple); its faces are the photo's own already (keepFaces), so it is only sharpened gently. */
+    var amt = keep ? Math.min(0.25, 0.08 + (up - 1) * 0.06) : soft ? Math.min(0.45, 0.2 + (up - 1) * 0.12) : Math.min(0.9, 0.35 + (up - 1) * 0.25);   /* with the original's detail back, only a touch */
     for (i = 0; i < r.length; i += 4) for (k = 0; k < 3; k++) { var v = r[i + k] + (r[i + k] - br[i + k]) * amt; r[i + k] = v < 0 ? 0 : v > 255 ? 255 : v; }
     x.putImageData(R, 0, 0);
-    return new Promise(function (ok) { c.toBlob(function (bl) { ok(bl ? FS.loadImg(URL.createObjectURL(bl)) : im); }, 'image/jpeg', 0.95); }).then(function (o) { if (im.facesKept) o.facesKept = im.facesKept; if (im.headsKept) o.headsKept = true; return o; });
+    return new Promise(function (ok) { c.toBlob(function (bl) { ok(bl ? FS.loadImg(URL.createObjectURL(bl)) : im); }, 'image/jpeg', 0.95); }).then(function (o) { if (im.facesKept) o.facesKept = im.facesKept; if (im.headsKept) o.headsKept = true; if (im.allPlaced) o.allPlaced = true; return o; });
   }
   /* 🧍 v177: when the AI did not keep every person posing (lost, added, or other faces), the design still comes out: the AI
      draws only the place of the look, empty of people (a new picture from the words, cheap and quick), and the people of the

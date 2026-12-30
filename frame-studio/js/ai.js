@@ -26,6 +26,7 @@
     segmenter.catch(function () { segmenter = null; });
     return segmenter;
   }
+  FS.getSegmenter = getSegmenter;
   /* box mean with an integral image */
   function boxMean(a, w, h, r) {
     var W = w + 1, S = new Float64Array(W * (h + 1)), o = new Float32Array(w * h), x, y;
