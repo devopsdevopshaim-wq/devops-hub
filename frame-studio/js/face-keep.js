@@ -201,13 +201,30 @@
           var off = function (n, c) { return Math.hypot((F0[n] - F0[n + 1]) - (c[0] - c[1]), (F0[n + 2] - F0[n + 1]) - (c[2] - c[1])); };
           for (j = 0; j < gw * gh; j++) far[j] = Math.max(0, Math.min(1, 1 - (Math.min(off(j * 4, sk), off(j * 4, hr)) - 32) / 22));
         }
+        /* v292: a face that is small or out of focus in the photo made a blurred face on a sharp body. How much fine detail each face
+           has is measured inside the oval; a soft one gives only its shape (the head is bent to it already) and its broad light and
+           colour, and the fine detail stays the design's, which was drawn from the same face. */
+        var soft = 0, lowP = null, lowD = null, rd = null;
+        if (whole) {
+          var fine = function (src, a, b3) { var z = 120 / br.w, w1 = Math.max(8, Math.round(BW * z)), h1 = Math.max(8, Math.round(BH * z)), c1 = FS.canvas(w1, h1), x1 = c1.getContext('2d', { willReadFrequently: true }); x1.imageSmoothingQuality = 'high'; x1.drawImage(src, a, b3, BW, BH, 0, 0, w1, h1);
+            var c2 = FS.canvas(w1, h1), x2 = c2.getContext('2d', { willReadFrequently: true }); x2.filter = 'blur(1.6px)'; x2.drawImage(c1, 0, 0); var p1 = x1.getImageData(0, 0, w1, h1).data, p2 = x2.getImageData(0, 0, w1, h1).data, e2 = 0, m2 = 0, n2 = 0;
+            for (var y5 = 0; y5 < h1; y5++) for (var x5 = 0; x5 < w1; x5++) { var gx = (x5 / z + X - br.cx) / (br.w * 0.38), gy = (y5 / z + Y - br.cy) / (br.h * 0.38); if (gx * gx + gy * gy > 1) continue; var i5 = (y5 * w1 + x5) * 4; e2 += Math.abs(p1[i5 + 1] - p2[i5 + 1]); m2 += p1[i5 + 1]; n2++; }
+            return e2 / Math.max(1, m2) * (n2 ? 1 : 0); };
+          var own = fine(fc, 0, 0), drawn = fine(rc, X, Y); soft = Math.max(0, Math.min(1, (0.8 - own / Math.max(1e-6, drawn)) / 0.25));
+          if (window.console) console.warn('AI face detail: photo ' + own.toFixed(3) + ', design ' + drawn.toFixed(3) + ', soft ' + soft.toFixed(2));
+        }
+        if (soft > 0) {
+          var low = function (src, a, b4) { var pad = FS.canvas(BW, BH), h6 = pad.getContext('2d', { willReadFrequently: true }); h6.filter = 'blur(' + Math.max(2, br.w * 0.03).toFixed(1) + 'px)'; h6.drawImage(src, a, b4, BW, BH, 0, 0, BW, BH); return h6.getImageData(0, 0, BW, BH).data; };
+          lowP = low(fc, 0, 0); lowD = low(rc, X, Y); rd = ox.getImageData(X, Y, BW, BH).data;
+        }
         var fd = fx.getImageData(0, 0, BW, BH), md = mx.getImageData(0, 0, BW, BH).data;
         for (var yy = 0; yy < BH; yy++) for (var xx = 0; xx < BW; xx++) {
           var i = (yy * BW + xx) * 4, al = md[i + 3]; if (head && head[i + 3] > al) { var fx0 = Math.min(gw - 1, xx * gw / BW | 0), fy0 = Math.min(gh - 1, yy * gh / BH | 0); al = Math.max(al, head[i + 3] * far[fy0 * gw + fx0]); } if (!al) { fd.data[i + 3] = 0; continue; }
           var u = Math.max(0, Math.min(gw - 1.001, (xx + 0.5) * gw / BW - 0.5)), v = Math.max(0, Math.min(gh - 1.001, (yy + 0.5) * gh / BH - 0.5)), u0 = u | 0, v0 = v | 0, fu = u - u0, fv = v - v0, n0 = v0 * gw + u0;
           for (k = 0; k < 3; k++) {
             var t = (gain[n0 * 3 + k] * (1 - fu) + gain[(n0 + 1) * 3 + k] * fu) * (1 - fv) + (gain[(n0 + gw) * 3 + k] * (1 - fu) + gain[(n0 + gw + 1) * 3 + k] * fu) * fv;
-            fd.data[i + k] = fd.data[i + k] * (1 + (t - 1) * 0.92);
+            var lit = 1 + (t - 1) * 0.92, own1 = fd.data[i + k] * lit;
+            fd.data[i + k] = soft > 0 ? own1 * (1 - soft) + soft * (rd[i + k] + (lowP[i + k] * lit - lowD[i + k]) * 0.9) : own1;
           }
           fd.data[i + 3] = fd.data[i + 3] * al / 255;
         }
