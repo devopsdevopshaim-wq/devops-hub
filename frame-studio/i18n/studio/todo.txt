@@ -75,7 +75,7 @@ js/eye-sort.js	👁️ בודק עיניים ומבט ·
 js/eye-sort.js	👁️ מיון לפי עיניים ומבט
 js/eye-sort.js	👁️ מכין את בדיקת העיניים…
 js/frame-link.js	" maxlength="40" aria-label="שם המסגרת">
-js/home.js	התמונות קמות לחיים: סרטון של עד 30 שניות עם מוזיקה וכיתוב
+js/home.js	התמונות קמות לחיים: סרטון של עד דקה וחצי עם מוזיקה וכיתוב
 js/invite.js	","names":"the celebrants as printed, e.g. נועה & דניאל","title":"a short heading for a photo magnet, Hebrew","date":"YYYY-MM-DD or empty","time":"HH:MM or empty","venue":"place name or empty",
 js/mate.js	עם הפנים האמיתיות
 js/mate.js	👁️ מיון: עיניים פקוחות ומבט למצלמה

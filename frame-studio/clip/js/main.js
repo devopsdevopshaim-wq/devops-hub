@@ -1,19 +1,23 @@
 // The interface: start screen, editor, dialogs.
-import { MAX_LEN, ASPECTS, SCENES, sceneFits, unfit, MOTIONS, TRANS, FLY, FX, LOOKS, FONTS, TSTYLES, EVENTS, newProject, applyEvent, autoEdit, quantize, starts, total, uid } from './model.js';
-import { loadMedia, analyse, makeArt, focusOf, decodeAudio } from './media.js';
+import { MAX_LEN, lenFor, ASPECTS, SCENES, sceneFits, unfit, MOTIONS, TRANS, FLY, FX, LOOKS, FONTS, TSTYLES, EVENTS, newProject, applyEvent, autoEdit, quantize, starts, total, uid } from './model.js';
+import { loadMedia, limit, analyse, makeArt, focusOf, decodeAudio } from './media.js';
 import { Engine, outSize } from './engine.js';
 import { musicList, musicOf, mix, tempo } from './audio.js';
 import { exportVideo, joinInto } from './export.js';
 import * as store from './store.js';
 import { zip } from './zip.js';
-import { ACTIONS, TOGETHER, MOVES, GUESTS, veoClip, localKit } from './live.js';
+import { ACTIONS, TOGETHER, MOVES, GUESTS, GIMMICKS, JOIN, veoClip, localKit } from './live.js';
 import { connect } from './host.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 let P = newProject(), media = new Map(), sel = 0, tab = 'live', en, t = 0, playing = false, songs = [], bpm = 0, last = null;
-const form = { event: 'wedding', length: 20, aspect: '9:16' };
+const form = { event: 'wedding', length: 20, aspect: '9:16', fun: 'none' };
+// How long things took on this device, so the next time can be told in advance: seconds for one photo, one frame, one clip
+const took = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('prime-times')) || {}; } catch { /* private mode */ } return { get: (k) => o[k], add(k, v) { if (!(v > 0) || !isFinite(v)) return; o[k] = o[k] ? o[k] * .5 + v * .5 : v; try { localStorage.setItem('prime-times', JSON.stringify(o)); } catch { /* full */ } } }; })();
+const span = (s) => (s < 60 ? `${Math.max(1, Math.round(s))} שניות` : `${fmt(s)} דקות`);
+const count = () => [...media.values()].filter((m) => m.kind !== 'audio').length, wantLen = () => (form.length === 'fit' ? lenFor(count()) : form.length);
 
 let toastT; function toast(m, ms = 4200) { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); }
 function busy(m) { const e = $('#busy'); e.hidden = !m; e.textContent = m || ''; }
@@ -22,10 +26,13 @@ const chips = (o, cur, act, name = (v) => v) => Object.entries(o).map(([k, v]) =
 
 // ---------- start screen
 function drawStart() {
+  if (!form.set) form.length = count() > 7 ? 'fit' : 20;
   $('#events').innerHTML = chips(EVENTS, form.event, 'f-event', (e) => e.name); $('#names').placeholder = EVENTS[form.event].placeholder;
-  $('#lens').innerHTML = chips({ 10: '10 שניות', 15: '15 שניות', 20: '20 שניות', 30: '30 שניות' }, form.length, 'f-length');
+  $('#lens').innerHTML = chips({ fit: 'לפי התמונות', 10: '10 שניות', 15: '15', 20: '20', 30: '30', 45: '45', 60: 'דקה', 90: 'דקה וחצי' }, form.length, 'f-length');
+  $('#funs').innerHTML = chips({ none: 'בלי', animals: 'חיות', gimmicks: 'גימיקים', all: 'הכול' }, form.fun, 'f-fun');
   $('#asps').innerHTML = chips(ASPECTS, form.aspect, 'f-aspect', (a) => a[2]);
   const ms = [...media.values()].filter((m) => m.kind !== 'audio'); $('#picked').innerHTML = ms.map((m, i) => `<div class="pick"><figure><img src="${m.thumb}" alt=""><button class="x" type="button" data-act="unpick" data-v="${m.id}" aria-label="הסרה">×</button></figure>${m.kind === 'image' ? `<label>מה קורה בתמונה ${i + 1}?<input list="acts" data-say="${m.id}" maxlength="200" value="${esc(m.say)}" placeholder="${Object.keys(ACTIONS)[i % 10]}"></label>` : '<span>קטע וידאו</span>'}</div>`).join('');
+  const left = ms.filter((m) => m.kind === 'image' && !m.depth).length, fr = took.get('frame1080'), ph = took.get('photo'); $('#when').innerHTML = !ms.length ? '' : `סרטון של ${span(wantLen())} מ־${ms.length === 1 ? 'קובץ אחד' : ms.length + ' קבצים'}. ` + (ph ? `הכנת הטיוטה: בערך ${span(left * ph + 1)}` + (fr ? `, שמירה באיכות מלאה: בערך ${span(wantLen() * 30 * fr)}.` : '.') : 'בפעם הראשונה המערכת מודדת כמה זמן כל שלב לוקח במכשיר שלכם, ומציגה את ההתקדמות.');
   $('#build').textContent = ms.length ? `בניית הסרטון (${ms.length === 1 ? 'קובץ אחד' : ms.length + ' קבצים'})` : 'בניית הסרטון';
 }
 async function drawProjects() {
@@ -33,7 +40,7 @@ async function drawProjects() {
   $('#projects').innerHTML = l.map((r) => `<div class="card"><button data-act="openp" data-v="${r.id}"><img src="${esc(r.thumb || '')}" alt=""><span>${esc(r.P.names || EVENTS[r.P.event].name)}</span><small>${EVENTS[r.P.event].name}, ${Math.round(total(r.P))} שניות</small></button><button class="del" data-act="delp" data-v="${r.id}">מחיקה</button></div>`).join('');
 }
 async function take(files) {      // files -> media items
-  const out = []; for (const f of files) { try { const m = await loadMedia(f, f.name); media.set(m.id, m); out.push(m); } catch (e) { fail(e); } } return out;
+  const out = []; if (files.length + count() > 15) limit.px = 1800; for (const f of files) { if (files.length > 4) toast(`פותח תמונות, ${out.length + 1} מתוך ${files.length}`); try { const m = await loadMedia(f, f.name); media.set(m.id, m); out.push(m); } catch (e) { fail(e); } } return out;
 }
 let analysing = Promise.resolve();
 function analyseAll(list) { analysing = analysing.then(async () => { for (const m of list) { if (!media.has(m.id) || m.kind !== 'image') continue; if (!m.depth || !m.faces) { busy('מנתח את התמונות לתנועת תלת־ממד'); await analyse(m, () => { dirty = true; }); } } busy(''); dirty = true; }).catch((e) => { busy(''); console.warn(e); }); return analysing; }
@@ -41,13 +48,15 @@ async function build() {
   const ms = [...media.values()].filter((m) => m.kind !== 'audio'); if (!ms.length) { toast('קודם בוחרים תמונה אחת לפחות.'); $('#drop').scrollIntoView({ block: 'center' }); return; }
   const b = $('#build'), was = b.textContent; b.disabled = true; b.textContent = 'מזהה פנים ובונה…';
   try {
-    P = newProject({ auto: true, event: form.event, length: form.length, aspect: form.aspect, names: $('#names').value.trim(), date: $('#date').value.trim() }); applyEvent(P, form.event);
-    for (const m of ms) if (m.kind === 'image' && !m.faces) await analyse(m, (s) => s).catch(() => {});
-    await edit(true); tab = 'live'; openEditor(); toast('הטיוטה מוכנה. עכשיו אפשר להחיות את האנשים שבתמונות.');
+    P = newProject({ auto: true, event: form.event, length: wantLen(), aspect: form.aspect, names: $('#names').value.trim(), date: $('#date').value.trim() }); applyEvent(P, form.event);
+    const T0 = performance.now(), todo = ms.filter((m) => m.kind === 'image' && !(m.faces && m.depth)); for (const [i, m] of todo.entries()) { const s = (performance.now() - T0) / 1000, one = i ? s / i : took.get('photo'); b.textContent = `מכין תמונה ${i + 1} מתוך ${todo.length}` + (one ? `, נשארו בערך ${fmt((todo.length - i) * one + 1)}` : '…'); await analyse(m, (s) => s).catch(() => {}); }
+    P.times = { draft: (performance.now() - T0) / 1000 }; if (todo.length) took.add('photo', P.times.draft / todo.length);
+    if (form.fun !== 'none') cast(form.fun, photos().filter((m) => !guestOf(m)));
+    await edit(true); tab = 'live'; openEditor(); toast(`הטיוטה מוכנה תוך ${span(P.times.draft)}. עכשיו אפשר להחיות את האנשים שבתמונות.`);
   } catch (e) { fail(e); } finally { b.disabled = false; b.textContent = was; }
 }
 async function edit(quiet) {     // run the automatic edit again
-  const mu = await musicOf(P, media), r = autoEdit(P, [...media.values()].filter((m) => !m.old), mu); P.shots = r.shots; P.auto = true; sel = 0; t = 0; if (r.left > 0) setTimeout(() => toast(`${r.left} תמונות לא נכנסו לאורך הזה. בחרו 30 שניות או הוסיפו אותן ידנית.`, 6500), quiet ? 4300 : 0);
+  const mu = await musicOf(P, media), r = autoEdit(P, [...media.values()].filter((m) => !m.old), mu); P.shots = r.shots; P.auto = true; sel = 0; t = 0; if (r.left > 0) setTimeout(() => toast(`${r.left} תמונות לא נכנסו לאורך הזה. האריכו את הסרטון בלשונית סגנון ולחצו על עריכה אוטומטית מחדש.`, 6500), quiet ? 4300 : 0);
 }
 
 // ---------- history and saving
@@ -103,15 +112,23 @@ function mediaRow(act, cur, kinds) { return `<div class="media">${[...media.valu
 
 const live = { engine: 'local', key: false, st: new Map() };      // st: photo id -> {t: text, k: 'run'|'bad'|'wait', link}
 const photos = () => [...media.values()].filter((m) => m.kind === 'image'), liveOf = (id) => [...media.values()].filter((m) => m.of === id && !m.old).at(-1);
+const guestOf = (m) => (m?.say || '').split(',').map((x) => x.trim()).find((x) => JOIN[x]) || '';
+/** One guest to a picture: a new one takes the place of the old. */
+function join(m, who) { m.say = [who, ...(m.say || '').split(',').map((x) => x.trim()).filter((x) => x && !JOIN[x])].filter(Boolean).join(', '); }
+/** A different guest for every picture. */
+function cast(kind, list = photos().filter((m) => !liveOf(m.id))) { const all = Object.keys(Object.assign({}, ...(kind === 'gimmicks' ? [] : Object.values(GUESTS)), ...(kind === 'animals' ? [] : Object.values(GIMMICKS)))).map((k) => [Math.random(), k]).sort((a, b) => a[0] - b[0]); list.forEach((m, i) => join(m, all[i % all.length][1])); }
+/** Wan2GP runs on the user's computer, not on this page: say so, with the buttons in order. */
+const steps = (n) => `<ol class="steps"><li>בוחרים למטה מה קורה בכל תמונה ומי מצטרף אליה.</li><li><button class="main big" data-act="livekit">${n ? 'הורדת החבילה למחשב' : 'הורדת החבילה שוב'}</button></li><li>לחיצה ימנית על הקובץ שירד, <b>חלץ הכול</b>. סוגרים את Wan2GP אם הוא פתוח.</li><li>בתיקייה החדשה, לחיצה כפולה על <b>START.bat</b>. אם Windows מציג חלון כחול: מידע נוסף, ואז הפעל בכל זאת.</li><li><button data-act="liveup">העלאת הקטעים מהתיקייה clips</button></li></ol>
+    <details><summary>לא עובד במחשב?</summary><p class="note">הבחירה כאן לא מפעילה כלום לבד: הקטעים נוצרים בתוכנה Wan2GP שבמחשב, אחרי שמפעילים את START.bat.</p><p class="note">אם הריצה נכשלת, נפתח הקובץ report.txt, ובתחילתו כתוב בעברית מה קרה ומה עושים. הסיבות הנפוצות: מנהל התקן של NVIDIA ישן מגרסה 580, הפעלה מתוך ה־ZIP בלי לחלץ, או Wan2GP שלא מותקן.</p><p class="note">בטלפון, במק ובמחשב בלי כרטיס NVIDIA זה לא יכול לעבוד. שם נשאר Veo, בתשלום.</p></details>`;
 const VIEW = {
   live() {
     const ps = photos(), left = ps.filter((m) => !liveOf(m.id)), run = [...live.st.values()].some((x) => x.k === 'run' || x.k === 'wait'), veoOn = live.engine === 'veo';
     if (!ps.length) return '<p>הוסיפו תמונה מהפס שמתחת למסך כדי להחיות אותה.</p>';
-    return `<h3>האנשים בתמונה קמים לחיים</h3><p class="note">כתבו מה קורה בכל תמונה. אפשר לבחור מהרשימה גם מה קורה בין הדמויות וגם מי מצטרף: דינוזאור, אריה, שחקני כדורגל ועוד. תנועות קטנות יוצאות הכי אמיתיות, והרעיונות מהרשימה מנוסחים כך שהמודל יבין אותם היטב.</p><h3>מי יוצר את התנועה?</h3><div class="chips">${chips({ local: 'Wan2GP במחשב שלי, חינם', veo: 'Veo של Google, בתשלום' }, live.engine, 'engine')}</div>
-    <p class="note" style="margin:10px 0">${veoOn ? 'בתשלום לחשבון Google שלכם, קטע של כ־8 שניות לכל תמונה. התמונות נשלחות ל־Google, וייתכן שהיא תסרב לתמונות של ילדים.' : 'בחינם, והתמונות נשארות אצלכם. צריך Windows עם Wan2GP וכרטיס NVIDIA. קטעים של 5 שניות באיכות 480.'}</p>
-    ${ps.map((m, i) => { const l = liveOf(m.id), st = live.st.get(m.id); return `<div class="box lv"><img src="${(l || m).thumb}" alt=""><div><label class="f">תמונה ${i + 1}<textarea data-say="${m.id}" rows="2" maxlength="200" placeholder="${Object.keys(ACTIONS)[i % 10]}">${esc(m.say)}</textarea></label><select data-actfor="${m.id}" aria-label="רעיונות לתנועה"><option value="">רעיונות…</option>${[['בין הדמויות', TOGETHER], ['תנועה', MOVES], ['מי מצטרף לתמונה', GUESTS]].map(([n, l]) => `<optgroup label="${n}">${Object.keys(l).map((a) => `<option>${a}</option>`).join('')}</optgroup>`).join('')}</select><p class="st ${st?.k || (l ? 'ok' : '')}" id="st-${m.id}">${esc(st?.t || (l ? 'חי ומשולב בסרטון' : 'עדיין תמונה'))}${st?.link ? ` <a href="${esc(st.link)}" target="_blank" rel="noopener">הקישור לקטע</a>` : ''}</p><div class="chips">${veoOn ? `<button data-act="liveone" data-v="${m.id}" ${st?.k === 'run' || st?.k === 'wait' ? 'disabled' : ''}>${l ? 'ליצור שוב' : 'להחיות רק אותה'}</button>` : ''}${l ? `<button data-act="unlive" data-v="${m.id}">חזרה לתמונה</button>` : ''}</div></div></div>`; }).join('')}
+    return `<h3>האנשים בתמונה קמים לחיים</h3><p class="note">כתבו מה קורה בכל תמונה. אפשר לבחור מה קורה בין הדמויות, ומי מצטרף אליהן: ${Object.values(GUESTS).flatMap(Object.keys).length} חיות ודמויות ו־${Object.values(GIMMICKS).flatMap(Object.keys).length} גימיקים שנוצרים בתוך התמונה עצמה. תנועות קטנות יוצאות הכי אמיתיות, והרעיונות מהרשימה מנוסחים כך שהמודל יבין אותם היטב.</p><h3>מי יוצר את התנועה?</h3><div class="chips">${chips({ local: 'Wan2GP במחשב שלי, חינם', veo: 'Veo של Google, בתשלום' }, live.engine, 'engine')}</div>
+    <p class="note" style="margin:10px 0">${veoOn ? 'בתשלום לחשבון Google שלכם, קטע של כ־8 שניות לכל תמונה. התמונות נשלחות ל־Google, וייתכן שהיא תסרב לתמונות של ילדים.' : 'בחינם, והתמונות נשארות אצלכם. צריך Windows עם Wan2GP וכרטיס NVIDIA. קטעים של 5 שניות באיכות 480.'}</p>${veoOn ? '' : steps(left.length)}${left.length > 1 ? `<h3>דמות אחרת לכל תמונה</h3><div class="chips"><button data-act="everyone" data-v="animals">חיות</button><button data-act="everyone" data-v="gimmicks">גימיקים</button><button data-act="everyone" data-v="all">מכל הסוגים</button></div>` : ''}
+    ${ps.map((m, i) => { const l = liveOf(m.id), st = live.st.get(m.id); return `<div class="box lv"><img src="${(l || m).thumb}" alt=""><div><label class="f">תמונה ${i + 1}<textarea data-say="${m.id}" rows="2" maxlength="200" placeholder="${Object.keys(ACTIONS)[i % 10]}">${esc(m.say)}</textarea></label><select data-actfor="${m.id}" aria-label="רעיונות לתנועה"><option value="">רעיונות…</option>${[['בין הדמויות', TOGETHER], ['תנועה', MOVES]].map(([n, l]) => `<optgroup label="${n}">${Object.keys(l).map((a) => `<option>${a}</option>`).join('')}</optgroup>`).join('')}</select><button data-act="who" data-v="${m.id}">${guestOf(m) ? `מצטרף: ${esc(guestOf(m))}` : 'מי מצטרף לתמונה?'}</button><p class="st ${st?.k || (l ? 'ok' : '')}" id="st-${m.id}">${esc(st?.t || (l ? 'חי ומשולב בסרטון' : 'עדיין תמונה'))}${st?.link ? ` <a href="${esc(st.link)}" target="_blank" rel="noopener">הקישור לקטע</a>` : ''}</p><div class="chips">${veoOn ? `<button data-act="liveone" data-v="${m.id}" ${st?.k === 'run' || st?.k === 'wait' ? 'disabled' : ''}>${l ? 'ליצור שוב' : 'להחיות רק אותה'}</button>` : ''}${l ? `<button data-act="unlive" data-v="${m.id}">חזרה לתמונה</button>` : ''}</div></div></div>`; }).join('')}
     ${veoOn ? `<label class="f">מפתח Gemini עם חיוב פעיל<input type="password" id="veok" autocomplete="off" placeholder="${live.key ? 'שמור בדפדפן הזה' : 'AIza…'}"></label><p class="note" style="margin:6px 0 12px">יוצרים ב־<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>. נשמר רק בדפדפן הזה.</p><button class="main big" data-act="liveall" ${run || !left.length ? 'disabled' : ''}>${run ? 'עובד…' : left.length ? `להחיות ${left.length === 1 ? 'תמונה אחת' : left.length + ' תמונות'}, בתשלום` : 'כל התמונות חיות'}</button>`
-      : `<button class="main big" data-act="livekit">${left.length ? '1. הורדת החבילה למחשב' : 'הורדת החבילה שוב'}</button><p class="note" style="margin:10px 0">מחלצים, לוחצים פעמיים על START.bat, וכשהקטעים מוכנים:</p><button data-act="liveup" style="width:100%">2. העלאת הקטעים מהתיקייה clips</button>`}`;
+      : ''}`;
   },
   shot() {
     const s = P.shots[sel]; if (!s) return '<p>אין שוטים. הוסיפו תמונה מהפס שמתחת למסך.</p>'; const m = media.get(s.media[0]), f = m ? focusOf(m) : { x: .5, y: .5 };
@@ -146,12 +163,17 @@ const VIEW = {
   },
   ai() {
     const s = P.shots[sel], m = s && media.get(s.media[0]), img = m?.kind === 'image';
-    return `<div class="box"><h3>תמונה שהופכת לציור</h3><p>רץ במכשיר שלכם, בחינם. לוקח בין כמה שניות לדקה.</p><button data-act="art" ${img ? '' : 'disabled'}>${m?.art ? 'להפעיל בשוט הזה' : 'ליצור ציור מהתמונה'}</button></div>
+    return `<div class="box"><h3>זמני ההכנה</h3>${timesTable()}</div><div class="box"><h3>תמונה שהופכת לציור</h3><p>רץ במכשיר שלכם, בחינם. לוקח בין כמה שניות לדקה.</p><button data-act="art" ${img ? '' : 'disabled'}>${m?.art ? 'להפעיל בשוט הזה' : 'ליצור ציור מהתמונה'}</button></div>
     <div class="box"><h3>רינדור מלא ב־Blender</h3><p>לאיכות הגבוהה ביותר: חבילה עם הסצנה, התמונות של השוט וקובץ הפעלה. מריצים על המחשב שלכם, ומעלים לכאן את הסרטון שיצא.</p><div class="chips">${chips(SCENES, veo.scene, 'kitscene', (x) => x.name)}</div><button data-act="kit" ${img ? '' : 'disabled'}>הורדת החבילה</button></div>
     <p class="note">זיהוי הפנים, מפת העומק והסצנות פועלים כבר מעצמם, גם בלי מפתח.</p>`;
   },
 };
 const veo = { scene: 'wedding' };
+/** What took how long in this film. */
+function timesTable() {
+  const T = P.times || {}, l = T.live || [], fr = took.get('frame1080'), rows = [['הכנת הטיוטה', T.draft && span(T.draft)], [l.length ? `החייאה ב־Veo, ${l.length === 1 ? 'קטע אחד' : l.length + ' קטעים'}` : '', l.length && `${span(l.reduce((a, b) => a + b, 0) / l.length)} לקטע`], ['שמירת הסרטון', T.save ? span(T.save) : fr ? `בערך ${span(total(P) * 30 * fr)}` : 'יימדד בשמירה הראשונה']].filter((r) => r[0] && r[1]);
+  return `<table class="times">${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table><p class="note">ב־Wan2GP הזמן תלוי בכרטיס המסך. אחרי הקטע הראשון, החלון של START.bat מציג כמה זמן נשאר לכל התמונות.</p>`;
+}
 function drawPanel() { const el = $('#panel'), y = el.scrollTop; el.innerHTML = VIEW[tab](); el.scrollTop = el.dataset.tab === tab ? y : 0; el.dataset.tab = tab; const i = $('#fimg'); if (i) i.complete ? dot() : (i.onload = dot); }
 function box(i) { const r = i.getBoundingClientRect(), k = Math.min(r.width / i.naturalWidth, r.height / i.naturalHeight), w = i.naturalWidth * k, h = i.naturalHeight * k; return { r, w, h, x: (r.width - w) / 2, y: (r.height - h) / 2 }; }
 function dot() { const i = $('#fimg'), d = $('#fdot'); if (!i || !d) return; const b = box(i); d.hidden = false; d.style.left = b.x + d.dataset.x * b.w + 'px'; d.style.top = b.y + d.dataset.y * b.h + 'px'; }
@@ -159,7 +181,7 @@ function dot() { const i = $('#fimg'), d = $('#fdot'); if (!i || !d) return; con
 function retime(len) { const L = Math.min(MAX_LEN, len); P.length = L; P.shots.forEach((s) => (s.w = s.dur)); quantize(P.shots, L, bpm ? 60 / bpm : .5, [...media.values()]); t = Math.min(t, total(P) - .05); }
 function put(ms, at = P.shots.length) {
   const add = ms.map((m, i) => ({ id: uid(), kind: m.kind === 'video' ? 'clip' : 'photo', media: [m.id], dur: m.kind === 'video' ? Math.min(5, m.dur) : 2.4, from: 0, motion: ['push', 'left', 'orbit', 'pull', 'right'][i % 5], trans: at + i ? FLY[(at + i - 1) % FLY.length] : 'cut', text: '', sub: '', pos: 'bottom', amt: 1 }));
-  P.shots.splice(at, 0, ...add); if (total(P) > MAX_LEN) { retime(MAX_LEN); toast('הסרטון הגיע ל־30 שניות, אז השוטים התקצרו כדי שהכול ייכנס.'); } sel = at;
+  P.shots.splice(at, 0, ...add); if (total(P) > MAX_LEN) { retime(MAX_LEN); toast('הסרטון הגיע ל־90 שניות, אז השוטים התקצרו כדי שהכול ייכנס.'); } sel = at;
 }
 const S = () => P.shots[sel];
 const set = (o, key, full) => { change(() => Object.assign(S(), o), key); if (full !== false) drawPanel(); drawStrip(); };
@@ -169,12 +191,16 @@ const fixFirst = () => { P.shots.forEach((s, i) => { if (i && s.trans === 'cut' 
 
 const ACT = {
   home, play, undo: () => step(undo, redo), redo: () => step(redo, undo),
-  'f-event': (v) => { form.event = v; drawStart(); }, 'f-length': (v) => { form.length = +v; drawStart(); }, 'f-aspect': (v) => { form.aspect = v; drawStart(); },
+  'f-event': (v) => { form.event = v; drawStart(); }, 'f-length': (v) => { form.length = v === 'fit' ? v : +v; form.set = true; drawStart(); }, 'f-fun': (v) => { form.fun = v; drawStart(); }, 'f-aspect': (v) => { form.aspect = v; drawStart(); },
   unpick: (v) => { media.delete(v); drawStart(); },
   async samples() { const l = ['couple', 'bride', 'sample', 'dancer', 'grandma', 'henna']; toast('טוען תמונות לדוגמה'); for (const n of l) { const b = await fetch(`assets/samples/${n}.jpg`).then((r) => r.blob()); const m = await loadMedia(b, n + '.jpg'); media.set(m.id, m); } drawStart(); $('#setup').scrollIntoView({ behavior: 'smooth' }); },
   async openp(v) { const r = await store.load(v); if (!r) return; toast('פותח את הסרטון'); media = new Map(); for (const x of r.media) { try { if (x.kind === 'audio') media.set(x.id, { ...x, audio: await decodeAudio(x.blob) }); else media.set(x.id, Object.assign(await loadMedia(x.blob, x.name, x.id, x), { say: x.say, of: x.of, old: x.old })); if (x.art) makeArt(media.get(x.id)).then(() => (dirty = true), () => {}); } catch (e) { fail(e); } } P = r.P; live.st.clear(); openEditor(); },
   delp(v, b) { if (b.dataset.sure) store.remove(v).then(drawProjects); else { b.dataset.sure = 1; b.textContent = 'למחוק?'; setTimeout(() => { b.textContent = 'מחיקה'; delete b.dataset.sure; }, 3000); } },
   tab: (v) => { tab = v; if (v === 'live') checkKey(); drawTabs(); drawPanel(); },
+  who(v) { const m = media.get(v), now = guestOf(m), dl = $('#dlg'), part = (l) => Object.entries(l).map(([n, g]) => `<h3>${n}</h3><div class="chips">${Object.keys(g).map((k) => `<button data-act="join1" data-v="${v}:${esc(k)}" aria-pressed="${now === k}">${esc(k)}</button>`).join('')}</div>`).join('');
+    dl.innerHTML = `<h2>מי מצטרף לתמונה?</h2><p>הדמות נוצרת בתוך התמונה, באותו סגנון ובאותו אור, ונוגעת באנשים. אחת לכל תמונה נותנת את התוצאה הנקייה ביותר.</p>${part(GUESTS)}${part(GIMMICKS)}<div class="acts">${now ? `<button data-act="join1" data-v="${v}:">בלי מצטרף</button>` : ''}<button data-act="close">סגירה</button></div>`; if (!dl.open) dl.showModal(); },
+  join1(v) { const i = v.indexOf(':'); join(media.get(v.slice(0, i)), v.slice(i + 1)); $('#dlg').close(); drawPanel(); save(); },
+  everyone(v) { cast(v); drawPanel(); save(); toast('לכל תמונה נבחרה דמות אחרת. אפשר להחליף, ואז לוחצים להחיות.'); },
   pick: (v) => go(+v), add: () => $('#more').click(),
   scene(v) { const s = S(), first = s.media[0]; if (!v) return set({ kind: 'photo', motion: s.motion || 'push', media: [first] }); const n = SCENES[v].slots, rest = [...media.values()].filter((m) => m.kind === 'image' && m.id !== first).map((m) => m.id); set({ kind: 'scene', scene: v, media: n > 1 ? [first, ...rest].slice(0, 3) : [first], dur: Math.max(s.dur, total(P) - s.dur + 2.6 <= MAX_LEN ? 2.6 : s.dur) }); go(sel); },
   slot0: (v) => slot(0, v), slot1: (v) => slot(1, v), slot2: (v) => slot(2, v),
@@ -208,8 +234,8 @@ async function alive(id, blob, quiet) {
 async function bring(ids) {      // two at a time, each photo on its own: one failure does not stop the rest
   const k = $('#veok')?.value.trim(), ai = await import('./ai.js'); if (k) ai.saveSettings({ apiKey: k }); live.key = ai.hasKey(); if (!live.key) return toast('צריך מפתח Gemini עם חיוב פעיל. מדביקים אותו בשדה שמעל הכפתור.', 6000);
   const pid = P.id, q = [...ids]; q.forEach((id) => live.st.set(id, { k: 'wait', t: 'מחכה לתורה' })); drawPanel(); let ok = 0;
-  const work = async () => { for (let id; (id = q.shift());) { const m = media.get(id); if (!m || P.id !== pid) return; say(id, { k: 'run', t: 'Veo מתחיל' });
-    try { const b = await veoClip(m, P.aspect, (n) => { if (P.id === pid) { const x = { k: 'run', t: `Veo עובד, ${fmt(n)}` }; live.st.set(id, x); const e = $('#st-' + id); if (e) e.textContent = x.t; } }); if (P.id !== pid) return; await alive(id, b, true); ok++; }
+  const work = async () => { for (let id; (id = q.shift());) { const t2 = performance.now(), m = media.get(id); if (!m || P.id !== pid) return; say(id, { k: 'run', t: 'Veo מתחיל' });
+    try { const b = await veoClip(m, P.aspect, (n) => { if (P.id === pid) { const x = { k: 'run', t: `Veo עובד, ${fmt(n)}` + (took.get('veo') > n ? ` מתוך בערך ${fmt(took.get('veo'))}` : '') }; live.st.set(id, x); const e = $('#st-' + id); if (e) e.textContent = x.t; } }); if (P.id !== pid) return; await alive(id, b, true); ok++; const d = (performance.now() - t2) / 1000; took.add('veo', d); P.times = { ...P.times, live: [...(P.times?.live || []), d] }; }
     catch (e) { console.warn(e); if (P.id === pid) say(id, { k: 'bad', t: e.message && /[א-ת]/.test(e.message) ? e.message : 'לא הצליח. נסו שוב.', link: e.link }); if (['nokey', 'badkey', 'denied', 'billing', 'quota'].includes(e.code)) for (const x of q.splice(0)) say(x, null); } } };
   await Promise.all([work(), work()]); if (P.id !== pid) return; await drawEditor(); if (ok) { go(0); toast(ok === 1 ? 'התמונה קמה לחיים ונכנסה לסרטון.' : `${ok} תמונות קמו לחיים ונכנסו לסרטון.`); }
 }
@@ -230,17 +256,18 @@ async function blenderKit() {
 // ---------- export and join
 const dlg = $('#dlg'); let abort; dlg.addEventListener('close', () => { abort?.abort(); abort = null; $$('video', dlg).forEach((v) => { v.pause(); URL.revokeObjectURL(v.src); }); });
 const fileName = (ext) => `${(P.names || EVENTS[P.event].name).replace(/[\\/:*?"<>|\n]+/g, ' ').trim()}.${ext}`;
+const guess = () => { const a = took.get('frame1080'), b = took.get('frame720'); return a || b ? `כמה זמן זה ייקח: ${[a && `איכות מלאה בערך ${span(total(P) * 30 * a)}`, b && `720 בערך ${span(total(P) * 30 * b)}`].filter(Boolean).join(', ')}.` : 'בשמירה הראשונה יוצג תוך כדי כמה זמן נשאר.'; };
 function exportDlg() {
-  if (playing) pause(); dlg.innerHTML = `<h2>שמירת הסרטון</h2><p>${Math.round(total(P))} שניות, ${ASPECTS[P.aspect][2]}. הקובץ נוצר במכשיר שלכם; השאירו את הלשונית פתוחה עד הסוף.</p><div class="acts"><button class="main" data-act="run" data-v="1080">איכות מלאה (1080)</button><button data-act="run" data-v="720">מהיר וקטן (720)</button><button data-act="poster">תמונה מהרגע הזה</button><button data-act="close">חזרה</button></div>`; dlg.showModal();
+  if (playing) pause(); dlg.innerHTML = `<h2>שמירת הסרטון</h2><p>${Math.round(total(P))} שניות, ${ASPECTS[P.aspect][2]}. הקובץ נוצר במכשיר שלכם; השאירו את הלשונית פתוחה עד הסוף.</p><p id="guess" class="note">${guess()}</p><div class="acts"><button class="main" data-act="run" data-v="1080">איכות מלאה (1080)</button><button data-act="run" data-v="720">מהיר וקטן (720)</button><button data-act="poster">תמונה מהרגע הזה</button><button data-act="close">חזרה</button></div>`; dlg.showModal();
 }
 ACT.poster = async () => { const cv = document.createElement('canvas'), e2 = new Engine(cv); try { e2.size(...outSize(P, 1080)); await e2.prepare(P, media, t); e2.draw(P, media, t, 0); down(await new Promise((r) => cv.toBlob(r, 'image/jpeg', .93)), fileName('jpg')); } catch (e) { fail(e); } e2.close(); };
 function progress(title) { dlg.innerHTML = `<h2>${title}</h2><progress max="1" value="0"></progress><p id="eta" role="status">מתחיל…</p><button data-act="close">ביטול</button>`; const t1 = performance.now(); return (p) => { const b = $('progress', dlg); if (!b) return; b.value = p; const s = (performance.now() - t1) / 1000; $('#eta').textContent = `${Math.floor(p * 100)}%` + (p > .06 && p < 1 ? `, נשארו בערך ${fmt(s / p * (1 - p) + 1)}` : ''); }; }
 function result(r, name, extra = '') {
   last = r; const u = URL.createObjectURL(r.blob), f = new File([r.blob], name, { type: r.blob.type }), share = navigator.canShare?.({ files: [f] });
-  dlg.innerHTML = `<h2>מוכן</h2><video src="${u}" controls playsinline></video><p>${r.W}×${r.H}, ${(r.blob.size / 1e6).toFixed(1)} מ״ב, ${r.ext.toUpperCase()}${r.audio === 'opus' && r.ext === 'mp4' ? '. הסאונד בקידוד Opus; אם נגן ישן שותק, ייצאו מ־Chrome או Edge' : ''}</p><div class="acts"><button class="main" id="dl">הורדה</button>${share ? '<button id="sh">שיתוף</button>' : ''}${extra}<button data-act="close">סגירה</button></div>`;
+  dlg.innerHTML = `<h2>מוכן</h2><video src="${u}" controls playsinline></video><p>${r.W}×${r.H}, ${(r.blob.size / 1e6).toFixed(1)} מ״ב, ${r.ext.toUpperCase()}${r.took ? `, הוכן תוך ${span(r.took)}` : ''}${r.audio === 'opus' && r.ext === 'mp4' ? '. הסאונד בקידוד Opus; אם נגן ישן שותק, ייצאו מ־Chrome או Edge' : ''}</p><div class="acts"><button class="main" id="dl">הורדה</button>${share ? '<button id="sh">שיתוף</button>' : ''}${extra}<button data-act="close">סגירה</button></div>`;
   $('#dl').onclick = () => down(r.blob, name); if (share) $('#sh').onclick = () => navigator.share({ files: [f] }).catch(() => {});
 }
-ACT.run = async (v) => { const on = progress('יוצר את הסרטון'); abort = new AbortController(); const a = abort; try { await analysing; const r = await exportVideo(P, media, { short: +v, onProgress: on, signal: a.signal }); if (a.signal.aborted) return; abort = null; result(r, fileName(r.ext), '<button data-act="joinlast">שילוב בסרטון האירוע</button>'); } catch (e) { if (e.name !== 'AbortError') { dlg.close(); fail(e); } } };
+ACT.run = async (v) => { const on = progress('יוצר את הסרטון'); abort = new AbortController(); const a = abort; try { await analysing; const t2 = performance.now(), r = await exportVideo(P, media, { short: +v, onProgress: on, signal: a.signal }); if (a.signal.aborted) return; abort = null; r.took = (performance.now() - t2) / 1000; took.add('frame' + v, r.took / (r.dur * 30)); P.times = { ...P.times, save: r.took }; touch(); result(r, fileName(r.ext), '<button data-act="joinlast">שילוב בסרטון האירוע</button>'); } catch (e) { if (e.name !== 'AbortError') { dlg.close(); fail(e); } } };
 ACT.joinlast = () => joinDlg(last);
 function joinDlg(clip) {
   let long = null, short = clip?.blob || null; dlg.innerHTML = `<h2>שילוב בסרטון האירוע</h2>${short ? '' : '<label class="f">הקליפ הקצר<input type="file" id="jc" accept="video/*"></label><br>'}<label class="f">הסרטון של האירוע (עד 10 דקות)<input type="file" id="jl" accept="video/*"></label><div id="jp" hidden><br><video id="jv" controls playsinline></video><p>איפה לשלב? אפשר להריץ את הסרטון לרגע הנכון ולעצור. אם הקליפ בצורה אחרת, השוליים מתמלאים ברקע מטושטש.</p><div class="acts"><button data-j="0">בפתיחה</button><button data-j="now">ברגע שבו עצרתי</button><button data-j="end">בסוף</button></div></div><div class="acts"><button data-act="close">ביטול</button></div>`; if (!dlg.open) dlg.showModal();
@@ -260,7 +287,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-ac
 $('#panel').addEventListener('input', (e) => {
   const k = e.target.dataset.in, v = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value; if (!k) return; const out = e.target.parentNode.querySelector('output'), key = k + sel, s = S();
   if (k === 'length') { change(() => retime(v), key); out.textContent = Math.round(total(P)); drawStrip(); return; }
-  if (k === 'dur') { const room = MAX_LEN - (total(P) - s.dur), d = Math.min(v, room); change(() => (s.dur = Math.max(.5, d)), key); if (v > room + .05) toast('הגעתם ל־30 שניות. קצרו שוט אחר כדי להאריך את זה.'); out.textContent = s.dur.toFixed(1) + ' ש׳'; drawStrip(); return; }
+  if (k === 'dur') { const room = MAX_LEN - (total(P) - s.dur), d = Math.min(v, room); change(() => (s.dur = Math.max(.5, d)), key); if (v > room + .05) toast('הגעתם ל־90 שניות. קצרו שוט אחר כדי להאריך את זה.'); out.textContent = s.dur.toFixed(1) + ' ש׳'; drawStrip(); return; }
   if (['fxAmt', 'musicVol', 'clipVol', 'sfx', 'musicFrom'].includes(k)) { change(() => (P[k] = v), key); if (out) out.textContent = k === 'musicFrom' ? fmt(v) : pc(v); return; }
   if (k.startsWith('pal')) { change(() => (P.pal[+k[3]] = v), key); return; }
   change(() => { s[k] = v; if (k === 'from') s.dur = Math.min(s.dur, media.get(s.media[0]).dur - v); }, key); if (out) out.textContent = k === 'from' ? v.toFixed(1) : pc(v); if (k === 'text' || k === 'sub') { const i = starts(P)[sel]; if (t < i + 1.4 || t > i + s.dur - .4) t = i + Math.min(s.dur * .6, 1.6); }

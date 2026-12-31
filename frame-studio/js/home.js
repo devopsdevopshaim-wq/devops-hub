@@ -24,11 +24,11 @@
     ['strips', '🎞️', 'סטריפים 7.5×20', '2 או 3 תמונות בעמודה, שני סטריפים בדף 15×20'],
     ['settings', '⚙️', 'הגדרות', 'מדפסת, דרייבר, גודל דף, סיכומים ועוד'],
     ['designer', '🖌️', 'עורך מוגדל', 'תבניות, טקסט, שכבות והסרת רקע על כל המסך'],
-    ['clip', '🎬', 'סרטון לאירוע', 'התמונות קמות לחיים: סרטון של עד 30 שניות עם מוזיקה וכיתוב']
+    ['clip', '🎬', 'סרטון לאירוע', 'התמונות קמות לחיים: סרטון של עד דקה וחצי עם מוזיקה וכיתוב']
   ];
   var el = document.createElement('div'); el.id = 'fs-home'; el.setAttribute('dir', 'rtl'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'מסך הבית');
   el.innerHTML = '<div class="hm-in"><header class="hm-head"><h1>מה עושים עכשיו?</h1><p class="hm-sub" id="hm-sub"></p></header>' +
-    '<button type="button" class="hm-tile hm-wide hm-dz" data-mode="designer"><span class="hm-ic">🖌️</span><span><b>עורך מוגדל</b><small>תבניות, טקסט, שכבות והסרת רקע על כל המסך</small></span><kbd>7</kbd></button><button type="button" class="hm-tile hm-wide hm-dz" data-mode="clip"><span class="hm-ic">🎬</span><span><b>סרטון לאירוע</b><small>התמונות קמות לחיים: סרטון של עד 30 שניות עם מוזיקה וכיתוב</small></span><kbd>8</kbd></button><div class="hm-grid">' + MODES.slice(0, 6).map(function (m, i) {
+    '<button type="button" class="hm-tile hm-wide hm-dz" data-mode="designer"><span class="hm-ic">🖌️</span><span><b>עורך מוגדל</b><small>תבניות, טקסט, שכבות והסרת רקע על כל המסך</small></span><kbd>7</kbd></button><button type="button" class="hm-tile hm-wide hm-dz" data-mode="clip"><span class="hm-ic">🎬</span><span><b>סרטון לאירוע</b><small>התמונות קמות לחיים: סרטון של עד דקה וחצי עם מוזיקה וכיתוב</small></span><kbd>8</kbd></button><div class="hm-grid">' + MODES.slice(0, 6).map(function (m, i) {
       return '<button type="button" class="hm-tile" data-mode="' + m[0] + '"><span class="hm-ic">' + m[1] + '</span><b>' + m[2] + '</b><small>' + m[3] + '</small><kbd>' + (i + 1) + '</kbd></button>';
     }).join('') + '</div><button type="button" class="hm-tile hm-wide" data-mode="frames"><span class="hm-ic">🔗</span><span><b>מסגרות מלקוחות</b><small>שולחים קישור, הלקוח מעצב מסגרת לבד, והיא מגיעה לכאן</small></span><em id="hm-fl-n" hidden></em></button><p class="hm-foot">המקשים 1–8 בוחרים · <kbd>Home</kbd> חוזר לכאן · התמונות והסימונים נשמרים בין המצבים</p></div>';
   document.body.appendChild(el);

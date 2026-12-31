@@ -84,3 +84,6 @@ body.edit{overflow:hidden}
 #back{display:flex;align-items:center;gap:6px;background:none;border-color:#3b4562;color:#fff;padding:8px 14px 8px 10px;flex:none}#back svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bring{width:100%;margin-top:10px;font-weight:700}.hosted footer h2,.hosted footer p:first-of-type{display:none}
 @media(max-width:860px){.edit #back span{display:none}.edit #back{padding:8px 10px}.hosted .edit .brand{font-size:0;gap:0}.hosted #tools .main{white-space:nowrap}}
+
+.times{width:100%;border-collapse:collapse;margin:4px 0 8px}.times td{padding:6px 0;border-bottom:1px solid #8883}.times td:last-child{text-align:left;font-variant-numeric:tabular-nums}
+.steps{padding-inline-start:22px;margin:12px 0;display:grid;gap:12px}.steps button{width:100%}details{margin:0 0 16px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}

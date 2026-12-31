@@ -1,5 +1,7 @@
 // What a project is, the event presets, and the automatic edit.
-export const MAX_LEN = 30;
+export const MAX_LEN = 90;
+/** A length that gives every photo its moment. */
+export const lenFor = (n) => Math.min(MAX_LEN, Math.max(10, Math.ceil((n * 2.6 + 3) / 5) * 5));
 export const ASPECTS = { '9:16': [1080, 1920, 'סטורי / רילס'], '4:5': [1080, 1350, 'פוסט'], '1:1': [1080, 1080, 'ריבוע'], '16:9': [1920, 1080, 'מסך ויוטיוב'] };
 /** Scenes that also have a landscape background (used for 16:9 and 1:1). */
 const WIDE = ['wedding', 'birthday'];
@@ -93,12 +95,12 @@ export function autoEdit(P, media, music) {
     S({ kind: 'scene', scene: SCENES[s1].slots === 1 ? s1 : ev.scene.find((x) => SCENES[x].slots === 1) || 'stage', media: [hero.id], w: 1.6, text: openT, sub: openS });
     let body = room - 2 - Math.min(clips.length, 3); const rest = q.length > 3 ? q.filter((x) => x !== hero) : q;
     const trio = [];
-    if (rest.length > body && body >= 2) while (rest.length > 3 && rest.length > body - trio.length && trio.length < 2) trio.push(rest.splice(-3));
+    if (rest.length > body && body >= 2) while (rest.length > 3 && rest.length > body - trio.length && trio.length < Math.max(2, len / 12)) trio.push(rest.splice(-3));
     else if (rest.length >= 7) trio.push(rest.splice(-3));
     const single = rest.slice(0, Math.max(1, body - trio.length)); left = rest.length - single.length;
     single.forEach((m, i) => { photo(m, i, { motion: m.faces?.length === 1 && i % 3 === 1 ? 'face' : MOVE[i % MOVE.length] });
       if (clips[i] && i < 3) S({ kind: 'clip', media: [clips[i].id], from: 0, w: 1.4 });
-      if (trio.length && i === Math.floor(single.length / 2)) S({ kind: 'scene', scene: 'polaroid', media: trio[0].map((x) => x.id), w: 1.9 }); });
+      const mid = [trio[0], ...trio.slice(2)].filter(Boolean); mid.forEach((q, j) => { if (i === Math.floor(single.length * (j + 1) / (mid.length + 1))) S({ kind: 'scene', scene: j % 2 ? 'gallery' : 'polaroid', media: q.map((x) => x.id), w: 1.9 }); }); });
     clips.slice(single.length, 3).forEach((c) => S({ kind: 'clip', media: [c.id], from: 0, w: 1.4 }));
     // room to spare: the pictures come back together, on the table
     if (!trio.length && rest.length > 2 && single.length + 2 < body + 1) S({ kind: 'scene', scene: ev.scene.find((x) => SCENES[x].slots === 3) || 'polaroid', media: rest.slice(0, 3).map((x) => x.id), w: 1.9 });
