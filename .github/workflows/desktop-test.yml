@@ -24,4 +24,4 @@ jobs:
         with:
           node-version: 20
       - run: npm run check
-      - run: node --test test/wan.test.js
+      - run: for i in 1 2 3 4 5; do node --test test/wan.test.js; done      # a race shows only sometimes

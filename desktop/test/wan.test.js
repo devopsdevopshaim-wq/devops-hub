@@ -56,7 +56,11 @@ test('makes the clips one by one and leaves no photo behind', async () => {
   assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(r.made, ['1_abc', '2_def']);
   const clips = seen.filter((e) => e.k === 'clip'); assert.equal(Buffer.from(clips[0].clip, 'base64').toString(), 'clip of a lion'); assert.equal(Buffer.from(clips[1].clip, 'base64').toString(), 'clip of שלום');
   assert.ok(seen.some((e) => e.k === 'start' && e.of === 2)); assert.ok(seen.some((e) => e.k === 'step' && e.pct === 100));
-  await wait(1500); assert.equal(fs.existsSync(path.join(T, 'data', 'run')), false);
+  await wait(1500); assert.deepEqual(fs.readdirSync(path.join(T, 'data')).filter((d) => d.startsWith('run')), []);
+});
+
+test('pressing again right away does not lose the new run', async () => {
+  const w = make(); for (let i = 0; i < 6; i++) { const r = await w.run({ size: '480x832', jobs: [job('1_a'), job('2_b')] }); assert.deepEqual([r.ok, r.made], [true, ['1_a', '2_b']], r.detail); }
 });
 
 test('a failure comes back with its reason in Hebrew', async () => {
@@ -67,7 +71,7 @@ test('a failure comes back with its reason in Hebrew', async () => {
 test('stopping ends Python itself, and it can start again', async () => {
   const pid = path.join(T, 'pid'); process.env.WAN_PID = pid; const w = make(), p = w.run({ size: '480x832', jobs: [job('1_a', 'HANG')] });
   assert.equal((await w.run({ size: '480x832', jobs: [job('1_a')] })).error, 'busy');
-  for (let i = 0; i < 150 && !fs.existsSync(pid); i++) await wait(100); await wait(200); const id = +fs.readFileSync(pid, 'utf8');
+  let early = null; p.then((r) => { early = r; }); for (let i = 0; i < 300 && !early && !fs.existsSync(pid); i++) await wait(100); assert.equal(early, null, 'it ended by itself: ' + JSON.stringify(early)); await wait(200); const id = +fs.readFileSync(pid, 'utf8');
   w.cancel(); assert.equal((await p).error, 'stopped'); await wait(500); assert.throws(() => process.kill(id, 0), 'Python is still running');
   assert.equal((await w.run({ size: '480x832', jobs: [job('1_a')] })).ok, true);
 });
