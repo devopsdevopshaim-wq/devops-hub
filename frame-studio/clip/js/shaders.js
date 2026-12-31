@@ -16,6 +16,7 @@ uniform vec4 crop;      // centre xy, size zw, in image uv
 uniform vec4 bgCrop;    // same, for the blurred fill
 uniform vec4 fit;       // x>0: framed; zw = half size of the picture on screen
 uniform vec3 par;       // parallax x, y and dolly
+uniform vec4 dcrop;      // a living clip: where it sits in its photo, whose depth it borrows
 uniform float hasDepth, artMix, blurAll, tint, W, H, bokeh, lodMax;
 uniform vec3 tintCol;
 float D(vec2 u){ return hasDepth > .5 ? texture(dep, clamp(u, 0., 1.)).r : 0.; }
@@ -32,6 +33,7 @@ vec4 pic(vec2 q){
       c = mix(c, s/w, smoothstep(0., .3, b)); } }
   if (artMix > 0.){ vec3 k = texture(art, v).rgb; float n = v.x*.55 + v.y*.35 + .1*sin(v.y*19.) + .06*sin(v.x*31.+v.y*13.);
     c = mix(c, k, smoothstep(0., .12, artMix*1.3 - n)); }
+  if (dcrop.z > 0.) return vec4(c, textureLod(dep, clamp(dcrop.xy+(v-.5)*dcrop.zw, 0., 1.), 2.5).r);
   return vec4(c, hasDepth > .5 ? clamp(d,.02,1.) : 0.);
 }
 vec3 soft(vec2 q){ vec2 u = bgCrop.xy + (q-.5)*bgCrop.zw; vec3 s = vec3(0.);
@@ -82,8 +84,42 @@ vec4 place(vec2 q, float j){
   if (q.x < 1.) return SA(q); if (q.x > 1.5) return SB(vec2(q.x-1.5, q.y));
   float p = (q.x-1.)*2., d = min(p, 1.-p)*2., l = 6.4*pow(smoothstep(0.,.5,d),.55), s = exp2(l)/W; vec2 o = vec2(j-.5, fract(j*7.13)-.5)*s*1.6*vec2(1.,W/H);
   vec4 a = textureLod(A, vec2(2.-q.x, 1.-q.y)+o, l), b = textureLod(B, vec2(1.5-q.x, 1.-q.y)+o, l); return mix(a, b, smoothstep(.05,.95,p)); }
+// A camera in a room where both pictures hang (js/camera.js). Each picture goes on past its edge as a soft reflection that melts
+// into the light of the room; near objects stand out from the wall, so they shift against the background as the camera passes.
+uniform vec3 pB, c0, c1; uniform mat3 mB, r0, r1; uniform float thru, relA, relB;
+vec4 wall(sampler2D S, vec3 ro, vec3 rd, float asp, float rel, float open, float soft, float halo, float j, out float dist){   // ro, rd in the space of the wall
+  dist = -ro.z/rd.z; if (rd.z > -.02 || dist < .02) return vec4(0.);
+  vec2 h = ro.xy + rd.xy*dist, sl = clamp(rd.xy/rd.z, vec2(-1.6), vec2(1.6)), g = h; float z = 0.;
+  if (rel > .001) for (int i=0;i<5;i++){ vec2 q = clamp(vec2(g.x/asp, g.y)+.5, 0., 1.); z = mix(z, max(textureLod(S, q, 3.).a-.35, 0.)*rel, .6); g = h + sl*z; }
+  vec2 q = vec2(g.x/asp, g.y)+.5, out2 = max(abs(q-.5)-.5, 0.)*vec2(asp, 1.); float d = length(out2);
+  float l = max(6.6*pow(smoothstep(0., .13, d), .42), soft); q += (vec2(j, fract(j*7.13))-.5)*exp2(l)/W*1.7*vec2(1.,W/H)*step(1e-4, d); q = 1.-abs(1.-abs(q)); vec4 c = textureLod(S, q, l);
+  float a = d > 0. ? (1.-smoothstep(.0, .55, d))*mix(1., halo, smoothstep(0., .02, d)) : 1.; if (open > 0.) a *= smoothstep(open-.45, open, length(h/vec2(max(asp,.7),1.))*1.15);
+  return vec4(c.rgb, a);
+}
+// the other pictures of the event hang further away, softly out of focus
+uniform sampler2D E0, E1, E2; uniform vec3 pE[7], aE; uniform mat3 mE[7]; uniform float nE;
+vec3 gallery(vec3 c, vec3 ro, vec3 rd){
+  for (int i=0;i<7;i++){ int n = int(mod(float(i), max(nE,1.))); float asp = n==0 ? aE.x : n==1 ? aE.y : aE.z; vec3 o3 = (ro-pE[i])*mE[i], d3 = rd*mE[i]; float t0 = -o3.z/d3.z; if (nE < .5 || t0 < .1 || d3.z > -.02) continue;
+    vec2 h = o3.xy + d3.xy*t0, m = abs(h)-vec2(asp,1.)*.5; float a = smoothstep(.05, -.05, max(m.x,m.y)); if (a <= 0.) continue; vec2 q = vec2(h.x/asp, -h.y)+.5;
+    vec3 x = n==0 ? texture(E0, q, 1.6).rgb : n==1 ? texture(E1, q, 1.6).rgb : texture(E2, q, 1.6).rgb; c = mix(c, x*.72+c*.12, a*.9); }
+  return c; }
+vec3 room(vec3 rd, float e){      // the light around: both pictures, far out of focus
+  vec2 q = vec2(.5+.33*atan(rd.x, -rd.z), .5+rd.y*.45); q = 1.-abs(1.-abs(q)); vec3 c = mix(textureLod(A, q, 7.).rgb, textureLod(B, q, 7.).rgb, smoothstep(.2,.8,e)); return c*(.62+.3*q.y); }
+vec3 orbs(vec3 ro, mat3 R, vec2 s, float e){      // lights hanging in the room, large and soft when they are close
+  vec3 c = vec3(0.); for (int i=0;i<30;i++){ float n = float(i), a = hash(vec2(n,1.7)), b = hash(vec2(n,5.1)), d = hash(vec2(n,9.3)); vec3 q = mix(vec3(0.), pB, a*1.3-.15) + (vec3(b, d, hash(vec2(n,3.9)))-.5)*vec3(3.4,2.8,3.) - ro;
+    vec3 v = q*R; float z = -v.z; if (z < .12) continue; vec2 m = v.xy/z*1.25; float r = (.008+.05*a*a*b)/z + .05*abs(1./z-.75), g = length(m-s); float f = smoothstep(r, r*.72, g)*(.55+.45*smoothstep(r*.5, r, g));
+    c += mix(vec3(1.,.74,.42), pal[int(floor(d*3.99))], .35)*f*min(.9, .0009/(r*r)+.1)*smoothstep(.12,.4,z); } return c; }
+vec4 flight(vec2 u){
+  float asp = W/H, e = k*k*(3.-2.*k), on = smoothstep(0.,.16,k)*smoothstep(1.,.84,k), j0 = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))); vec2 s = (u-.5)*vec2(asp,-1.); vec3 sum = vec3(0.);
+  float far = distance(c0, vec3(0.,0.,1.25)), open = thru*smoothstep(.35, 1.35, 1.25-c0.z)*2.1; mat3 iB = transpose(mB);
+  for (int i=0;i<10;i++){ float f = (float(i)+j0)/10.; vec3 ro = mix(c0,c1,f); mat3 R = mat3(mix(r0[0],r1[0],f), mix(r0[1],r1[1],f), mix(r0[2],r1[2],f)); vec3 rd = R*vec3(s, -1.25); rd /= length(rd);
+    float da, db; vec4 a = wall(A, ro, rd, asp, relA*on, open, 1.8*smoothstep(.35,.75,k), 1.-smoothstep(.3,.62,k), fract(j0+float(i)*.618), da), b = wall(B, iB*(ro-pB), iB*rd, asp, relB*on, 0., 1.8*smoothstep(.65,.3,k), smoothstep(.25,.6,k), fract(j0+float(i)*.382), db);
+    vec3 c = gallery(room(rd, e), ro, rd); if (da > db) c = mix(mix(c, a.rgb, a.a), b.rgb, b.a); else c = mix(mix(c, b.rgb, b.a), a.rgb, a.a); sum += c; }
+  sum /= 10.; mat3 Rm = mat3(mix(r0[0],r1[0],.5), mix(r0[1],r1[1],.5), mix(r0[2],r1[2],.5)); sum = 1.-(1.-clamp(sum,0.,1.))*(1.-clamp(orbs(mix(c0,c1,.5), Rm, s, e)*on*.8,0.,1.));
+  return vec4(sum, 0.); }
 vec4 scene(vec2 u){
   if (k >= 1. || tr == 0) return SB(u);
+  if (tr == 9) return flight(u);
   float e = k*k*(3.-2.*k); vec2 c = u-.5;
   if (tr == 1) return mix(SA(u), SB(u), e);                                              // dissolve
   if (tr == 2){ vec4 x = k<.5 ? SA(.5+c*(1.-k*.12)) : SB(.5+c*(1.06-.06*e)); float f = pow(1.-abs(k*2.-1.),1.6); x.rgb = mix(x.rgb, vec3(1.,.96,.9), f*.92); return x; }

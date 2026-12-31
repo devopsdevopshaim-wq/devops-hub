@@ -2,14 +2,16 @@
 export const MAX_LEN = 30;
 export const ASPECTS = { '9:16': [1080, 1920, 'סטורי / רילס'], '4:5': [1080, 1350, 'פוסט'], '1:1': [1080, 1080, 'ריבוע'], '16:9': [1920, 1080, 'מסך ויוטיוב'] };
 /** Scenes that also have a landscape background (used for 16:9 and 1:1). */
-const WIDE = ['wedding'];
+const WIDE = ['wedding', 'birthday'];
 export const sceneFits = (k, aspect) => !['16:9', '1:1'].includes(aspect) || WIDE.includes(k);
 export const SCENES = {
   wedding: { name: 'טבעות ונרות', slots: 1 }, polaroid: { name: 'תמונות על השולחן', slots: 3 }, gallery: { name: 'קיר גלריה', slots: 3 },
   birthday: { name: 'בלונים וקונפטי', slots: 1 }, stage: { name: 'במה ואורות', slots: 1 },
 };
 export const MOTIONS = { push: 'התקרבות', pull: 'התרחקות', left: 'תנועה שמאלה', right: 'תנועה ימינה', rise: 'עלייה', orbit: 'סיבוב סביב הדמות', face: 'קלוז־אפ לפנים', still: 'סטטי', paint: 'הופך לציור' };
-export const TRANS = { glide: ['מצלמה ממשיכה', 8], cut: ['חיתוך', 0], fade: ['עמעום', 1], flash: ['הבזק', 2], zoom: ['זום', 3], slide: ['החלקה', 4], light: ['פס אור', 5], depth: ['לפי עומק', 6], iris: ['עיגול', 7] };
+export const TRANS = { corner: ['סביב הפינה', 9], crane: ['עגורן', 9], flight: ['מעוף', 9], through: ['דרך התמונה', 9], swoop: ['נחיתה', 9], glide: ['נסיעה הצידה', 8], cut: ['חיתוך', 0], fade: ['עמעום', 1], flash: ['הבזק', 2], zoom: ['זום', 3], slide: ['החלקה', 4], light: ['פס אור', 5], depth: ['לפי עומק', 6], iris: ['עיגול', 7] };
+/** The order of the camera moves in an automatic film. */
+export const FLY = ['flight', 'corner', 'through', 'crane', 'swoop'];
 export const FX = { none: ['ללא', 0], confetti: ['קונפטי', 1], petals: ['עלי כותרת', 2], hearts: ['לבבות', 3], gold: ['נצנוצי זהב', 4], bokeh: ['בוקה', 5], snow: ['פתיתים', 6], lights: ['אורות', 7] };
 // temp, tint, contrast, sat | lift, gamma, split, - | glow, leak, grain, vignette, pulse, bars
 export const LOOKS = {
@@ -106,7 +108,7 @@ export function autoEdit(P, media, music) {
   for (const s of shots) if (s.kind === 'photo' && live.has(s.media[0])) { const c = live.get(s.media[0]); live.delete(s.media[0]); Object.assign(s, { kind: 'clip', media: [c.id], from: 0, mute: true, w: 2.4 }); }
   if (ev === EVENTS.wedding) for (const s of shots) if (s.kind === 'scene' && SCENES[s.scene].slots === 1) s.scene = 'wedding';
   unfit(shots, P.aspect);
-  shots.forEach((s, i) => { s.trans = i ? 'glide' : 'cut'; });      // one camera that travels from photo to photo
+  shots.forEach((s, i) => { s.trans = i ? FLY[(i - 1) % FLY.length] : 'cut'; });      // one camera flies from photo to photo, every time another way
   quantize(shots, len, beat, media);
   return { shots, left };
 }
@@ -118,7 +120,7 @@ export function unfit(shots, aspect) {
 /** Share len between the shots by weight, in whole beats. */
 export function quantize(shots, len, beat, media = []) {
   // a clip keeps its last moment for the way to the next shot, so nobody freezes while the camera leaves
-  const cap = (s) => { if (s.kind !== 'clip') return 8; const d = media.find((m) => m.id === s.media[0])?.dur || 30; return Math.max(1, s !== shots.at(-1) && d > 2.4 ? d - .9 : d); };
+  const cap = (s) => { if (s.kind !== 'clip') return 8; const d = media.find((m) => m.id === s.media[0])?.dur || 30; return Math.max(1, s !== shots.at(-1) && d > 3.2 ? d - 1.3 : d > 2.4 ? d - .9 : d); };
   let beats = Math.max(shots.length, Math.floor((len + .01) / beat)); const W = shots.reduce((a, s) => a + s.w, 0);
   const n = shots.map((s) => Math.max(1, Math.min(Math.floor(cap(s) / beat) || 1, Math.floor(beats * s.w / W)))); let r = beats - n.reduce((a, b) => a + b, 0);
   for (let i = 0, guard = 0; r > 0 && guard < 400; i = (i + 1) % shots.length, guard++) if ((n[i] + 1) * beat <= cap(shots[i])) { n[i]++; r--; }

@@ -2,6 +2,7 @@
 import { VERT, PHOTO, SCENE, FINAL } from './shaders.js';
 import { ASPECTS, LOOKS, TRANS, FX, plateAspect, starts, total } from './model.js';
 import { FrameReader, MB, canvasOf, cropFor, focusOf, needsFit } from './media.js';
+import { fly } from './camera.js';
 import { drawText, textKey, layout } from './text.js';
 
 const PLATES = new URL('../assets/plates/', import.meta.url).href;
@@ -57,7 +58,7 @@ export class Engine {
   }
   /** Which shots are on screen at t. */
   at(P, t) {
-    const st = starts(P); let i = st.length - 1; while (i > 0 && st[i] > t + 1e-6) i--; const s = P.shots[i], lt = t - st[i], g = s?.trans === 'glide', td = s?.trans === 'cut' ? 0 : Math.min(g ? 1.5 : .7, s.dur * (g ? .6 : .4), i ? P.shots[i - 1].dur * (g ? .6 : .5) : 0), k = i && td > 0 ? Math.min(1, lt / td) : 1;
+    const st = starts(P); let i = st.length - 1; while (i > 0 && st[i] > t + 1e-6) i--; const s = P.shots[i], lt = t - st[i], m = TRANS[s?.trans]?.[1], g = m === 9 ? 2.1 : m === 8 ? 1.5 : 0, td = s?.trans === 'cut' ? 0 : Math.min(g || .7, s.dur * (g ? .7 : .4), i ? P.shots[i - 1].dur * (g ? .7 : .5) : 0), k = i && td > 0 ? Math.min(1, lt / td) : 1;
     return { i, s, lt, k, prev: k < 1 ? P.shots[i - 1] : null, plt: i ? lt + P.shots[i - 1].dur : 0, td };
   }
   /** Loads the video frames needed at t. Await it, then call draw(t). */
@@ -100,19 +101,25 @@ export class Engine {
     if (fit) { const mw = .93, mh = .8, w = Math.min(mw, mh * b / asp), h = w * asp / b, z2 = mo === 'still' || vid ? 1 : 1 - (1 - Math.max(z, .8)) * .55; crop = [.5 + a[0] * .5 * (1 - z2), .5 + a[1] * .5 * (1 - z2), z2, z2]; if (z2 < 1) { const c = cropFor(m, b, z2, foc); crop[0] = .5 + (c[0] - .5) * e; crop[1] = .5 + (c[1] - .5) * e; } ft = [1, 0, w / 2, h / 2]; }
     else { crop = cropFor(m, asp, z, foc); const lim = (v, w) => Math.min(1 - w / 2, Math.max(w / 2, v)); crop[0] = lim(crop[0] + a[0] * crop[2], crop[2]); crop[1] = lim(crop[1] + a[1] * crop[3], crop[3]);
       if (bx) for (const i of [0, 1]) { const w = crop[2 + i], lo = bx[2 + i] + mg * w - w / 2, hi = bx[i] - mg * w + w / 2; crop[i] = lim(lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, crop[i])), w); } }
-    par = [par[0] * crop[2] / .6, par[1] * crop[3] / .6, par[2]]; const bg = cropFor(m, asp, .9), dep = !vid && m.depth && !s.flat;
-    this.use(this.pr.photo, { flip: 1, tex, dep: dep ? this.still(m.id + 'd', m.depth) : null, art: m.art ? this.still(m.id + 'a', m.art) : null, crop, bgCrop: bg, fit: ft, par, hasDepth: dep ? 1 : 0, artMix: mo === 'paint' && m.art ? Math.min(1, Math.max(0, (p - .22) / .5)) : 0, blurAll: 0, tint: 0, W, H, bokeh: dep && m.depthReal ? (s.bokeh ?? .55) : 0, lodMax: Math.log2(Math.max(m.w, m.h)), tintCol: hex(P.pal[0]) }); done();
+    par = [par[0] * crop[2] / .6, par[1] * crop[3] / .6, par[2]]; const bg = cropFor(m, asp, .9), dep = !vid && m.depth && !s.flat, src = vid && m.of && media.get(m.of), from = src?.depthReal ? src : null;
+    this.use(this.pr.photo, { flip: 1, tex, dep: dep ? this.still(m.id + 'd', m.depth) : from ? this.still(from.id + 'd', from.depth) : null, art: m.art ? this.still(m.id + 'a', m.art) : null, crop, bgCrop: bg, fit: ft, par, hasDepth: dep ? 1 : 0, dcrop: from ? cropFor(from, b) : [0, 0, 0, 0], artMix: mo === 'paint' && m.art ? Math.min(1, Math.max(0, (p - .22) / .5)) : 0, blurAll: 0, tint: 0, W, H, bokeh: dep && m.depthReal ? (s.bokeh ?? .55) : 0, lodMax: Math.log2(Math.max(m.w, m.h)), tintCol: hex(P.pal[0]) }); done();
+  }
+
+  /** Up to three more pictures of the film, for the gallery the camera flies through. */
+  others(P, media, a) {
+    const busy = new Set([a.s, a.prev].flatMap((s) => s.media.flatMap((id) => [id, media.get(id)?.of]))), l = [...media.values()].filter((m) => m.kind === 'image' && m.src && !busy.has(m.id)), o = { nE: Math.min(3, l.length), aE: [1, 1, 1] };
+    for (let i = 0; i < o.nE; i++) { const m = l[(a.i + i) % l.length]; o['E' + i] = this.still(m.id, m.src); o.aE[i] = m.w / m.h; } return o;
   }
 
   draw(P, media, t, bpm = 0) {
     const gl = this.gl, { W, H } = this; this.tick = (this.tick || 0) + 1; if (!P.shots.length) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(.05, .05, .07, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
     const a = this.at(P, t), T = total(P), L = LOOKS[P.look]; if (a.prev) this.shot(P, media, a.prev, a.plt, this.fb[0]); this.shot(P, media, a.s, a.lt, this.fb[1]);
     // the title of the shot; it waits for the camera to arrive
-    const wait = a.i && a.s.trans === 'glide' ? a.td * .6 : 0, tl = a.lt - wait, td = a.s.dur - wait, key = tl >= 0 ? textKey(a.s, tl, td) : ''; let mid = .8, shade = 0;
+    const wait = a.i && TRANS[a.s.trans]?.[1] >= 8 ? a.td * .7 : 0, tl = a.lt - wait, td = a.s.dur - wait, key = tl >= 0 ? textKey(a.s, tl, td) : ''; let mid = .8, shade = 0;
     if (key) { if (key !== this.tk) { this.L = drawText(this.tx, W, H, a.s, tl, td, P); this.up(this.tT, this.txt); this.tk = key; } mid = this.L.mid; shade = .42 * Math.min(1, tl / .5, (td - tl) / .35); }
     if (this.tex.size > 60) for (const [k, e] of this.tex) if (e.used < this.tick - 200) { gl.deleteTexture(e.t); this.tex.delete(k); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); const beat = L.pulse && bpm ? Math.exp(-((t * bpm / 60) % 1) * 5) : 0, fo = Math.min(1, t / .25 + (a.s.trans === 'cut' ? .35 : 0), (T - t) / .5 + .02);
-    this.use(this.pr.final, { flip: 1, A: this.fb[0].t, B: this.fb[1].t, T: this.tT, t, k: a.k, W, H, tr: TRANS[a.s.trans]?.[1] ?? 1, hasText: key ? 1 : 0, shade: Math.max(0, shade), shadeY: mid, fade: Math.max(0, fo), beat, seed: 3.7, fxAmt: P.fxAmt, fx: FX[P.fx][1], look1: L.a, look2: L.b, pal: P.pal.flatMap(hex), glow: L.glow, leak: L.leak, grain: L.grain, vig: L.vig, bars: 0 });
+    this.use(this.pr.final, { flip: 1, A: this.fb[0].t, B: this.fb[1].t, T: this.tT, t, k: a.k, W, H, tr: TRANS[a.s.trans]?.[1] ?? 1, hasText: key ? 1 : 0, shade: Math.max(0, shade), shadeY: mid, fade: Math.max(0, fo), beat, seed: 3.7, fxAmt: P.fxAmt, fx: FX[P.fx][1], look1: L.a, look2: L.b, pal: P.pal.flatMap(hex), glow: L.glow, leak: L.leak, ...(a.k < 1 && TRANS[a.s.trans]?.[1] === 9 ? { ...fly(a.s.trans, a.k, W / H, Math.min(.03, .02 / a.td)), ...this.others(P, media, a), relA: a.prev?.kind === 'photo' ? .26 : .1, relB: a.s.kind === 'photo' ? .26 : .1 } : {}), grain: L.grain, vig: L.vig, bars: 0 });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   close() { for (const r of this.readers.values()) r.r?.close(); this.readers.clear(); }

@@ -1,5 +1,5 @@
 // The soundtrack: music, sound of the clips, and soft effects on the cuts. Rendered once, used by preview and export.
-import { starts, total } from './model.js';
+import { starts, total, TRANS } from './model.js';
 const SR = 48000, MUSIC = new URL('../assets/music/', import.meta.url).href;
 let list; const bufs = new Map();
 export const musicList = async () => (list ??= await fetch(MUSIC + 'music.json').then((r) => r.json()));
@@ -18,7 +18,9 @@ export async function mix(P, media) {
     const b = oc.createBufferSource(), c = oc.createGain(), a = st[i], d = Math.min(s.dur, m.audio.duration - (s.from || 0)); if (d <= .05) return; b.buffer = m.audio; b.connect(c); c.connect(lim); c.gain.setValueAtTime(0, a); c.gain.linearRampToValueAtTime(P.clipVol * 1.3, a + .15); c.gain.setValueAtTime(P.clipVol * 1.3, Math.max(a + .16, a + d - .2)); c.gain.linearRampToValueAtTime(0, a + d); b.start(a, s.from || 0, d);
     if (mu?.audio && a + d < T - 1.5) { const lo = P.musicVol * (1 - .6 * Math.min(1, P.clipVol)); g.gain.setValueAtTime(P.musicVol, Math.max(0, a - .2)); g.gain.linearRampToValueAtTime(lo, a + .15); g.gain.setValueAtTime(lo, Math.max(a + .16, a + d - .15)); g.gain.linearRampToValueAtTime(P.musicVol, a + d + .3); } });
   if (P.sfx) { const n = oc.createBuffer(2, SR, SR); for (let c = 0; c < 2; c++) { const d = n.getChannelData(c); for (let i = 0; i < SR; i++) d[i] = Math.random() * 2 - 1; }
-    P.shots.forEach((s, i) => { if (!i || !['zoom', 'slide', 'flash', 'iris'].includes(s.trans)) return; const t = Math.max(0, st[i] - .12), b = oc.createBufferSource(), f = oc.createBiquadFilter(), v = oc.createGain(); b.buffer = n; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(3600, t + .28); f.frequency.exponentialRampToValueAtTime(500, t + .6); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.13, t + .25); v.gain.exponentialRampToValueAtTime(.0001, t + .62); b.connect(f); f.connect(v); v.connect(lim); b.start(t, 0, .65); }); }
+    P.shots.forEach((s, i) => { if (!i || !['zoom', 'slide', 'flash', 'iris'].includes(s.trans)) return; const t = Math.max(0, st[i] - .12), b = oc.createBufferSource(), f = oc.createBiquadFilter(), v = oc.createGain(); b.buffer = n; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(3600, t + .28); f.frequency.exponentialRampToValueAtTime(500, t + .6); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.13, t + .25); v.gain.exponentialRampToValueAtTime(.0001, t + .62); b.connect(f); f.connect(v); v.connect(lim); b.start(t, 0, .65); });
+    // the air around a flying camera: low and soft, loudest half way, where the camera is fastest
+    P.shots.forEach((s, i) => { if (!i || !(TRANS[s.trans]?.[1] >= 8)) return; const t = st[i], d = Math.min(TRANS[s.trans][1] === 9 ? 2.1 : 1.5, s.dur * .7, P.shots[i - 1].dur * .7), b = oc.createBufferSource(), f = oc.createBiquadFilter(), v = oc.createGain(); b.buffer = n; b.loop = true; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(140, t); f.frequency.exponentialRampToValueAtTime(1100, t + d * .5); f.frequency.exponentialRampToValueAtTime(180, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.32, t + d * .5); v.gain.exponentialRampToValueAtTime(.0001, t + d); b.connect(f); f.connect(v); v.connect(lim); b.start(t); b.stop(t + d); }); }
   return oc.startRendering();
 }
 /** Tempo of a song the user brings: autocorrelation of the onset strength. */
