@@ -76,9 +76,12 @@ function createWan({ root, home, script, platform = process.platform, places, lo
     const v = validate(input); if (v.error) return { ok: false, error: v.error };
     const dir = find(); if (!dir) return { ok: false, error: 'no-wan' };
     const py = pythonOf(dir, home, platform); if (!py) return { ok: false, error: 'no-python' };
-    busy = true; stopped = false; const kit = path.join(root, 'run'), made = [], failed = [];
+    busy = true; stopped = false; const made = [], failed = [];
+    // a folder of its own for every run: the last one may still be on its way out when the button is pressed again
+    const kit = path.join(root, 'run-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
     try {
-      await fs.promises.rm(kit, { recursive: true, force: true }); await fs.promises.mkdir(path.join(kit, 'photos'), { recursive: true });
+      for (const d of await fs.promises.readdir(root).catch(() => [])) if (d.startsWith('run-')) await fs.promises.rm(path.join(root, d), { recursive: true, force: true }).catch(() => {});   // left by a crash
+      await fs.promises.mkdir(path.join(kit, 'photos'), { recursive: true });
       await fs.promises.writeFile(path.join(kit, 'animate.py'), await script());
       await fs.promises.writeFile(path.join(kit, 'jobs.json'), JSON.stringify({ size: v.size, seconds: 5, jobs: v.jobs.map(({ name, prompt }) => ({ name, prompt })) }));
       for (const j of v.jobs) await fs.promises.writeFile(path.join(kit, 'photos', j.name + '.jpg'), j.photo);
