@@ -23,6 +23,7 @@ jobs:
       - name: Keep the pictures on the ci-people branch
         if: always()
         run: |
+          if [ -z "$(find out -type f -print -quit 2>/dev/null)" ]; then echo "No files in out; nothing to keep on the ci-people branch."; exit 0; fi
           cd out 2>/dev/null || exit 0
           git config --global user.name ci && git config --global user.email ci@users.noreply.github.com
           git init -q && git checkout -q -b ci-people && git add -A && git commit -qm "people test" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-people
