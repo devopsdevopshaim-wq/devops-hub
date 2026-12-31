@@ -117,7 +117,7 @@ export class Engine {
     // the title of the shot; it waits for the camera to arrive
     const wait = a.i && TRANS[a.s.trans]?.[1] >= 8 ? a.td * .7 : 0, tl = a.lt - wait, td = a.s.dur - wait, key = tl >= 0 ? textKey(a.s, tl, td) : ''; let mid = .8, shade = 0;
     if (key) { if (key !== this.tk) { this.L = drawText(this.tx, W, H, a.s, tl, td, P); this.up(this.tT, this.txt); this.tk = key; } mid = this.L.mid; shade = .42 * Math.min(1, tl / .5, (td - tl) / .35); }
-    if (this.tex.size > 60) for (const [k, e] of this.tex) if (e.used < this.tick - 200) { gl.deleteTexture(e.t); this.tex.delete(k); }
+    if (this.tex.size > 24) for (const [k, e] of this.tex) if (e.used < this.tick - 200) { gl.deleteTexture(e.t); this.tex.delete(k); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); const beat = L.pulse && bpm ? Math.exp(-((t * bpm / 60) % 1) * 5) : 0, fo = Math.min(1, t / .25 + (a.s.trans === 'cut' ? .35 : 0), (T - t) / .5 + .02);
     this.use(this.pr.final, { flip: 1, A: this.fb[0].t, B: this.fb[1].t, T: this.tT, t, k: a.k, W, H, tr: TRANS[a.s.trans]?.[1] ?? 1, hasText: key ? 1 : 0, shade: Math.max(0, shade), shadeY: mid, fade: Math.max(0, fo), beat, seed: 3.7, fxAmt: P.fxAmt, fx: FX[P.fx][1], look1: L.a, look2: L.b, pal: P.pal.flatMap(hex), glow: L.glow, leak: L.leak, ...(a.k < 1 && TRANS[a.s.trans]?.[1] === 9 ? { ...fly(a.s.trans, a.k, W / H, Math.min(.03, .02 / a.td)), ...this.others(P, media, a), relA: a.prev?.kind === 'photo' ? .26 : .1, relB: a.s.kind === 'photo' ? .26 : .1 } : {}), grain: L.grain, vig: L.vig, bars: 0 });
     gl.drawArrays(gl.TRIANGLES, 0, 3);

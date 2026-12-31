@@ -2,7 +2,7 @@
 import * as MB from '../vendor/mediabunny.min.mjs';
 import { uid } from './model.js';
 export { MB };
-const MAX = 2400;
+export const limit = { px: 2400 };      // smaller when there are many photos, so a phone does not run out of memory
 export const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) });
 
 let worker, seq = 0; const waits = new Map();
@@ -21,7 +21,7 @@ export async function loadMedia(blob, name = '', id = uid(), saved = {}) {
   let bmp; try { bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' }); }
   catch { bmp = await viaImg(blob).catch(() => null); }
   if (!bmp) throw new Error(/hei[cf]/i.test(type + name) ? `הדפדפן הזה לא פותח HEIC (${name}). שמרו את התמונה כ־JPG, או פתחו את האתר ב־Safari.` : `לא הצלחתי לפתוח את ${name || 'הקובץ'}. אפשר להעלות JPG, PNG, WEBP, MP4 או MOV.`);
-  const k = Math.min(1, MAX / Math.max(bmp.width, bmp.height)), c = canvasOf(bmp.width * k, bmp.height * k), x = c.getContext('2d');
+  const k = Math.min(1, limit.px / Math.max(bmp.width, bmp.height)), c = canvasOf(bmp.width * k, bmp.height * k), x = c.getContext('2d');
   x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
   const m = { id, kind: 'image', name, blob, src: c, w: c.width, h: c.height, faces: saved.faces || null, focus: saved.focus || null };
   m.thumb = thumb(c); return m;
