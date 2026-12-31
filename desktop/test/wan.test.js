@@ -17,7 +17,7 @@ test.before(() => {
   fs.mkdirSync(path.join(W, 'shared'), { recursive: true }); fs.writeFileSync(path.join(W, 'wgp.py'), '');
   execFileSync(win ? 'python' : 'python3', ['-m', 'venv', '--without-pip', path.join(W, 'venv')]);
   python = path.join(W, 'venv', win ? 'Scripts' : 'bin', win ? 'python.exe' : 'python');
-  const site = execFileSync(python, ['-c', 'import sysconfig;print(sysconfig.get_paths()["purelib"])'], { encoding: 'utf8' }).trim();
+  const site = execFileSync(python, ['-c', 'import sysconfig;print(sysconfig.get_paths()["purelib"])'], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } }).trim();
   fs.writeFileSync(path.join(site, 'torch.py'), 'class cuda:\n    is_available=staticmethod(lambda: True)\n    get_device_name=staticmethod(lambda i: "Test card")\n');
   fs.writeFileSync(path.join(W, 'shared', 'api.py'), `
 import os, sys, time, atexit
