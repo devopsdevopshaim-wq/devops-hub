@@ -57,7 +57,7 @@ export class Engine {
   }
   /** Which shots are on screen at t. */
   at(P, t) {
-    const st = starts(P); let i = st.length - 1; while (i > 0 && st[i] > t + 1e-6) i--; const s = P.shots[i], lt = t - st[i], td = s?.trans === 'cut' ? 0 : Math.min(.7, s.dur * .4, i ? P.shots[i - 1].dur * .5 : 0), k = i && td > 0 ? Math.min(1, lt / td) : 1;
+    const st = starts(P); let i = st.length - 1; while (i > 0 && st[i] > t + 1e-6) i--; const s = P.shots[i], lt = t - st[i], g = s?.trans === 'glide', td = s?.trans === 'cut' ? 0 : Math.min(g ? 1.5 : .7, s.dur * (g ? .6 : .4), i ? P.shots[i - 1].dur * (g ? .6 : .5) : 0), k = i && td > 0 ? Math.min(1, lt / td) : 1;
     return { i, s, lt, k, prev: k < 1 ? P.shots[i - 1] : null, plt: i ? lt + P.shots[i - 1].dur : 0, td };
   }
   /** Loads the video frames needed at t. Await it, then call draw(t). */
@@ -80,7 +80,7 @@ export class Engine {
 
   shot(P, media, s, lt, fb) {
     const gl = this.gl, { W, H } = this, asp = W / H, p = Math.min(1.12, lt / (s.dur || 1)), m = media.get(s.media[0]); gl.bindFramebuffer(gl.FRAMEBUFFER, fb.f); gl.viewport(0, 0, W, H);
-    const done = () => { gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fb.t); if (LOOKS[P.look].glow) gl.generateMipmap(gl.TEXTURE_2D); };
+    const done = () => { gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fb.t); gl.generateMipmap(gl.TEXTURE_2D); };
     if (s.kind === 'scene') {
       const r = this.readers.get(s.id); if (!r?.pl) { gl.clearColor(.05, .05, .07, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
       const M = r.pl.meta, f = r.f, i = Math.floor(f), u = f - i, q0 = M.quads[i], q1 = M.quads[Math.min(i + 1, M.frames - 1)], pa = M.w / M.h, vw = asp > pa ? 1 : asp / pa, vh = asp > pa ? pa / asp : 1, n = M.slots.filter((x) => !x.refl).length, h = [], cr = [], tx = [];
@@ -107,9 +107,9 @@ export class Engine {
   draw(P, media, t, bpm = 0) {
     const gl = this.gl, { W, H } = this; this.tick = (this.tick || 0) + 1; if (!P.shots.length) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(.05, .05, .07, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
     const a = this.at(P, t), T = total(P), L = LOOKS[P.look]; if (a.prev) this.shot(P, media, a.prev, a.plt, this.fb[0]); this.shot(P, media, a.s, a.lt, this.fb[1]);
-    // the title of the shot, or the tail of the previous title during a transition
-    const key = textKey(a.s, a.lt, a.s.dur); let mid = .8, shade = 0;
-    if (key) { if (key !== this.tk) { this.L = drawText(this.tx, W, H, a.s, a.lt, a.s.dur, P); this.up(this.tT, this.txt); this.tk = key; } mid = this.L.mid; shade = .42 * Math.min(1, a.lt / .5, (a.s.dur - a.lt) / .35); }
+    // the title of the shot; it waits for the camera to arrive
+    const wait = a.i && a.s.trans === 'glide' ? a.td * .6 : 0, tl = a.lt - wait, td = a.s.dur - wait, key = tl >= 0 ? textKey(a.s, tl, td) : ''; let mid = .8, shade = 0;
+    if (key) { if (key !== this.tk) { this.L = drawText(this.tx, W, H, a.s, tl, td, P); this.up(this.tT, this.txt); this.tk = key; } mid = this.L.mid; shade = .42 * Math.min(1, tl / .5, (td - tl) / .35); }
     if (this.tex.size > 60) for (const [k, e] of this.tex) if (e.used < this.tick - 200) { gl.deleteTexture(e.t); this.tex.delete(k); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); const beat = L.pulse && bpm ? Math.exp(-((t * bpm / 60) % 1) * 5) : 0, fo = Math.min(1, t / .25 + (a.s.trans === 'cut' ? .35 : 0), (T - t) / .5 + .02);
     this.use(this.pr.final, { flip: 1, A: this.fb[0].t, B: this.fb[1].t, T: this.tT, t, k: a.k, W, H, tr: TRANS[a.s.trans]?.[1] ?? 1, hasText: key ? 1 : 0, shade: Math.max(0, shade), shadeY: mid, fade: Math.max(0, fo), beat, seed: 3.7, fxAmt: P.fxAmt, fx: FX[P.fx][1], look1: L.a, look2: L.b, pal: P.pal.flatMap(hex), glow: L.glow, leak: L.leak, grain: L.grain, vig: L.vig, bars: 0 });

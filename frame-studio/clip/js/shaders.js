@@ -77,6 +77,11 @@ uniform sampler2D A, B, T; uniform float t, k, W, H, hasText, shade, shadeY, fad
 uniform int tr, fx; uniform vec4 look1, look2; uniform vec3 pal[4]; uniform float glow, leak, grain, vig, bars;
 const float PI = 3.14159265;
 vec4 SA(vec2 u){ return textureLod(A, vec2(u.x, 1.-u.y), 0.); } vec4 SB(vec2 u){ return textureLod(B, vec2(u.x, 1.-u.y), 0.); }
+// The two shots stand side by side in one place, .5 of a screen apart. Between them each goes on as its own soft reflection.
+vec4 place(vec2 q, float j){
+  if (q.x < 1.) return SA(q); if (q.x > 1.5) return SB(vec2(q.x-1.5, q.y));
+  float p = (q.x-1.)*2., d = min(p, 1.-p)*2., l = 6.4*pow(smoothstep(0.,.5,d),.55), s = exp2(l)/W; vec2 o = vec2(j-.5, fract(j*7.13)-.5)*s*1.6*vec2(1.,W/H);
+  vec4 a = textureLod(A, vec2(2.-q.x, 1.-q.y)+o, l), b = textureLod(B, vec2(1.5-q.x, 1.-q.y)+o, l); return mix(a, b, smoothstep(.05,.95,p)); }
 vec4 scene(vec2 u){
   if (k >= 1. || tr == 0) return SB(u);
   float e = k*k*(3.-2.*k); vec2 c = u-.5;
@@ -89,6 +94,9 @@ vec4 scene(vec2 u){
   if (tr == 5){ float a = u.x*.8+u.y*.35, e2 = e*1.5-.2, m = smoothstep(e2-.16, e2, a); vec4 x = mix(SB(u), SA(u), m); float g = exp(-pow((a-e2+.08)*7.,2.)); x.rgb += vec3(1.,.62,.28)*g*.75; return x; }
   if (tr == 6){ vec4 a = SA(u), b = SB(u); float d = b.a > 0. ? b.a : 1.-length(c); float m = smoothstep(1.-e*1.35, 1.-e*1.35+.3, d); return mix(a, b, m); }                                       // the subject arrives first
   if (tr == 7){ float r = length(c*vec2(W/H,1.)), R = e*(length(vec2(W/H,1.))*.5+.05); float m = smoothstep(R, R-.03, r); vec4 x = mix(SA(u), SB(u), m); x.rgb += pal[0]*exp(-pow((r-R)*45.,2.))*.8*step(.001,k); return x; }
+  if (tr == 8){      // the camera travels on to the next shot, and both keep moving on the way
+    float x = k*k*k*(k*(k*6.-15.)+10.)*1.5, v = k*k*(1.-k)*(1.-k)*.7, j0 = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))); vec4 s = vec4(0.);
+    for (int i=0;i<14;i++) s += place(vec2(u.x + x + ((float(i)+j0)/14.-.5)*v, u.y), fract(j0+float(i)*.618)); return s/14.; }
   return mix(SA(u), SB(u), e);
 }
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }

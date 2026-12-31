@@ -158,14 +158,14 @@ function dot() { const i = $('#fimg'), d = $('#fdot'); if (!i || !d) return; con
 /** Keep the film inside a target length, on the beat. */
 function retime(len) { const L = Math.min(MAX_LEN, len); P.length = L; P.shots.forEach((s) => (s.w = s.dur)); quantize(P.shots, L, bpm ? 60 / bpm : .5, [...media.values()]); t = Math.min(t, total(P) - .05); }
 function put(ms, at = P.shots.length) {
-  const add = ms.map((m, i) => ({ id: uid(), kind: m.kind === 'video' ? 'clip' : 'photo', media: [m.id], dur: m.kind === 'video' ? Math.min(5, m.dur) : 2.4, from: 0, motion: ['push', 'left', 'orbit', 'pull', 'right'][i % 5], trans: at + i ? EVENTS[P.event].trans[i % 3] : 'cut', text: '', sub: '', pos: 'bottom', amt: 1 }));
+  const add = ms.map((m, i) => ({ id: uid(), kind: m.kind === 'video' ? 'clip' : 'photo', media: [m.id], dur: m.kind === 'video' ? Math.min(5, m.dur) : 2.4, from: 0, motion: ['push', 'left', 'orbit', 'pull', 'right'][i % 5], trans: at + i ? 'glide' : 'cut', text: '', sub: '', pos: 'bottom', amt: 1 }));
   P.shots.splice(at, 0, ...add); if (total(P) > MAX_LEN) { retime(MAX_LEN); toast('הסרטון הגיע ל־30 שניות, אז השוטים התקצרו כדי שהכול ייכנס.'); } sel = at;
 }
 const S = () => P.shots[sel];
 const set = (o, key, full) => { change(() => Object.assign(S(), o), key); if (full !== false) drawPanel(); drawStrip(); };
 const setP = (o, key) => { change(() => Object.assign(P, o), key); drawPanel(); };
 const move = (d) => { change(() => { const [x] = P.shots.splice(sel, 1); sel += d; P.shots.splice(sel, 0, x); }); fixFirst(); go(sel); drawStrip(); };
-const fixFirst = () => { P.shots.forEach((s, i) => { if (i && s.trans === 'cut' && i === 1) s.trans = EVENTS[P.event].trans[0]; }); if (P.shots[0]) P.shots[0].trans = 'cut'; };
+const fixFirst = () => { P.shots.forEach((s, i) => { if (i && s.trans === 'cut' && i === 1) s.trans = 'glide'; }); if (P.shots[0]) P.shots[0].trans = 'cut'; };
 
 const ACT = {
   home, play, undo: () => step(undo, redo), redo: () => step(redo, undo),
@@ -182,7 +182,7 @@ const ACT = {
   swap(v) { const m = media.get(v); set({ media: [v], kind: m.kind === 'video' ? 'clip' : 'photo', motion: S().motion || 'push', from: 0 }); },
   focus(_, b, e) { const m = media.get(S().media[0]), i = $('#fimg'), q = box(i), c = (v) => Math.min(1, Math.max(0, v)); m.focus = { x: c((e.clientX - q.r.left - q.x) / q.w), y: c((e.clientY - q.r.top - q.y) / q.h) }; change(() => {}); drawPanel(); },
   earlier: () => move(-1), later: () => move(1),
-  dup() { change(() => { const c = { ...structuredClone(S()), id: uid(), text: '', sub: '' }; P.shots.splice(sel + 1, 0, c); sel++; if (sel === 1) c.trans = EVENTS[P.event].trans[0]; if (total(P) > MAX_LEN) retime(MAX_LEN); }); drawStrip(); go(sel); },
+  dup() { change(() => { const c = { ...structuredClone(S()), id: uid(), text: '', sub: '' }; P.shots.splice(sel + 1, 0, c); sel++; if (sel === 1) c.trans = 'glide'; if (total(P) > MAX_LEN) retime(MAX_LEN); }); drawStrip(); go(sel); },
   del() { if (P.shots.length < 2) return toast('צריך להישאר לפחות שוט אחד.'); change(() => { P.shots.splice(sel, 1); fixFirst(); }); drawStrip(); go(Math.min(sel, P.shots.length - 1)); toast('השוט נמחק. אפשר לבטל בחץ שלמעלה.'); },
   font: (v) => setP({ font: v }), tstyle: (v) => { setP({ tstyle: v }); preview(starts(P)[sel]); }, look: (v) => setP({ look: v }), fx: (v) => setP({ fx: v }),
   aspect: (v) => { change(() => { P.aspect = v; unfit(P.shots, v); }); drawEditor(); fitCanvas(); }, event: (v) => { change(() => applyEvent(P, v)); drawEditor(); }, rebuild: async () => { undo.push(JSON.stringify(P)); await edit(); touch(); drawEditor(); go(0); },
