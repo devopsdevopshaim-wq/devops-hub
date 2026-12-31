@@ -3856,3 +3856,10 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - **Blurred background**: `plate()` fills the people's places before blurring; a blur of the whole photo left a dark halo round everybody.
 - Erase: `wall()` first (a plain studio wall is continued by a formula, no engine), LaMa otherwise. LaMa leaves a smear where a whole group stood in front of a busy hall; the AI finish is for that.
 - **Hands** (`js/bodies.js`, v297): the vision AI lists each hand with its shoulder; the same shoulder twice, or a hand of nobody, turns the answer down (`bad-body`). Do not use its own "looks wrong" opinion, it flags good pictures. MediaPipe's hand and pose models were tried and miss half the hands in a hug.
+
+## v299: sorting by the eyes (`js/eye-sort.js`)
+- **Automatic:** photos loaded together (`photos-added` with `files: true`, 2 or more) are checked, and the ones where someone in front has closed eyes or does not look at the camera leave the program. A single photo, a finished design (`p.collage`) and photos that customers sent are not touched. Off with the tick in the window (`fs-eye-sort` = 0).
+- **How:** `FS.findFaces`, each face cut from the original, 478 points for the head and the iris, and OCEC (`models/ocec-eyes.onnx`) for open or closed. A camera look is `gx = -0.005 * yaw`. What is not clearly good gets a second look (closer, mirrored). It goes out only when neither look found it good; a doubt stays and waits in the window.
+- **Never lost:** files on the computer are untouched, and `FS.eyeSortOpen()` brings photos back until the program is closed. When the model does not load, nothing goes out.
+- **Measured** on AI-made people: closed 59 of 60 out and 1 in doubt; open 57 of 62 stayed, 3 out (they do look away) and 2 in doubt. OCEC was trained on that same set, so real event photos may do a little worse.
+- `copies.js` waits while the sorting runs, and trusts `p.eyeSort === 'good'` over its own closed-eyes guess.

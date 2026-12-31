@@ -249,7 +249,7 @@
       if (fails.length) showFails(fails, n);
       if (S.photos.length > first) select(first);
       buildStrip();
-      if (S.photos.length > first) FS.emit('photos-added', { from: first, n: S.photos.length - first });
+      if (S.photos.length > first) FS.emit('photos-added', { from: first, n: S.photos.length - first, files: true });
     });
   }
   /* what didn't open and why, in a dialog the owner can photograph */

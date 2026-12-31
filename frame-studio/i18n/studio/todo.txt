@@ -43,6 +43,38 @@ js/ai.js	ה־AI צייר יד או זרוע מיותרת, אז התמונה לא
 js/deals.js	value="חברה">חברה בע״מ
 js/deals.js	value="מורשה">עוסק מורשה
 js/deals.js	value="פטור">עוסק פטור
+js/eye-sort.js	> למיין לבד בכל טעינה של כמה תמונות
+js/eye-sort.js	אין תמונות למיין
+js/eye-sort.js	אנשים לא מביטים למצלמה
+js/eye-sort.js	אנשים עם עיניים עצומות
+js/eye-sort.js	אפשר להחזיר עד שסוגרים את התוכנה.
+js/eye-sort.js	בדיקת העיניים לא נטענה, ולכן שום תמונה לא הוצאה. מנסים שוב.
+js/eye-sort.js	בלי פנים
+js/eye-sort.js	בספק ·
+js/eye-sort.js	בספק, מחכות להחלטה שלך
+js/eye-sort.js	הוצאה ביד
+js/eye-sort.js	הוצאו
+js/eye-sort.js	הוצאו ·
+js/eye-sort.js	התמונות נשארו
+js/eye-sort.js	התמונות שבתוכנה
+js/eye-sort.js	לא בטוח, גם אחרי בדיקה שנייה
+js/eye-sort.js	להוציא
+js/eye-sort.js	להחזיר
+js/eye-sort.js	להחזיר את כולן
+js/eye-sort.js	למיין עכשיו את
+js/eye-sort.js	לראות
+js/eye-sort.js	לראות מה הוצא
+js/eye-sort.js	מבט לא למצלמה
+js/eye-sort.js	נשארו
+js/eye-sort.js	נשארות רק תמונות שבהן כל מי שמקדימה עם עיניים פקוחות ומביט למצלמה. תמונות בלי פנים, כמו טבעות או עוגה, נשארות. הכול נבדק במחשב הזה, והקבצים המקוריים שלך לא נמחקים.
+js/eye-sort.js	תמונות חזרו
+js/eye-sort.js	תמונות,
+js/eye-sort.js	⏹ המיון נעצר. שום תמונה לא הוצאה.
+js/eye-sort.js	👁️ בודק עיניים ומבט ·
+js/eye-sort.js	👁️ מיון לפי עיניים ומבט
+js/eye-sort.js	👁️ מכין את בדיקת העיניים…
 js/frame-link.js	" maxlength="40" aria-label="שם המסגרת">
 js/invite.js	","names":"the celebrants as printed, e.g. נועה & דניאל","title":"a short heading for a photo magnet, Hebrew","date":"YYYY-MM-DD or empty","time":"HH:MM or empty","venue":"place name or empty",
 js/mate.js	עם הפנים האמיתיות
+js/mate.js	👁️ מיון: עיניים פקוחות ומבט למצלמה
+js/mate.js	🔎 בדיקת עיניים וחדות
