@@ -40,7 +40,7 @@ export async function english(text) {
   return out.length ? out.join(', then ') : 'they breathe, blink and smile softly, with small natural movements of the head and body';
 }
 const joins = (text) => (text || '').split(/[,\n]+/).some((x) => JOIN[x.trim()] || OLD[x.trim()]);
-export const promptFor = async (text, faces = 2) => `The ${faces === 1 ? 'person in this picture comes' : 'people in this picture come'} to life in one continuous shot, in exactly the same visual style as the picture: ${faces === 1 ? forOne(await english(text)) : await english(text)}. Keep every face, hairstyle, body, piece of clothing and the background exactly as in the picture. Natural speed and natural expressive motion. The camera stays almost still. No text${joins(text) ? '' : ', no new people'}, no scene change.`;
+export const promptFor = async (text, faces) => `The ${faces?.length === 1 ? 'person in this picture comes' : 'people in this picture come'} to life in one continuous shot, in exactly the same visual style as the picture: ${faces?.length === 1 ? forOne(await english(text), faces[0].x + faces[0].w / 2 > .5 ? 'left' : 'right') : await english(text)}. Keep every face, hairstyle, body, piece of clothing, object and the background exactly as in the picture. Natural speed and natural expressive motion. The camera stays almost still. No text${joins(text) ? '' : ', no new people'}, no scene change.`;
 
 /** The photo cut to the shape the model works in, with every face inside. */
 export function frameFor(m, wide, W, H) {
@@ -52,7 +52,7 @@ export const isWide = (aspect) => aspect === '16:9' || aspect === '1:1';
 
 export async function veoClip(m, aspect, onProgress) {
   const ai = await import('./ai.js'), wide = isWide(aspect), img = frameFor(m, wide, wide ? 1280 : 720, wide ? 720 : 1280);
-  const r = await ai.generateVideo({ prompt: await promptFor(m.say, m.faces?.length), negative: 'distorted face, changed identity, extra fingers, extra limbs, morphing, text, watermark', image: img.toDataURL('image/jpeg', .93), aspectRatio: wide ? '16:9' : '9:16', onProgress });
+  const r = await ai.generateVideo({ prompt: await promptFor(m.say, m.faces), negative: 'distorted face, changed identity, extra fingers, extra limbs, morphing, text, watermark', image: img.toDataURL('image/jpeg', .93), aspectRatio: wide ? '16:9' : '9:16', onProgress });
   if (r.blob) return r.blob; if (r.url) return fetch(r.url).then((x) => x.blob());
   throw Object.assign(new Error('הקטע מוכן, אבל Google לא נתנה לדפדפן להוריד אותו ישירות. הורידו מהקישור והעלו כאן.'), { link: r.link });
 }
@@ -60,7 +60,7 @@ export async function veoClip(m, aspect, onProgress) {
 /** Zip for the user's computer: photos, instructions and a script that runs Wan2GP on all of them. */
 export async function localKit(list, aspect) {
   const wide = isWide(aspect), W = wide ? 832 : 480, H = wide ? 480 : 832, F = {}, jobs = []; let i = 0;
-  for (const m of list) { const name = `${++i}_${m.id}`; F[`photos/${name}.jpg`] = await new Promise((r) => frameFor(m, wide, W, H).toBlob(r, 'image/jpeg', .95)); jobs.push({ name, what: m.say || '', prompt: await promptFor(m.say, m.faces?.length) }); }
+  for (const m of list) { const name = `${++i}_${m.id}`; F[`photos/${name}.jpg`] = await new Promise((r) => frameFor(m, wide, W, H).toBlob(r, 'image/jpeg', .95)); jobs.push({ name, what: m.say || '', prompt: await promptFor(m.say, m.faces) }); }
   F['jobs.json'] = JSON.stringify({ size: `${W}x${H}`, seconds: 5, jobs }, null, 2);
   F['animate.py'] = await fetch(new URL('../tools/animate_wan2gp.py', import.meta.url)).then((r) => { if (!r.ok) throw new Error('החבילה לא נטענה. בדקו את החיבור ונסו שוב.'); return r.text(); });
   F['START.bat'] = ['@echo off', 'chcp 65001 >nul', 'cd /d "%~dp0"', 'title Prime Clip',
