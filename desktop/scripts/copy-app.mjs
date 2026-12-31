@@ -2,6 +2,7 @@
 // https://devopsdevopshaim-wq.github.io/devops-hub/... from disk.
 // Run from anywhere: node desktop/scripts/copy-app.mjs
 import { cpSync, rmSync, mkdirSync, existsSync, statSync, readdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,7 +15,6 @@ const out = join(desktop, 'app', 'devops-hub');
 const SKIP = [
   'tools',            // build scripts of the site, not used by pages
   'sitemap.xml',
-  'models/selfie_multiclass_256x256.tflite',    // the fine background cut-out (16 MB): read from the web when online; offline the small one is used
   'media/explainer.mp4',
   'media/promo',      // the promo films (videos/promo-src), ~96 MB with the vertical ones and the tutorial; streamed from the web
   'media/flyer',      // the A4 flyer (12 MB), for print, not used by the program
@@ -41,6 +41,26 @@ cpSync(src, join(out, 'frame-studio'), {
     return !SKIP.some((s) => rel === s || rel.startsWith(s + '/'));
   },
 });
+
+// v297: the engines of the people studio (find a person or a thing, fill what was erased) go inside the program, so it needs no
+// download at an event. They are too big for the repository: read here from Hugging Face, pinned and checked. The list is
+// the one in designer/js/pro-worker.js.
+{
+  const code = readFileSync(join(src, 'designer', 'js', 'pro-worker.js'), 'utf8'), dir = join(out, 'frame-studio', 'models', 'pro');
+  const list = [...code.matchAll(/\{ f: '([^']+)', u: '([^']+)', n: (\d+), sha: '([0-9a-f]{64})' \}/g)];
+  if (list.length !== 3) throw new Error('designer/js/pro-worker.js: 3 engines expected, found ' + list.length);
+  mkdirSync(dir, { recursive: true });
+  await Promise.all(list.map(async ([, name, path, size, sha]) => {
+    for (let i = 1; ; i++) {
+      try {
+        const r = await fetch('https://huggingface.co/' + path); if (!r.ok) throw new Error('http ' + r.status);
+        const b = Buffer.from(await r.arrayBuffer());
+        if (b.length !== +size || createHash('sha256').update(b).digest('hex') !== sha) throw new Error('not the pinned file');
+        writeFileSync(join(dir, name), b); console.log('engine ' + name + ' ' + (b.length / 1048576).toFixed(0) + ' MB'); return;
+      } catch (e) { if (i === 4) throw new Error('engine ' + name + ': ' + e.message); await new Promise((ok) => setTimeout(ok, i * 5000)); }
+    }
+  }));
+}
 
 for (const f of PORTFOLIO) {
   const from = join(repo, 'portfolio', f);

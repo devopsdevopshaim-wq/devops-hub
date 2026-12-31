@@ -406,6 +406,7 @@
     var tBegan = Date.now();
     return det.then(function (all) {
       var main = FS.mainFaces ? FS.mainFaces(all) : all;
+      p._all = all;
       p._nAll = main.length; p._all = main.slice();
       /* v210: everyone in the photo is kept, not only the people posing in front (the owner: nobody added, nobody left out;
          a man at the edge of a bar mitzvah photo had disappeared). Only faces under a third of the largest (a far crowd) may go. */
@@ -414,6 +415,10 @@
       return FS.countFacesLm(orig).then(function (n) { var a = []; for (var i = 0; i < n; i++) a.push({ x: 0, y: 0, w: 1, h: 1, score: 1, fake: 1 }); return a; });
     }).then(function (main) {
       var n0 = main.length; p._main = main[0] && main[0].fake ? null : main;
+      if (p._person && n0 >= 2 && !main[0].fake) {   /* the big editor chose who: the face nearest to that place */
+        var P = p._person, who1 = main.concat(p._all || []).sort(function (a, b) { return Math.hypot(a.x + a.w / 2 - P.x - P.w / 2, a.y + a.h / 2 - P.y - P.h / 2) - Math.hypot(b.x + b.w / 2 - P.x - P.w / 2, b.y + b.h / 2 - P.y - P.h / 2); })[0];
+        return onePerson(p, orig, who1, main.indexOf(who1) < 0 ? main.concat([who1]) : main, prompt, engine);
+      }
       if (FS.aiOnePerson() && n0 >= 2 && !main[0].fake) return pickPerson(p, main, orig).then(function (f) { return onePerson(p, orig, f, main, prompt, engine); });
       return whoIsWho(p, orig, n0, prompt).then(function (who) { return guarded(p, prompt + who, engine, n0); }).catch(function (e) {
         if (Date.now() - tBegan < 90000 && n0 > 0 && FS.aiKeepPeople() && /lost-people|extra-people|not-same/.test(String(e && e.message)) && !/caricature|oversized heads|illustration|drawing|painting|cartoon|anime|watercolou?r|sketch/i.test(prompt)) {
@@ -478,7 +483,21 @@
     /* the same faces checked closely only where the real faces are laid back (keepFaces); the whole picture only where the
        edit keeps the place ("Keep everything else"): a look that dresses the people anew or moves them elsewhere changes it */
     var photoLook = /very same people|Keep everything else exactly as it is/.test(prompt), sameScene = /Keep everything else exactly as it is/.test(prompt);
+    /* v297: and nobody has a third arm or a hand that belongs to no one (bodies.js) */
     function same(im, i) {
+      if (ink || !FS.checkBodies || engine === 'local') return alike(im, i);
+      var body = FS.checkBodies(im, n0);
+      return alike(im, i).then(function (r) {
+        if (r !== im) return r;
+        return body.then(function (b) {
+          if (b.ok) return im;
+          if (window.console) console.warn('AI: a hand too many (' + b.why + '), from ' + (im.aiSource || '?'));
+          if (i + 1 < plan.length && !late()) return go(i + 1);
+          throw new Error('bad-body');
+        });
+      });
+    }
+    function alike(im, i) {
       if (!FS.aiCheck || !FS.aiGuardOn()) return Promise.resolve(im);
       /* the heads are the photo's own pixels, laid back where they were (keepHeads): the faces are the same by construction; the
          people count above has already been checked (v179) */
@@ -655,6 +674,8 @@
       ' There is exactly ONE person in this photo. The result must show only this one person: do not add any other person, partner, figure, silhouette, reflection or face.';
     if (faces >= 2) prompt += ' Keep every person of the photo, also anyone at the edges or partly cut off by the frame: they stay where they are, cut off the same way. Only a far-away blurry crowd in the deep background may become scenery.';
     if (faces >= 2 && /\bportrait\b/i.test(prompt)) prompt = prompt.replace(/\bportrait\b/i, 'group portrait') + ' The group portrait shows all ' + faces + ' people of the photo, each one as themselves, side by side where they stand; never one figure.';
+    /* v297: arms and hands, for photographs and costumes alike */
+    if (faces && !inkP) prompt += ' Anatomy: every person has exactly two arms and two hands with five fingers each, joined to their own shoulders. Hands and arms stay where they are in the photo; a hand hidden in the photo stays hidden. No extra, loose, doubled or fused hands, arms, legs or fingers.';
     if (faces === 1) { /* above */ }
     else if (faces) prompt += ' There are exactly ' + faces + ' people in the photo. The result must show exactly these ' + faces + ' people: do not add or remove anyone, no extra figures or faces. Each person keeps their own age, gender, face, hair and clothes: never mix features between people.';
     /* v217: the people as the photo shows them, each one looked at in the photo (not guessed from a style's typical look) */

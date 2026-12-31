@@ -36,6 +36,7 @@ js/ai-designs.js	רחוב
 js/ai-designs.js	רימונ
 js/ai-designs.js	שיש
 js/ai-designs.js	תימנ
+js/ai.js	ה־AI צייר יד או זרוע מיותרת, אז התמונה לא הוחלה. כדאי לנסות שוב.
 js/deals.js	value="חברה">חברה בע״מ
 js/deals.js	value="מורשה">עוסק מורשה
 js/deals.js	value="פטור">עוסק פטור
