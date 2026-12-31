@@ -5,7 +5,14 @@ import { canvasOf, cropFor, needsFit } from './media.js';
 import { zip } from './zip.js';
 
 /** Hebrew action -> what the video model reads. Models follow English far better. */
-export const ACTIONS = {
+export const TOGETHER = {
+  'מסתכלים זה על זה וצוחקים': 'they turn their heads to each other, look into each other\'s eyes and laugh out loud together',
+  'מצמידים מצח למצח': 'they turn to each other, close their eyes and gently touch their foreheads together, smiling',
+  'עושים פרצופים': 'they pull funny faces, stick out their tongues, look at each other and burst out laughing',
+  'נותנים כיף': 'they turn to each other, raise their hands, give each other a high five and laugh',
+  'לוחשים סוד': 'one leans in and whispers in the ear of the other, who opens the eyes wide and laughs',
+};
+export const MOVES = {
   'מחייכים למצלמה': 'they look at the camera and break into a warm natural smile',
   'צוחקים': 'they laugh out loud, shoulders moving, eyes lighting up',
   'מתחבקים': 'they lean in and hug each other tenderly',
@@ -17,6 +24,20 @@ export const ACTIONS = {
   'מסתכלים זה על זה': 'they slowly turn their heads, look at each other and smile',
   'השיער והבגדים זזים ברוח': 'a soft breeze moves their hair and clothes while they breathe and blink naturally',
 };
+/** Somebody or something that joins the picture, drawn by the video model in the style of the picture. */
+export const GUESTS = {
+  'דינוזאור קטן מציץ מאחור': 'a cute small green baby dinosaur pops up behind them, looks at them with big curious eyes and smiles, and they turn to it in surprise and laugh',
+  'אריה מצטרף': 'a big friendly lion with a thick golden mane walks in from the side, comes close and gently rests its head next to them, and they turn to it and smile with delight',
+  'שחקני כדורגל ברקע': 'behind them two football players in red and blue shirts run in, dribble and kick a football to each other, and they turn to watch and cheer',
+  'פיל קטן משפריץ מים': 'a baby elephant walks in from the side, lifts its trunk and sprays a little water into the air, and they laugh',
+  'תוכי נוחת על הכתף': 'a colourful parrot flies in, lands on a shoulder and flaps its wings, and they look at it and laugh',
+  'כלבלב קופץ פנימה': 'a happy puppy jumps into the picture and licks a cheek, tail wagging, and they laugh',
+  'פרפרים מסביב': 'many colourful butterflies fly in and flutter around them, and one lands on a hand',
+  'חד קרן וקשת בענן': 'a white unicorn with a shining mane walks in behind them while a rainbow appears in the sky',
+  'דרקון קטן נושף ניצוצות': 'a cute little dragon flies in, hovers next to them and breathes out a puff of golden sparks, and they look at it amazed',
+  'זיקוקים בשמיים': 'fireworks burst in the sky behind them and light their faces with changing colours',
+};
+export const ACTIONS = { ...TOGETHER, ...MOVES, ...GUESTS };
 let tr;
 async function translate(t) {      // Chrome and Edge can translate on the device
   try { if (!('Translator' in self)) return null; tr ??= self.Translator.create({ sourceLanguage: 'he', targetLanguage: 'en' }); const late = new Promise((r) => setTimeout(r, 8000, null)), T = await Promise.race([tr, late]); return T && await Promise.race([T.translate(t), late]); } catch { tr = null; return null; }
@@ -27,7 +48,8 @@ export async function english(text) {
   if (rest.length) { const s = rest.join(', '), e = await translate(s); out.push(e || s); }
   return out.length ? out.join(', then ') : 'they breathe, blink and smile softly, with small natural movements of the head and body';
 }
-export const promptFor = async (text) => `The people in this photo come to life in one continuous realistic shot: ${await english(text)}. Keep every face, hairstyle, body, piece of clothing and the background exactly as in the photo. Natural speed, real skin and real motion. The camera stays almost still. No text, no new people, no scene change.`;
+const joins = (text) => (text || '').split(/[,\n]+/).some((x) => GUESTS[x.trim()]);
+export const promptFor = async (text) => `The people in this picture come to life in one continuous shot, in exactly the same visual style as the picture: ${await english(text)}. Keep every face, hairstyle, body, piece of clothing and the background exactly as in the picture. Natural speed and natural expressive motion. The camera stays almost still. No text${joins(text) ? '' : ', no new people'}, no scene change.`;
 
 /** The photo cut to the shape the model works in, with every face inside. */
 export function frameFor(m, wide, W, H) {
