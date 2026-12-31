@@ -1,6 +1,7 @@
 /* Tools for photos of people. On this device, without internet: finding the people (MODNet), a blurred or new background, a
    sticker outline, a sharper bigger photo (Real-ESRGAN). The models are the studio's own.
-   With internet only: a new picture from a description, drawn by the studio's server. A person's own photo is never sent. */
+   With internet only: a new picture from a description, drawn by the studio's server. These tools never send
+   a person's own photo; the people studio does, for its AI looks only (figures.js). */
 (function () {
   'use strict';
   var TZ = window.TZ, BASE = new URL(window.TZ_MODELS || '../', location.href).href, ORT = BASE + 'vendor/ort/', MAT = BASE + 'models/modnet/modnet-q.onnx', ESR = BASE + 'models/realesrgan/realesr-general-x4v3.onnx';
@@ -75,7 +76,7 @@
   /* everything needed without internet, fetched once; the service worker keeps it */
   TZ.keepOffline = function (tick) {
     if (!navigator.serviceWorker) return Promise.reject(new Error('sw')); return navigator.serviceWorker.ready.then(function () { return fetch('css/fonts.css'); }).then(function (r) { return r.text(); }).then(function (t) {
-      var L = (t.match(/fonts\/[\w.-]+woff2/g) || []).concat(['studio.html', 'css/app.css', 'css/fonts.css', 'vendor/qrcode.js', 'people/people.json', 'people/sample.webp'], ['data', 'shapes', 'render', 'templates', 'looks', 'files', 'ai', 'editor', 'ui'].map(function (n) { return 'js/' + n + '.js'; }), (TZ.PEOPLE || []).map(function (p) { return 'people/' + p.f; }), TZ.AI_FILES), n = 0;
+      var L = (t.match(/fonts\/[\w.-]+woff2/g) || []).concat(['studio.html', 'css/app.css', 'css/fonts.css', 'vendor/qrcode.js', 'people/people.json', 'people/sample.webp'], ['data', 'shapes', 'render', 'templates', 'looks', 'files', 'ai', 'figure-looks', 'figures', 'editor', 'ui', 'people-studio', 'pro-worker'].map(function (n) { return 'js/' + n + '.js'; }), (TZ.PEOPLE || []).map(function (p) { return 'people/' + p.f; }), TZ.AI_FILES), n = 0;
       return L.reduce(function (p, u) { return p.then(function () { return fetch(u); }).then(function (r) { if (!r.ok) throw new Error(u); return r.arrayBuffer(); }).then(function () { tick(++n / L.length); }); }, Promise.resolve());
     }).then(function () { return caches.match(MAT); }).then(function (hit) { if (!hit) throw new Error('cache'); TZ.pref('off', 1); });
   };

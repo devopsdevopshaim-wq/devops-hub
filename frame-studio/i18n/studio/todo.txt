@@ -36,8 +36,12 @@ js/ai-designs.js	רחוב
 js/ai-designs.js	רימונ
 js/ai-designs.js	שיש
 js/ai-designs.js	תימנ
+js/ai-studio.js	עיצובים, עם הפנים האמיתיות
+js/ai-studio.js	על הדמויות:
+js/ai.js	ה־AI צייר יד או זרוע מיותרת, אז התמונה לא הוחלה. כדאי לנסות שוב.
 js/deals.js	value="חברה">חברה בע״מ
 js/deals.js	value="מורשה">עוסק מורשה
 js/deals.js	value="פטור">עוסק פטור
 js/frame-link.js	" maxlength="40" aria-label="שם המסגרת">
 js/invite.js	","names":"the celebrants as printed, e.g. נועה & דניאל","title":"a short heading for a photo magnet, Hebrew","date":"YYYY-MM-DD or empty","time":"HH:MM or empty","venue":"place name or empty",
+js/mate.js	עם הפנים האמיתיות
