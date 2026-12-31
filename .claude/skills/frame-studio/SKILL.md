@@ -35,6 +35,13 @@ A page: `{ fmt, w, h, bg, frame, layers:[], photo:{ x, y, s, r, fh, fv, adj, pre
 
 Printing: the browser cannot list printers, so the site builds pages at the exact paper size (`@page size`) and opens the system print dialog, where the user picks any installed printer. Layouts: one per page (borderless fills the paper), as many as fit at true size, 2/4/9 per page, copies, cut marks.
 
+## 🎬 סרטון לאירוע: photos that come to life, in Optimus (Dec 31, v300)
+- A mode of its own: a wide button on the home screen (key 8), in the modes bar and in the modes menu of the workspace. `js/clip.js` (`FS.clip`: open, close, isOn, photos, photo) shows `clip/studio.html` in a frame over the whole window, like the big editor.
+- `clip/` is a copy, never edited here: the source is `event-video/` in `devopsdevopshaim-wq/project-2026-01-19`. After a change there run `python3 frame-studio/tools/sync-clip.py <path of that repository>`, then `bump.py`. The page must stay named `studio.html` and inside `frame-studio/`: the installed program is cross-origin isolated and sends the isolation headers only to pages of that name.
+- `clip/js/host.js` (from the source) finds `parent.FS.clip` and adds "לאופטימוס" (back) and "להביא N תמונות מאופטימוס": the marked photos or all, at most 10, as they were loaded, without the frame.
+- Moving people come from the free kit for Wan2GP on the user's own computer (Windows, NVIDIA) or from Veo with the user's own Gemini key. Without either, the film still has camera motion, depth, 3D scenes, titles and music.
+- Hebrew only for now: `css/home.css` hides the buttons in the other languages and `FS.clip.open` does nothing there.
+
 ## The guests' QR page installs as an app (Nov 6, v118)
 - The event QR (`live.html?e=…&k=…`, and the main QR `?m=…`) now opens a page that is also the guests' app: `guest.webmanifest` (id `frame-guest`, "התמונות שלי", start_url `live.html?app=1`, icons `guest-192/512.png`), apart from the studio's Optimus manifest.
 - `js/live-app.js` (`window.FLApp`, loaded after `install-help.js`):
