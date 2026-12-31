@@ -2106,7 +2106,7 @@
  "st_keeps_the_original_faces_in": "Garde les visages d'origine dans le design, pour que les personnes se ressemblent toujours.",
  "st_keeps_them_on_the_server": "les conserve sur le serveur, ils ne sont donc pas perdus.",
  "st_keyboard_shortcuts": "Raccourcis clavier",
- "st_keys_1_6_choose": "Les touches 1–6 choisissent ·",
+ "st_keys_1_6_choose": "Les touches 1–7 choisissent ·",
  "st_kids": "Enfants",
  "st_kids_2": "🧸 Enfants",
  "st_kids_comics": "Bande dessinée pour enfants",
@@ -5004,5 +5004,11 @@
  "st_pc_b": "attendent aussi",
  "st_pc_c": "pages qui n'ont pas été envoyées d'ici. Annuler l'impression les annule aussi.",
  "st_pc_all": "Tout annuler",
- "st_pc_keep": "Garder la file"
+ "st_pc_keep": "Garder la file",
+ "st_dz_name": "Grand éditeur",
+ "st_dz_desc": "Modèles, texte, calques et détourage en plein écran",
+ "st_dz_added": "🖌️ Le design est dans Optimus, sélectionné et prêt à imprimer.",
+ "st_ai_local_slow": "Cet ordinateur est trop lent pour ce design, il a donc été arrêté pour ne pas retarder l'événement. Les designs intégrés sont prêts en quelques secondes.",
+ "st_ai_instant": "⚡ Designs instantanés",
+ "st_ai_instant_now": "Ceux-ci fonctionnent maintenant sur l'ordinateur :"
 }

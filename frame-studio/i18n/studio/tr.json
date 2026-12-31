@@ -2106,7 +2106,7 @@
  "st_keeps_the_original_faces_in": "Tasarımda orijinal yüzleri korur, böylece insanlar hâlâ kendilerine benzer.",
  "st_keeps_them_on_the_server": "onları sunucuda tutar, böylece kaybolmazlar.",
  "st_keyboard_shortcuts": "Klavye kısayolları",
- "st_keys_1_6_choose": "1–6 tuşları seçer ·",
+ "st_keys_1_6_choose": "1–7 tuşları seçer ·",
  "st_kids": "Çocuklar",
  "st_kids_2": "🧸 Çocuklar",
  "st_kids_comics": "Çocuk çizgi romanı",
@@ -5004,5 +5004,8 @@
  "st_pc_b": "ayrıca bekleyen",
  "st_pc_c": "sayfa buradan gönderilmedi. Yazdırmayı iptal etmek onları da iptal eder.",
  "st_pc_all": "Hepsini iptal et",
- "st_pc_keep": "Kuyruğu bırak"
+ "st_pc_keep": "Kuyruğu bırak",
+ "st_dz_name": "Büyük düzenleyici",
+ "st_dz_desc": "Şablonlar, metin, katmanlar ve arka plan silme, tam ekran",
+ "st_dz_added": "🖌️ Tasarım Optimus'ta, işaretli ve baskıya hazır."
 }

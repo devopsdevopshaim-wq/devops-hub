@@ -2106,7 +2106,7 @@
  "st_keeps_the_original_faces_in": "Behält die Originalgesichter im Design, sodass die Personen weiterhin wie sie selbst aussehen.",
  "st_keeps_them_on_the_server": "speichert sie auf dem Server, damit sie nicht verloren gehen.",
  "st_keyboard_shortcuts": "Tastenkürzel",
- "st_keys_1_6_choose": "Tasten 1–6 wählen ·",
+ "st_keys_1_6_choose": "Tasten 1–7 wählen ·",
  "st_kids": "Kinder",
  "st_kids_2": "🧸 Kinder",
  "st_kids_comics": "Kindercomic",
@@ -5004,5 +5004,11 @@
  "st_pc_b": "warten auch",
  "st_pc_c": "Seiten, die nicht von hier gesendet wurden. Beim Abbrechen des Drucks werden auch sie abgebrochen.",
  "st_pc_all": "Alle abbrechen",
- "st_pc_keep": "Warteschlange behalten"
+ "st_pc_keep": "Warteschlange behalten",
+ "st_dz_name": "Großer Editor",
+ "st_dz_desc": "Vorlagen, Text, Ebenen und Freistellen im Vollbild",
+ "st_dz_added": "🖌️ Das Design ist in Optimus, markiert und druckbereit.",
+ "st_ai_local_slow": "Dieser Computer ist für dieses Design zu langsam, daher wurde es gestoppt, um die Feier nicht aufzuhalten. Die eingebauten Designs sind in Sekunden fertig.",
+ "st_ai_instant": "⚡ Sofort-Designs",
+ "st_ai_instant_now": "Diese funktionieren jetzt auf dem Computer:"
 }

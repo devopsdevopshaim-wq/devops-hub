@@ -403,6 +403,7 @@
     /* v248: a coloring page waits at most 4 s for the face finder (only the people count for the prompt comes from it) */
     var inkT = /coloring book/i.test(prompt);
     if (inkT) det = Promise.race([det, new Promise(function (ok) { setTimeout(function () { ok(p._all || []); }, 4000); })]);
+    var tBegan = Date.now();
     return det.then(function (all) {
       var main = FS.mainFaces ? FS.mainFaces(all) : all;
       p._nAll = main.length; p._all = main.slice();
@@ -415,7 +416,7 @@
       var n0 = main.length; p._main = main[0] && main[0].fake ? null : main;
       if (FS.aiOnePerson() && n0 >= 2 && !main[0].fake) return pickPerson(p, main, orig).then(function (f) { return onePerson(p, orig, f, main, prompt, engine); });
       return whoIsWho(p, orig, n0, prompt).then(function (who) { return guarded(p, prompt + who, engine, n0); }).catch(function (e) {
-        if (n0 > 0 && FS.aiKeepPeople() && /lost-people|extra-people|not-same/.test(String(e && e.message)) && !/caricature|oversized heads|illustration|drawing|painting|cartoon|anime|watercolou?r|sketch/i.test(prompt)) {
+        if (Date.now() - tBegan < 90000 && n0 > 0 && FS.aiKeepPeople() && /lost-people|extra-people|not-same/.test(String(e && e.message)) && !/caricature|oversized heads|illustration|drawing|painting|cartoon|anime|watercolou?r|sketch/i.test(prompt)) {
           if (window.console) console.warn('AI: ' + e.message + ', the real people go into a clean scene');
           return plate(p, prompt, orig);
         }
@@ -458,7 +459,12 @@
     /* v246: a coloring page is line art: the face finder does not see its faces, so every good page was turned down and asked
        for again (3 tries, then the slow engines). One try, no people check: the owner sees the page and keeps it or not. */
     var ink = /coloring book/i.test(prompt); if (ink) plan = [engine];
-    else if (engine !== 'local') { plan.push(engine || 'free'); if (local) plan.push('local'); }
+    /* v294: with internet, three tries on the good engine and no more: the free engine ignores the photo and this computer is slow.
+       Without internet, one try here (two when it is quick). */
+    else if (navigator.onLine === false) plan = FS.localQuick && FS.localQuick() ? [engine, engine] : [engine];
+    else if (engine !== 'local' && plan.length < 3) { plan.push(engine || 'free'); if (local) plan.push('local'); }
+    /* a photo gets about a minute in all: after it no further try starts, the photo stays as shot and the event goes on */
+    var began = Date.now(); function late() { return Date.now() - began > (FS._aiBudget || 60000); }
     p._n0 = n0;
     var orig = FS.img(p.origSrc || p.src), cover0 = null;
     function origCover() { if (cover0 == null) cover0 = FS.personCover ? FS.personCover(orig).catch(function () { return 0; }) : Promise.resolve(0); return cover0; }
@@ -481,7 +487,7 @@
         im.aiCheck = r; im.aiPhoto = photoLook; im.aiScene = sameScene; im.aiLoose = !photoLook && DRAWN.test(prompt);
         if (r.ok) return im;
         if (window.console) console.warn('AI guard: ' + r.why + ' (score ' + r.score + '), from ' + (im.aiSource || '?'));
-        if (i + 1 < plan.length) return go(i + 1);
+        if (i + 1 < plan.length && !late()) return go(i + 1);
         return ask(im, false, r);
       });
     }
@@ -515,8 +521,8 @@
       return once(i).then(function (im) {
         if (im.judged || !im.facesNatural || !(im.faceOff > (im.aiSmall ? 0.08 : 0.09))) { im.judged = true; return im; }
         /* too far to be shown at all: the small model (the server's stand-in when the 9B is busy) drew a woman as a man */
-        var never = im.faceOff > (im.aiSmall ? 0.08 : 0.12);
-        if (i + 1 >= Math.min(plan.length, 3)) { if (never) return Promise.reject(new Error('not-same')); im.judged = true; return im; }
+        var never = im.faceOff > (im.aiSmall ? 0.08 : 0.14);   /* v295: 0.12-0.14 on live pictures was a mouth that closed, the same person; it is drawn again and the closest one is kept */
+        if (i + 1 >= Math.min(plan.length, 3) || late()) { if (never) return Promise.reject(new Error('not-same')); im.judged = true; return im; }
         if (window.console) console.warn('AI: the face is ' + im.faceOff.toFixed(3) + ' off, drawn again');
         if (never) return go(i + 1);
         im.judged = true; inHand++;
@@ -558,7 +564,7 @@
           return (maybeBodies && lost && n === 0 && bodyOk ? bodiesKept(im) : Promise.resolve(false)).then(function (kept) {
             if (kept) return same(im, i);
             if (window.console) console.warn('AI: the answer ' + (lost ? 'lost the people' : 'added people') + ' (' + n0 + ' faces → ' + n + '), from ' + (im.aiSource || '?'));
-            if (i + 1 < plan.length) return go(i + 1);
+            if (i + 1 < plan.length && !late()) return go(i + 1);
             return ask(im, lost);
           });
           }

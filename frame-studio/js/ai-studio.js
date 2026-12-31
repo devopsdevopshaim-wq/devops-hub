@@ -240,8 +240,8 @@
   /* a design that needs the internet, without the internet (and no local engine): offer the built-in designs right away */
   var noNet = false;
   function localReady() { return !!(FS.localAI && FS.localAI.isReady && FS.localAI.isReady()); }
-  FS.offlineChooser = function (label) {
-    var body = FS.dialog('📴 אין חיבור לאינטרנט', '<p>' + (label ? 'העיצוב "<b>' + FS.esc(label) + '</b>" ' : 'העיצוב הזה ') + 'נוצר במודל AI גדול, בשרת' + (FS.localAI ? ' או במנוע ה־AI המקומי שעל המחשב.</p><p>עם המנוע המקומי <b>כל</b> עיצובי ה־AI עובדים בלי אינטרנט. מתקינים אותו פעם אחת כשיש אינטרנט (כ־5.5GB).</p><button class="btn primary wide" id="oc-la">📥 מנוע ה־AI המקומי</button>' : ', ולכן צריך אינטרנט.</p>') +
+  FS.offlineChooser = function (label, why) {
+    var body = FS.dialog(why ? '⚡ עיצובים מיידיים' : '📴 אין חיבור לאינטרנט', why ? '<p>' + FS.esc(why) + '</p><p><b>אלה עובדים עכשיו על המחשב:</b></p><div class="ai-styles" id="oc-list"></div>' : '<p>' + (label ? 'העיצוב "<b>' + FS.esc(label) + '</b>" ' : 'העיצוב הזה ') + 'נוצר במודל AI גדול, בשרת' + (FS.localAI ? ' או במנוע ה־AI המקומי שעל המחשב.</p><p>עם המנוע המקומי <b>כל</b> עיצובי ה־AI עובדים בלי אינטרנט. מתקינים אותו פעם אחת כשיש אינטרנט (כ־5.5GB).</p><button class="btn primary wide" id="oc-la">📥 מנוע ה־AI המקומי</button>' : ', ולכן צריך אינטרנט.</p>') +
       '<p><b>בינתיים, אלה עובדים עכשיו על המחשב:</b></p><div class="ai-styles" id="oc-list"></div>', true);
     var la = $('#oc-la', body); if (la) la.addEventListener('click', function () { FS.closeDialog(); if (FS.localAI && FS.localAI.open) FS.localAI.open(); });
     (FS.OFFLINE_AI || []).forEach(function (o) { var b = document.createElement('button'); b.className = 'ai-style off'; b.innerHTML = '<i>' + o[2] + '</i><span>' + FS.esc(o[1]) + '</span>'; b.addEventListener('click', function () { FS.closeDialog(); runOffline(o[0], o[1]); }); $('#oc-list', body).appendChild(b); });
@@ -327,7 +327,7 @@
     /* v249: the people check's face model starts loading now, beside the first answer from the cloud, not after it (its first load
        took seconds and held every photo of the batch) */
     if (FS.getLandmarker && FS.aiGuardOn && FS.aiGuardOn()) { try { Promise.resolve(FS.getLandmarker()).catch(function () {}); } catch (e) { /* later */ } }
-    var done = 0, stop = false, failed = null, next = 0, kept = 0, lastErr = '', retryLater = [];   /* kept: answers the guard turned down, the photo stays as shot */
+    var done = 0, stop = false, failed = null, next = 0, kept = 0, lastErr = '', silent = 0, retryLater = [];   /* kept: answers the guard turned down, the photo stays as shot */
     function onStop() { stop = true; FS.aiStop && FS.aiStop(); }
     /* several photos at once (the server answers each on its own), so an event's batch takes the time of a few photos, not of all;
        the engine on this computer runs one picture at a time */
@@ -341,11 +341,11 @@
     function msg() { FS.busy('🤖 ' + label + ' · ' + done + ' מתוך ' + list.length + ' מוכנות' + (kept ? ' · 🛡️ ' + kept + ' נשארו מקור' : '') + (lanes > 1 ? ' (' + lanes + ' במקביל' + (both ? ', כולל המחשב' : '') + ')' : ''), onStop); }
     function lane(eng) {
       if (stop || failed || next >= list.length) return Promise.resolve();
-      var p = list[next++];
+      var p = list[next++], tP = Date.now();
       var once = function () { return FS.findFaces(p, true).catch(function () {}).then(function () { if (!stop) return FS.restyle(p, prompt, eng).then(function () { done++; if (!stop) msg(); }); }); };
       return once()
         /* one more try for this photo (a busy engine, a slow answer, a hiccup on the phone), on the next engine in turn */
-        .catch(function (e) { if (stop || /not-same|lost-people|extra-people|cancelled|offline/.test(String(e && e.message))) throw e; if (window.console) console.warn('AI: photo ' + (p.name || p.id) + ' again after', e);
+        .catch(function (e) { if (stop || Date.now() - tP > (FS._aiBudget || 60000) || /not-same|lost-people|extra-people|cancelled|offline|timeout|quota|local-slow/.test(String(e && e.message))) throw e; if (window.console) console.warn('AI: photo ' + (p.name || p.id) + ' again after', e);
           /* v192: the engine on this computer failed (its graphics card, an install): with internet the photo goes to the cloud,
              so an event never stops on it; without internet it is tried once more here */
           eng = /^local-|^relay-/.test(String(e && e.message)) && navigator.onLine !== false ? 'free' : undefined; return once(); })
@@ -355,8 +355,8 @@
           /* only no connection at all stops the event; any other failure leaves that one photo as shot and the rest go on (v167).
              v214: "offline" while the computer is online is a dropped answer (a busy server), not the internet gone: one photo
              with it stopped the whole batch, and 3 of 7 photos were never sent. That photo goes to the second round below. */
-          if (/^cancelled$/.test(m) || (/^offline$/.test(m) && navigator.onLine === false)) { failed = e; return; }
-          if (/^offline$|timeout/.test(m)) { retryLater.push(p); return; }
+          if (/^cancelled$/.test(m) || (/^offline$/.test(m) && navigator.onLine === false) || /^quota|^local-slow$/.test(m)) { failed = e; return; }   /* v294: a finished allowance or a slow computer is the same for every photo: say it at once */
+          if (/^offline$|timeout/.test(m)) { if (/timeout/.test(m)) silent++; retryLater.push(p); return; }
           kept++; lastErr = m;
           p.aiBad = m === 'not-same' ? 'ה־AI לא נשמר: פנים שונות מהמקור' : /lost-people|extra-people/.test(m) ? 'ה־AI לא נשמר: אנשים חסרים או נוספים' : 'ה־AI לא הצליח: ' + String(FS.aiError ? FS.aiError(m) : m).replace(/\s+/g, ' ').slice(0, 150) + ' [' + m + ']';   /* v190: the reason itself (local engine error, timeout, not installed…), not a blanket line */
           if (window.console) console.warn('AI failed on ' + (p.name || p.id) + ': ' + m + (FS.lastAiDetail ? ' · ' + FS.lastAiDetail : ''));
@@ -370,18 +370,21 @@
       if (stop || failed) return Promise.resolve();
       var again = list.filter(function (p) { return p.aiBad || retryLater.indexOf(p) >= 0; });
       if (!again.length) return Promise.resolve();
-      kept = 0; retryLater = [];
+      /* v294: not one answer for any photo (each was asked twice): the server cannot be reached, another round would only keep the event waiting */
+      if (!done && !kept && silent >= list.length) { failed = new Error('timeout'); return Promise.resolve(); }
+      /* v294: the second round only while the event is not kept waiting (about 25 s a photo, at least 90 s in all), three at a time */
+      var till = t0 + Math.max(FS._aiBudget ? FS._aiBudget * 1.5 : 90000, list.length * 25000); if (Date.now() > till) { retryLater.forEach(function (p) { if (!p.aiBad) { kept++; lastErr = 'timeout'; p.aiBad = 'ה־AI לא הצליח: ' + FS.aiError('timeout') + ' [timeout]'; } }); return Promise.resolve(); }
+      kept = 0; retryLater = []; var at = 0;
       FS.busy('🔁 ' + label + ' · סבב נוסף ל־' + again.length + ' תמונות שלא יצאו…', onStop);
-      return again.reduce(function (ch, p) {
-        return ch.then(function () {
-          if (stop) return;
+      function more() {
+          if (stop || at >= again.length) return Promise.resolve(); var p = again[at++]; if (Date.now() > till) { kept++; p.aiBad = p.aiBad || 'ה־AI לא הצליח: ' + FS.aiError('timeout') + ' [timeout]'; return more(); }
           return FS.findFaces(p, true).catch(function () {}).then(function () { return FS.restyle(p, prompt); })
             .then(function () { delete p.aiBad; done++; }, function (e) {
               var m = String(e && e.message || e || ''); kept++; lastErr = m;
               p.aiBad = m === 'not-same' ? 'ה־AI לא נשמר: פנים שונות מהמקור' : /lost-people|extra-people/.test(m) ? 'ה־AI לא נשמר: אנשים חסרים או נוספים' : 'ה־AI לא הצליח: ' + String(FS.aiError ? FS.aiError(m) : m).replace(/\s+/g, ' ').slice(0, 80);
-            });
-        });
-      }, Promise.resolve());
+            }).then(more);
+      }
+      return Promise.all([more(), more(), more()]);
     }
     var t0 = Date.now(); FS.aiBatchOn = (FS.aiBatchOn || 0) + 1;   /* v232: the print sharpening waits for the batch (ai-restore.js) */
     return Promise.all(lanesP).then(secondRound).then(function () {
@@ -396,7 +399,9 @@
       /* v227: the photos that did not come out, one click away from another try (they stay as shot until then) */
       var bad = list.filter(function (p) { return p.aiBad && FS.state.photos.indexOf(p) >= 0; });
       if (bad.length && !stop && list.length > 1) retryBar(bad, prompt, label);
-      if (failed && !stop && /offline/.test(String(failed.message)) && !localReady()) { noNet = true; setTimeout(function () { noNet = false; }, 60000); FS.offlineChooser(label); }
+      if (failed && !stop && /^local-slow$/.test(String(failed.message))) FS.offlineChooser(label, FS.aiError('local-slow'));
+      else if (failed && !stop && /^quota|^timeout$/.test(String(failed.message)) && (FS.OFFLINE_AI || []).length) FS.offlineChooser(label, FS.aiError(String(failed.message)));
+      else if (failed && !stop && /offline/.test(String(failed.message)) && !localReady()) { noNet = true; setTimeout(function () { noNet = false; }, 60000); FS.offlineChooser(label); }
       else if (failed && !stop) FS.toast(FS.aiError(String(failed.message)) + (/timeout/.test(String(failed.message)) ? ' בלי אינטרנט עובדים העיצובים ב"🖥️ מובנה בתוכנה" שבראש הלשונית.' : ''), 9000);
     });
   };
@@ -618,14 +623,14 @@
   /* 🎮 v297: people as the heroes of computer games (owner). The feel of a kind of game, every costume our own: no existing game,
      character, logo or car, no weapons. The faces stay real photographs, a drawn look loses the likeness. */
   var GAMES_2027 = [
-    ['לילות החוף', '🌴', "as the stylish lead characters of a modern open-world city game: each man in a pastel linen suit jacket over a dark patterned silk shirt, each woman in a tailored coral blazer over an elegant black top with fine gold jewellery. Behind them, an invented tropical seaside city at sunset with palm trees, pink and turquoise neon signs without any words and a low sports car of no known make"],
+    ['לילות החוף', '🌴', "as the stylish lead characters of a modern open-world city game: each man in a pastel linen suit jacket over a dark patterned silk shirt, each woman in a tailored coral blazer over an elegant black top with fine gold jewellery. Behind them, an invented tropical seaside city at sunset with palm trees, thin pink and turquoise light tubes that only outline the roofs and arches of plain pastel houses with bare walls and a low sports car of no known make"],
     ['טורניר הלוחמים', '🥊', "as champions of a modern 3D martial-arts tournament game: sleeved fighting jackets of heavy black and crimson fabric with raised gold dragon embroidery, padded shoulder plates, wrapped wrists and a wide champion's belt. Behind them, a grand torch-lit arena with carved stone pillars, blue and orange energy sparks in the air far from the faces and a blurred crowd"],
     ['חיילי העתיד', '🎖️', "as the elite squad of a near-future science-fiction game: fitted graphite tactical armour with sculpted chest plates, matte fabric, thin glowing amber lines, a high collar and a communication unit on the shoulder, no weapons, helmets off. Behind them, the open bay of a futuristic aircraft at dawn with drifting dust and warm light"],
     ['אבירי האופל', '🐉', "as the heroes of a dark-fantasy role-playing game: engraved blackened steel armour with worn silver edges over deep leather, a heavy wine-red cloak with a dark fur collar and an amber amulet on the chest, no weapons. Behind them, a ruined gothic castle in moonlit mist with blue torches and the far silhouette of a dragon"],
-    ['המערב הפרוע', '🤠', "as the heroes of a cinematic Wild West adventure game: long weathered leather duster coats, embroidered waistcoats, a patterned neckerchief worn low at the neck and a silver belt buckle, no weapons, no hats. Behind them, a wooden frontier town and red desert cliffs at golden sunset, horses at a rail and dust in the light"],
+    ['המערב הפרוע', '🤠', "as the heroes of a cinematic Wild West adventure game: long weathered leather duster coats, embroidered waistcoats, a patterned neckerchief worn low at the neck and a silver belt buckle, no weapons, no hats. Behind them, a softly blurred street of wooden frontier houses with bare plank fronts and porches, and red desert cliffs at golden sunset, horses at a rail and dust in the light"],
     ['אי ההישרדות', '🪂', "as colourful heroes of an island adventure game: bold sleeved explorer suits in turquoise, orange and violet with chunky straps, padded shoulders, a bright backpack harness and glowing gadgets on the chest, no weapons. Behind them, a bright tropical island seen from a hill, parachutes, supply crates and a swirling violet storm on the horizon"],
     ['סמוראי הצללים', '🌸', "as the heroes of a cinematic feudal Japan adventure game: finely laced dark lacquered samurai armour with indigo cords and gold crests of simple leaves, layered shoulder guards over a patterned silk robe, no weapons, no helmets. Behind them, a field of tall silver grass and red maple trees, flying leaves and a far pagoda under a huge evening sun"],
-    ['מרוץ הרחובות', '🏎️', "as the star drivers of a night street-racing game: fitted racing jackets in black, electric blue and magenta with glossy panels and reflective piping, driving gloves, no logos or numbers. Behind them, a wet city street at night with neon reflections, light trails and two low custom sports cars of no known make"]
+    ['מרוץ הרחובות', '🏎️', "as the star drivers of a night street-racing game: fitted racing jackets in black, electric blue and magenta with glossy panels and reflective piping, driving gloves, no logos or numbers. Behind them, a wet city boulevard at night between dark glass towers with long blue and magenta light lines, reflections, light trails and two low custom sports cars of no known make"]
   ].map(function (e) { return [e[0], e[1], 'Dress the people, in exactly the same pose, head position and facial expression as in the photo, ' + e[2] + '. A half-body portrait: the whole costume from the neck to the waist in focus, the rich materials, light and depth of a modern big-budget game trailer, but the people themselves real and photographed, not computer drawn. An original design of our own, no text, letters or logos, the hair and faces uncovered, no mark or paint on the face']; });
   function pro(keep) { return function (e) { var drawn = e[2] === 'd'; return [e[0], e[1], drawn ? e[3] + '.' + keep + ' ' + (KEEP_FREE || '') : e[2] + '.' + keep + REAL_KEEP]; }; }
   /* v289: heroes of our own (names, colours and shapes made for this program), dressed like a big film */

@@ -20,7 +20,7 @@
   function detect(lm, c) {
     var k = Math.min(1, 1280 / Math.max(c.width, c.height)), s = k < 1 ? canvasOf(c, Math.round(c.width * k), Math.round(c.height * k)) : c;
     var r = lm.detect(s);
-    return (r.faceLandmarks || []).map(function (pts) { return pts.map(function (q) { return { x: q.x * c.width, y: q.y * c.height }; }); });
+    return (r.faceLandmarks || []).map(function (pts) { return pts.map(function (q) { return { x: q.x * c.width, y: q.y * c.height, z: q.z * c.width }; }); });
   }
   /* v290: the landmarker looks at a whole picture and misses a face that is small in it (a couple standing further back: 0 of 2
      found). The face finder says where each face is, and each is then measured in a close crop of its own. */
@@ -36,7 +36,7 @@
         if (L.some(function (P) { var b = box(P); return Math.hypot(b.cx - cx, b.cy - cy) < Math.max(b.w, f.w) * 0.6; })) return;
         var s = Math.max(f.w, f.h) * 2.2, X = Math.max(0, cx - s / 2), Y = Math.max(0, cy - s / 2), w = Math.min(c.width - X, s), h = Math.min(c.height - Y, s), z = 512 / Math.max(w, h), t = FS.canvas(Math.round(w * z), Math.round(h * z)), x = t.getContext('2d');
         x.imageSmoothingQuality = 'high'; x.drawImage(c, X, Y, w, h, 0, 0, t.width, t.height);
-        var best = null, bd = 1e9; (lm.detect(t).faceLandmarks || []).forEach(function (pts) { var P = pts.map(function (q) { return { x: X + q.x * w, y: Y + q.y * h }; }), b = box(P), d = Math.hypot(b.cx - cx, b.cy - cy); if (d < bd) { bd = d; best = P; } });
+        var best = null, bd = 1e9; (lm.detect(t).faceLandmarks || []).forEach(function (pts) { var P = pts.map(function (q) { return { x: X + q.x * w, y: Y + q.y * h, z: q.z * w }; }), b = box(P), d = Math.hypot(b.cx - cx, b.cy - cy); if (d < bd) { bd = d; best = P; } });
         if (best && bd < Math.max(f.w, f.h) * 0.6 && !L.some(function (P) { var b = box(P), e = box(best); return Math.hypot(b.cx - e.cx, b.cy - e.cy) < Math.max(b.w, e.w) * 0.5; })) L.push(best);
       });
       return L;
@@ -51,7 +51,7 @@
       x.imageSmoothingQuality = 'high'; x.drawImage(c, X, Y, w, h, 0, 0, t.width, t.height);
       /* the heads beside it painted over, so the finder settles on this one */
       if (v[1]) others.forEach(function (o) { var e = box(o); x.fillStyle = '#777'; x.beginPath(); x.ellipse((e.cx - X) * z, (e.cy - Y) * z, e.w * 0.46 * z, e.h * 0.5 * z, 0, 0, 7); x.fill(); });
-      (lm.detect(t).faceLandmarks || []).forEach(function (pts) { var Q = pts.map(function (q) { return { x: X + q.x * w, y: Y + q.y * h }; }), e = box(Q), d = Math.hypot(e.cx - b.cx, e.cy - b.cy), r = e.w / b.w; if (d < bd && r > 0.6 && r < 1.6) { bd = d; out = Q; } });
+      (lm.detect(t).faceLandmarks || []).forEach(function (pts) { var Q = pts.map(function (q) { return { x: X + q.x * w, y: Y + q.y * h, z: q.z * w }; }), e = box(Q), d = Math.hypot(e.cx - b.cx, e.cy - b.cy), r = e.w / b.w; if (d < bd && r > 0.6 && r < 1.6) { bd = d; out = Q; } });
       return !!out;
     });
     return out;
@@ -75,6 +75,24 @@
   function areaOf(K) { var a = 0; OVAL.forEach(function (i, n) { var q = K[i], z = K[OVAL[(n + 1) % OVAL.length]]; a += q.x * z.y - z.x * q.y; }); return Math.abs(a) / 2; }
   /* v294: how far the drawn face is from the photo's, expression too: every point after the best fit, and the mouth, the eyes and the
      brows on their own (a closed mouth or a frown makes somebody else). Over the distance between the eyes; 0 is the same face. */
+  /* how far the bones of two faces are apart in depth (over the distance between the eyes), after one is turned, sized and moved
+     onto the other: Horn's closed form, the best turn as a quaternion */
+  var BONES = [33, 133, 362, 263, 1, 6, 98, 327, 2, 152, 234, 454, 172, 397, 70, 300, 105, 334, 10, 168, 197, 5, 4, 127, 356, 58, 288];
+  function bones(P, Q) {
+    if (P[1].z == null || Q[1].z == null) return 1;
+    function mid(K) { var m = [0, 0, 0]; BONES.forEach(function (i) { m[0] += K[i].x; m[1] += K[i].y; m[2] += K[i].z; }); return BONES.map(function (i) { return [K[i].x - m[0] / BONES.length, K[i].y - m[1] / BONES.length, K[i].z - m[2] / BONES.length]; }); }
+    var a = mid(P), b = mid(Q), S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], aa = 0, i, j, k, t;
+    a.forEach(function (p, n) { for (i = 0; i < 3; i++) { aa += p[i] * p[i]; for (j = 0; j < 3; j++) S[i][j] += p[i] * b[n][j]; } });
+    var N = [[S[0][0] + S[1][1] + S[2][2], S[1][2] - S[2][1], S[2][0] - S[0][2], S[0][1] - S[1][0]], [0, S[0][0] - S[1][1] - S[2][2], S[0][1] + S[1][0], S[2][0] + S[0][2]], [0, 0, S[1][1] - S[0][0] - S[2][2], S[1][2] + S[2][1]], [0, 0, 0, S[2][2] - S[0][0] - S[1][1]]];
+    for (i = 0; i < 4; i++) for (j = 0; j < i; j++) N[i][j] = N[j][i];
+    var q = [1, 0.01, 0.01, 0.01], lift = N.reduce(function (m, r) { return Math.max(m, r.reduce(function (x, y) { return x + Math.abs(y); }, 0)); }, 0);   /* the lift makes the wanted value the largest one */
+    for (k = 0; k < 200; k++) { t = N.map(function (r, n) { return r[0] * q[0] + r[1] * q[1] + r[2] * q[2] + r[3] * q[3] + lift * q[n]; }); var l = Math.hypot(t[0], t[1], t[2], t[3]) || 1; q = t.map(function (x) { return x / l; }); }
+    var w = q[0], x = q[1], y = q[2], z = q[3], R = [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]], r = a.map(function (p) { return R.map(function (o) { return o[0] * p[0] + o[1] * p[1] + o[2] * p[2]; }); }), up = 0, e = 0;
+    r.forEach(function (p, n) { up += p[0] * b[n][0] + p[1] * b[n][1] + p[2] * b[n][2]; }); up /= aa || 1;
+    r.forEach(function (p, n) { e += Math.hypot(up * p[0] - b[n][0], up * p[1] - b[n][1], up * p[2] - b[n][2]); });
+    return e / r.length / (Math.hypot(Q[33].x - Q[263].x, Q[33].y - Q[263].y, Q[33].z - Q[263].z) || 1);
+  }
+  FS.faceBones = bones;
   function likeness(P, Q) {
     var T = fit(P, Q), io = Math.hypot(Q[33].x - Q[263].x, Q[33].y - Q[263].y) || 1, ip = Math.hypot(P[33].x - P[263].x, P[33].y - P[263].y) || 1, t = 0, n = Math.min(P.length, 468);
     for (var i = 0; i < n; i++) { var x = T.c * P[i].x - T.s * P[i].y + T.tx, y = T.s * P[i].x + T.c * P[i].y + T.ty; t += Math.hypot(x - Q[i].x, y - Q[i].y); }
@@ -194,11 +212,18 @@
         if (T.err > br.w * 0.075) return bad(); var same = T.err / br.w, tilt = Math.abs(Math.atan2(T.s, T.c));
         /* a head turned another way than in the photo cannot take the photo's face (it came out smeared): how far the nose stands
            between the two sides of the face, and between the brow and the chin */
-        if (whole) { var turn = function (K) { var l = Math.hypot(K[1].x - K[234].x, K[1].y - K[234].y), r = Math.hypot(K[1].x - K[454].x, K[1].y - K[454].y), u = Math.hypot(K[1].x - K[10].x, K[1].y - K[10].y), d = Math.hypot(K[1].x - K[152].x, K[1].y - K[152].y); return [l / (l + r), u / (u + d)]; }, t0 = turn(P), t1 = turn(Q); if (window.console) console.warn('AI head fit: turn ' + (t0[0] - t1[0]).toFixed(3) + ' ' + (t0[1] - t1[1]).toFixed(3)); if (Math.abs(t0[0] - t1[0]) > 0.13 || Math.abs(t0[1] - t1[1]) > 0.1) return bad(); }
+        if (whole) { var turn = function (K) { var l = Math.hypot(K[1].x - K[234].x, K[1].y - K[234].y), r = Math.hypot(K[1].x - K[454].x, K[1].y - K[454].y), u = Math.hypot(K[1].x - K[10].x, K[1].y - K[10].y), d = Math.hypot(K[1].x - K[152].x, K[1].y - K[152].y); return [l / (l + r), u / (u + d)]; }, t0 = turn(P), t1 = turn(Q); if (window.console) console.warn('AI head fit: turn ' + (t0[0] - t1[0]).toFixed(3) + ' ' + (t0[1] - t1[1]).toFixed(3)); if (Math.abs(t0[0] - t1[0]) > 0.13 || Math.abs(t0[1] - t1[1]) > 0.1) {
+          /* v295: the design draws its own head, so a head turned a little another way is no fault: the bones of the face are compared
+             in depth, turned back to the photo's angle. Measured on 34 live faces and 630 pairs of other people: the same person
+             0.014-0.043, others half above 0.058. Up to 0.036 the picture stays; a head turned far away is still drawn again */
+          var deep = natural && Math.abs(t0[0] - t1[0]) <= 0.24 && Math.abs(t0[1] - t1[1]) <= 0.14 ? bones(P, Q) : 1; if (natural && window.console) console.warn('AI turned face: bones ' + deep.toFixed(3));
+          if (deep > 0.036) return bad();
+          var lt = likeness(P, Q); offMax = Math.max(offMax, deep + lt.mouth * 0.6 + lt.eyes * 0.6 + lt.brows * 0.6); done++; return;
+        } }
         /* v294: 'natural': the head stays the one the AI drew, in the light of the scene and joined to its body. Nothing of the photo is laid on it (it looked cut out and stuck on). */
         if (natural) {
           var off9 = FS.faceShapeDiff ? FS.faceShapeDiff(P, Q) : 0; if (window.console) console.warn('AI natural face: shape ' + off9.toFixed(3));
-          if (off9 > 0.11) { offMax = Math.max(offMax, 0.13); return; }   /* somebody else's face: drawn again, never shown */
+          if (off9 > 0.11) { offMax = Math.max(offMax, 0.2); return; }   /* somebody else's face: drawn again, never shown */
           var lk = likeness(P, Q), lo = lk.all + lk.mouth * 0.6 + lk.eyes * 0.6 + lk.brows * 0.6; offMax = Math.max(offMax, lo);
           if (window.console) console.warn('AI likeness: ' + lo.toFixed(3) + ' (all ' + lk.all.toFixed(3) + ' mouth ' + lk.mouth.toFixed(3) + ' eyes ' + lk.eyes.toFixed(3) + ' brows ' + lk.brows.toFixed(3) + ')');
           /* v296: the drawn face stays exactly as drawn. Bending it to the photo's proportions pinched the mouth and skewed the face. */

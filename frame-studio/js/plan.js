@@ -101,14 +101,16 @@
   /* ---------- what the free tier changes ---------- */
   /* prints and files: a thin band at the bottom */
   var rf = FS.renderFull;
-  if (rf) FS.renderFull = function () {
-    var c = rf.apply(this, arguments); if (FS.can('clean')) return c;
+  if (rf) FS.renderFull = function () { return band(rf.apply(this, arguments)); };
+  FS.planBand = band;   /* the big editor's own downloads too (designer.js) */
+  function band(c) {
+    if (FS.can('clean')) return c;
     var x = c.getContext('2d'), h = Math.max(12, Math.round(Math.min(c.width, c.height) * 0.028)), bh = Math.round(h * 1.7);
     x.save(); x.fillStyle = 'rgba(12,12,14,.62)'; x.fillRect(0, c.height - bh, c.width, bh);
     x.fillStyle = '#F3DDA6'; x.font = '600 ' + h + 'px Heebo, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
     x.fillText((window.FS_T || String)('נערך באופטימוס · פריים מגנטים · גרסה חינמית'), c.width / 2, c.height - bh / 2); x.restore();
     return c;
-  };
+  }
   /* the cloud AI: a few photos a day */
   /* every AI call: never hangs (an answer within AI_WAIT, else 'timeout') and never throws; the free tier's daily photos */
   var ask = FS.askServer;
