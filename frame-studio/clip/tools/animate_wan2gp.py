@@ -40,8 +40,11 @@ class Both:
     def write(self, t):
         try: self.a.write(t)
         except UnicodeError: self.a.write(t.encode('ascii', 'replace').decode())
-        self.b.write(t); return len(t)
-    def flush(self): self.a.flush(); self.b.flush()
+        if not self.b.closed: self.b.write(t)      # libraries still write here when Python closes, after the report is done
+        return len(t)
+    def flush(self):
+        self.a.flush()
+        if not self.b.closed: self.b.flush()
     def __getattr__(self, k): return getattr(self.a, k)
 
 # what the log says -> what happened and what to do, in Hebrew. The first match is shown.
