@@ -269,31 +269,6 @@
   };
 
   /* ---------- the looks: the editor's own, on the people themselves ---------- */
-  F.CATS = [['', 'הכול'], ['wear', 'אופנה'], ['event', 'אירוע'], ['job', 'מקצועות'], ['world', 'עולמות'], ['era', 'תקופות'], ['trip', 'מסביב לעולם'], ['feast', 'חגים ועונות'], ['draw', 'איור']];
-  F.LOOKS = [
-    ['f1', 'wear', 'קוטור שנהב', ['#efe6d6', '#b89f7a'], 'Dress each person in sculptural ivory haute couture: each woman in a high-necked gown with folded silk petals and long sleeves, each man in an ivory double-breasted silk suit. Behind them, a seamless warm grey studio wall with soft window light'],
-    ['f2', 'wear', 'קטיפה בחצות', ['#1f2552', '#0d0f22'], 'Dress each person in deep midnight-blue velvet evening wear: each woman in a long-sleeved velvet gown, each man in a velvet dinner jacket with satin lapels and a white shirt. Behind them, a dark library lounge with brass lamps'],
-    ['f3', 'wear', 'פשתן בפרובנס', ['#b9a6d8', '#e9d6a4'], 'Dress each person in light natural linen summer clothes in cream and pale sage, with soft folds. Behind them, rows of blooming lavender and a stone farmhouse in golden late-afternoon light'],
-    ['f4', 'wear', 'רחובות מילאנו', ['#c96b3c', '#5b3a2e'], 'Dress each person in sharp contemporary Italian street style: long camel wool coats, fine knit tops and tailored trousers. Behind them, an elegant stone street in Milan after rain, softly blurred'],
-    ['f5', 'wear', 'סריגים וערב חורפי', ['#a8432f', '#f1dcc0'], 'Dress each person in thick hand-knitted cream and burgundy wool sweaters. Behind them, a wooden mountain cabin living room with a lit fireplace and warm lamps'],
-    ['f6', 'wear', 'חליפות פסטל', ['#8fd0c5', '#f2b6c0'], 'Dress each person in a perfectly tailored pastel suit, each in a different soft colour: mint, powder pink, sky blue, butter yellow. Behind them, a smooth two-tone pastel studio wall with crisp soft shadows'],
-    ['f7', 'event', 'חינה מלכותית', ['#8f1d3a', '#d9a441'], 'Dress each person for a grand henna celebration: long burgundy and gold velvet robes with dense gold embroidery and coin trims. Behind them, brass trays, candles, rose petals and draped silk in warm light'],
-    ['f8', 'event', 'חופה בכרם', ['#7f9b62', '#f6efe0'], 'Dress each person in elegant light wedding-guest clothes in ivory, sage and sand. Behind them, a white wedding canopy with olive branches in a green vineyard at sunset with strings of small lights'],
-    ['f9', 'event', 'גן מואר בלילה', ['#26463a', '#f0c46b'], 'Dress each person in elegant dark-green and gold evening clothes. Behind them, a lush garden party at night with hundreds of small warm lights in the trees and long set tables, softly blurred'],
-    ['f10', 'event', 'רחבת הזהב', ['#d8a63c', '#4a2a12'], 'Dress each person in glittering champagne-gold evening wear with sleeves. Behind them, a dance floor full of golden confetti and warm light beams, softly blurred'],
-    ['f11', 'event', 'ים לבן', ['#9ad3e2', '#ffffff'], 'Dress each person in flowing white beach-party clothes of light cotton. Behind them, a white wooden deck by a calm turquoise sea with white drapes moving in the wind and late sun'],
-    ['f12', 'event', 'פריחת הדובדבן', ['#f3b7c6', '#8a5a6a'], 'Dress each person in elegant soft-pink and pearl-grey clothes. Behind them, an avenue of blooming cherry trees with petals drifting in the air and soft morning light'],
-    ['f13', 'world', 'קפטן הספינה', ['#1c4f7a', '#e7d3a1'], 'Dress each person as the captain of a grand sailing ship: a navy wool coat with brass buttons and gold braid over a white shirt. Behind them, the polished wooden deck of a tall ship, white sails and a bright open sea'],
-    ['f14', 'world', 'הספרייה הקסומה', ['#5a3b22', '#d6a95b'], 'Dress each person as a scholar of a magical library: a deep plum long coat with embroidered golden constellations. Behind them, towering old bookshelves, floating candles, open books and golden dust in the light'],
-    ['f15', 'world', 'תחנת חלל', ['#16233f', '#7fd3f0'], 'Dress each person as a crew member of a modern space station: a fitted white and pale-grey flight suit with orange seams, the head bare. Behind them, a clean space station cabin with a large round window and the blue Earth outside'],
-    ['f16', 'world', 'יער הגחליליות', ['#17382b', '#c9e265'], 'Dress each person as a traveller of an enchanted forest: a moss-green velvet cloak with a leaf-shaped silver clasp over a cream tunic. Behind them, a deep misty forest at dusk with glowing fireflies and mushrooms'],
-    ['f17', 'world', 'שוק התבלינים', ['#c4521d', '#f0b429'], 'Dress each person as a travelling merchant of the spice road: layered robes in saffron, turquoise and terracotta with a woven sash. Behind them, a covered old market with cones of colourful spices, lanterns and beams of sun'],
-    ['f18', 'world', 'מלכות הקרח', ['#a9d6ee', '#33557d'], 'Dress each person as royalty of a frozen kingdom: a long pale-blue velvet robe with silver embroidery and a white fur collar. Behind them, a hall of clear carved ice with soft blue light and falling snow'],
-    ['f19', 'draw', 'צבעי מים', ['#f6c8b4', '#8fb7d3'], 'Turn the whole photo into a delicate hand-painted watercolor illustration on textured white paper, soft washes, fine pencil lines, clean and correct faces', 1],
-    ['f20', 'draw', 'קומיקס', ['#f04e3e', '#ffd23f'], 'Turn the whole photo into a modern comic book illustration, confident ink lines, flat bright colours, subtle halftone dots, clean and correct faces, no speech bubbles', 1],
-    ['f21', 'draw', 'סרט תלת־ממד', ['#ffa94d', '#4c6ef5'], 'Turn the whole photo into a frame of a polished 3D animated family film, soft studio light, detailed hair and fabric, friendly natural proportions, correct faces', 1],
-    ['f22', 'draw', 'ציור שמן', ['#8a5a2b', '#e3c08a'], 'Turn the whole photo into a classical oil painting portrait on canvas, rich warm colours, visible fine brush strokes, glowing light on the faces, correct faces', 1],
-    ['f23', 'draw', 'פוסטר נסיעות', ['#e4572e', '#17a398'], 'Turn the whole photo into a vintage travel poster illustration of the 1950s, simplified flat shapes, warm limited colours, grainy print texture, clean correct faces', 1],
-    ['f24', 'draw', 'גזירי נייר', ['#f6d6ad', '#d1495b'], 'Turn the whole photo into layered paper-cut art, crisp coloured paper layers with soft shadows, delicate details, clean correct faces', 1]
-  ].map(function (l) { return { id: l[0], cat: l[1], name: l[2], c: l[3], w: l[4], d: l[5] }; }).concat(F.MORE || []);
+  F.CATS = [['', 'הכול']].concat(window.FIGURE_LOOKS.cats);
+  F.LOOKS = window.FIGURE_LOOKS.list;   /* figure-looks.js, shared with the AI tab of the studio */
 })();

@@ -122,6 +122,7 @@
       '<div class="mt-card"><h3>🧸 ילדים <small>הילדים האמיתיים בעולם קסום: נסיכות, חלל, דינוזאורים, בתולות ים, סרט מצויר ועוד</small></h3><div class="mt-ai-g" id="mt-ai-kids"></div></div>' +
       '<div class="mt-card"><h3>🐉 פנטזיה <small>דרקונים, אלפים, טירות בעננים, ממלכות קסם</small></h3><div class="mt-ai-g" id="mt-ai-fantasy"></div></div>' +
       '<div class="mt-card"><h3>🆕 חדש 2027 <small>מדינות, משחקי מחשב, גיבורי על ומראות חדשים, עם הפנים האמיתיות</small></h3><div class="mt-ai-g" id="mt-ai-2027"></div></div>' +
+      (FS.AI_FIGURE_CATS || []).map(function (c) { return '<div class="mt-card"><h3>' + c[1] + ' <small>עם הפנים האמיתיות</small></h3><div class="mt-ai-g" id="mt-ai-f-' + c[0] + '"></div></div>'; }).join('') +
       '<div class="mt-card"><h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="mt-ai-g" id="mt-ai-premium"></div></div>' +
       '<div class="mt-card"><h3>🎮 משחקים וסרטים <small>האווירה של משחק או סרט, בעיצוב מקורי שלנו</small></h3><div class="mt-ai-g" id="mt-ai-games"></div></div>' +
       '<div class="mt-card"><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="mt-ai-g" id="mt-ai-heroes"></div></div>' +
@@ -1135,6 +1136,7 @@
     $('#mt-ai-local', root).innerHTML = LOCAL.concat(FS.LOCAL_PLUS || []).map(function (x) { return '<button data-la="' + x[0] + '">' + x[1] + '</button>'; }).join('');
     function cards(list, sel, kind) { $(sel, root).innerHTML = list.map(function (v, i) { return '<button data-ai="' + kind + ':' + i + '"><i>' + (kind === 'st' || kind === 'wo' ? v[2] : v[1]) + '</i><span>' + esc(kind === 'st' || kind === 'wo' ? v[1] : v[0]) + '</span></button>'; }).join(''); }
     cards(FS.AI_KIDS || [], '#mt-ai-kids', 'ki'); cards(FS.AI_FANTASY || [], '#mt-ai-fantasy', 'fa'); offlineCard();
+    (FS.AI_FIGURE_CATS || []).forEach(function (c) { $('#mt-ai-f-' + c[0], root).innerHTML = FS.AI_FIGURES.map(function (v, i) { return v[3] === c[0] ? '<button data-ai="fg:' + i + '"><i>' + v[1] + '</i><span>' + esc(v[0]) + '</span></button>' : ''; }).join(''); });
     cards(FS.AI_2027 || [], '#mt-ai-2027', 'n7'); cards(FS.AI_PREMIUM || [], '#mt-ai-premium', 'pr'); cards(FS.AI_GAMES || [], '#mt-ai-games', 'gm');
     cards(FS.AI_HEROES || [], '#mt-ai-heroes', 'he'); cards(FS.AI_REAL || [], '#mt-ai-real', 're'); cards(FS.AI_EDITS || [], '#mt-ai-edits', 'ed'); cards(FS.AI_VIRAL || [], '#mt-ai-viral', 'vi'); cards(FS.AI_STYLES || [], '#mt-ai-styles', 'st'); cards(FS.AI_WOW || [], '#mt-ai-wow', 'wo');
     $('#mt-dai', root).innerHTML = localChips();
@@ -1146,7 +1148,7 @@
   function offlineCard() {
     var box = $('#mt-ai-offline', root); if (!box) return;
     var built = (FS.OFFLINE_AI || []).length, fx = (FS.FUN_FX || []).length, local = LOCAL.concat(FS.LOCAL_PLUS || []).length;
-    var all = ['AI_2027', 'AI_PREMIUM', 'AI_GAMES', 'AI_KIDS', 'AI_FANTASY', 'AI_HEROES', 'AI_REAL', 'AI_EDITS', 'AI_VIRAL', 'AI_STYLES', 'AI_WOW'].reduce(function (n, k) { return n + ((FS[k] || []).length); }, 0);
+    var all = ['AI_2027', 'AI_FIGURES', 'AI_PREMIUM', 'AI_GAMES', 'AI_KIDS', 'AI_FANTASY', 'AI_HEROES', 'AI_REAL', 'AI_EDITS', 'AI_VIRAL', 'AI_STYLES', 'AI_WOW'].reduce(function (n, k) { return n + ((FS[k] || []).length); }, 0);
     var L = FS.localAI, ready = !!(L && L.isReady && L.isReady()), desk = !!L, online = navigator.onLine !== false;
     box.innerHTML = '<h3>📶 מה עובד בלי אינטרנט <small>' + (online ? 'יש עכשיו אינטרנט' : '⚠️ אין עכשיו אינטרנט') + '</small></h3>' +
       '<ul class="mt-offl">' +
@@ -1210,6 +1212,7 @@
   $('.mt-ai', root).addEventListener('click', function (e) {
     var b = e.target.closest('[data-ai]'); if (!b) return; var k = b.dataset.ai.split(':'), i = Number(k[1]);
     if (k[0] === 'he') runAI(FS.AI_HEROES[i][2], FS.AI_HEROES[i][0]);
+    else if (k[0] === 'fg') runAI(FS.AI_FIGURES[i][2], FS.AI_FIGURES[i][0]);
     else if (k[0] === 'n7') runAI(FS.AI_2027[i][2], FS.AI_2027[i][0]);
     else if (k[0] === 'pr') runAI(FS.AI_PREMIUM[i][2], FS.AI_PREMIUM[i][0]);
     else if (k[0] === 'gm') runAI(FS.AI_GAMES[i][2], FS.AI_GAMES[i][0]);

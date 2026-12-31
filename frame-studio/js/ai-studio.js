@@ -668,6 +668,10 @@
   var suits = false; try { suits = localStorage.getItem('fs-ai-suits') === '1'; } catch (e) { /* hidden */ }
   FS.AI_PREMIUM = PREMIUM.map(pro(PREM_KEEP)).concat(suits ? OWN_HEROES : OWN_HEROES.filter(function (h, i) { return [0, 3, 10, 11, 12, 13, 14, 15, 17, 20, 23, 26].indexOf(i) >= 0; })); FS.AI_GAMES = GAMES.map(pro(ORIG_KEEP));
   /* 🆕 2027: every new design in one place at the top, and only there: the countries, the new heroes, the new looks */
+  /* the people looks of the big editor (designer/js/figure-looks.js), here too, a group each (the owner, v297) */
+  var FL = window.FIGURE_LOOKS || { list: [], cats: [] }, FI = { wear: '👗', event: '🎉', job: '🧑‍🍳', world: '🌌', era: '⏳', trip: '🌍', feast: '🎊', draw: '🎨' };
+  FS.AI_FIGURES = FL.list.map(function (l) { return [l.name, l.i, FS.lookWords(l.w, l.d), l.cat]; });
+  FS.AI_FIGURE_CATS = FL.cats.map(function (c) { return [c[0], FI[c[0]] + ' על הדמויות: ' + c[1]]; });
   FS.AI_2027 = COUNTRIES.concat(GAMES_2027).map(pro(PREM_KEEP)).concat(HEROES_NEW.concat(HEROES_FILM).map(hero), LOOKS_NEW.map(pro(PREM_KEEP)));
 
   var pane = $('[data-pane=styles]'); if (!pane) return;
@@ -688,7 +692,7 @@
     '<div class="row2 ax-undo"><button class="btn" id="style-back" title="מבטל את עיצוב ה־AI האחרון (בתמונה או בכל המסומנות)">↶ ביטול העיצוב האחרון</button><button class="btn" id="style-orig" title="מחזיר את התמונה המקורית, בלי שום עיצוב AI">↩ חזרה למקור</button></div>' +
     '<div class="card ax-build"><h3>🎛️ שילוב משלך</h3>' + chips('🎨 סגנון', STYLE, 'style') + chips('🌍 איפה', WORLD, 'world') + chips('👗 תלבושת', OUTFIT, 'outfit') + chips('✨ אווירה', MOOD, 'mood') +
     '<p class="ax-name" id="ax-name"></p><div class="row2"><button class="btn" id="ax-random">🎲 הפתעה</button><button class="btn primary" id="ax-go">✨ ליצור</button></div></div>' +
-    '<p class="ax-cloud-note">🌐 העיצובים מכאן ולמטה נוצרים בשרת AI וצריכים אינטרנט' + (FS.localAI ? ' (או את מנוע ה־AI המקומי)' : '') + '.</p><h3>🆕 חדש 2027 <small>מדינות, משחקי מחשב, גיבורי על ומראות חדשים, עם הפנים האמיתיות</small></h3><div class="ai-styles" id="ax-2027"></div><h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="ai-styles" id="ax-premium"></div><h3>🎮 משחקים וסרטים <small>האווירה של משחק או סרט, בעיצוב מקורי שלנו</small></h3><div class="ai-styles" id="ax-games"></div><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="ai-styles" id="ax-heroes"></div><h3>🧑 על אדם אמיתי <small>נשאר צילום אמיתי, משתנים הלבוש והמקום</small></h3><div class="ai-styles" id="ax-real"></div><h3>🪄 עריכות חכמות <small>התמונה נשארת, משתנה דבר אחד</small></h3><div class="ai-styles" id="ax-edits"></div><h3>🔥 טרנדים ויראליים</h3><div class="ai-styles" id="ax-viral"></div>' +
+    '<p class="ax-cloud-note">🌐 העיצובים מכאן ולמטה נוצרים בשרת AI וצריכים אינטרנט' + (FS.localAI ? ' (או את מנוע ה־AI המקומי)' : '') + '.</p><h3>🆕 חדש 2027 <small>מדינות, משחקי מחשב, גיבורי על ומראות חדשים, עם הפנים האמיתיות</small></h3><div class="ai-styles" id="ax-2027"></div>' + FS.AI_FIGURE_CATS.map(function (c) { return '<h3>' + c[1] + ' <small>' + FS.AI_FIGURES.filter(function (v) { return v[3] === c[0]; }).length + ' עיצובים, עם הפנים האמיתיות</small></h3><div class="ai-styles" id="ax-f-' + c[0] + '"></div>'; }).join('') + '<h3>✨ פרימיום <small>עיצובים מקצועיים ברמת צלם מוביל</small></h3><div class="ai-styles" id="ax-premium"></div><h3>🎮 משחקים וסרטים <small>האווירה של משחק או סרט, בעיצוב מקורי שלנו</small></h3><div class="ai-styles" id="ax-games"></div><h3>🦸 גיבורי על <small>על האנשים האמיתיים, כמו סצנה מסרט</small></h3><div class="ai-styles" id="ax-heroes"></div><h3>🧑 על אדם אמיתי <small>נשאר צילום אמיתי, משתנים הלבוש והמקום</small></h3><div class="ai-styles" id="ax-real"></div><h3>🪄 עריכות חכמות <small>התמונה נשארת, משתנה דבר אחד</small></h3><div class="ai-styles" id="ax-edits"></div><h3>🔥 טרנדים ויראליים</h3><div class="ai-styles" id="ax-viral"></div>' +
     '<h3>⭐ שילובים מוכנים</h3><div class="ai-styles" id="ax-combos"></div>' +
     '<h3 class="ai-wow-h">✨ אפקטים מהממים <small>עובד גם בלי אינטרנט, במנוע המקומי</small></h3><div class="ai-styles" id="ai-wow"></div>' +
     '<h3>🎨 סגנונות</h3><div class="ai-styles" id="ai-styles"></div>' +
@@ -710,6 +714,11 @@
       b.innerHTML = '<i>' + v[1] + '</i><span>' + FS.esc(v[0]) + '</span>';
       b.addEventListener('click', function () { FS.runAI(v[2], v[0]); }); $('#' + g[0]).appendChild(b);
     });
+  });
+  FS.AI_FIGURES.forEach(function (v) {
+    var b = document.createElement('button'); b.className = 'ai-style hot'; b.title = v[0];
+    b.innerHTML = '<i>' + v[1] + '</i><span>' + FS.esc(v[0]) + '</span>';
+    b.addEventListener('click', function () { FS.runAI(v[2], v[0]); }); $('#ax-f-' + v[3]).appendChild(b);
   });
   (FS.AI_2027 || []).forEach(function (v) {
     var b = document.createElement('button'); b.className = 'ai-style hot'; b.title = v[0];
