@@ -82,9 +82,9 @@ vec4 SA(vec2 u){ return textureLod(A, vec2(u.x, 1.-u.y), 0.); } vec4 SB(vec2 u){
 // The two shots stand side by side in one place, .5 of a screen apart. Between them each goes on as its own soft reflection.
 vec4 place(vec2 q, float j){
   if (q.x < 1.) return SA(q); if (q.x > 1.5) return SB(vec2(q.x-1.5, q.y));
-  float p = (q.x-1.)*2., d = min(p, 1.-p)*2., l = 6.4*pow(smoothstep(0.,.5,d),.55), s = exp2(l)/W; vec2 o = vec2(j-.5, fract(j*7.13)-.5)*s*1.6*vec2(1.,W/H);
-  vec4 a = textureLod(A, vec2(2.-q.x, 1.-q.y)+o, l), b = textureLod(B, vec2(1.5-q.x, 1.-q.y)+o, l); return mix(a, b, smoothstep(.05,.95,p)); }
-// A camera in a room where both pictures hang (js/camera.js). Each picture goes on past its edge as a soft reflection that melts
+  float p = (q.x-1.)*2., d = min(p, 1.-p)*2., l = 6.4*pow(smoothstep(0.,.16,d),.4), s = exp2(l)/W; vec2 o = vec2(j-.5, fract(j*7.13)-.5)*s*1.6*vec2(1.,W/H);
+  vec4 a = textureLod(A, vec2(1.-(q.x-1.)*.22, 1.-q.y)+o, l), b = textureLod(B, vec2((1.5-q.x)*.22, 1.-q.y)+o, l); return mix(a, b, smoothstep(.05,.95,p)); }
+// A camera in a room where both pictures hang (js/camera.js). Each picture goes on past its edge as soft colour that melts
 // into the light of the room; near objects stand out from the wall, so they shift against the background as the camera passes.
 uniform vec3 pB, c0, c1; uniform mat3 mB, r0, r1; uniform float thru, relA, relB;
 vec4 wall(sampler2D S, vec3 ro, vec3 rd, float asp, float rel, float open, float soft, float halo, float j, out float dist){   // ro, rd in the space of the wall
@@ -92,7 +92,8 @@ vec4 wall(sampler2D S, vec3 ro, vec3 rd, float asp, float rel, float open, float
   vec2 h = ro.xy + rd.xy*dist, sl = clamp(rd.xy/rd.z, vec2(-1.6), vec2(1.6)), g = h; float z = 0.;
   if (rel > .001) for (int i=0;i<5;i++){ vec2 q = clamp(vec2(g.x/asp, g.y)+.5, 0., 1.); z = mix(z, max(textureLod(S, q, 3.).a-.35, 0.)*rel, .6); g = h + sl*z; }
   vec2 q = vec2(g.x/asp, g.y)+.5, out2 = max(abs(q-.5)-.5, 0.)*vec2(asp, 1.); float d = length(out2);
-  float l = max(6.6*pow(smoothstep(0., .13, d), .42), soft); q += (vec2(j, fract(j*7.13))-.5)*exp2(l)/W*1.7*vec2(1.,W/H)*step(1e-4, d); q = 1.-abs(1.-abs(q)); vec4 c = textureLod(S, q, l);
+  float l = max(6.4*pow(smoothstep(0., .07, d), .35), soft); vec2 e2 = clamp(q, 0., 1.); q = e2-(q-e2)*.22;   // past the edge: its colours only, never a mirrored face
+  q += (vec2(j, fract(j*7.13))-.5)*exp2(l)/W*1.7*vec2(1.,W/H)*step(1e-4, d); q = 1.-abs(1.-abs(q)); vec4 c = textureLod(S, q, l);
   float a = d > 0. ? (1.-smoothstep(.0, .55, d))*mix(1., halo, smoothstep(0., .02, d)) : 1.; if (open > 0.) a *= smoothstep(open-.45, open, length(h/vec2(max(asp,.7),1.))*1.15);
   return vec4(c.rgb, a);
 }
