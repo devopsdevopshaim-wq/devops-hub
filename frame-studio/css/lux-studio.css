@@ -654,3 +654,8 @@ body.no-net .ax-cloud-note { color: #e5a14d; opacity: 1; }
 .ai-var img { width: 100%; aspect-ratio: auto; max-height: 52vh; object-fit: contain; border-radius: 10px; background: #000; }
 .ai-var b { font-size: 15px; }
 .ai-var:hover, .ai-var:focus-visible { transform: translateY(-2px); border-color: var(--champagne, #D6B77E); }
+
+/* the seconds of a work, inside the ring */
+#busy i { grid-area: 1 / 1; width: 148px; height: 148px; -webkit-mask: radial-gradient(circle, transparent 65%, #000 66.5%); mask: radial-gradient(circle, transparent 65%, #000 66.5%); }
+#busy-sec { grid-area: 1 / 1; place-self: center; display: grid; justify-items: center; line-height: 1; color: #FFF1C9; font-variant-numeric: tabular-nums; }
+#busy-sec u { text-decoration: none; font-size: 50px; font-weight: 800; } #busy-sec small { font-size: 15px; margin-top: 4px; }

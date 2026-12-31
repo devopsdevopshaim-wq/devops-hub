@@ -18,9 +18,11 @@
     close: close, isOn: function () { return !!fr && !fr.hidden; }, installed: !!window.FSDesktop,
     can: function () { return FS.can ? FS.can('clean') : true; }, mark: function (c) { return FS.planBand ? FS.planBand(c) : c; }, ask: function (b) { return FS.askServer(b); },
     /* the marked photos, or all of them */
-    photos: function () { var m = FS.marked(); return (m.length ? m : FS.state.photos).slice(0, 60).map(function (p) { return { id: p.id, name: p.name || '', w: p.doc.w, h: p.doc.h, mm: p.doc.mm || null }; }); },
-    photo: function (id, max) {
-      var p = FS.state.photos.find(function (x) { return x.id === id; }); if (!p) return Promise.reject(new Error('gone'));
+    photos: function (all) { var m = all ? [] : FS.marked(); return (m.length ? m : FS.state.photos).map(function (p) { return { id: p.id, name: p.name || '', w: p.doc.w, h: p.doc.h, mm: p.doc.mm || null }; }); },
+    /* own: the photo itself at its own size, without the frame and not at the size of the print (a small magnet has few pixels: the owner saw blurred photos) */
+    photo: function (id, max, own) {
+      var p = FS.state.photos.find(function (x) { return String(x.id) === String(id); }); if (!p) return Promise.reject(new Error('gone'));
+      if (own) return fetch(p.src).then(function (r) { return r.blob(); });
       return new Promise(function (ok, no) { try { FS.renderFull(p, Math.min(1, max / Math.max(p.doc.w, p.doc.h)), false).toBlob(function (b) { if (b) ok(b); else no(new Error('blob')); }, 'image/jpeg', 0.95); } catch (e) { no(e); } });
     },
     /* the people studio of the editor (designer/js/figures.js): faces, a look on everybody or on one person with the studio's
@@ -41,6 +43,7 @@
     take: function (list) {
       var S = FS.state, first = S.photos.length;
       return list.reduce(function (q, f) { return q.then(function () { return FS.addPhotoFile(new File([f.blob], f.name, { type: f.blob.type })); }).then(function (p) {
+        if (f.photo) { p.doc.photo.adj = Object.assign({}, FS.ADJ0); if (FS.snap) FS.snap(p); return; }   /* an edited photo: the size and the frame of any photo that is added */
         var im = FS.img(p.src); if (f.mm) FS.applyFormat(p.doc, 'cm', im, f.mm[0], f.mm[1]); else FS.applyFormat(p.doc, 'orig', im); p.doc.frame = null; p.doc.photo.adj = Object.assign({}, FS.ADJ0);   /* the automatic look is for photos: a finished design keeps its colours */
          p.doc.layers = []; FS.fitPhoto(p.doc, im); p.collage = true; if (FS.snap) FS.snap(p);
       }); }, Promise.resolve()).then(function () {

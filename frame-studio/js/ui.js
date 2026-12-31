@@ -6,8 +6,15 @@
 
   /* ---------- helpers shared with the other files ---------- */
   /* the busy sign; with onStop it shows "⏹ עצירה" (an AI run can be stopped in the middle) */
+  /* the seconds of the work, large in the middle of the turning ring (the owner, v298). A sign that closes and opens again at once is the same work. */
+  var bT0 = 0, bInt = 0, bEnd = 0;
+  function clock(on) {
+    var c = $('#busy-sec'); if (!on) { if (bInt) { clearInterval(bInt); bInt = 0; bEnd = Date.now(); } return; }
+    if (bInt) return; if (!c) { c = document.createElement('b'); c.id = 'busy-sec'; c.setAttribute('role', 'timer'); c.innerHTML = '<u>0</u><small>שניות</small>'; $('#busy').insertBefore(c, $('#busy-msg')); }
+    if (!bT0 || Date.now() - bEnd > 400) bT0 = Date.now(); function tell() { var s = Math.floor((Date.now() - bT0) / 1000); c.firstChild.textContent = s < 60 ? s : Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); c.lastChild.textContent = s < 60 ? 'שניות' : 'דקות'; } tell(); bInt = setInterval(tell, 250);
+  }
   FS.busy = function (msg, onStop) {
-    var b = $('#busy'), st = $('#busy-stop'); if (msg) { $('#busy-msg').textContent = msg; b.hidden = false; } else b.hidden = true;
+    clock(!!msg); var b = $('#busy'), st = $('#busy-stop'); if (msg) { $('#busy-msg').textContent = msg; b.hidden = false; } else b.hidden = true;
     if (st) { if (onStop !== undefined || !msg) st.hidden = !(msg && onStop); if (onStop) st.onclick = function () { st.hidden = true; $('#busy-msg').textContent = 'עוצר…'; onStop(); }; }
   };
   FS.dialog = function (title, html, wide) {

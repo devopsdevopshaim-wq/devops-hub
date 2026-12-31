@@ -38,6 +38,7 @@ js/ai-designs.js	שיש
 js/ai-designs.js	תימנ
 js/ai-studio.js	עיצובים, עם הפנים האמיתיות
 js/ai-studio.js	על הדמויות:
+js/ai-studio.js	תמונות · ⏱
 js/ai.js	ה־AI צייר יד או זרוע מיותרת, אז התמונה לא הוחלה. כדאי לנסות שוב.
 js/deals.js	value="חברה">חברה בע״מ
 js/deals.js	value="מורשה">עוסק מורשה

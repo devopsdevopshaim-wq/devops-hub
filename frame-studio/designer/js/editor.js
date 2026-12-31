@@ -141,6 +141,13 @@
   /* fits a page made for one size into another: what covered the page still covers it, the rest keeps its shape in the middle */
   E.refit = function (p, w, h, W, H) { var k = Math.min(W / w, H / h), ox = (W - w * k) / 2, oy = (H - h * k) / 2; p.els.forEach(function (e) { var o = JSON.parse(JSON.stringify(e)), fw = !e.r && e.t !== 'text' && e.x <= w * 0.02 && e.x + e.w >= w * 0.98, fh = !e.r && e.t !== 'text' && e.y <= h * 0.02 && e.y + e.h >= h * 0.98; scaleEl(e, o, k); e.x = ox + o.x * k; e.y = oy + o.y * k; if (fw) { e.x = o.x * W / w; e.w = o.w * W / w; } if (fh) { e.y = o.y * H / h; e.h = o.h * H / h; } else if (fw && o.y <= 0) { e.h += e.y - o.y * k; e.y = o.y * k; } else if (fw && o.y + o.h >= h * 0.99) e.h = H + (o.y + o.h - h) * k - e.y; }); return p; };
   E.resize = function (W, H, mm) { var d = E.d; E.stopTyping(); d.pages.forEach(function (p) { E.refit(p, d.w, d.h, W, H); }); d.w = W; d.h = H; d.mm = mm || null; E.sel = []; E.commit(); E.fitView(); TZ.ui.all(); };
+  /* many photos at once: the first on the open page when it is empty, each of the others on a page of its own; one step of undo */
+  E.putPhotos = function (L) {
+    E.stopTyping(); var P = E.d.pages, from = E.pi + (E.page().els.length ? 1 : 0), els = L.map(function (ph, i) {
+      var k = Math.min(E.d.w / ph.w, E.d.h / ph.h), e = { t: 'img', k: 'rect', w: ph.w * k, h: ph.h * k, img: ph.id, id: TZ.uid() }; e.x = (E.d.w - e.w) / 2; e.y = (E.d.h - e.h) / 2; E.d.assets[ph.id] = ph.src;
+      if (from + i > E.pi) P.splice(from + i, 0, { id: TZ.uid(), bg: { c: '#ffffff' }, els: [e] }); else P[E.pi].els.push(e); return e;
+    }); E.pi = from; E.sel = [els[0].id]; E.done(); TZ.ui.pages(); return els;
+  };
   E.putPhoto = function (ph, at) { var id = ph.id; E.d.assets[id] = ph.src; var e = E.one(), t = at && hit(at); if (t && t.t === 'img') e = t; else if (at) e = null; if (e && e.t === 'img') { e.img = id; e.cx = e.cy = 0.5; e.z = 1; delete e.cut; delete e.img0; E.sel = [e.id]; TZ.image(ph.src); E.done(); return; } var k = Math.min(E.d.w * 0.6 / ph.w, E.d.h * 0.6 / ph.h); TZ.image(ph.src); E.add({ t: 'img', k: 'rect', w: ph.w * k, h: ph.h * k, img: id }, at); };
 
   E.init = function () {
