@@ -97,7 +97,7 @@
     FS.dialog('🎬 סרטון הדרכה · אופטימוס', '<video class="hp-video" src="' + FS.filmSrc('mp4') + '" poster="' + FS.filmSrc('jpg') + '" controls autoplay playsinline preload="auto"></video>' +
       '<p class="hp-f">עוצרים בכל רגע ומנסים בתוכנה. הסרטון תמיד זמין בכפתור 🎬 סרטון הדרכה למעלה, ליד ❓ עזרה.</p>', true);
   };
-  FS.helpWelcome = function () { var seen = null; try { seen = localStorage.getItem('fs-guide-seen'); } catch (e) { /* private mode */ } if (!seen && !document.body.classList.contains('gated')) FS.helpGuide(); };
+  FS.helpWelcome = function () { var seen = null; try { seen = localStorage.getItem('fs-guide-seen'); } catch (e) { /* private mode */ } if (!seen && !document.body.classList.contains('dz-on') && !document.body.classList.contains('gated')) FS.helpGuide(); };
   function button() {
     var host = document.querySelector('#mt .mt-acts'); if (!host || document.getElementById('help-btn')) return;
     var b = document.createElement('button'); b.id = 'help-btn'; b.type = 'button'; b.className = 'mt-btn'; b.textContent = '❓ עזרה';

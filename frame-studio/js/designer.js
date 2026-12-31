@@ -6,6 +6,7 @@
   var FS = window.FS; if (!FS || !FS.addPhotoFile) return;
   var fr = null, back = null;
   function close() { if (!fr) return; fr.hidden = true; document.body.classList.remove('dz-on'); if (back && back.isConnected) back.focus(); back = null; }
+  var quiet = 0;
   function loose(blob) { return FS.loadImg(URL.createObjectURL(blob)); }
   FS.designer = {
     open: function () {
@@ -29,7 +30,12 @@
       return FS.getLandmarker().then(function (lm) { return l.filter(function (f) { if (f.score >= 0.82) return true; var s = Math.max(f.w, f.h) * 1.9, c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').drawImage(im, f.x + f.w / 2 - s / 2, f.y + f.h / 2 - s / 2, s, s, 0, 0, 320, 320); return (lm.detect(c).faceLandmarks || []).length > 0; }); }, function () { return l; }); }).then(function (l) { return l.sort(function (a, b) { return a.x - b.x; }).slice(0, 16); }); }); },
     limbs: function (canvas, n) { return FS.checkBodies(canvas, n); },
     marks: function (canvas) { return FS.getLandmarker().then(function (l) { return (l.detect(canvas).faceLandmarks || [])[0] || null; }); },
-    restyle: function (blob, words, drawn, face) { return loose(blob).then(function (im) { return FS.restyleTry({ src: im.src, doc: {}, _person: face || null }, FS.lookWords(words, drawn)); }).then(function (im) { return fetch(im.src).then(function (r) { return r.blob(); }); }); },
+    /* quick: 1280 instead of 1536 on the long side. Nothing is asked in a dialog: the editor lies over the studio */
+    restyle: function (blob, words, drawn, face, quick) {
+      quiet++; FS._aiQuiet = true; function end() { if (!--quiet) FS._aiQuiet = false; }
+      return loose(blob).then(function (im) { return FS.restyleTry({ src: im.src, doc: {}, _person: face || null, _L: quick ? 1280 : 0 }, FS.lookWords(words, drawn)).then(function (r) { URL.revokeObjectURL(im.src); return r; }, function (e) { URL.revokeObjectURL(im.src); throw e; }); }).then(function (im) { return fetch(im.src).then(function (r) { return r.blob(); }); }).then(function (b) { end(); return b; }, function (e) { end(); throw e; });
+    },
+    warm: function () { if (FS.getLandmarker) FS.getLandmarker().catch(function () {}); }, lanes: function () { return navigator.onLine === false || FS.aiEngine && FS.aiEngine() === 'local' ? 1 : 6; },
     stop: function () { FS.aiStop(); }, why: function (m) { return FS.aiError(m); },
     /* finished pages: each one a page of its real size, marked, in the magnets workspace. The studio's frame is not added on top. */
     take: function (list) {

@@ -3,7 +3,7 @@
    this device without internet. Canvas in, canvas out; the screen is js/people-studio.js. */
 (function () {
   'use strict';
-  var TZ = window.TZ, F = TZ.fig = {}, BASE = new URL(window.TZ_MODELS || '../', location.href).href, w = null, wait = {}, n = 0;
+  var TZ = window.TZ, F = TZ.fig = TZ.fig || {}, BASE = new URL(window.TZ_MODELS || '../', location.href).href, w = null, wait = {}, n = 0;
   function cv(a, b) { return TZ.canvas(Math.max(1, Math.round(a)), Math.max(1, Math.round(b))); }
   function px(c) { return c.getContext('2d', { willReadFrequently: true }); }
   function copy(c) { var d = cv(c.width, c.height); px(d).drawImage(c, 0, 0); return d; } F.copy = copy;
@@ -179,9 +179,20 @@
   /* ---------- the background ---------- */
   function stat(c, m, inside) { var W = 96, H = 96, d = px(to(c, W, H)).getImageData(0, 0, W, H).data, a = m ? px(to(m, W, H)).getImageData(0, 0, W, H).data : null, s = [0, 0, 0], k = 0; for (var i = 0; i < d.length; i += 4) { var u = a ? (inside ? a[i + 3] : 255 - a[i + 3]) / 255 : 1; if (u < 0.5) continue; for (var j = 0; j < 3; j++) s[j] += d[i + j]; k++; } return k ? s.map(function (v) { return v / k; }) : [128, 128, 128]; }
   /* bg: {c: colour} | {g: [a, b]} | {blur: 0..1} | {pic: canvas}; the people take a little of a picture's light */
+  /* the photo without its people, their places filled from the colours around them: only good enough to be blurred. A blur of the
+     whole photo drew the hair and the clothes out into a dark halo round everybody */
+  function plate(c, m) {
+    var W = c.width, H = c.height, k = Math.min(1, 480 / Math.max(W, H)), w = Math.round(W * k), h = Math.round(H * k), g = cv(w, h), y = px(g), i;
+    y.filter = 'blur(' + (Math.max(w, h) * 0.008).toFixed(1) + 'px)'; for (i = 0; i < 6; i++) y.drawImage(m, 0, 0, w, h);   /* the people, a little wider */
+    var a = cv(w, h), x = px(a); x.drawImage(c, 0, 0, w, h); x.globalCompositeOperation = 'destination-out'; x.drawImage(g, 0, 0); x.drawImage(g, 0, 0);
+    var o = cv(w, h), z = px(o); z.drawImage(a, 0, 0); z.globalCompositeOperation = 'destination-over';
+    [6, 16, 40, 100, 220].forEach(function (r) { var t = cv(w, h), q = px(t); q.filter = 'blur(' + r + 'px)'; q.drawImage(a, 0, 0); q.filter = 'none'; for (var n = 0; n < 5; n++) q.drawImage(t, 0, 0); z.drawImage(t, 0, 0); });
+    z.drawImage(c, 0, 0, w, h);
+    var b = cv(W, H), v = px(b); v.drawImage(c, 0, 0); v.globalCompositeOperation = 'destination-out'; v.drawImage(g, 0, 0, W, H); v.drawImage(g, 0, 0, W, H); v.globalCompositeOperation = 'destination-over'; v.imageSmoothingQuality = 'high'; v.drawImage(o, 0, 0, W, H); return b;
+  }
   F.backdrop = function (c, m, bg) {
     var W = c.width, H = c.height, o = cv(W, H), x = px(o), f = F.cutout(c, m); if (bg.none) return f;
-    if (bg.blur) { var r = Math.max(W, H) * 0.004 + Math.max(W, H) * 0.03 * bg.blur, b = bg.plate || c; x.filter = 'blur(' + r + 'px)'; x.drawImage(b, -r * 2, -r * 2, W + r * 4, H + r * 4); x.filter = 'none'; }
+    if (bg.blur) { var r = Math.max(W, H) * 0.004 + Math.max(W, H) * 0.03 * bg.blur, b = plate(c, m); x.filter = 'blur(' + r + 'px)'; x.drawImage(b, -r * 2, -r * 2, W + r * 4, H + r * 4); x.filter = 'none'; }
     else if (bg.pic) { var k = Math.max(W / bg.pic.width, H / bg.pic.height); x.imageSmoothingQuality = 'high'; x.drawImage(bg.pic, (W - bg.pic.width * k) / 2, (H - bg.pic.height * k) / 2, bg.pic.width * k, bg.pic.height * k); var s = stat(bg.pic), l = (s[0] + s[1] + s[2]) / 3 || 1, y = px(f), t = s.map(function (v) { return Math.round(255 * Math.min(1, 0.86 + 0.14 * v / Math.max(s[0], s[1], s[2]))); }), dim = Math.min(1, 0.82 + l / 255 * 0.36); y.globalCompositeOperation = 'source-atop'; y.globalAlpha = 1; var tint = cv(W, H), z = px(tint); z.fillStyle = 'rgb(' + t.map(function (v) { return Math.round(v * dim); }).join() + ')'; z.fillRect(0, 0, W, H); z.globalCompositeOperation = 'destination-in'; z.drawImage(m, 0, 0, W, H); y.globalCompositeOperation = 'multiply'; y.drawImage(tint, 0, 0); y.globalCompositeOperation = 'destination-in'; y.drawImage(m, 0, 0, W, H); }
     else { if (bg.g) { var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, bg.g[0]); g.addColorStop(1, bg.g[1]); x.fillStyle = g; } else x.fillStyle = bg.c; x.fillRect(0, 0, W, H); }
     x.drawImage(f, 0, 0); return o;
@@ -227,8 +238,8 @@
     });
   };
   /* a look on everybody, or on one person while the others stay as photographed */
-  F.look = function (c, k, face) { if (F.hollow(c)) return F.keepHollow(c, function (q) { return F.look(q, { w: k.w.replace(/\. Behind them,[\s\S]*$/, '') + '. This person was cut out of a group photo: hands, arms and clothes of other people are removed, and what is cut off is completed naturally' + F.WALL, d: k.d }, face); }); return blob(c, 'image/jpeg', 0.95).then(function (b) { return TZ.host.restyle(b, k.w, !!k.d, face || null); }).then(fromBlob); };
-  F.free = function (c, text, face) { if (F.bad(text)) return Promise.reject(new Error('bad-words')); return english(text).then(function (t) { return F.look(c, { w: 'Dress and stage each person like this: ' + t + '. Everyone stays fully and modestly dressed, no weapons' }, face); }); };
+  F.look = function (c, k, face, quick) { if (F.hollow(c)) return F.keepHollow(c, function (q) { return F.look(q, { w: k.w.replace(/\. Behind them,[\s\S]*$/, '') + '. This person was cut out of a group photo: hands, arms and clothes of other people are removed, and what is cut off is completed naturally' + F.WALL, d: k.d }, face, quick); }); return blob(c, 'image/jpeg', 0.95).then(function (b) { return TZ.host.restyle(b, k.w, !!k.d, face || null, !!quick); }).then(fromBlob); };
+  F.free = function (c, text, face, quick) { if (F.bad(text)) return Promise.reject(new Error('bad-words')); return english(text).then(function (t) { return F.look(c, { w: 'Dress and stage each person like this: ' + t + '. Everyone stays fully and modestly dressed, no weapons' }, face, quick); }); };
 
   /* ---------- the face: small, natural corrections drawn from the face's own landmarks ---------- */
   var OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109], EYE = [[33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7], [263, 466, 388, 387, 386, 385, 384, 398, 362, 382, 381, 380, 374, 373, 390, 249]], BROW = [[70, 63, 105, 66, 107, 55, 65, 52, 53, 46], [300, 293, 334, 296, 336, 285, 295, 282, 283, 276]], LIPS = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146], MOUTH = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95], NOSE = [98, 97, 2, 326, 327, 294, 278, 344, 1, 115, 48, 64], UNDER = [[33, 7, 163, 144, 145, 153, 154, 155, 133, 128, 121, 120, 119, 118, 117, 111], [263, 249, 390, 373, 374, 380, 381, 382, 362, 357, 350, 349, 348, 347, 346, 340]];
@@ -258,7 +269,7 @@
   };
 
   /* ---------- the looks: the editor's own, on the people themselves ---------- */
-  F.CATS = [['wear', 'אופנה'], ['event', 'אירוע'], ['world', 'עולמות'], ['draw', 'איור']];
+  F.CATS = [['', 'הכול'], ['wear', 'אופנה'], ['event', 'אירוע'], ['job', 'מקצועות'], ['world', 'עולמות'], ['era', 'תקופות'], ['trip', 'מסביב לעולם'], ['feast', 'חגים ועונות'], ['draw', 'איור']];
   F.LOOKS = [
     ['f1', 'wear', 'קוטור שנהב', ['#efe6d6', '#b89f7a'], 'Dress each person in sculptural ivory haute couture: each woman in a high-necked gown with folded silk petals and long sleeves, each man in an ivory double-breasted silk suit. Behind them, a seamless warm grey studio wall with soft window light'],
     ['f2', 'wear', 'קטיפה בחצות', ['#1f2552', '#0d0f22'], 'Dress each person in deep midnight-blue velvet evening wear: each woman in a long-sleeved velvet gown, each man in a velvet dinner jacket with satin lapels and a white shirt. Behind them, a dark library lounge with brass lamps'],
@@ -284,5 +295,5 @@
     ['f22', 'draw', 'ציור שמן', ['#8a5a2b', '#e3c08a'], 'Turn the whole photo into a classical oil painting portrait on canvas, rich warm colours, visible fine brush strokes, glowing light on the faces, correct faces', 1],
     ['f23', 'draw', 'פוסטר נסיעות', ['#e4572e', '#17a398'], 'Turn the whole photo into a vintage travel poster illustration of the 1950s, simplified flat shapes, warm limited colours, grainy print texture, clean correct faces', 1],
     ['f24', 'draw', 'גזירי נייר', ['#f6d6ad', '#d1495b'], 'Turn the whole photo into layered paper-cut art, crisp coloured paper layers with soft shadows, delicate details, clean correct faces', 1]
-  ].map(function (l) { return { id: l[0], cat: l[1], name: l[2], c: l[3], w: l[4], d: l[5] }; });
+  ].map(function (l) { return { id: l[0], cat: l[1], name: l[2], c: l[3], w: l[4], d: l[5] }; }).concat(F.MORE || []);
 })();

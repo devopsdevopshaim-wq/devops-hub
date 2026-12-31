@@ -14,6 +14,6 @@
     if (navigator.onLine === false || !FS.askServer) return Promise.resolve({ ok: true, seen: false });
     var W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, k = Math.min(1, 1152 / Math.max(W, H)), c = FS.canvas(Math.round(W * k), Math.round(H * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
     var ask = FS.askServer({ action: 'ai', tag: 'photo', prompt: Q, image: c.toDataURL('image/jpeg', 0.88).split(',')[1], mime: 'image/jpeg' }).then(function (r) { var m = /\{[\s\S]*\}/.exec(r && r.ok && r.text || ''), j = m ? JSON.parse(m[0]) : null, bad = FS.handsWrong(j, n); return { ok: !bad, seen: !!j, why: bad }; }).catch(function () { return { ok: true, seen: false }; });
-    return Promise.race([ask, new Promise(function (ok) { setTimeout(function () { ok({ ok: true, seen: false }); }, 15000); })]);
+    return Promise.race([ask, new Promise(function (ok) { setTimeout(function () { ok({ ok: true, seen: false }); }, 9000); })]);
   };
 })();
