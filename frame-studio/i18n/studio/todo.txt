@@ -40,6 +40,7 @@ js/ai-studio.js	עיצובים, עם הפנים האמיתיות
 js/ai-studio.js	על הדמויות:
 js/ai-studio.js	תמונות · ⏱
 js/ai.js	ה־AI צייר יד או זרוע מיותרת, אז התמונה לא הוחלה. כדאי לנסות שוב.
+js/clip.js	סרטון לאירוע
 js/deals.js	value="חברה">חברה בע״מ
 js/deals.js	value="מורשה">עוסק מורשה
 js/deals.js	value="פטור">עוסק פטור
@@ -74,6 +75,7 @@ js/eye-sort.js	👁️ בודק עיניים ומבט ·
 js/eye-sort.js	👁️ מיון לפי עיניים ומבט
 js/eye-sort.js	👁️ מכין את בדיקת העיניים…
 js/frame-link.js	" maxlength="40" aria-label="שם המסגרת">
+js/home.js	התמונות קמות לחיים: סרטון של עד 30 שניות עם מוזיקה וכיתוב
 js/invite.js	","names":"the celebrants as printed, e.g. נועה & דניאל","title":"a short heading for a photo magnet, Hebrew","date":"YYYY-MM-DD or empty","time":"HH:MM or empty","venue":"place name or empty",
 js/mate.js	עם הפנים האמיתיות
 js/mate.js	👁️ מיון: עיניים פקוחות ומבט למצלמה

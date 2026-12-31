@@ -7,6 +7,7 @@
      strips   🎞️ סטריפים 7.5×20    2 or 3 photos in a column (strips.js), two strips on a 15×20 sheet
      settings ⚙️ הגדרות            printer, driver, page size, instant print, summaries, business details
      designer 🖌️ עורך מוגדל        the big editor over the whole window (designer.js), the wide button above the six
+     clip     🎬 סרטון לאירוע      photos that come to life, a film of up to 30 seconds (clip.js, clip/), a wide button
    "🏠 ראשי" (fixed, top) or the Home key comes back. The last choice is kept ('fs-home-mode'); body[data-mode] lets the CSS
    hide what a mode does not use. */
 (function () {
@@ -22,13 +23,14 @@
     ['qr', '📱', 'QR לאפליקציה', 'הקוד של האורחים: על המסך, להעתקה או להדפסה'],
     ['strips', '🎞️', 'סטריפים 7.5×20', '2 או 3 תמונות בעמודה, שני סטריפים בדף 15×20'],
     ['settings', '⚙️', 'הגדרות', 'מדפסת, דרייבר, גודל דף, סיכומים ועוד'],
-    ['designer', '🖌️', 'עורך מוגדל', 'תבניות, טקסט, שכבות והסרת רקע על כל המסך']
+    ['designer', '🖌️', 'עורך מוגדל', 'תבניות, טקסט, שכבות והסרת רקע על כל המסך'],
+    ['clip', '🎬', 'סרטון לאירוע', 'התמונות קמות לחיים: סרטון של עד 30 שניות עם מוזיקה וכיתוב']
   ];
   var el = document.createElement('div'); el.id = 'fs-home'; el.setAttribute('dir', 'rtl'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'מסך הבית');
   el.innerHTML = '<div class="hm-in"><header class="hm-head"><h1>מה עושים עכשיו?</h1><p class="hm-sub" id="hm-sub"></p></header>' +
-    '<button type="button" class="hm-tile hm-wide hm-dz" data-mode="designer"><span class="hm-ic">🖌️</span><span><b>עורך מוגדל</b><small>תבניות, טקסט, שכבות והסרת רקע על כל המסך</small></span><kbd>7</kbd></button><div class="hm-grid">' + MODES.slice(0, 6).map(function (m, i) {
+    '<button type="button" class="hm-tile hm-wide hm-dz" data-mode="designer"><span class="hm-ic">🖌️</span><span><b>עורך מוגדל</b><small>תבניות, טקסט, שכבות והסרת רקע על כל המסך</small></span><kbd>7</kbd></button><button type="button" class="hm-tile hm-wide hm-dz" data-mode="clip"><span class="hm-ic">🎬</span><span><b>סרטון לאירוע</b><small>התמונות קמות לחיים: סרטון של עד 30 שניות עם מוזיקה וכיתוב</small></span><kbd>8</kbd></button><div class="hm-grid">' + MODES.slice(0, 6).map(function (m, i) {
       return '<button type="button" class="hm-tile" data-mode="' + m[0] + '"><span class="hm-ic">' + m[1] + '</span><b>' + m[2] + '</b><small>' + m[3] + '</small><kbd>' + (i + 1) + '</kbd></button>';
-    }).join('') + '</div><button type="button" class="hm-tile hm-wide" data-mode="frames"><span class="hm-ic">🔗</span><span><b>מסגרות מלקוחות</b><small>שולחים קישור, הלקוח מעצב מסגרת לבד, והיא מגיעה לכאן</small></span><em id="hm-fl-n" hidden></em></button><p class="hm-foot">המקשים 1–7 בוחרים · <kbd>Home</kbd> חוזר לכאן · התמונות והסימונים נשמרים בין המצבים</p></div>';
+    }).join('') + '</div><button type="button" class="hm-tile hm-wide" data-mode="frames"><span class="hm-ic">🔗</span><span><b>מסגרות מלקוחות</b><small>שולחים קישור, הלקוח מעצב מסגרת לבד, והיא מגיעה לכאן</small></span><em id="hm-fl-n" hidden></em></button><p class="hm-foot">המקשים 1–8 בוחרים · <kbd>Home</kbd> חוזר לכאן · התמונות והסימונים נשמרים בין המצבים</p></div>';
   document.body.appendChild(el);
   var btn = document.createElement('button'); btn.type = 'button'; btn.id = 'fs-home-btn'; btn.title = 'מסך הבית (Home)'; btn.innerHTML = '🏠 <span>ראשי</span> <em id="hm-mode-name"></em>';
   document.body.appendChild(btn);
@@ -47,6 +49,7 @@
   }
   function go(m) {
     if (m === 'designer') { if (FS.designer) FS.designer.open(); return; }
+    if (m === 'clip') { if (FS.clip) FS.clip.open(); return; }
     hide();
     if (m === 'magnets' || m === 'ai') { setMode(m); if (FS.booth && FS.booth.isOn()) FS.booth.close(); FS.mate.show(m === 'ai' ? 'ai' : 'main'); return; }
     if (m === 'booth') { setMode(m); if (FS.booth) FS.booth.open(); return; }
@@ -104,7 +107,7 @@
     var tag = (e.target && e.target.tagName) || '';
     if (/INPUT|TEXTAREA|SELECT/.test(tag) || e.target.isContentEditable) return;
     if (e.key === 'Home' && !(FS.booth && FS.booth.isOn())) { e.preventDefault(); show(); return; }
-    if (!el.hidden && /^[1-7]$/.test(e.key)) { e.preventDefault(); go(MODES[+e.key - 1][0]); }
+    if (!el.hidden && /^[1-8]$/.test(e.key) && MODES[+e.key - 1]) { e.preventDefault(); go(MODES[+e.key - 1][0]); }
     else if (!el.hidden && e.key === 'Escape' && mode) { hide(); }
   });
   FS.home = { show: show, hide: hide, go: go, mode: function () { return mode; } };

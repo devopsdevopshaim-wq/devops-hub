@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<!-- copied by tools/sync-clip.py: edit it in project-2026-01-19/event-video -->
+<meta name="robots" content="noindex">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>פריים קליפ</title>
+<meta name="description" content="סרטון של עד 30 שניות לאירוע מהתמונות שלכם, עם אנשים שזזים, סצנות תלת־ממד, כיתוב ומוזיקה.">
+<meta name="theme-color" content="#131a2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d6264f'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top">
+  <a class="brand" href="./" data-act="home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M12 9l12 7-12 7z"/></svg>פריים קליפ</a>
+  <div id="tools" hidden>
+    <button class="ic" data-act="undo" id="undo" aria-label="ביטול פעולה"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h4"/></svg></button>
+    <button class="ic" data-act="redo" id="redo" aria-label="ביצוע מחדש"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4"/></svg></button>
+    <span id="saved" role="status"></span>
+    <button class="main" data-act="export">שמירת הסרטון</button>
+  </div>
+</header>
+
+<main id="start">
+  <section class="hero">
+    <div class="intro">
+      <h1>התמונות שלכם קמות לחיים</h1>
+      <p>בוחרים כמה תמונות, כותבים מה קורה בכל אחת, ומקבלים סרטון של עד 30 שניות לאירוע, עם אנשים שזזים, כיתוב ומוזיקה.</p>
+      <label class="drop" id="drop"><input type="file" id="files" multiple accept="image/*,video/*"><b>בחירת תמונות</b><span>אפשר גם לגרור לכאן, וגם קטעי וידאו קצרים</span></label>
+      <div id="picked" class="picked"></div>
+      <button class="link" data-act="samples">אין תמונות ליד? נסו עם תמונות לדוגמה</button>
+    </div>
+    <div class="show"><video id="demo" src="assets/demo.mp4" poster="assets/demo.jpg" muted loop playsinline autoplay></video><p>שש תמונות, ארבע מהן קמו לחיים עם המודל Wan 2.2. גם האנשים שבתמונות נוצרו בבינה מלאכותית</p></div>
+  </section>
+  <form class="setup" id="setup">
+    <fieldset><legend>איזה אירוע?</legend><div class="chips" id="events"></div></fieldset>
+    <div class="row">
+      <label class="f">שמות או כותרת<input id="names" maxlength="60" autocomplete="off"></label>
+      <label class="f">תאריך או מקום<input id="date" maxlength="60" autocomplete="off" placeholder="12.6 | גני התערוכה"></label>
+    </div>
+    <div class="row">
+      <fieldset><legend>אורך</legend><div class="chips" id="lens"></div></fieldset>
+      <fieldset><legend>איפה יראו אותו?</legend><div class="chips" id="asps"></div></fieldset>
+    </div>
+    <button class="main big" id="build">בניית הסרטון</button>
+  </form>
+  <section id="mine" hidden><h2>הסרטונים שלי</h2><div class="cards" id="projects"></div></section>
+  <section class="joinband"><div><h2>כבר יש לכם סרטון מהאירוע?</h2><p>אפשר לשלב בו את הקליפ: בפתיחה, בסוף או בכל רגע באמצע. מקבלים קובץ אחד מוכן.</p></div><button data-act="join">שילוב בסרטון קיים</button></section>
+  <footer>
+    <h2>מה חובר כאן</h2>
+    <p>המערכת מאחדת את הכלים שנבנו קודם בנפרד: עורך הסרטונים <a href="https://claude.ai/artifact/Y1H8vuweVuaJe62mwckWsF">Lmovie</a>, קליפי התמונות של <a href="https://devopsdevopshaim-wq.github.io/devops-hub/events-hub/">פריים אירועים</a>, הציור מתמונה של סטודיו הקומיקס, הדמויות של <a href="https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/">פריים מגנטים</a> והחיבור ל־Veo מ<a href="../studio/">הסטודיו לאדריכלות</a>. האתרים המקוריים נשארו כמו שהם.</p>
+    <p><a href="CREDITS.md">רישיונות וקרדיטים</a></p>
+  </footer>
+</main>
+
+<main id="editor" hidden>
+  <section id="stage">
+    <div id="screen"><canvas id="cv"></canvas><div id="busy" hidden></div><button id="bigplay" data-act="play" aria-label="ניגון"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></button></div>
+    <div id="transport"><button class="ic" data-act="play" id="playb" aria-label="ניגון ועצירה"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="מיקום בסרטון"><output id="clock" dir="ltr">0:00</output></div>
+    <div id="strip" role="listbox" aria-label="השוטים בסרטון"></div>
+  </section>
+  <aside>
+    <nav id="tabs" role="tablist"></nav>
+    <div id="panel" role="tabpanel"></div>
+  </aside>
+</main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="more" multiple hidden accept="image/*,video/*"><input type="file" id="clips" multiple hidden accept="video/*"><datalist id="acts"></datalist><input type="file" id="song" hidden accept="audio/*">
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

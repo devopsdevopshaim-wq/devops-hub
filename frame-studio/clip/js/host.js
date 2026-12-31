@@ -1,0 +1,19 @@
+// Inside אופטימוס (devops-hub/frame-studio, js/clip.js) the page runs in a frame of the same site: a way back and the studio's
+// photos in one press. On its own address nothing here changes the page.
+const MAX = 10;
+let host = null; try { if (parent !== window) host = parent.FS?.clip || null; } catch { /* a frame of another site */ }
+
+export function connect(add) {
+  if (!host) return; document.documentElement.classList.add('hosted');
+  const back = document.createElement('button'); back.type = 'button'; back.id = 'back'; back.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span>לאופטימוס</span>'; back.onclick = () => host.close();
+  document.querySelector('#top').prepend(back);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'bring'; b.id = 'bring'; document.querySelector('#drop').after(b);
+  const list = () => host.photos().slice(0, MAX);      // the marked ones, or all of them: an event holds hundreds, a clip of 30 seconds about ten
+  const draw = () => { const n = host.photos().length; b.hidden = !n; b.textContent = n === 1 ? 'להביא את התמונה מאופטימוס' : n <= MAX ? `להביא ${n} תמונות מאופטימוס` : `להביא את ${MAX} התמונות הראשונות מאופטימוס (מסמנים שם כדי לבחור אחרות)`; };
+  b.onclick = async () => {
+    const l = list(); b.disabled = true; b.textContent = 'מביא את התמונות…';
+    const files = (await Promise.all(l.map((p) => host.photo(p.id).then((x) => new File([x], p.name || 'photo.jpg', { type: x.type || 'image/jpeg' }), () => null)))).filter(Boolean);
+    try { await add(files); } finally { b.disabled = false; draw(); }
+  };
+  host.shown = draw; host.hidden = () => dispatchEvent(new Event('host-hidden')); draw();
+}
