@@ -1,7 +1,9 @@
 // Inside אופטימוס (devops-hub/frame-studio, js/clip.js) the page runs in a frame of the same site: a way back and the studio's
 // photos in one press. On its own address nothing here changes the page.
 const MAX = 40;
-let host = null; try { if (parent !== window) host = parent.FS?.clip || null; } catch { /* a frame of another site */ }
+let host = null, program = null; try { if (parent !== window) { host = parent.FS?.clip || null; program = parent.FSDesktop || null; } } catch { /* a frame of another site */ }
+/** The installed program around the page, or null in a browser. program.wan runs Wan2GP on this computer (devops-hub/desktop/wan.js). */
+export { program };
 
 export function connect(add) {
   if (!host) return; document.documentElement.classList.add('hosted');

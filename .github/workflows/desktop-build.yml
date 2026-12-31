@@ -59,6 +59,9 @@ jobs:
       - name: Test the booth tablet's network link
         run: node --test test/booth-lan.test.js
 
+      - name: Test living photos with a stand-in Wan2GP
+        run: node --test test/wan.test.js
+
       - name: Copy the studio into the app
         run: node scripts/copy-app.mjs
 
