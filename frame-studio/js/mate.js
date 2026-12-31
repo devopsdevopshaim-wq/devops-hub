@@ -1108,7 +1108,7 @@
   var LOCAL = [
     ['auto', '✨ שיפור אוטומטי'], ['light', '💡 תאורת פנים'], ['skin', '🙂 ריטוש עור'], ['center', '🎯 מרכוז לפי הפנים'], ['full', '🌟 שיפור מלא (תאורה + ריטוש + מרכוז)'],
     ['blur', '🌫️ טשטוש רקע'], ['white', '⬜ רקע לבן'], ['bw', '⚫ רקע שחור־לבן'], ['cut', '✂️ הסרת רקע (שקוף)'], ['nobg', '↩ רקע מקורי'],
-    ['faceblur', '🫥 טשטוש פנים'], ['check', '👁️ בדיקת עיניים וחדות'], ['best', '🏆 סימון הטובות']
+    ['faceblur', '🫥 טשטוש פנים'], ['eyesort', '👁️ מיון: עיניים פקוחות ומבט למצלמה'], ['check', '🔎 בדיקת עיניים וחדות'], ['best', '🏆 סימון הטובות']
   ];
   function aiList() { var m = marked(); if (m.length) return m; var f = focus(); return f ? [f] : []; }
   function aiTarget() { var n = aiList().length; $('#mt-ai-target', root).textContent = n ? 'חל על ' + n + (n > 1 ? ' התמונות המסומנות' : ' תמונה (המודגשת)') + '. לסימון כמה, לוחצים ✓ במסך הראשי.' : 'אין תמונות עדיין.'; }
@@ -1232,6 +1232,7 @@
   $('#mt-ai-orig', root).addEventListener('click', function () { var l = aiList(), n = 0; l.forEach(function (p) { if (FS.unstyle(p)) n++; }); after(l); FS.toast(n ? '↩ המקור הוחזר ל־' + n + ' תמונות' : 'אין מה להחזיר'); });
   /* the tools that run here, one photo after another, with a stop button */
   function local(k, list) {
+    if (k === 'eyesort') return FS.eyeSortOpen && FS.eyeSortOpen();
     if (!list.length) return FS.toast('אין תמונות');
     if (k === 'best') { if (!FS.scoreAll) return; FS.busy('בוחר את הטובות…'); return Promise.resolve(FS.scoreAll(list)).then(function () { FS.busy(); S.marked = {}; list.forEach(function (p) { if (p.rate && !(p.rate.why || []).length && p.rate.score >= 55) S.marked[p.id] = true; }); after(list); FS.toast('🏆 ' + marked().length + ' תמונות טובות סומנו'); }, function () { FS.busy(); }); }
     var plus = FS.localPlus && FS.localPlus[k];

@@ -56,7 +56,7 @@
       return ch.then(function () {
         if (stopped && stopped()) return;
         if (progress) progress(i, list.length);
-        return FS.loadImg(p.src).then(function (im) { p._dh = dhash(im); return FaceSig.detect(im, 1280); }).then(function (faces) { var r = judge(faces); r.p = p; p.cadv = r; out.push(r); }, function () { out.push({ p: p, verdict: 'error', copies: null }); });
+        return FS.loadImg(p.src).then(function (im) { p._dh = dhash(im); return FaceSig.detect(im, 1280); }).then(function (faces) { var r = judge(faces); if (r.verdict === 'closed' && p.eyeSort === 'good') { r.verdict = 'ok'; r.closed = 0; r.copies = Math.max(1, r.adults); }   /* the exact check (eye-sort.js) saw open eyes */ r.p = p; p.cadv = r; out.push(r); }, function () { out.push({ p: p, verdict: 'error', copies: null }); });
       });
     }, Promise.resolve()).then(function () {
       /* a photo with closed eyes: the nearest photo of the same moment (up to 6 photos away, the same scene by its picture
@@ -92,10 +92,10 @@
   /* the window: the advice per photo, then one click applies it */
   /* automatic: new photos are checked one by one in the background; a photo whose copies were already changed by hand
      (anything but the default 1) is left as it is; closed eyes -> 0 (its tile shows why) */
-  var autoQ = [], autoBusy = false, autoN = 0;
+  var autoQ = [], autoBusy = false, autoN = 0, autoT = 0;
   function autoOn() { try { return localStorage.getItem('fs-auto-copies') !== '0'; } catch (e) { return true; } }
   function autoNext() {
-    if (autoBusy) return;
+    if (autoBusy) return; if (FS.eyeSorting) { clearTimeout(autoT); autoT = setTimeout(autoNext, 600); return; }   /* the sorting by the eyes first: what goes out needs no copies */
     var p = autoQ.shift();
     if (!p) { if (autoN) { FS.emit('doc'); FS.toast('🧮 העותקים נקבעו לפי האנשים ב־' + autoN + ' תמונות', 4000); autoN = 0; } return; }
     if (p.cadv || FS.state.photos.indexOf(p) < 0) return autoNext();
