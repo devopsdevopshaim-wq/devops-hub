@@ -37,6 +37,16 @@ const localAI = Object.freeze({
   release: () => ipcRenderer.invoke('local-ai:release'),
 });
 
+// Living photos with the Wan2GP that is installed on this computer (wan.js). Texts and photos go in, finished clips come back.
+const wan = Object.freeze({
+  status: () => ipcRenderer.invoke('wan:status'),
+  choose: () => ipcRenderer.invoke('wan:choose'),
+  run: (o, onProgress) => withProgress('wan:run', 'wan:progress', {
+    size: String((o && o.size) || ''), jobs: (o && Array.isArray(o.jobs) ? o.jobs : []).slice(0, 40).map((j) => ({ name: String(j.name), prompt: String(j.prompt), photo: String(j.photo) })),
+  }, onProgress),
+  cancel: () => ipcRenderer.invoke('wan:cancel'),
+});
+
 // v279: tell the main process which language the studio shows, so its own dialogs (close, uninstall, save folder) match
 window.addEventListener('DOMContentLoaded', () => {
   const root = document.documentElement; let sent = '';
@@ -51,6 +61,7 @@ contextBridge.exposeInMainWorld('FSDesktop', Object.freeze({
   // SHA-256 of this computer's id (with a fixed salt), 64 hex characters. The raw id never reaches the page.
   machineId: () => ipcRenderer.invoke('machine-id'),
   localAI,
+  wan,
   // the first sign-in, kept encrypted by the operating system (see main.js vault:*)
   vault: Object.freeze({
     get: (k) => ipcRenderer.invoke('vault:get', k),

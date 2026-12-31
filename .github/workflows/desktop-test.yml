@@ -1,0 +1,27 @@
+name: Test the desktop program on Windows
+
+# The parts that start other programs on the computer behave differently on Windows, so they are tested there before a merge.
+on:
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - 'frame-studio/clip/tools/**'
+      - '.github/workflows/desktop-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm run check
+      - run: node --test test/wan.test.js

@@ -64,8 +64,9 @@ const MOVE = ['push', 'left', 'pull', 'orbit', 'right', 'rise'];
  * Returns { shots, left } - left is how many photos did not fit.
  */
 export function autoEdit(P, media, music) {
-  const ev = EVENTS[P.event], len = Math.min(MAX_LEN, P.length), beat = 60 / (music?.bpm || 100);
+  const ev = EVENTS[P.event], beat = 60 / (music?.bpm || 100);
   const pics = media.filter((m) => m.kind === 'image'), clips = media.filter((m) => m.kind === 'video' && !m.of), live = new Map(media.filter((m) => m.of).map((m) => [m.of, m]));
+  let len = Math.min(MAX_LEN, P.length);
   const shots = [], S = (o) => { shots.push({ id: uid(), trans: 'fade', text: '', sub: '', pos: 'bottom', amt: 1, w: 1, ...o }); };
   const openT = P.names || ev.open[0], openS = P.names ? [ev.open[0], P.date].filter(Boolean).join(' · ') : P.date, close = ev.close[0];
   const [s1, s2, s3] = ev.scene, photo = (m, i, o = {}) => S({ kind: 'photo', media: [m.id], motion: MOVE[i % MOVE.length], ...o });
@@ -76,6 +77,9 @@ export function autoEdit(P, media, music) {
     const all = [...pics.map((m) => live.get(m.id) || m), ...clips], n = Math.min(all.length, room); left = all.length - n;
     all.slice(0, n).forEach((m, i) => { const o = { text: i ? '' : openT, sub: i ? '' : openS, w: i ? 2 : 2.3 }; m.kind === 'video' ? S({ kind: 'clip', media: [m.id], from: 0, mute: !!m.of, ...o }) : photo(m, i, { ...o, w: 1.2 }); }); shots.at(-1).text ||= close;
     if (len - shots.reduce((a, s) => a + (s.kind === 'clip' ? media.find((m) => m.id === s.media[0]).dur : 5), 0) > 2) S({ kind: 'scene', scene: ev.scene.find((x) => SCENES[x].slots === 3) || 'polaroid', media: pics.slice(0, 3).map((x) => x.id), w: 2 });
+  } else if (pics.length && pics.every((m) => live.has(m.id))) {      // one or two photos, and they all move: a short opening, then the living clips whole
+    S({ kind: 'scene', scene: [s1, ...ev.scene, 'stage'].find((x) => SCENES[x].slots === 1), media: [pics[0].id], w: 1.6, text: openT, sub: openS });
+    [...pics.map((m) => live.get(m.id)), ...clips].forEach((m) => S({ kind: 'clip', media: [m.id], from: 0, mute: !!m.of, w: 2.4 })); shots.at(-1).text = close;
   } else if (!pics.length) {
     clips.forEach((c, i) => S({ kind: 'clip', media: [c.id], from: 0, w: 2, text: i ? '' : openT, sub: i ? '' : openS }));
   } else if (pics.length === 1) {       // a whole film from one picture
@@ -108,6 +112,8 @@ export function autoEdit(P, media, music) {
     photo(hero, 0, { motion: 'pull', w: 1.5, text: close, trans: 'light' });
   }
   for (const s of shots) if (s.kind === 'photo' && live.has(s.media[0])) { const c = live.get(s.media[0]); live.delete(s.media[0]); Object.assign(s, { kind: 'clip', media: [c.id], from: 0, mute: true, w: 2.4 }); }
+  // living clips last about five seconds: the film ends with them, stills are not stretched to fill the time
+  if (shots.some((s) => s.kind === 'clip' && s.mute)) len = Math.min(len, shots.reduce((a, s, i) => a + (s.kind === 'clip' ? capOf(s, media, i === shots.length - 1) : s.kind === 'scene' ? 4.5 : 4), 0));
   if (ev === EVENTS.wedding) for (const s of shots) if (s.kind === 'scene' && SCENES[s.scene].slots === 1) s.scene = 'wedding';
   unfit(shots, P.aspect);
   shots.forEach((s, i) => { s.trans = i ? FLY[(i - 1) % FLY.length] : 'cut'; });      // one camera flies from photo to photo, every time another way
@@ -120,9 +126,10 @@ export function unfit(shots, aspect) {
     const ids = [...new Set(s.media)]; shots.splice(i, 1, ...ids.map((id, j) => ({ ...s, id: j ? uid() : s.id, kind: 'photo', scene: undefined, media: [id], motion: MOVE[(i + j) % MOVE.length], text: j ? '' : s.text, sub: j ? '' : s.sub, trans: j ? 'fade' : s.trans, ...(s.w ? { w: s.w / Math.sqrt(ids.length) } : {}), ...(s.dur ? { dur: s.dur / ids.length } : {}) }))); }
 }
 /** Share len between the shots by weight, in whole beats. */
+// a clip keeps its last moment for the way to the next shot, so nobody freezes while the camera leaves
+function capOf(s, media, last) { if (s.kind !== 'clip') return 8; const d = media.find((m) => m.id === s.media[0])?.dur || 30; return Math.max(1, !last && d > 3.2 ? d - 1.3 : d > 2.4 && !last ? d - .9 : last ? d - .3 : d); }
 export function quantize(shots, len, beat, media = []) {
-  // a clip keeps its last moment for the way to the next shot, so nobody freezes while the camera leaves
-  const cap = (s) => { if (s.kind !== 'clip') return 8; const d = media.find((m) => m.id === s.media[0])?.dur || 30; return Math.max(1, s !== shots.at(-1) && d > 3.2 ? d - 1.3 : d > 2.4 ? d - .9 : d); };
+  const cap = (s) => capOf(s, media, s === shots.at(-1));
   let beats = Math.max(shots.length, Math.floor((len + .01) / beat)); const W = shots.reduce((a, s) => a + s.w, 0);
   const n = shots.map((s) => Math.max(1, Math.min(Math.floor(cap(s) / beat) || 1, Math.floor(beats * s.w / W)))); let r = beats - n.reduce((a, b) => a + b, 0);
   for (let i = 0, guard = 0; r > 0 && guard < 400; i = (i + 1) % shots.length, guard++) if ((n[i] + 1) * beat <= cap(shots[i])) { n[i]++; r--; }

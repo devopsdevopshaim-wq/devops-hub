@@ -57,11 +57,25 @@ export async function veoClip(m, aspect, onProgress) {
   throw Object.assign(new Error('הקטע מוכן, אבל Google לא נתנה לדפדפן להוריד אותו ישירות. הורידו מהקישור והעלו כאן.'), { link: r.link });
 }
 
+/** What Wan2GP gets for each photo: the picture in the model's shape and the direction. */
+async function jobsFor(list, aspect) {
+  const wide = isWide(aspect), W = wide ? 832 : 480, H = wide ? 480 : 832, jobs = []; let i = 0;
+  for (const m of list) jobs.push({ name: `${++i}_${m.id}`, id: m.id, what: m.say || '', prompt: await promptFor(m.say, m.faces), photo: await new Promise((r) => frameFor(m, wide, W, H).toBlob(r, 'image/jpeg', .95)) });
+  return { size: `${W}x${H}`, jobs };
+}
+/** Inside the program: Wan2GP runs by itself and every clip comes back as it is ready. on(event, photo id) */
+export async function wanClips(wan, list, aspect, on) {
+  const { size, jobs } = await jobsFor(list, aspect), ids = new Map(jobs.map((j) => [j.name, j.id]));
+  const b64 = async (b) => { const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+  const send = []; for (const j of jobs) send.push({ name: j.name, prompt: j.prompt, photo: await b64(j.photo) });
+  return wan.run({ size, jobs: send }, (e) => on(e.clip ? { k: e.k, blob: new Blob([Uint8Array.from(atob(e.clip), (c) => c.charCodeAt(0))], { type: 'video/mp4' }) } : e, ids.get(e.name)));
+}
+
 /** Zip for the user's computer: photos, instructions and a script that runs Wan2GP on all of them. */
 export async function localKit(list, aspect) {
-  const wide = isWide(aspect), W = wide ? 832 : 480, H = wide ? 480 : 832, F = {}, jobs = []; let i = 0;
-  for (const m of list) { const name = `${++i}_${m.id}`; F[`photos/${name}.jpg`] = await new Promise((r) => frameFor(m, wide, W, H).toBlob(r, 'image/jpeg', .95)); jobs.push({ name, what: m.say || '', prompt: await promptFor(m.say, m.faces) }); }
-  F['jobs.json'] = JSON.stringify({ size: `${W}x${H}`, seconds: 5, jobs }, null, 2);
+  const { size, jobs } = await jobsFor(list, aspect), F = {};
+  for (const j of jobs) F[`photos/${j.name}.jpg`] = j.photo;
+  F['jobs.json'] = JSON.stringify({ size, seconds: 5, jobs: jobs.map(({ name, what, prompt }) => ({ name, what, prompt })) }, null, 2);
   F['animate.py'] = await fetch(new URL('../tools/animate_wan2gp.py', import.meta.url)).then((r) => { if (!r.ok) throw new Error('החבילה לא נטענה. בדקו את החיבור ונסו שוב.'); return r.text(); });
   F['START.bat'] = ['@echo off', 'chcp 65001 >nul', 'cd /d "%~dp0"', 'title Prime Clip',
     'if not exist "animate.py" echo Please extract the whole ZIP first: right click the ZIP, Extract All, then open START.bat in the new folder. & pause & exit /b 1',

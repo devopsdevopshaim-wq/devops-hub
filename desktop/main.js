@@ -300,6 +300,28 @@ function registerLocalAI() {
   ipcMain.handle('local-ai:release', (event) => { fromApp(event); return getLocalAI().release(); });
 }
 
+// ---------- living photos with the person's own Wan2GP (the event film) ----------
+// wan.js does the work. The Python program comes from the installer's own copy, never from the live site or the page.
+let wan = null;
+function getWan() {
+  return wan || (wan = require('./wan').createWan({ root: path.join(app.getPath('userData'), 'wan'), home: app.getPath('home'),
+    script: () => fs.promises.readFile(path.join(BUNDLE, 'frame-studio', 'clip', 'tools', 'animate_wan2gp.py')), log: (m) => console.log(m) }));
+}
+function registerWan() {
+  ipcMain.handle('wan:status', (event) => { fromApp(event); return getWan().status(); });
+  ipcMain.handle('wan:choose', async (event) => {
+    fromApp(event);
+    const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), { title: 'Wan2GP', properties: ['openDirectory'] });
+    return r.canceled || !r.filePaths[0] ? { ok: false, error: 'cancelled' } : getWan().choose(r.filePaths[0]);
+  });
+  ipcMain.handle('wan:run', async (event, o) => {
+    fromApp(event);
+    if (localAI) { try { await localAI.release(); } catch { /* nothing was loaded */ } }   // both need the graphics card's memory
+    return getWan().run(o && { size: o.size, jobs: o.jobs }, (p) => sendTo(event, 'wan:progress', jobId(o && o.id), p));
+  });
+  ipcMain.handle('wan:cancel', (event) => { fromApp(event); return getWan().cancel(); });
+}
+
 // ---------- navigation guards ----------
 function isAppUrl(u) { return typeof u === 'string' && u.startsWith(APP_URL); }
 
@@ -410,6 +432,7 @@ app.whenReady().then(() => {
     return machineId();
   });
 
+  registerWan();
   registerLocalAI();
 
   // printing straight to a chosen printer, at the sheet's exact size and without margins (the page lays the sheets out in
@@ -797,6 +820,7 @@ app.on('window-all-closed', () => { app.quit(); });
 // (will-quit comes after every window agreed to close; before-quit would also fire when the person then says "ביטול")
 app.on('will-quit', () => {
   quitting = true;
+  if (wan) { try { wan.shutdown(); } catch { /* closing anyway */ } }
   if (localAI) { try { localAI.shutdown(); } catch { /* closing anyway */ } }
   setTimeout(() => app.exit(0), 4000).unref();
 });
