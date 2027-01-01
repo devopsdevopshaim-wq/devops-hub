@@ -3889,3 +3889,8 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Dark plum frame (`#top`, `#rail`, `#ps header/nav`), one colour per tool (`body[data-tool]` sets `--t`), a neutral dotted table. app.css keeps the structure.
 - Home: `wall()` (templates drifting behind the title, every column twice), details band, sizes with a real template inside (`data-ex`), `peopleBand()` (the looks that have a picture), templates, and the AI pages folded (`.lks.shut`).
 - `shoot()` keeps one promise per template, so the same drawing is never made twice. `calm()` copies Optimus's light mode: no movement.
+
+## v308: living photos from the phone (relay `animate` jobs)
+- A phone cannot run Wan2GP. `FS.wanRemote` (js/ai-relay.js) has the same status / run / cancel as `FSDesktop.wan`; clip/js/host.js hands it to the film as `program` with `remote: true`. The installed program takes the jobs in `serveWan()`.
+- Server: cloudflare/src/relay.mjs. `kinds` in relay-take keeps programs before v308 on pictures only. A clip stays until `relay-drop`, up to 3 hours, so closing the phone loses nothing (`pending()`, `fs-wan-jobs`).
+- The film's source is event-video/ in project-2026-01-19: the same change is made there.
