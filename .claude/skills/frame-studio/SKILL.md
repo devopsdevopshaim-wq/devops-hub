@@ -3870,3 +3870,11 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - **Never lost:** files on the computer are untouched, and `FS.eyeSortOpen()` brings photos back until the program is closed. When the model does not load, nothing goes out.
 - **Measured** on AI-made people: closed 59 of 60 out and 1 in doubt; open 57 of 62 stayed, 3 out (they do look away) and 2 in doubt. OCEC was trained on that same set, so real event photos may do a little worse.
 - `copies.js` waits while the sorting runs, and trusts `p.eyeSort === 'good'` over its own closed-eyes guess.
+
+## v305: what the live night check of the people studio found (Jan 1)
+- 40 live pictures on AI-made people. Looks that passed took 11-18 s (server 4-8 s a drawing), 42 s with three drawings; four photos together 30 s.
+- `js/ai.js` `sure()`: a face under 0.82 is checked by the landmarks and the face/hair mask. A bouquet, folded hands and flying hair were counted as people, so good answers were turned down. 44 real faces in 7 group pictures: none dropped.
+- `js/bodies.js`: "person 3 right" is a place, not a right hand; a picture is turned down only when two looks agree. **Do not reword the question**: two clearer wordings missed every picture with a pasted extra hand (0 of 16), the present one caught all (24 of 24).
+- `FS.lookWords` asks for an empty place behind the people (passers-by were counted as added people).
+- Card pictures: `FIGURE_LOOKS.pics` + `designer/people/looks/<id>.webp` + sw.js. 12 of 130 so far, cut from sheets of six by flux-2-klein-4b. When the server falls to flux-1-schnell the sheets are broken: do not use them.
+- Still open: groups of three (the test photo itself has an impossible hand), words edit and AI erase did not give a live result.

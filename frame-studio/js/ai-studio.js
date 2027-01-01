@@ -463,7 +463,9 @@
     ['פסטיבל אורות', '🏮', 'Place the people at a night festival full of glowing lanterns and fairy lights, warm bokeh'],
     ['20 שנה אחורה', '⏪', 'Show the same people about 20 years younger, natural and believable, the same setting']
   ];
-  FS.lookWords = function (w, drawn) { return drawn ? w + '.' + PREM_KEEP + ' ' + KEEP_FREE : w + '.' + PREM_KEEP + REAL_KEEP; };   /* the big editor's own looks (designer/js/figures.js) */
+  /* v305: a street, a market or a stadium behind them came back with passers-by, and the answer was turned down */
+  var ALONE = ' Only the people of the photo are in the picture: the place behind them is empty, with no passers-by, no crowd, no faces, no statues and no portraits.';
+  FS.lookWords = function (w, drawn) { return drawn ? w + '.' + PREM_KEEP + ALONE + ' ' + KEEP_FREE : w + '.' + PREM_KEEP + ALONE + REAL_KEEP; };   /* the big editor's own looks (designer/js/figures.js) */
   FS.AI_REAL = REAL.map(function (e) { return [e[0], e[1], e[2] + '.' + REAL_KEEP]; });
   /* superheroes on the real people (Oct 25): original costumes of our own (no known characters, logos or brands), a movie-still look */
   var HERO_KEEP = ' Original costume design, no logos of existing characters or brands, the faces uncovered and clearly visible. Like a still from a big-budget superhero movie. Keep the framing of the photo: every head at the same place and size, the same pose, no zooming out. Real human proportions: a natural neck and shoulders about three head-widths wide. Each person keeps their own hair, hair length and beard; a woman stays a woman and a man stays a man. No hats, no helmets and no face paint. Everyone wears the full costume, babies and small children too. The light of the scene falls on the faces and the hair just as on the costumes.' + REAL_KEEP;

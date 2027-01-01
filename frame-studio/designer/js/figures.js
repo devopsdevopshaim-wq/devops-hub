@@ -270,5 +270,6 @@
 
   /* ---------- the looks: the editor's own, on the people themselves ---------- */
   F.CATS = [['', 'הכול']].concat(window.FIGURE_LOOKS.cats);
+  F.PICS = window.FIGURE_LOOKS.pics;
   F.LOOKS = window.FIGURE_LOOKS.list;   /* figure-looks.js, shared with the AI tab of the studio */
 })();
