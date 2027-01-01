@@ -247,6 +247,8 @@ Var fsV_guide
   ${endif}
 !macroend
 
+; (the functions are written where the page is: ${isUpdated} and $installMode are known only there)
+!macro customPageAfterChangeDir
 Function fsPickPage
   ${if} ${isUpdated}
     Abort
@@ -296,7 +298,6 @@ Function fsPickLeave
   StrCpy $fsSeen "1"
 FunctionEnd
 
-!macro customPageAfterChangeDir
   Page custom fsPickPage fsPickLeave
 !macroend
 !endif
