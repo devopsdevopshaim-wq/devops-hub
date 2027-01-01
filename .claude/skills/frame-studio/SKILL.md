@@ -3897,3 +3897,9 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 
 ## v310: the owner chooses what is shown
 - `FS.home.choose()` (js/home.js): home button "מה מופיע כאן" and the first item in settings. Hidden modes and workspace tabs are a list in localStorage `fs-hide` (tabs as `t-edit`, `t-design`, `t-customers`, `t-hub`). Only hiding, per device; photos, print and settings cannot be hidden. A new mode goes in MODES + ORDER, a new workspace tab in TABS.
+
+## v311: open tabs that keep running (js/tabs.js, css/tabs.css)
+- A bar at the bottom lists what is open: the workspace, the big editor, the film, strips, QR. Nothing is closed when the owner moves: the two frames are only hidden, strips and QR are `FS.win(key, title, html, again)` windows and no longer dialogs. The booth is not a tab.
+- `FS.busy` is wrapped there: it times the work in the workspace, and a note (`#fs-took`) says how long it took, with the average for a photo when the message has "x מתוך y". The film and the editor are read from their own pages twice a second (`clipBusy()` in clip/js/main.js).
+- `FS.whenFree(fn)`: anything that adds pages waits for a run over the photos. A new mode that should stay open gets a row in DEF.
+- `--tb` is the height of the bar: a new full-screen layer must leave it free.

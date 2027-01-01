@@ -5019,5 +5019,14 @@
  "st_show_ai": "Solo diseños con IA y el editor ampliado",
  "st_show_tabs": "Pestañas del espacio de trabajo",
  "st_show_always": "Cargar fotos, imprimir y los ajustes aparecen siempre. La elección se guarda en este dispositivo.",
- "st_show_min": "Deja al menos un modo en la pantalla de inicio."
+ "st_show_min": "Deja al menos un modo en la pantalla de inicio.",
+ "st_tb_photos": "Edición de fotos",
+ "st_tb_open": "Pestañas abiertas",
+ "st_tb_close": "Cerrar pestaña",
+ "st_tb_ended": "terminado en",
+ "st_tb_stopped": "detenido tras",
+ "st_tb_each": "Promedio por foto:",
+ "st_tb_still": "El trabajo sigue en curso. Puedes pasar a otra pestaña y continuará.",
+ "st_tb_wait": "Las fotos aún se están diseñando. Esto se hará en cuanto termine.",
+ "st_tb_booth": "La cabina de fotos se abre cuando termine el trabajo con las fotos."
 }

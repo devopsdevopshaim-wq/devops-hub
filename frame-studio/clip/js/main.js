@@ -254,6 +254,8 @@ async function alive(id, blob, quiet) {
   if (P.auto) { undo.push(JSON.stringify(P)); await edit(true); touch(); } else change(() => { const s = P.shots.find((x) => x.media[0] === old?.id) || P.shots.find((x) => x.kind === 'photo' && x.media[0] === id); if (s) Object.assign(s, { kind: 'clip', media: [v.id], from: 0, mute: true, dur: Math.min(v.dur, Math.max(s.dur, 3)) }); else put([v]); if (total(P) > MAX_LEN) retime(MAX_LEN); });
   say(id); if (!quiet) { drawEditor(); go(Math.max(0, P.shots.findIndex((s) => s.media[0] === v.id))); }
 }
+/** For the bar of open tabs around the page (frame-studio/js/tabs.js): photos are coming to life now. */
+globalThis.clipBusy = () => !!live.job || [...live.st.values()].some((x) => x.k !== 'bad');
 /** Clips that were finished while their film was closed. */
 async function lateClips() { const l = live.late.filter((x) => isHere(P.id, x.id) && x.pid === P.id); if (!l.length) return; live.late = live.late.filter((x) => !l.includes(x)); for (const x of l) await alive(x.id, x.blob, true).catch(fail); await drawEditor(); toast('הקטעים שהוכנו בינתיים נכנסו לסרטון.'); }
 async function seekWan() { if (live.seek) return; live.seek = true; try { live.wan = await program.wan.status(); } catch (e) { console.warn(e); live.wan = { found: false }; } live.seek = false; if (tab === 'live' && !$('#editor').hidden) drawPanel(); }

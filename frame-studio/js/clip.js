@@ -10,7 +10,7 @@
       if (document.body.classList.contains('gated') || (FS.lang && FS.lang !== 'he')) return; back = document.activeElement;
       if (!fr) { fr = document.createElement('iframe'); fr.id = 'fs-clip'; fr.setAttribute('aria-label', 'סרטון לאירוע'); fr.allow = 'web-share; fullscreen; autoplay'; fr.src = 'clip/studio.html'; document.body.appendChild(fr); }
       else if (FS.clip.shown) FS.clip.shown();
-      fr.hidden = false; document.body.classList.add('dz-on'); fr.focus();
+      fr.hidden = false; if (FS.tabs) FS.tabs.come('clip'); document.body.classList.add('dz-on'); fr.focus();
     },
     close: function () { if (!fr || fr.hidden) return; if (FS.clip.hidden) FS.clip.hidden(); fr.hidden = true; document.body.classList.remove('dz-on'); if (back && back.isConnected) back.focus(); back = null; },
     isOn: function () { return !!fr && !fr.hidden; },

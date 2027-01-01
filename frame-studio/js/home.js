@@ -102,10 +102,11 @@
     if (m === 'magnets' && hid.magnets && !hid.ai) m = 'ai';
     if (m === 'designer') { if (FS.designer) FS.designer.open(); return; }
     if (m === 'clip') { if (FS.clip) FS.clip.open(); return; }
-    hide();
+    if (m === 'booth' && FS.isBusy && FS.isBusy()) return FS.toast('עמדת הצילום נפתחת אחרי שהעבודה על התמונות תסתיים.', 4000);
+    hide(); if (FS.tabs && /^(magnets|ai|booth)$/.test(m)) FS.tabs.clear();
     if (m === 'magnets' || m === 'ai') { setMode(m); if (FS.booth && FS.booth.isOn()) FS.booth.close(); FS.mate.show(m === 'ai' ? 'ai' : 'main'); return; }
     if (m === 'booth') { setMode(m); if (FS.booth) FS.booth.open(); return; }
-    if (m === 'strips') { setMode(m); if (!FS.mate.isOn()) FS.mate.open('main'); if (FS.strips) FS.strips.open(); return; }
+    if (m === 'strips') { if (!mode || mode === 'strips') setMode('magnets'); if (!FS.mate.isOn()) FS.mate.open('main'); if (FS.strips) FS.strips.open(); return; }
     if (m === 'qr') { qr(); return; }
     if (m === 'settings') { settings(); return; }
     if (m === 'frames') { if (FS.frameLink) FS.frameLink.open(); return; }
@@ -164,6 +165,7 @@
     else if (!el.hidden && e.key === 'Escape' && mode) { hide(); }
   });
   FS.home = { choose: choose, show: show, hide: hide, go: go, mode: function () { return mode; } };
+  if (mode === 'strips') mode = 'magnets';   /* since v311 a tab of its own */
   if (mode && mode !== 'booth') setMode(mode); else if (mode === 'booth') setMode('magnets');
   home1();
   /* the studio opens on the home screen */
@@ -172,10 +174,10 @@
   /* ---------- 📱 the guests' app QR ---------- */
   function qr() {
     var L = FS.liveLinks ? FS.liveLinks() : {};
-    var body = FS.dialog('📱 QR לאפליקציה של האורחים', '<div class="hm-qr"><div class="hm-qr-c" id="hm-qr-c"><p class="hint">מכין את הקוד…</p></div>' +
+    var body = FS.win('qr', '📱 QR לאפליקציה של האורחים', '<div class="hm-qr"><div class="hm-qr-c" id="hm-qr-c"><p class="hint">מכין את הקוד…</p></div>' +
       '<div class="hm-qr-side"><p id="hm-qr-what" class="hint"></p><div class="hm-qr-btns">' +
       '<button class="btn primary" id="hm-qr-full">🖥️ על כל המסך (לסריקה)</button><button class="btn" id="hm-qr-print">🖨️ שלט להדפסה</button><button class="btn" id="hm-qr-copy">🔗 העתקת הקישור</button><button class="btn" id="hm-qr-live">🎉 לאירוע החי (הגדרות)</button>' +
-      '</div><p class="hint">האורחים סורקים, מתקינים את "התמונות שלי" ומעלים תמונות וברכות לאירוע.</p></div></div>', true);
+      '</div><p class="hint">האורחים סורקים, מתקינים את "התמונות שלי" ומעלים תמונות וברכות לאירוע.</p></div></div>');
     var url = '';
     function draw(u, what) {
       url = u; var box = body.querySelector('#hm-qr-c');
@@ -189,7 +191,7 @@
     body.querySelector('#hm-qr-copy').addEventListener('click', function () { if (!url) return; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { FS.toast('🔗 הקישור הועתק'); }, function () { window.prompt('העתקה:', url); }); });
     body.querySelector('#hm-qr-full').addEventListener('click', function () { if (url) full(url); });
     body.querySelector('#hm-qr-print').addEventListener('click', function () { if (url) sign(url); });
-    body.querySelector('#hm-qr-live').addEventListener('click', function () { FS.closeDialog(); if (FS.mate.isOn()) FS.mate.close(); var t = document.querySelector('[data-tab="live"]'); if (t) t.click(); });
+    body.querySelector('#hm-qr-live').addEventListener('click', function () { FS.tabs.go('work'); if (FS.mate.isOn()) FS.mate.close(); var t = document.querySelector('[data-tab="live"]'); if (t) t.click(); });
   }
   function full(u) {
     var o = document.createElement('div'); o.className = 'hm-qrfull'; o.setAttribute('dir', 'rtl');

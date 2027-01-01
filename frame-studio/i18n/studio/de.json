@@ -5019,5 +5019,14 @@
  "st_show_ai": "Nur KI-Designs und der große Editor",
  "st_show_tabs": "Tabs im Arbeitsbereich",
  "st_show_always": "Fotos laden, Drucken und Einstellungen erscheinen immer. Die Auswahl wird auf diesem Gerät gespeichert.",
- "st_show_min": "Mindestens ein Modus bleibt auf dem Startbildschirm."
+ "st_show_min": "Mindestens ein Modus bleibt auf dem Startbildschirm.",
+ "st_tb_photos": "Fotobearbeitung",
+ "st_tb_open": "Offene Tabs",
+ "st_tb_close": "Tab schließen",
+ "st_tb_ended": "fertig nach",
+ "st_tb_stopped": "gestoppt nach",
+ "st_tb_each": "Durchschnitt pro Foto:",
+ "st_tb_still": "Die Arbeit läuft noch. Sie können den Tab wechseln, sie läuft weiter.",
+ "st_tb_wait": "Die Fotos werden noch gestaltet. Das folgt, sobald es fertig ist.",
+ "st_tb_booth": "Die Fotobox öffnet, sobald die Arbeit an den Fotos fertig ist."
 }

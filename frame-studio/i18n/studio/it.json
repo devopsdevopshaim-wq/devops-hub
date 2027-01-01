@@ -5019,5 +5019,14 @@
  "st_show_ai": "Solo design IA e editor grande",
  "st_show_tabs": "Schede dell’area di lavoro",
  "st_show_always": "Caricamento foto, stampa e impostazioni appaiono sempre. La scelta resta su questo dispositivo.",
- "st_show_min": "Lascia almeno una modalità nella schermata iniziale."
+ "st_show_min": "Lascia almeno una modalità nella schermata iniziale.",
+ "st_tb_photos": "Modifica foto",
+ "st_tb_open": "Schede aperte",
+ "st_tb_close": "Chiudi scheda",
+ "st_tb_ended": "finito in",
+ "st_tb_stopped": "fermato dopo",
+ "st_tb_each": "Media per foto:",
+ "st_tb_still": "Il lavoro è ancora in corso. Puoi passare a un’altra scheda e continuerà.",
+ "st_tb_wait": "Le foto sono ancora in lavorazione. Sarà eseguito appena finisce.",
+ "st_tb_booth": "La postazione foto si apre al termine del lavoro sulle foto."
 }

@@ -26,7 +26,7 @@ export async function exportVideo(P, media, { short = 1080, fps = 30, onProgress
     await document.fonts.ready; const au = await mix(P, media), mu = await musicOf(P, media); o = await open(W, H, au, fps);
     const vs = new MB.CanvasSource(cv, { codec: o.v, bitrate: o.bitrate, keyFrameInterval: 2 }); o.out.addVideoTrack(vs, { frameRate: fps }); let as = null; if (o.a) { as = new MB.AudioBufferSource({ codec: o.a, bitrate: 192000 }); o.out.addAudioTrack(as); }
     o.out.setMetadataTags?.({ title: P.names || 'סרטון לאירוע' }); await o.out.start(); const N = Math.round(T * fps), ap = as ? addAudio(as, au, signal) : null;
-    for (let i = 0; i < N; i++) { if (signal?.aborted) throw new DOMException('stop', 'AbortError'); const t = i / fps; await en.prepare(P, media, t); en.draw(P, media, t, mu?.bpm); await vs.add(t, 1 / fps); if (i % 5 === 0) { onProgress?.(i / N); await new Promise((r) => setTimeout(r)); } }
+    for (let i = 0; i < N; i++) { if (signal?.aborted) throw new DOMException('stop', 'AbortError'); const t = i / fps; await en.prepare(P, media, t); en.draw(P, media, t, mu?.bpm); await vs.add(t, 1 / fps); if (i % 5 === 0) { onProgress?.(i / N); await new Promise((r) => setTimeout(r)); } else if (!innerWidth) await new Promise((r) => setTimeout(r)); /* behind another tab of Optimus: that tab comes first */ }
     vs.close(); await ap; await o.out.finalize(); onProgress?.(1);
     return { blob: new Blob([o.target.buffer], { type: o.mp4 ? 'video/mp4' : 'video/webm' }), ext: o.mp4 ? 'mp4' : 'webm', codec: o.v, audio: o.a, W, H, dur: N / fps };
   } catch (e) { if (o?.out.state === 'started') await o.out.cancel().catch(() => {}); throw e; } finally { en.close(); en.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
