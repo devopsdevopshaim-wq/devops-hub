@@ -3884,3 +3884,8 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - Tabs: one colour each through `--t` (`[data-v]`, `[data-tab]`, `[data-go]`); a new tab gets its colour there. The workspace tints itself with `--vt`.
 - Examples: `FS.lookPic(v)` on every 130-look button, `#mt-exrow` at the top of the AI tab, pictures first in the people studio. Light mode and reduced motion drop the movement only.
 - `.mt-ai` needs `grid-auto-rows: max-content`: without it a card with a scrolling row is squeezed.
+
+## v307: the look of the big editor (`designer/css/stage.css`, over app.css)
+- Dark plum frame (`#top`, `#rail`, `#ps header/nav`), one colour per tool (`body[data-tool]` sets `--t`), a neutral dotted table. app.css keeps the structure.
+- Home: `wall()` (templates drifting behind the title, every column twice), details band, sizes with a real template inside (`data-ex`), `peopleBand()` (the looks that have a picture), templates, and the AI pages folded (`.lks.shut`).
+- `shoot()` keeps one promise per template, so the same drawing is never made twice. `calm()` copies Optimus's light mode: no movement.
