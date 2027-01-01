@@ -5016,5 +5016,14 @@
  "st_show_ai": "Yalnızca AI tasarımları ve büyük düzenleyici",
  "st_show_tabs": "Çalışma alanındaki sekmeler",
  "st_show_always": "Fotoğraf yükleme, yazdırma ve ayarlar her zaman görünür. Seçim bu cihazda saklanır.",
- "st_show_min": "Ana ekranda en az bir mod bırakın."
+ "st_show_min": "Ana ekranda en az bir mod bırakın.",
+ "st_tb_photos": "Fotoğraf düzenleme",
+ "st_tb_open": "Açık sekmeler",
+ "st_tb_close": "Sekmeyi kapat",
+ "st_tb_ended": "tamamlandı, süre:",
+ "st_tb_stopped": "durduruldu, süre:",
+ "st_tb_each": "Fotoğraf başına ortalama:",
+ "st_tb_still": "İş hâlâ sürüyor. Başka bir sekmeye geçebilirsiniz, devam eder.",
+ "st_tb_wait": "Fotoğraflar hâlâ tasarlanıyor. Bitince hemen yapılacak.",
+ "st_tb_booth": "Fotoğraflar üzerindeki iş bitince fotoğraf kabini açılır."
 }

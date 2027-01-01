@@ -35,7 +35,7 @@ async function loadClip(blob, name, id, saved) {
   if (!tr) throw new Error(`לא מצאתי וידאו בקובץ ${name}.`);
   if (!(await tr.canDecode())) throw new Error(`הדפדפן לא מפענח את הקידוד של ${name}. באייפון: הגדרות ← מצלמה ← פורמטים ← "התואם ביותר", או המירו ל־MP4 רגיל.`);
   const dur = await tr.computeDuration(), first = await tr.getFirstTimestamp();
-  const m = { id, kind: 'video', name, blob, input, track: tr, first, dur: dur - first, w: await tr.getDisplayWidth(), h: await tr.getDisplayHeight(), focus: saved.focus || null, faces: null };
+  const m = { id, kind: 'video', name, blob, input, track: tr, first, dur: Math.min(dur - first, saved.good || 1e9), good: saved.good, w: await tr.getDisplayWidth(), h: await tr.getDisplayHeight(), focus: saved.focus || null, faces: null };
   const r = new FrameReader(m.track), s = await r.at(first + Math.min(.4, m.dur / 3)), c = canvasOf(m.w, m.h); s?.draw(c.getContext('2d'), 0, 0, m.w, m.h); m.thumb = thumb(c); m.src = canvasOf(m.w / 4, m.h / 4); m.src.getContext('2d').drawImage(c, 0, 0, m.src.width, m.src.height); r.close();
   try { m.audio = await decodeAudio(blob); } catch { m.audio = null; }
   return m;
@@ -56,9 +56,11 @@ export class FrameReader {
 
 /** Faces first (they decide the crop), then depth. Both are optional: the film works without them. */
 export async function analyse(m, onStep) {
+  if (m.kind === 'video') { if (m.masks === undefined && (m.of || m.dur < 9)) { m.masks = null; await import('./people.js').then((p) => p.lookThrough(m, { check: false })).catch((e) => console.warn(e)); } return; }
   if (m.kind !== 'image') return;
   if (!m.faces) { try { m.faces = await ml('faces', await createImageBitmap(m.src)); } catch (e) { m.faces = []; m.mlError = e.message; } onStep?.('faces'); }
   if (!m.depth) { try { m.depth = toCanvas(await ml('depth', await createImageBitmap(m.src))); m.depthReal = true; } catch (e) { m.mlError = e.message; m.depth = guessDepth(m); m.depthReal = false; } onStep?.('depth'); }
+  if (m.who === undefined) { try { await (await import('./people.js')).findPeople(m); } catch (e) { m.who = null; console.warn(e); } onStep?.('who'); }
 }
 export async function makeArt(m) { m.art ??= toCanvas(await ml('art', await createImageBitmap(m.src), m.faces || [])); return m.art; }
 function guessDepth(m) {          // no network: the subject is near, the floor is nearer than the sky

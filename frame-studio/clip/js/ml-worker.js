@@ -2,7 +2,7 @@
 import * as ort from '../vendor/ort.wasm.min.mjs';
 ort.env.wasm.wasmPaths = new URL('../vendor/', import.meta.url).href;
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-const FILES = { depth: 'depth-anything-v2-small-q8.onnx', face: 'yunet.onnx', art: '../../models/face-paint-512-v2.onnx' };
+const FILES = { depth: 'depth-anything-v2-small-q8.onnx', face: 'yunet.onnx', art: '../../models/face-paint-512-v2.onnx', matte: '../../models/modnet/modnet-q.onnx' };
 const sessions = {};
 const session = (k) => (sessions[k] ??= ort.InferenceSession.create(new URL('../models/' + FILES[k], import.meta.url).href, { executionProviders: ['wasm'] }).catch((e) => { delete sessions[k]; throw e; }));
 
@@ -62,7 +62,12 @@ async function art(bmp, faces = []) {
   return { w: W, h: H, px: g.getImageData(0, 0, W, H).data };
 }
 
-const JOBS = { depth, faces, art };
+async function matte(bmp, [w, h]) {      // MODNet: how much of each point is a person, fine at the hair
+  const d = pixels(bmp, w, h), n = w * h, f = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) f[c * n + i] = d[i * 4 + c] / 127.5 - 1;
+  const s = await session('matte'), o = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, h, w]) }); return { w, h, px: Float32Array.from(o[s.outputNames[0]].data) };
+}
+
+const JOBS = { depth, faces, art, matte };
 let chain = Promise.resolve();
 onmessage = ({ data: { id, job, bmp, arg } }) => { chain = chain.then(async () => {
   try { const r = await JOBS[job](bmp, arg); postMessage({ id, r }, r.px ? [r.px.buffer] : []); } catch (e) { postMessage({ id, err: String(e?.message || e) }); } finally { bmp.close?.(); } }); };

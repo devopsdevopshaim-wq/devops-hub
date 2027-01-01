@@ -52,7 +52,7 @@
   }
   function open() {
     var ev = FS.liveCurrent && FS.liveCurrent(); if (!o.text) o.text = (ev && ev.title) || (FS.prefs && FS.prefs.event && FS.prefs.event.title) || '';
-    var body = FS.dialog('🎞️ סטריפים 7.5×20', '<div class="sp-wrap"><div class="sp-side">' +
+    var body = FS.win('strips', '🎞️ סטריפים 7.5×20', '<div class="sp-wrap"><div class="sp-side">' +
       '<p class="hint" id="sp-src"></p>' +
       '<div class="field"><label>תמונות בכל סטריפ</label><div class="chips" id="sp-n"><button type="button" class="chip" data-n="2">2 תמונות</button><button type="button" class="chip" data-n="3">3 תמונות</button></div></div>' +
       '<div class="field"><label>רקע</label><div class="chips" id="sp-bg">' + BGS.map(function (b) { return '<button type="button" class="chip sp-sw" data-bg="' + b[0] + '" title="' + b[1] + '" style="background:' + b[0] + '"></button>'; }).join('') + '</div></div>' +
@@ -60,7 +60,7 @@
       '<label class="chk"><input type="checkbox" id="sp-twice"> כל סטריפ פעמיים בדף (לאורח ולאלבום)</label>' +
       '<div class="sp-btns"><button class="btn primary" id="sp-print">🖨️ הדפסה על 15×20</button><button class="btn" id="sp-add">➕ כדפים בעבודה</button></div>' +
       '<p class="hint">בדרייבר של המדפסת: נייר 6x8 (15×20). חותכים פעם אחת באמצע.</p></div>' +
-      '<div class="sp-pv" id="sp-pv"></div></div>', true);
+      '<div class="sp-pv" id="sp-pv"></div></div>', function () { render(); });
     var $ = function (s) { return body.querySelector(s); };
     $('#sp-text').value = o.text; $('#sp-twice').checked = o.twice;
     function marks() {
@@ -78,10 +78,12 @@
     $('#sp-bg').addEventListener('click', function (e) { var b = e.target.closest('[data-bg]'); if (!b) return; o.bg = b.dataset.bg; ls('fs-strip-bg', o.bg); render(); });
     var tt = null; $('#sp-text').addEventListener('input', function () { o.text = this.value; clearTimeout(tt); tt = setTimeout(render, 250); });
     $('#sp-twice').addEventListener('change', function () { o.twice = this.checked; ls('fs-strip-twice', o.twice ? '1' : '0'); });
-    $('#sp-add').addEventListener('click', function () { make().then(function (pages) { if (pages.length) { FS.closeDialog(); FS.toast('🎞️ ' + pages.length + ' סטריפים נוספו כדפים', 4000); } }); });
+    /* the strips are made in the workspace, where the work is seen; a run over the photos ends first */
+    function out(fn) { FS.whenFree(function () { if (FS.tabs.cur() === 'strips') FS.tabs.go('work'); make().then(function (pages) { if (pages.length && FS.tabs.cur() === 'work') FS.mate.show('main'); fn(pages); }); }); }
+    $('#sp-add').addEventListener('click', function () { out(function (pages) { if (pages.length) { FS.toast('🎞️ ' + pages.length + ' סטריפים נוספו כדפים', 4000); } }); });
     $('#sp-print').addEventListener('click', function () {
-      make().then(function (pages) {
-        if (!pages.length) return; FS.closeDialog();
+      out(function (pages) {
+        if (!pages.length) return;
         pages.forEach(function (p) { p.copies = o.twice ? 2 : 1; });
         FS.printNow({ list: pages, paper: '15x20', layout: 'fill', margin: 0, gap: 0, size: [W, H] });
       });

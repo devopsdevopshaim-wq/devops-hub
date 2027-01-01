@@ -27,12 +27,16 @@ def same_colours(src, dst):
     if not stats: raise ValueError('empty video')
     m, d, m0, d0 = (np.array([x[c] for x in stats]) for c in range(4)); d, d0 = d + 1, d0 + 1; i = np.arange(len(m))
     w = np.exp(-.5 * ((i[:, None] - i[None]) / 4.) ** 2); w /= w.sum(1, keepdims=True); ms, ds, m0, d0 = w @ m, w @ d, w @ m0, w @ d0      # smooth over time: no flicker
-    out = imageio.get_writer(str(dst), fps=fps, codec='libx264', quality=9, macro_block_size=8)
+    out = imageio.get_writer(str(dst), fps=fps, codec='libx264', quality=None, macro_block_size=8, output_params=['-crf', '15', '-preset', 'slow', '-maxrate', '8M', '-bufsize', '8M', '-pix_fmt', 'yuv420p'])      # at most about 5 MB: it must also fit through the server to a phone
     try:
         for n, lab in enumerate(frames()):
             k = .85 * min(1, n / 5); fixed = (lab - ms[n]) * np.clip(d0[n] / ds[n], .55, 1.15) + m0[n]
             rgb = cv2.cvtColor((lab * (1 - k) + fixed * k).astype(np.float32), cv2.COLOR_LAB2RGB); out.append_data((np.clip(rgb, 0, 1) * 255).round().astype(np.uint8))
     finally: out.close(); rd.release()
+
+# The model learned at 704 points on the short side. Smaller than that an eye or a finger is two or three cells, and comes out wrong.
+SHARP = {'480x832': '704x1216', '832x480': '1216x704'}
+MEMORY = r'out of memory|OutOfMemory|paging file|MemoryError|Unable to allocate'
 
 class Both:
     """Everything on the screen also goes to a file, so there is something to read after a failure."""
@@ -99,13 +103,21 @@ def main():
     want = [sys.argv[sys.argv.index('--model') + 1]] if '--model' in sys.argv else MODELS
     model = next((m for m in want if m in known or s.get_model_def(m)), None)
     if not model: sys.exit('None of these models is in this Wan2GP version: ' + ', '.join(want))
-    print('Model:', model); bad = []; spent = []
+    print('Model:', model); bad = []; spent = []; size = kit['size'] if kit.get('fast') else SHARP.get(kit['size'], kit['size'])
     for n, j in enumerate(todo, 1):
         print(f'\n=== {n}/{len(todo)}  {j["name"]}'); t = time.time(); c = s.get_default_settings(model)
         c.update(model_type=model, prompt=j['prompt'], image_start=str(HERE / 'photos' / (j['name'] + '.jpg')), image_prompt_type='S',
-                 resolution=kit['size'], video_length=f'{kit["seconds"]}s', seed=random.randrange(1, 2 ** 31))
-        r = s.submit_task(c).result(); files = [f for f in r.generated_files if str(f).lower().endswith('.mp4')]
-        if r.success and files:
+                 resolution=size, video_length=f'{kit["seconds"]}s', seed=random.randrange(1, 2 ** 31))
+        def make():
+            try: r = s.submit_task(c).result(); return r.success, [f for f in r.generated_files if str(f).lower().endswith('.mp4')], '; '.join(map(str, r.errors))
+            except Exception as e: traceback.print_exc(); return False, [], f'{type(e).__name__}: {e}'
+        ok, files, errors = make()
+        if not (ok and files) and size != kit['size'] and re.search(MEMORY, errors, re.I):      # the card is too small for the sharp size: this one and the rest in the small one
+            print('Not enough memory for', size, '- going on with', kit['size']); size = c['resolution'] = kit['size']
+            try: torch.cuda.empty_cache()
+            except Exception: pass
+            ok, files, errors = make()
+        if ok and files:
             out = clips / (j['name'] + '.mp4'); part = HERE / 'work' / 'colours.mp4'
             try:
                 if not model.startswith('ti2v'): raise LookupError
@@ -114,7 +126,7 @@ def main():
             except Exception as e: print('Colours were left as they are:', e); shutil.copy(files[-1], out)
             spent.append(time.time() - t); left = (len(todo) - n) * sum(spent) / len(spent)
             print(f'Ready after {spent[-1] / 60:.1f} minutes.' + (f' {len(todo) - n} left, about {left / 60:.0f} minutes, until {time.strftime("%H:%M", time.localtime(time.time() + left))}' if n < len(todo) else ''))
-        else: bad.append(j['name']); print('FAILED:', '; '.join(map(str, r.errors)) or 'no video file')
+        else: bad.append(j['name']); print('FAILED:', errors or 'no video file')
     if spent: print(f'\nAll done in {sum(spent) / 60:.0f} minutes, {sum(spent) / len(spent) / 60:.1f} for one clip on average')
     print('\nClips are in', clips)
     if bad: sys.exit('Not made: ' + ', '.join(bad))

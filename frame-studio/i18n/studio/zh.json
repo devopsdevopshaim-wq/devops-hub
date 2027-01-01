@@ -5016,5 +5016,14 @@
  "st_show_ai": "仅 AI 设计和大编辑器",
  "st_show_tabs": "工作区标签",
  "st_show_always": "载入照片、打印和设置始终显示。选择保存在此设备上。",
- "st_show_min": "主屏幕至少保留一个模式。"
+ "st_show_min": "主屏幕至少保留一个模式。",
+ "st_tb_photos": "照片编辑",
+ "st_tb_open": "已打开的标签",
+ "st_tb_close": "关闭标签",
+ "st_tb_ended": "用时",
+ "st_tb_stopped": "已停止，用时",
+ "st_tb_each": "平均每张：",
+ "st_tb_still": "任务仍在进行。您可以切换到其他标签，它会继续。",
+ "st_tb_wait": "照片仍在处理中，结束后会立即执行。",
+ "st_tb_booth": "照片处理结束后才能打开拍照亭。"
 }

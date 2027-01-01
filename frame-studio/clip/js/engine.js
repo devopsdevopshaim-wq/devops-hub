@@ -1,7 +1,8 @@
 // WebGL2 compositor. One engine draws both the preview and the export, so they always match.
 import { VERT, PHOTO, SCENE, FINAL } from './shaders.js';
-import { ASPECTS, LOOKS, TRANS, FX, plateAspect, starts, total } from './model.js';
+import { ASPECTS, LOOKS, TRANS, WALKS, FX, plateAspect, starts, total } from './model.js';
 import { FrameReader, MB, canvasOf, cropFor, focusOf, needsFit } from './media.js';
+import { maskAt } from './people.js';
 import { fly } from './camera.js';
 import { drawText, textKey, layout } from './text.js';
 
@@ -58,14 +59,14 @@ export class Engine {
   }
   /** Which shots are on screen at t. */
   at(P, t) {
-    const st = starts(P); let i = st.length - 1; while (i > 0 && st[i] > t + 1e-6) i--; const s = P.shots[i], lt = t - st[i], m = TRANS[s?.trans]?.[1], g = m === 9 ? 2.1 : m === 8 ? 1.5 : 0, td = s?.trans === 'cut' ? 0 : Math.min(g || .7, s.dur * (g ? .7 : .4), i ? P.shots[i - 1].dur * (g ? .7 : .5) : 0), k = i && td > 0 ? Math.min(1, lt / td) : 1;
+    const st = starts(P); let i = st.length - 1; while (i > 0 && st[i] > t + 1e-6) i--; const s = P.shots[i], lt = t - st[i], m = TRANS[s?.trans]?.[1], g = m === 9 ? 2.1 : m === 10 ? 1.8 : m === 8 ? 1.5 : 0, td = s?.trans === 'cut' ? 0 : Math.min(g || .7, s.dur * (g ? .7 : .4), i ? P.shots[i - 1].dur * (g ? .7 : .5) : 0), k = i && td > 0 ? Math.min(1, lt / td) : 1;
     return { i, s, lt, k, prev: k < 1 ? P.shots[i - 1] : null, plt: i ? lt + P.shots[i - 1].dur : 0, td };
   }
   /** Loads the video frames needed at t. Await it, then call draw(t). */
   async prepare(P, media, t) {
     if (!P.shots.length) return; const a = this.at(P, t), need = [[a.s, a.lt]]; if (a.prev) need.push([a.prev, a.plt]); if (a.s.dur - a.lt < .8 && P.shots[a.i + 1]) need.push([P.shots[a.i + 1], 0]);
     await Promise.all(need.map(([s, lt]) => this.load(P, media, s, lt)));
-    for (const [id, r] of this.readers) if (!need.some(([s]) => s.id === id)) { r.r?.close(); this.gl.deleteTexture(r.a); this.gl.deleteTexture(r.b); this.readers.delete(id); }
+    for (const [id, r] of this.readers) if (!need.some(([s]) => s.id === id)) { r.r?.close(); if (r.m) this.gl.deleteTexture(r.m); this.gl.deleteTexture(r.a); this.gl.deleteTexture(r.b); this.readers.delete(id); }
   }
   async load(P, media, s, lt) {
     if (s.kind === 'photo') return; const gl = this.gl, m = media.get(s.media[0]), key = s.kind === 'scene' ? `${s.scene}_${plateAspect(P.aspect)}` : s.media[0]; let r = this.readers.get(s.id);
@@ -75,7 +76,7 @@ export class Engine {
       const M = r.pl.meta, len = (M.frames - 1) / M.fps, sp = Math.min(1.35, Math.max(.6, len / (s.dur + .35))), f = Math.min(M.frames - 1.001, Math.max(0, lt * sp * M.fps)); r.f = f;
       await r.r.at(Math.floor(f) / M.fps + .002);
       if (r.va !== r.r.v) { this.frame(r.a, r.r.cur); this.frame(r.b, r.r.next || r.r.cur); r.va = r.r.v; }
-    } else { const T = m.first + Math.min(m.dur - .04, (s.from || 0) + lt); await r.r.at(T); if (r.va !== r.r.v && r.r.cur) { const q = r.r.cur, k = Math.min(1, 1920 / Math.max(m.w, m.h)); r.c ??= canvasOf(m.w * k, m.h * k); q.draw(r.c.getContext('2d'), 0, 0, r.c.width, r.c.height); this.gl.deleteTexture(r.a); r.a = this.mk(true); this.up(r.a, r.c, true); r.va = r.r.v; r.ok = true; } }
+    } else { const T = m.first + Math.min(m.dur - .04, (s.from || 0) + lt); await r.r.at(T); if (r.va !== r.r.v && r.r.cur) { const q = r.r.cur, k = Math.min(1, 1920 / Math.max(m.w, m.h)); r.c ??= canvasOf(m.w * k, m.h * k); q.draw(r.c.getContext('2d'), 0, 0, r.c.width, r.c.height); this.gl.deleteTexture(r.a); r.a = this.mk(true); this.up(r.a, r.c, true); r.va = r.r.v; r.ok = true; } const k = maskAt(m, T - m.first); if (k && r.k !== k) { r.m ??= this.mk(true); this.up(r.m, k, true); r.k = k; } }
   }
   frame(t, sample) { if (!sample) return; const v = sample.toVideoFrame(); this.up(t, v); v.close(); }
 
@@ -93,7 +94,7 @@ export class Engine {
     const e = p - .12 * Math.sin(p * Math.PI * 2) / Math.PI, k = e * 2 - 1; let z = .93, par = [0, 0, 0], foc = focusOf(m), a = [0, 0];
     if (mo === 'push') { z = 1 - .15 * amt * e; par = [0, .004 * k, -.13 * amt * e]; } else if (mo === 'pull') { z = 1 - .15 * amt * (1 - e); par = [0, 0, -.13 * amt * (1 - e)]; }
     else if (mo === 'left' || mo === 'right') { const d = mo === 'left' ? -1 : 1; z = 1 - .1 * amt; a = [.05 * amt * k * d, 0]; par = [.034 * amt * k * d, 0, -.03]; } else if (mo === 'rise') { z = 1 - .1 * amt; a = [0, -.05 * amt * k]; par = [0, -.034 * amt * k, -.03]; }
-    else if (mo === 'orbit') { z = .9; const g = e * Math.PI * 1.5 - .6; par = [.036 * amt * Math.cos(g), .02 * amt * Math.sin(g), -.03]; } else if (mo === 'face') { const q = (m.faces || []).reduce((x, y) => (!x || y.w * y.h > x.w * x.h ? y : x), null); if (q && !m.focus) foc = { x: q.x + q.w / 2, y: q.y + q.h / 2 }; const full = cropFor(m, asp)[3], want = q ? Math.min(.82, Math.max(.42, q.h * 3.1 / full)) : .7; z = want + (1 - want) * .16 * (1 - e); par = [.02 * amt * k, 0, -.06 * e]; } else if (vid) z = 1; else if (mo === 'paint') z = 1 - .07 * e;
+    else if (mo === 'orbit') { z = .9; const g = e * Math.PI * 1.5 - .6; par = [.036 * amt * Math.cos(g), .02 * amt * Math.sin(g), -.03]; } else if (mo === 'face') { const q = (m.faces || []).reduce((x, y) => (!x || y.w * y.h > x.w * x.h ? y : x), null); if (q && !m.focus) foc = { x: q.x + q.w / 2, y: q.y + q.h / 2 }; const full = cropFor(m, asp)[3], want = q ? Math.min(.82, Math.max(.42, q.h * 3.1 / full)) : .7; z = want + (1 - want) * .16 * (1 - e); par = [.02 * amt * k, 0, -.06 * e]; } else if (vid) z = P.style === 'ad' ? 1 - .05 * e : 1; else if (mo === 'paint') z = 1 - .07 * e;
     // faces stay in the picture: limit the zoom, then the pan
     const fs = !m.focus && mo !== 'face' && m.faces?.length ? m.faces : null, full = cropFor(m, asp), bx = fs && [Math.min(...fs.map((q) => q.x)), Math.min(...fs.map((q) => q.y)), Math.max(...fs.map((q) => q.x + q.w)), Math.max(...fs.map((q) => q.y + q.h))], mg = .05;
     if (bx) z = Math.max(z, Math.min(1, Math.max((bx[2] - bx[0]) / full[2], (bx[3] - bx[1]) / full[3]) + mg * 2));
@@ -101,10 +102,19 @@ export class Engine {
     if (fit) { const mw = .93, mh = .8, w = Math.min(mw, mh * b / asp), h = w * asp / b, z2 = mo === 'still' || vid ? 1 : 1 - (1 - Math.max(z, .8)) * .55; crop = [.5 + a[0] * .5 * (1 - z2), .5 + a[1] * .5 * (1 - z2), z2, z2]; if (z2 < 1) { const c = cropFor(m, b, z2, foc); crop[0] = .5 + (c[0] - .5) * e; crop[1] = .5 + (c[1] - .5) * e; } ft = [1, 0, w / 2, h / 2]; }
     else { crop = cropFor(m, asp, z, foc); const lim = (v, w) => Math.min(1 - w / 2, Math.max(w / 2, v)); crop[0] = lim(crop[0] + a[0] * crop[2], crop[2]); crop[1] = lim(crop[1] + a[1] * crop[3], crop[3]);
       if (bx) for (const i of [0, 1]) { const w = crop[2 + i], lo = bx[2 + i] + mg * w - w / 2, hi = bx[i] - mg * w + w / 2; crop[i] = lim(lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, crop[i])), w); } }
-    par = [par[0] * crop[2] / .6, par[1] * crop[3] / .6, par[2]]; const bg = cropFor(m, asp, .9), dep = !vid && m.depth && !s.flat, src = vid && m.of && media.get(m.of), from = src?.depthReal ? src : null;
-    this.use(this.pr.photo, { flip: 1, tex, dep: dep ? this.still(m.id + 'd', m.depth) : from ? this.still(from.id + 'd', from.depth) : null, art: m.art ? this.still(m.id + 'a', m.art) : null, crop, bgCrop: bg, fit: ft, par, hasDepth: dep ? 1 : 0, dcrop: from ? cropFor(from, b) : [0, 0, 0, 0], artMix: mo === 'paint' && m.art ? Math.min(1, Math.max(0, (p - .22) / .5)) : 0, blurAll: 0, tint: 0, W, H, bokeh: dep && m.depthReal ? (s.bokeh ?? .55) : 0, lodMax: Math.log2(Math.max(m.w, m.h)), tintCol: hex(P.pal[0]) }); done();
+    fb.view = fit ? [crop[0], crop[1], crop[2] / (2 * ft[2]), crop[3] / (2 * ft[3])] : crop; par = [par[0] * crop[2] / .6, par[1] * crop[3] / .6, par[2]]; const bg = cropFor(m, asp, .9), dep = !vid && m.depth && !s.flat, src = vid && m.of && media.get(m.of), from = src?.depthReal ? src : null;
+    this.use(this.pr.photo, { flip: 1, tex, dep: dep ? this.still(m.id + 'd', m.depth) : from ? this.still(from.id + 'd', from.depth) : null, art: m.art ? this.still(m.id + 'a', m.art) : null, crop, bgCrop: bg, fit: ft, par, hasDepth: dep ? 1 : 0, dcrop: from ? cropFor(from, b) : [0, 0, 0, 0], artMix: mo === 'paint' && m.art ? Math.min(1, Math.max(0, (p - .22) / .5)) : 0, blurAll: 0, tint: 0, W, H, bokeh: dep && m.depthReal ? (s.bokeh ?? .55) : 0, lodMax: Math.log2(Math.max(m.w, m.h)), tintCol: hex(P.pal[0]), who: vid ? r?.m : m.who ? this.still(m.id + 'w', m.who) : null, hasWho: P.style === 'ad' && (vid ? r?.k : m.who) ? 1 : 0,
+      smoothUp: vid && r?.ok ? 1 : 0, tsz: [r?.c?.width || 1, r?.c?.height || 1], orig: src ? this.still(src.id, src.src) : null, ocrop: src && !needsFit(src, b) ? cropFor(src, b) : [0, 0, 0, 0], olod: src ? Math.max(0, Math.log2(cropFor(src, b)[2] * src.w / m.w)) : 0 }); done();
   }
 
+  /** How near a point must be to belong to the people of a shot: see the alpha of PHOTO. 0: nobody to cut out. */
+  line(media, s) {
+    const m = s && s.kind !== 'scene' && !s.flat && media.get(s.media[0]); return m?.who || m?.masks ? .6 : 0;
+  }
+  /** Both places without their people, and the part of each that the shot shows. */
+  places(media, a) {
+    const o = { near_: [0, 0, 0, 0] }; [a.prev, a.s].forEach((s, i) => { const m = media.get(s.media[0]), n = this.line(media, s); if (!n || !m.place) return; o.near_[i] = n; o['P' + 'AB'[i]] = this.still(m.id + 'p', m.place); o['v' + 'AB'[i]] = this.fb[i].view; }); return o;
+  }
   /** Up to three more pictures of the film, for the gallery the camera flies through. */
   others(P, media, a) {
     const busy = new Set([a.s, a.prev].flatMap((s) => s.media.flatMap((id) => [id, media.get(id)?.of]))), l = [...media.values()].filter((m) => m.kind === 'image' && m.src && !busy.has(m.id)), o = { nE: Math.min(3, l.length), aE: [1, 1, 1] };
@@ -119,7 +129,7 @@ export class Engine {
     if (key) { if (key !== this.tk) { this.L = drawText(this.tx, W, H, a.s, tl, td, P); this.up(this.tT, this.txt); this.tk = key; } mid = this.L.mid; shade = .42 * Math.min(1, tl / .5, (td - tl) / .35); }
     if (this.tex.size > 24) for (const [k, e] of this.tex) if (e.used < this.tick - 200) { gl.deleteTexture(e.t); this.tex.delete(k); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); const beat = L.pulse && bpm ? Math.exp(-((t * bpm / 60) % 1) * 5) : 0, fo = Math.min(1, t / .25 + (a.s.trans === 'cut' ? .35 : 0), (T - t) / .5 + .02);
-    this.use(this.pr.final, { flip: 1, A: this.fb[0].t, B: this.fb[1].t, T: this.tT, t, k: a.k, W, H, tr: TRANS[a.s.trans]?.[1] ?? 1, hasText: key ? 1 : 0, shade: Math.max(0, shade), shadeY: mid, fade: Math.max(0, fo), beat, seed: 3.7, fxAmt: P.fxAmt, fx: FX[P.fx][1], look1: L.a, look2: L.b, pal: P.pal.flatMap(hex), glow: L.glow, leak: L.leak, ...(a.k < 1 && TRANS[a.s.trans]?.[1] === 9 ? { ...fly(a.s.trans, a.k, W / H, Math.min(.03, .02 / a.td)), ...this.others(P, media, a), relA: a.prev?.kind === 'photo' ? .26 : .1, relB: a.s.kind === 'photo' ? .26 : .1 } : {}), grain: L.grain, vig: L.vig, bars: 0 });
+    this.use(this.pr.final, { flip: 1, A: this.fb[0].t, B: this.fb[1].t, T: this.tT, t, k: a.k, W, H, tr: TRANS[a.s.trans]?.[1] ?? 1, hasText: key ? 1 : 0, line_: P.style === 'ad' ? P.ribbon ?? .8 : 0, sweep: P.style === 'ad' ? 1 : 0, calm: P.style === 'ad' ? 1 : 0, ...(a.k < 1 && WALKS[a.s.trans] ? { ...this.places(media, a), walk: WALKS[a.s.trans] } : {}), shade: Math.max(0, shade), shadeY: mid, fade: Math.max(0, fo), beat, seed: 3.7, fxAmt: P.fxAmt, fx: FX[P.fx][1], look1: L.a, look2: L.b, pal: P.pal.flatMap(hex), glow: L.glow, leak: L.leak, ...(a.k < 1 && TRANS[a.s.trans]?.[1] === 9 ? { ...fly(a.s.trans, a.k, W / H, Math.min(.03, .02 / a.td)), ...this.others(P, media, a), relA: a.prev?.kind === 'photo' ? .26 : .1, relB: a.s.kind === 'photo' ? .26 : .1 } : {}), grain: L.grain, vig: L.vig, bars: 0 });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   close() { for (const r of this.readers.values()) r.r?.close(); this.readers.clear(); }

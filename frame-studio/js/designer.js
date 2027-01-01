@@ -5,7 +5,7 @@
   'use strict';
   var FS = window.FS; if (!FS || !FS.addPhotoFile) return;
   var fr = null, back = null;
-  function close() { if (!fr) return; fr.hidden = true; document.body.classList.remove('dz-on'); if (back && back.isConnected) back.focus(); back = null; }
+  function close() { if (!fr) return; fr.hidden = true; if (!(FS.clip && FS.clip.isOn())) document.body.classList.remove('dz-on'); if (back && back.isConnected) back.focus(); back = null; }
   var quiet = 0;
   function loose(blob) { return FS.loadImg(URL.createObjectURL(blob)); }
   FS.designer = {
@@ -13,7 +13,7 @@
       if (document.body.classList.contains('gated')) return; back = document.activeElement;
       if (!fr) { fr = document.createElement('iframe'); fr.id = 'fs-dz'; fr.setAttribute('aria-label', 'עורך מוגדל'); fr.src = 'designer/studio.html'; document.body.appendChild(fr); }
       else { try { fr.contentWindow.TZ.ui.shown(); } catch (e) { /* still loading */ } }
-      fr.hidden = false; document.body.classList.add('dz-on'); fr.focus();
+      fr.hidden = false; if (FS.tabs) FS.tabs.come('designer'); document.body.classList.add('dz-on'); fr.focus();
     },
     close: close, isOn: function () { return !!fr && !fr.hidden; }, installed: !!window.FSDesktop,
     can: function () { return FS.can ? FS.can('clean') : true; }, mark: function (c) { return FS.planBand ? FS.planBand(c) : c; }, ask: function (b) { return FS.askServer(b); },
@@ -40,7 +40,8 @@
     warm: function () { if (FS.getLandmarker) FS.getLandmarker().catch(function () {}); }, lanes: function () { return navigator.onLine === false || FS.aiEngine && FS.aiEngine() === 'local' ? 1 : 6; },
     stop: function () { FS.aiStop(); }, why: function (m) { return FS.aiError(m); },
     /* finished pages: each one a page of its real size, marked, in the magnets workspace. The studio's frame is not added on top. */
-    take: function (list) {
+    take: function (list) { return new Promise(function (ok, no) { (FS.whenFree || function (f) { f(); })(function () { FS.designer.takeNow(list).then(ok, no); }); }); },
+    takeNow: function (list) {
       var S = FS.state, first = S.photos.length;
       return list.reduce(function (q, f) { return q.then(function () { return FS.addPhotoFile(new File([f.blob], f.name, { type: f.blob.type })); }).then(function (p) {
         if (f.photo) { p.doc.photo.adj = Object.assign({}, FS.ADJ0); if (FS.snap) FS.snap(p); return; }   /* an edited photo: the size and the frame of any photo that is added */

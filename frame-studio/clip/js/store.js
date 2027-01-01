@@ -6,7 +6,7 @@ const written = new Set();
 export async function save(P, media, thumb) {
   const items = [...media.values()];
   for (const m of items) { const k = P.id + '/' + m.id; if (!written.has(k)) { await run(['media'], 'readwrite', (t) => t.objectStore('media').put(m.blob, k)); written.add(k); } }
-  await run(['projects'], 'readwrite', (t) => t.objectStore('projects').put({ id: P.id, P, thumb, updated: Date.now(), media: items.map((m) => ({ id: m.id, name: m.name, kind: m.kind, faces: m.faces, focus: m.focus, bpm: m.bpm, say: m.say, of: m.of, old: m.old, art: !!m.art })) }));
+  await run(['projects'], 'readwrite', (t) => t.objectStore('projects').put({ id: P.id, P, thumb, updated: Date.now(), media: items.map((m) => ({ id: m.id, name: m.name, kind: m.kind, faces: m.faces, focus: m.focus, bpm: m.bpm, say: m.say, of: m.of, good: m.good, old: m.old, art: !!m.art })) }));
 }
 export const list = async () => (await run(['projects'], 'readonly', (t) => t.objectStore('projects').getAll())).sort((a, b) => b.updated - a.updated);
 export async function load(id) {

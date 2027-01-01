@@ -10,6 +10,8 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 assert os.path.exists(os.path.join(src, 'js', 'host.js')), 'no event-video/js/host.js in ' + src
 # v308 was made here first (living photos from the phone): a source without it would take the feature away
 assert 'wanRemote' in open(os.path.join(src, 'js', 'host.js'), encoding='utf-8').read(), 'event-video/ lacks the phone part of v308: bring clip/js/host.js and the program?.remote parts of clip/js/main.js there first'
+assert 'clipBusy' in open(os.path.join(src, 'js', 'main.js'), encoding='utf-8').read(), 'event-video/ lacks v311 (clipBusy in clip/js/main.js, the !innerWidth line in clip/js/export.js): bring them there first'
+assert os.path.exists(os.path.join(src, 'js', 'people.js')), 'event-video/ lacks v312 (the commercial camera, people.js, the clip check, the 704 size in tools/animate_wan2gp.py): bring clip/ of v312 there first'
 shutil.rmtree('clip', ignore_errors=True)
 shutil.copytree(src, 'clip', ignore=shutil.ignore_patterns('README.md', 'index.html', 'face-paint-512-v2.onnx', '__pycache__', '*.blend*'))
 shutil.copy(os.path.join(src, 'index.html'), 'clip/studio.html')

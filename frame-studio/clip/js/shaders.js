@@ -19,12 +19,22 @@ uniform vec3 par;       // parallax x, y and dolly
 uniform vec4 dcrop;      // a living clip: where it sits in its photo, whose depth it borrows
 uniform float hasDepth, artMix, blurAll, tint, W, H, bokeh, lodMax;
 uniform vec3 tintCol;
+uniform sampler2D orig, who; uniform float hasWho; uniform vec4 ocrop; uniform vec2 tsz; uniform float smoothUp, olod;      // a living clip and the sharp photo it was made from
+vec3 cubic(vec2 uv){      // Catmull-Rom in nine reads: a small clip on a large screen without squares
+  vec2 q = uv*tsz, c = floor(q-.5)+.5, f = q-c, w0 = f*(-.5+f*(1.-.5*f)), w1 = 1.+f*f*(-2.5+1.5*f), w2 = f*(.5+f*(2.-1.5*f)), w3 = f*f*(-.5+.5*f), w12 = w1+w2, a = (c-1.)/tsz, b = (c+w2/w12)/tsz, d = (c+2.)/tsz;
+  vec3 s = textureLod(tex, vec2(b.x,a.y), 0.).rgb*w12.x*w0.y + textureLod(tex, vec2(a.x,b.y), 0.).rgb*w0.x*w12.y + textureLod(tex, b, 0.).rgb*w12.x*w12.y + textureLod(tex, vec2(d.x,b.y), 0.).rgb*w3.x*w12.y + textureLod(tex, vec2(b.x,d.y), 0.).rgb*w12.x*w3.y;
+  return max(s/(w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y), 0.); }
+vec3 living(vec2 v){
+  vec3 c = cubic(v), lo = textureLod(tex, v, 2.).rgb; c += (c-textureLod(tex, v, 1.2).rgb)*.35;      // a little crispness back
+  if (ocrop.z > 0.){ vec2 w = ocrop.xy+(v-.5)*ocrop.zw; vec3 hi = textureLod(orig, w, 0.).rgb, fine = textureLod(orig, w, olod).rgb, mid = textureLod(orig, w, olod+2.).rgb;
+    float still = 1.-smoothstep(.02, .075, length(textureLod(tex, v, 1.).rgb-textureLod(orig, w, olod+1.).rgb-(lo-mid)*.5)); still *= 1.-smoothstep(.08, .2, length(lo-mid)); c += (hi-fine)*still; }
+  return c; }
 float D(vec2 u){ return hasDepth > .5 ? texture(dep, clamp(u, 0., 1.)).r : 0.; }
 vec4 pic(vec2 q){
   vec2 u = crop.xy + (q-.5)*crop.zw; float d = .5; vec2 v = u;
   if (hasDepth > .5) for (int i=0;i<9;i++){ d = mix(d, D(v), .6); v = u + (par.xy + (u-crop.xy)*par.z)*(d-.5); }
   v = 1. - abs(1. - abs(v));          // mirror at the edges instead of smearing
-  vec3 c = texture(tex, v).rgb;
+  vec3 c = smoothUp > .5 ? living(v) : texture(tex, v).rgb;
   if (bokeh > 0. && hasDepth > .5){   // soften what is far behind the subject
     float b = smoothstep(.5, .1, d)*bokeh;
     if (b > .02){ vec3 s = vec3(0.); float w = 0.;
@@ -33,8 +43,9 @@ vec4 pic(vec2 q){
       c = mix(c, s/w, smoothstep(0., .3, b)); } }
   if (artMix > 0.){ vec3 k = texture(art, v).rgb; float n = v.x*.55 + v.y*.35 + .1*sin(v.y*19.) + .06*sin(v.x*31.+v.y*13.);
     c = mix(c, k, smoothstep(0., .12, artMix*1.3 - n)); }
-  if (dcrop.z > 0.) return vec4(c, textureLod(dep, clamp(dcrop.xy+(v-.5)*dcrop.zw, 0., 1.), 2.5).r);
-  return vec4(c, hasDepth > .5 ? clamp(d,.02,1.) : 0.);
+  float a = dcrop.z > 0. ? textureLod(dep, clamp(dcrop.xy+(v-.5)*dcrop.zw, 0., 1.), 2.5).r : hasDepth > .5 ? clamp(d,.02,1.) : 0.;
+  if (hasWho > .5) a = mix(a*.34+.02, .74+.24*a, texture(who, v).r);      // the people stand out of the depth: above .6 a person, below .4 the place
+  return vec4(c, a);
 }
 vec3 soft(vec2 q){ vec2 u = bgCrop.xy + (q-.5)*bgCrop.zw; vec3 s = vec3(0.);
   for (int i=0;i<16;i++){ float a = float(i)*2.39996, r = sqrt(float(i)+.5)*.016; s += textureLod(tex, clamp(u+vec2(cos(a),sin(a))*r,0.,1.), lodMax-4.5).rgb; }
@@ -118,9 +129,35 @@ vec4 flight(vec2 u){
     vec3 c = gallery(room(rd, e), ro, rd); if (da > db) c = mix(mix(c, a.rgb, a.a), b.rgb, b.a); else c = mix(mix(c, b.rgb, b.a), a.rgb, a.a); sum += c; }
   sum /= 10.; mat3 Rm = mat3(mix(r0[0],r1[0],.5), mix(r0[1],r1[1],.5), mix(r0[2],r1[2],.5)); sum = 1.-(1.-clamp(sum,0.,1.))*(1.-clamp(orbs(mix(c0,c1,.5), Rm, s, e)*on*.8,0.,1.));
   return vec4(sum, 0.); }
+// One camera walks from these people to the next ones. Nobody sees the edge of a picture: the people stand near, each background
+// is far and melts into the next one, and the camera passes between them. near_ = how near a point must be to belong to the people.
+uniform vec4 near_; uniform vec3 walk;      // near_: the line for A, for B; walk: direction x, y and how much it goes forward
+float fg(vec4 s, float n){ return n > 0. ? smoothstep(n-.14, n+.08, s.a) : 0.; }
+vec4 person(sampler2D S, vec2 u, float n, float ed){ vec4 c = textureLod(S, vec2(u.x,1.-u.y), 0.);      // ed: how softly a person who is cut by the side of the picture ends
+  float side = smoothstep(-.001,ed,u.x)*smoothstep(-.001,ed,1.-u.x)*step(0.,u.y)*step(u.y,1.); return vec4(c.rgb, fg(c, n)*side); }
+uniform sampler2D PA, PB; uniform vec4 vA, vB;
+vec3 far_(sampler2D S, sampler2D P, vec4 v, vec2 u, float n, float l, float gone){      // the background alone: where people stand or stood, the filled place
+  vec2 m = 1.-abs(1.-abs(u)); vec4 c = textureLod(S, vec2(m.x,1.-m.y), l); if (n <= 0.) return c.rgb;
+  float a = max(smoothstep(.36, .385, textureLod(S, vec2(m.x,1.-m.y), log2(min(W,H)/16.)).a), gone); if (a < .01) return c.rgb; vec2 q = v.xy+(m-.5)*v.zw; q = 1.-abs(1.-abs(q)); return mix(c.rgb, textureLod(P, q, 1.).rgb, a); }
+vec4 stroll(vec2 u){
+  float j0 = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))), e0 = k*k*k*(k*(k*6.-15.)+10.), sp = k*k*(1.-k)*(1.-k)*30.; vec3 sum = vec3(0.); float dep_ = 0.; vec2 dir = walk.xy; float fwd = walk.z;
+  for (int i=0;i<12;i++){ float f = (float(i)+j0)/12.-.5, e = clamp(e0+f*sp*.0085, 0., 1.), j = fract(j0+float(i)*.618); vec2 c = u-.5;
+    float za = 1.+e*.22*(1.-fwd)+fwd*e*.55, zb = 1.+(1.-e)*.16*(1.-fwd)-fwd*(1.-e)*.0+fwd*(1.-e)*.3; vec2 a = .5+c/za+dir*e*.3, b = .5+c/zb-dir*(1.-e)*.3; float soft_ = 3.2*sin(PI*e);
+    float seam = dot(c, dir)*1.1+.5*(1.-abs(dir.x)-abs(dir.y)), m = fwd > .5 ? smoothstep(.3,.7,e) : smoothstep(-.42, .42, seam-(.95-e*1.9));
+    vec3 x = mix(far_(A, PA, vA, a, near_.x, soft_, smoothstep(.004,.07,e)), far_(B, PB, vB, b, near_.y, soft_, smoothstep(.996,.93,e)), m);
+    float ed = .002+.26*sin(PI*e);
+    // the people: those we leave go by close to the camera, the next ones are already walking in
+    float ea = smoothstep(0.,1.,e), pa = 1.+e*.3+fwd*(e*.9+e*e*5.), pb = 1.+(1.-e)*.18*(1.-fwd)-fwd*(1.-e)*.5; vec2 ua = .5+(c+vec2(0.,fwd*e*.10))/pa+dir*e*1.28, ub = .5+c/pb-dir*(1.-e)*1.28; ub.y += fwd*(pb < 1. ? (1.-1./pb)*.5 : 0.);
+    vec4 B1 = person(B, ub, near_.y, ed), A1 = person(A, ua, near_.x, ed); B1.a *= fwd > .5 ? smoothstep(.38,.56,e) : 1.; A1.a *= fwd > .5 ? 1.-smoothstep(.3,.5,e) : 1.;
+    x = mix(x, B1.rgb, B1.a); x = mix(x, A1.rgb, A1.a); dep_ += max(B1.a, A1.a); sum += x; }
+  sum /= 12.; float on = smoothstep(0.,.1,k)*smoothstep(1.,.9,k);
+  // where a picture has no people line the whole frame is background; both ends meet the still picture exactly
+  vec4 s0 = SA(u), s1 = SB(u); sum = mix(s0.rgb, sum, smoothstep(0.,.1,k)); sum = mix(sum, s1.rgb, smoothstep(.9,1.,k));
+  return vec4(sum, mix(mix(s0.a, dep_/12., on), s1.a, smoothstep(.9,1.,k))); }
 vec4 scene(vec2 u){
   if (k >= 1. || tr == 0) return SB(u);
   if (tr == 9) return flight(u);
+  if (tr == 10) return stroll(u);
   float e = k*k*(3.-2.*k); vec2 c = u-.5;
   if (tr == 1) return mix(SA(u), SB(u), e);                                              // dissolve
   if (tr == 2){ vec4 x = k<.5 ? SA(.5+c*(1.-k*.12)) : SB(.5+c*(1.06-.06*e)); float f = pow(1.-abs(k*2.-1.),1.6); x.rgb = mix(x.rgb, vec3(1.,.96,.9), f*.92); return x; }
@@ -138,10 +175,23 @@ vec4 scene(vec2 u){
 }
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
 float heart(vec2 q){ q.y = -q.y; q.y += .25; q.x = abs(q.x); if (q.x+q.y > 1.) return sqrt(dot(q-vec2(.25,.75),q-vec2(.25,.75)))-.3535; vec2 a=q-vec2(0.,1.), b=q-.5*max(q.x+q.y,0.); return sqrt(min(dot(a,a),dot(b,b)))*sign(q.x-q.y); }
+// A ribbon of light that never stops: it runs through every shot and every move, behind the people, so the film is one piece.
+uniform float line_, sweep, calm;
+vec3 ribbon(vec3 c, vec2 u, float d){
+  float asp = W/H, x = u.x*min(asp,1.)+u.x*max(asp-1.,0.)*.5, y0 = H > W ? .70 : .74, occ = 1.-smoothstep(.5,.62,d); vec3 add = vec3(0.);
+  for (int i=0;i<3;i++){ float n = float(i), y = y0+.075*sin(x*3.1-t*(.55+n*.09)+n*.8)+.035*sin(x*6.7-t*.8+n*2.1)+.02*n; float q = abs(u.y-y)*H/1080.*(H > W ? .5625 : 1.), run = .25+.75*pow(.5+.5*sin(x*2.2-t*1.25+n*1.7), 3.);
+    add += mix(pal[0], vec3(1.,.93,.8), .35+.25*n)*(exp(-q*q*26000.)*(n==0. ? .85 : .45)+exp(-q*34.)*.10)*run; }
+  vec2 g = vec2(x*26., (u.y-y0)*26.*H/W*min(asp,1.)); g.x -= t*1.1; vec2 id = floor(g), f = fract(g)-.5; float h = hash(id+3.), tw = pow(.5+.5*sin(t*(2.+h*3.)+h*40.), 4.); float nearL = exp(-pow((u.y-y0-.075*sin(x*3.1-t*.55))*13.,2.));
+  add += vec3(1.,.88,.62)*step(.72,h)*exp(-dot(f,f)*130.)*tw*nearL*1.1;
+  add = clamp(add*line_*occ, 0., 1.); float lum = dot(c, vec3(.3,.59,.11)); c = mix(c, c*mix(vec3(1.), pal[0]*.92, .8), max(add.r,add.g)*smoothstep(.55,.95,lum)*.75);      // on a bright wall the ribbon is gold, not light
+  return 1.-(1.-clamp(c,0.,1.))*(1.-add*(1.-.7*smoothstep(.6,.95,lum))); }
+vec3 glint(vec3 c, vec2 u){      // the lamp of a studio passes over the lens while the camera travels
+  float a = u.x*.9+(u.y-.5)*.35-(k*2.2-.6), on = sin(PI*k); on *= on; vec3 l = vec3(1.,.9,.74)*(exp(-a*a*70.)*.20+exp(-a*a*900.)*.16)+mix(pal[0],vec3(1.,.8,.55),.5)*exp(-pow((u.y-.46)*26.,2.))*exp(-a*a*6.)*.22;
+  return 1.-(1.-clamp(c,0.,1.))*(1.-clamp(l*on*sweep,0.,1.)); }
 vec3 particles(vec3 c, vec2 u, float d){
   vec2 w = vec2(u.x*W/H, u.y)*(H > W ? 1. : 1.25);
   for (int L=0; L<3; L++){
-    float l = float(L), sc = fx==5||fx==7 ? 4.-l*1.1 : 9.-l*2.6, z = L==0 ? .3 : L==1 ? .62 : 2.;
+    float l = float(L), sc = fx==5||fx==7 ? 4.-l*1.1 : 9.-l*2.6, z = L==0 ? .3 : L==1 || calm > .5 ? .62 : 2.;      // calm: nothing falls over a face
     float occ = 1.-smoothstep(z-.06, z+.06, d); if (occ <= 0.) continue;
     float sp = fx==3 ? -.10 : fx==4 ? -.025 : fx==5 ? -.012 : fx==6 ? .09 : fx==7 ? 0. : fx==1 ? .30 : .13;
     vec2 q = w*sc; q.y -= t*sp*sc*(1.+l*.35); q.x += seed+l*7.3 + (fx==6||fx==2 ? sin(t*.7+q.y*.6)*.35 : 0.);
@@ -161,13 +211,15 @@ vec3 particles(vec3 c, vec2 u, float d){
 }
 void main(){
   vec2 u = .5+(p-.5)*(1.-.016*beat); vec4 s = scene(u); vec3 c = s.rgb;
-  if (glow > 0.){ vec3 g = vec3(0.); vec2 v = vec2(u.x,1.-u.y); for(int i=0;i<8;i++){ float a=float(i)*2.39996, r=sqrt(float(i)+.5)*.011; g += textureLod(B, v+vec2(cos(a),sin(a)*W/H)*r, 4.).rgb; } g/=8.; c = 1.-(1.-c)*(1.-max(g-.42,0.)*glow*1.25); }
+  if (glow > 0.){ vec3 g = vec3(0.); vec2 v = vec2(u.x,1.-u.y); for(int i=0;i<8;i++){ float a=float(i)*2.39996, r=sqrt(float(i)+.5)*.011; vec2 q = v+vec2(cos(a),sin(a)*W/H)*r; vec3 x = textureLod(B, q, 4.).rgb; if (k < 1.) x = mix(textureLod(A, q, 4.).rgb, x, smoothstep(.35,.65,k)); g += x; } g/=8.; c = 1.-(1.-c)*(1.-max(g-.42,0.)*glow*1.25); }
   // look1: temperature, tint, contrast, saturation; look2: lift, gamma, split warm/cool, bw
   c *= vec3(1.+look1.x*.12, 1.+look1.y*.06, 1.-look1.x*.14); c = pow(max(c,0.), vec3(look2.y));
   float y = dot(c, vec3(.2126,.7152,.0722)); c = mix(vec3(y), c, look1.w);
   c = mix(c, c*c*(3.-2.*c), look1.z); c += vec3(.02,.05,.09)*look2.z*(1.-y)*(1.-y)*1.4 + vec3(.09,.035,-.05)*look2.z*y; c = look2.x + c*(1.-look2.x);
   if (leak > 0.){ float a = sin(t*.31)*.5+.5; vec2 q = p-vec2(1.05-a*.25,.12+.3*sin(t*.23)); c += vec3(1.,.45,.16)*exp(-dot(q,q)*3.2)*leak*(.65+.35*sin(t*.9)); }
-  if (fx > 0) c = particles(c, u, k < 1. ? 0. : s.a);
+  if (line_ > 0.) c = ribbon(c, u, s.a);
+  if (sweep > 0. && k < 1. && tr == 10) c = glint(c, u);
+  if (fx > 0) c = particles(c, u, k < 1. && tr != 10 ? 0. : s.a);
   c *= 1.-vig*smoothstep(.38,.95,length((p-.5)*vec2(min(W/H,1.)+.12,1.)));
   if (shade > 0.) c *= 1.-shade*exp(-pow((p.y-shadeY)*4.2,2.));
   if (hasText > .5){ vec4 x = texture(T, p); c = c*(1.-x.a) + x.rgb; }

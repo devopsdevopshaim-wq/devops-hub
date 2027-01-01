@@ -38,8 +38,9 @@ class S:
         print('Loading Model x ...'); sys.stderr.write('\\r 33%|###   | 1/3 [00:01<00:02]\\r100%|######| 3/3 [00:03<00:00]\\n')
         if 'HANG' in c['prompt']: Path(os.environ['WAN_PID']).write_text(str(os.getpid())); time.sleep(120)
         if 'MEMORY' in c['prompt']: raise RuntimeError('CUDA out of memory')
+        if 'SMALL' in c['prompt'] and c['resolution'] not in ('480x832', '832x480'): return J(R(False, [], ['CUDA out of memory']))
         if 'NOPE' in c['prompt']: return J(R(False, [], ['no luck']))
-        p = s.d / 'x.mp4'; p.write_bytes(('clip of ' + c['prompt']).encode()); return J(R(True, [str(p)], []))
+        p = s.d / 'x.mp4'; p.write_bytes(('clip of ' + c['prompt'] + (' @' + c['resolution'] if 'SIZE' in c['prompt'] else '')).encode()); return J(R(True, [str(p)], []))
 def init(root, output_dir, cli_args): return S(output_dir)
 `);
 });
@@ -66,6 +67,12 @@ test('pressing again right away does not lose the new run', async () => {
 test('a failure comes back with its reason in Hebrew', async () => {
   const r = await make().run({ size: '832x480', jobs: [job('1_a', 'MEMORY')] }); assert.equal(r.error, 'failed'); assert.match(r.why, /נגמר הזיכרון/);
   const q = await make().run({ size: '832x480', jobs: [job('1_a', 'NOPE'), job('2_b', 'fine')] }); assert.deepEqual(q.failed, ['1_a']); assert.deepEqual(q.made, ['2_b']);
+});
+
+test('clips are made at the size the model learned, and a small card falls back by itself', async () => {
+  const text = async (jobs) => { const seen = []; const r = await make().run({ size: '480x832', jobs }, (e) => e.k === 'clip' && seen.push(Buffer.from(e.clip, 'base64').toString())); assert.equal(r.ok, true, JSON.stringify(r)); return seen; };
+  assert.deepEqual(await text([job('1_a', 'SIZE')]), ['clip of SIZE @704x1216']);
+  assert.deepEqual(await text([job('1_a', 'SIZE SMALL'), job('2_b', 'SIZE')]), ['clip of SIZE SMALL @480x832', 'clip of SIZE @480x832']);
 });
 
 test('stopping ends Python itself, and it can start again', async () => {
