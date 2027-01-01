@@ -79,6 +79,8 @@ function WaitFor([scriptblock]$f, $sec) { $u = (Get-Date).AddSeconds($sec); whil
 function Stop-App { Get-Process 'Frame Studio' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2 }
 $bad = 0
 
+# the program reads the live site first, and that is still the version before this one: without it the program shows its own copy
+Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n127.0.0.1 devopsdevopshaim-wq.github.io"; ipconfig /flushdns | Out-Null
 $had = Wizard 'first' @{ ai = 1; booth = 1 } 'עברית'
 Check ($had -eq '1111111110') "a new computer: everything ticked but the guide ($had)"
 $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Frame Studio.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -87,7 +89,8 @@ if (-not (Get-Process 'Frame Studio' -ErrorAction SilentlyContinue)) { Start-Pro
 Check (WaitFor { @(Installed | Where-Object { $_ -like '*models/style/*' }).Count -eq 4 } 120) 'the photo booth styles were downloaded and checked'
 Shot 'first-5-program'; $l = Installed
 Check (-not @($l | Where-Object { $_ -match 'models/pro|clip/|guide/' }).Count) "nothing that was not ticked ($($l.Count) files)"
-Check (-not (Test-Path "$data\local-ai\models")) 'the 5.5GB engine was not downloaded'
+Start-Sleep 25; $ai = [int]((Get-ChildItem "$data\local-ai" -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB); Shot 'first-6-later'
+Check ($ai -lt 1) "the 5.5GB engine was not downloaded ($ai MB)"
 Get-Content "$data\parts.ini"; $mb = [int]((Get-ChildItem $exe.DirectoryName -Recurse | Measure-Object Length -Sum).Sum / 1MB); Write-Host "on the disk: $mb MB"
 Set-Content "$data\keep.txt" 'mine'; Stop-App
 
