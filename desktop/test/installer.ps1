@@ -2,49 +2,73 @@
 # the choice page, and checks what the program then downloads. Run 1 installs little, run 2 (the same file again) adds the big editor.
 param([string]$Setup, [string]$Out)
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
-$A = [System.Windows.Automation.AutomationElement]; $T = [System.Windows.Automation.TreeScope]; $any = [System.Windows.Automation.Condition]::TrueCondition
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type -ReferencedAssemblies System.Collections, System.Linq @"
+using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+public class Win {
+  delegate bool Each(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(Each f, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr p, Each f, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder b, int n);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, int m, IntPtr w, StringBuilder l, int f, int t, out IntPtr r);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, int m, IntPtr w, string l, int f, int t, out IntPtr r);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  public struct R { public int L, T, Rt, B; }
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
+  public class C { public IntPtr H; public string Kind, Text; public int Id; public bool On; }
+  static string Cls(IntPtr h) { var b = new StringBuilder(200); GetClassName(h, b, 200); return b.ToString(); }
+  static string Txt(IntPtr h) { var b = new StringBuilder(600); IntPtr r; SendMessageTimeout(h, 0x0D, (IntPtr)600, b, 2, 2000, out r); return b.ToString(); }
+  static int Ask(IntPtr h, int m) { IntPtr r; SendMessageTimeout(h, m, IntPtr.Zero, (string)null, 2, 2000, out r); return (int)r; }
+  public static List<IntPtr> Dialogs() { var l = new List<IntPtr>(); EnumWindows((h, x) => { if (IsWindowVisible(h) && IsWindowEnabled(h) && Cls(h) == "#32770") l.Add(h); return true; }, IntPtr.Zero); return l; }
+  public static List<C> Controls(IntPtr d) { var l = new List<C>(); EnumChildWindows(d, (h, x) => { if (!IsWindowVisible(h)) return true; var k = Cls(h); int s = GetWindowLong(h, -16) & 15;
+    if (k == "Button") k = s == 2 || s == 3 ? "Check" : s == 4 || s == 9 ? "Radio" : s == 7 ? "Group" : "Push"; l.Add(new C { H = h, Kind = k, Text = Txt(h), Id = GetDlgCtrlID(h), On = (k == "Check" || k == "Radio") && Ask(h, 0xF0) == 1 }); return true; }, IntPtr.Zero); return l; }
+  public static void Click(IntPtr h) { PostMessage(h, 0xF5, IntPtr.Zero, IntPtr.Zero); }
+  public static int Pick(IntPtr combo, string t) { IntPtr r; SendMessageTimeout(combo, 0x14D, (IntPtr)(-1), t, 2, 2000, out r); return (int)r; }
+}
+"@
 New-Item -ItemType Directory -Force $Out | Out-Null
-$data = "$env:APPDATA\Frame Studio"; $dir = "$env:LOCALAPPDATA\Programs\frame-studio-desktop"
+$data = "$env:APPDATA\Frame Studio"
 
-function Shot($n) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$Out\$n.png"); $g.Dispose(); $i.Dispose() }
-# every control of the installer's windows (its class is always #32770)
-function Controls { foreach ($w in $A::RootElement.FindAll($T::Children, $any)) { try { if ($w.Current.ClassName -eq '#32770') { foreach ($c in $w.FindAll($T::Descendants, $any)) { $c } } } catch { } } }
-function Kind($c) { $c.Current.ControlType.ProgrammaticName -replace 'ControlType\.', '' }
-function Press($c) { $c.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
-function Boxes { @(Controls | Where-Object { (Kind $_) -eq 'CheckBox' }) }
-function IsOn($c) { $c.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq 'On' }
+# a picture of the window (or the screen), as a file and in the log: the log can be read where the artifact cannot
+function Shot($n, $h) {
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $x = 0; $y = 0; $w = $b.Width; $t = $b.Height
+  if ($h) { [Win]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 250; $r = New-Object Win+R; [Win]::GetWindowRect($h, [ref]$r) | Out-Null; $x = $r.L; $y = $r.T; $w = $r.Rt - $r.L; $t = $r.B - $r.T }
+  try {
+    $i = New-Object System.Drawing.Bitmap $w, $t; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($x, $y, 0, 0, $i.Size); $i.Save("$Out\$n.png"); $k = [Math]::Min(1, 760 / $w)
+    $s = New-Object System.Drawing.Bitmap $i, ([int]($w * $k)), ([int]($t * $k)); $m = New-Object System.IO.MemoryStream; $s.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+    $e = [Convert]::ToBase64String($m.ToArray()); for ($o = 0; $o -lt $e.Length; $o += 8000) { Write-Host "SHOT $n $($e.Substring($o, [Math]::Min(8000, $e.Length - $o)))" }
+  } catch { Write-Host "no picture of $n : $($_.Exception.Message)" }
+}
 
-# the whole wizard. $want: the order of the boxes on the page is magnets ai designer clip booth strips qr frames engine guide
+# the whole wizard. $want: the boxes on the page are, in order, magnets ai designer clip booth strips qr frames engine guide
 $keys = 'magnets', 'ai', 'designer', 'clip', 'booth', 'strips', 'qr', 'frames', 'engine', 'guide'
 function Wizard($name, $want, $lang) {
-  $p = Start-Process $Setup -PassThru; $seen = @{}; $picked = $null; $until = (Get-Date).AddMinutes(6); $last = ''
+  $p = Start-Process $Setup -PassThru; $picked = $null; $until = (Get-Date).AddMinutes(4); $last = ''
   while ((Get-Date) -lt $until) {
-    Start-Sleep -Milliseconds 700
-    if ($p.HasExited -and $picked) { break }
-    $c = @(Controls); if (-not $c.Count) { continue }
-    $sig = ($c | ForEach-Object { try { $_.Current.Name } catch { '' } }) -join '|'
-    if ($sig -ne $last) { Write-Host "[$name] $($sig.Substring(0, [Math]::Min(260, $sig.Length)))"; $last = $sig }
-    $boxes = @($c | Where-Object { (Kind $_) -eq 'CheckBox' })
-    $combo = @($c | Where-Object { (Kind $_) -eq 'ComboBox' })
-    $buttons = @($c | Where-Object { (Kind $_) -eq 'Button' -and $_.Current.IsEnabled })
-    $radio = @($c | Where-Object { (Kind $_) -eq 'RadioButton' })
-    try {
-      if ($combo.Count -and -not $seen.lang) {      # the language question
-        $seen.lang = 1; $combo[0].SetFocus(); [System.Windows.Forms.SendKeys]::SendWait($lang); Start-Sleep -Milliseconds 400; Shot "$name-0-language"; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); continue
+    Start-Sleep -Milliseconds 600; $ds = [Win]::Dialogs()
+    if ($p.HasExited -and -not $ds.Count) { break }
+    foreach ($d in $ds) {
+      $c = [Win]::Controls($d); $sig = ($c | Where-Object { $_.Text } | ForEach-Object { $_.Text -replace '\s+', ' ' }) -join ' | '
+      if (-not $c.Count) { continue }; $new = $sig -ne $last; if ($new) { Write-Host "[$name] $($sig.Substring(0, [Math]::Min(300, $sig.Length)))"; $last = $sig }
+      $combo = @($c | Where-Object Kind -eq 'ComboBox'); $boxes = @($c | Where-Object Kind -eq 'Check'); $push = @($c | Where-Object { $_.Kind -eq 'Push' -and [Win]::IsWindowEnabled($_.H) })
+      if ($combo.Count) { $n = [Win]::Pick($combo[0].H, $lang); Write-Host "[$name] language $lang = $n"; if ($new) { Shot "$name-0-language" $d } }
+      if ($boxes.Count -eq 10 -and -not $picked) {
+        $picked = ($boxes | ForEach-Object { [int]$_.On }) -join ''; Shot "$name-1-before" $d
+        for ($i = 0; $i -lt 10; $i++) { if ($boxes[$i].On -ne [bool]$want[$keys[$i]]) { [Win]::Click($boxes[$i].H) } }
+        Start-Sleep -Milliseconds 500; Shot "$name-2-chosen" $d
       }
-      if ($boxes.Count -ge 10) {
-        $had = ($boxes | ForEach-Object { [int](IsOn $_) }) -join ''; Shot "$name-1-before"
-        for ($i = 0; $i -lt 10; $i++) { if ((IsOn $boxes[$i]) -ne [bool]$want[$keys[$i]]) { $boxes[$i].GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() } }
-        Start-Sleep -Milliseconds 300; Shot "$name-2-chosen"; $picked = $had
-      }
-      foreach ($r in $radio) { if (-not $seen.agree -and $r.Current.AutomationId -eq '1034') { $r.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); $seen.agree = 1 } }
-      # a message box has an OK button (id 2 or 1) and no "next" button of the wizard (id 1 with a cancel beside it)
-      $next = @($buttons | Where-Object { $_.Current.AutomationId -eq '1' }); $ok = @($buttons | Where-Object { $_.Current.AutomationId -eq '2' -and $_.Current.Name -match 'OK|אישור' })
-      if ($ok.Count) { Shot "$name-3-message"; Press $ok[0] } elseif ($next.Count) { Press $next[0] }
-    } catch { Write-Host "[$name] $($_.Exception.Message)" }
+      $wizard = @($c | Where-Object Id -eq 1028).Count
+      if (-not $combo.Count -and -not $wizard -and $new) { Shot "$name-3-message" $d }
+      $go = @($push | Where-Object Id -eq 1); if (-not $go.Count -and -not $wizard) { $go = @($push | Where-Object Id -eq 2) }
+      if ($go.Count) { [Win]::Click($go[0].H) }
+    }
   }
-  Shot "$name-4-end"; if (-not $picked) { throw "$name : the choice page was not seen" }
+  if (-not $picked) { Shot "$name-4-stuck"; throw "$name : the choice page was not seen" }
   return $picked
 }
 function Check($ok, $what) { if ($ok) { Write-Host "ok   $what" } else { Write-Host "FAIL $what"; $script:bad++ } }
@@ -53,7 +77,7 @@ function WaitFor([scriptblock]$f, $sec) { $u = (Get-Date).AddSeconds($sec); whil
 function Stop-App { Get-Process 'Frame Studio' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2 }
 $bad = 0
 
-$had = Wizard 'first' @{ ai = 1; booth = 1 } 'H'
+$had = Wizard 'first' @{ ai = 1; booth = 1 } 'עברית'
 Check ($had -eq '1111111110') "a new computer: everything ticked but the guide ($had)"
 $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Frame Studio.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
 Check ([bool]$exe) "installed: $($exe.FullName)"
@@ -65,7 +89,7 @@ Check (-not (Test-Path "$data\local-ai\models")) 'the 5.5GB engine was not downl
 Get-Content "$data\parts.ini"; $mb = [int]((Get-ChildItem $exe.DirectoryName -Recurse | Measure-Object Length -Sum).Sum / 1MB); Write-Host "on the disk: $mb MB"
 Set-Content "$data\keep.txt" 'mine'; Stop-App
 
-$had = Wizard 'again' @{ ai = 1; designer = 1 } 'E'
+$had = Wizard 'again' @{ ai = 1; designer = 1 } 'English'
 Check ($had -eq '0100100000') "the same file again shows the choice of now ($had)"
 if (-not (Get-Process 'Frame Studio' -ErrorAction SilentlyContinue)) { Start-Process $exe.FullName }
 Check (WaitFor { @(Installed | Where-Object { $_ -like '*models/pro/*' }).Count -eq 3 } 240) 'the big editor was added'
