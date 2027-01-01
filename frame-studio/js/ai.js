@@ -163,8 +163,31 @@
       out.sort(function (a, b) { return b.score - a.score; });
       var keep = [];
       out.forEach(function (f) { if (!keep.some(function (g) { var ix = Math.max(0, Math.min(f.x + f.w, g.x + g.w) - Math.max(f.x, g.x)), iy = Math.max(0, Math.min(f.y + f.h, g.y + g.h) - Math.max(f.y, g.y)); return ix * iy / Math.min(f.w * f.h, g.w * g.h) > 0.35; })) keep.push(f); });
-      return keep;
+      return keep.some(function (f) { return f.score < 0.82; }) ? sure(im, keep) : keep;
     });
+  }
+  /* an unsure face (under 0.82) is looked at again: a bouquet, folded hands or flying hair beside the head were counted as people,
+     and then good AI answers were turned down because "one was missing" (v305). It goes out when the landmarks see there a face
+     that is already counted, or when they see none and the place has hardly any face skin or hair. Any failure: it stays. */
+  function sure(im, l) {
+    return FS.getLandmarker ? FS.getLandmarker().then(function (lm) {
+      var odd = l.filter(function (f) {
+        if (f.score >= 0.82) return false;
+        var s = Math.max(f.w, f.h) * 1.9, x0 = f.x + f.w / 2 - s / 2, y0 = f.y + f.h / 2 - s / 2, c = FS.canvas(320, 320); c.getContext('2d').drawImage(im, x0, y0, s, s, 0, 0, 320, 320);
+        var N = (lm.detect(c).faceLandmarks || []).map(function (p) { return { x: x0 + p[1].x * s, y: y0 + p[1].y * s }; });
+        function in_(n, g) { return n.x > g.x && n.x < g.x + g.w && n.y > g.y && n.y < g.y + g.h; }
+        f._none = !N.length; if (!N.length) return true;
+        return !N.some(function (n) { return in_(n, f) && !l.some(function (g) { return g !== f && g.score > f.score && in_(n, g); }); });
+      });
+      if (!odd.length) return l;
+      return (odd.some(function (f) { return f._none; }) ? FS.peopleParts(im, 768) : Promise.resolve(null)).then(function (P) {
+        return l.filter(function (f) {
+          if (odd.indexOf(f) < 0) return true; if (!f._none) return false; if (!P) return true;
+          var k = P.w / (im.naturalWidth || im.width), a = 0, n = 0; for (var y = Math.max(0, Math.round((f.y + f.h * 0.2) * k)); y < Math.min(P.h, (f.y + f.h * 0.8) * k); y++) for (var x = Math.max(0, Math.round((f.x + f.w * 0.2) * k)); x < Math.min(P.w, (f.x + f.w * 0.8) * k); x++) { a += P.head[y * P.w + x]; n++; }
+          return !n || a / n > 0.3;
+        });
+      });
+    }).catch(function () { return l; }).then(function (r) { l.forEach(function (f) { delete f._none; }); return r; }) : Promise.resolve(l);
   }
   /* the people the picture is about: clear faces (score 0.6+) at least 40% as wide as the largest one; small faces in the
      background and false faces (lights, reflections) are left out. This count goes to the AI and checks its answer. */

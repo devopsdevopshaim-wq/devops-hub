@@ -156,5 +156,8 @@
   }, n = 24, ICON = '🤍 🌙 🌾 🛵 🧶 🍦 🪔 🍇 ✨ 🎊 🥂 🌸 ⛵ 📚 🛰️ 🌲 🧺 ❄️ 🖌️ 💬 🎬 🖼️ 🗺️ ✂️ 👖 🎞️ 💚 🌧️ 🪶 🏜️ 💃 🧥 ☁️ 🎩 💗 🧣 🏰 🕍 🎀 👶 💍 🍸 🪩 🎭 🎈 🌟 👨‍🍳 ✈️ 👨‍🚀 🚒 🩺 🔬 🎼 📺 🎸 🏎️ 🧭 🥖 🎨 ⚽ 🏀 🛥️ 🌷 🪄 ☀️ 🦸 🦾 🥋 🌃 🛡️ 🧝 🧜 ⛅ 🚂 🐉 🎲 🍭 🎈 🎷 🍔 🕺 📼 🧢 🏺 🏛️ 👑 📜 🪞 🎻 🤠 🎙️ 🚀 ⛩️ 🪷 🫖 🗼 🏝️ 🛶 🗽 🏔️ 🌺 🦒 🌹 🕊️ 🌌 🌵 🎉 🕎 🍎 🌿 🌱 🌻 🔥 🏖️ 🍂 ⛄ 🌼 🎆 ✏️ ⬛ 🩰 🖋️ 💥 🌠 🧸 🔷 🪟 🧱 🔺 🏺'.split(' '), out = FIRST.map(function (l) { return { id: l[0], cat: l[1], name: l[2], c: l[3], w: l[4], d: l[5] }; });
   Object.keys(R).forEach(function (c) { R[c].forEach(function (r) { n++; out.push({ id: 'f' + n, cat: c, name: r[0], c: [r[1], r[2]], d: c === 'draw' ? 1 : undefined, w: c === 'draw' ? 'Turn the whole photo into ' + r[3] + ', clean and correct faces' : 'Dress each person in ' + r[3] + '. Behind them, ' + r[4] }); }); });
   out.forEach(function (l) { l.i = ICON[+l.id.slice(1) - 1]; });   /* the sign on the card in the studio's AI tab */
-  window.FIGURE_LOOKS = { list: out, cats: [['wear', 'אופנה'], ['event', 'אירוע'], ['job', 'מקצועות'], ['world', 'עולמות'], ['era', 'תקופות'], ['trip', 'מסביב לעולם'], ['feast', 'חגים ועונות'], ['draw', 'איור']] };
+  /* looks with a picture on their card (people/looks/<id>.webp, AI-made people); the others show their two colours.
+     A new picture is added here, and is then kept offline too (sw.js lists the same files) */
+  var PICS = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f13', 'f14', 'f15', 'f16', 'f17', 'f18'];
+  window.FIGURE_LOOKS = { pics: PICS, list: out, cats: [['wear', 'אופנה'], ['event', 'אירוע'], ['job', 'מקצועות'], ['world', 'עולמות'], ['era', 'תקופות'], ['trip', 'מסביב לעולם'], ['feast', 'חגים ועונות'], ['draw', 'איור']] };
 })();
