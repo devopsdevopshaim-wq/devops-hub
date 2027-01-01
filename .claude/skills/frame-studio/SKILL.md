@@ -3878,3 +3878,9 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `FS.lookWords` asks for an empty place behind the people (passers-by were counted as added people).
 - Card pictures: `FIGURE_LOOKS.pics` + `designer/people/looks/<id>.webp` + sw.js. 12 of 130 so far, cut from sheets of six by flux-2-klein-4b. When the server falls to flux-1-schnell the sheets are broken: do not use them.
 - Still open: groups of three (the test photo itself has an impossible hand), words edit and AI erase did not give a live result.
+
+## v306: the living look (`css/vivid.css`, `js/vivid.js`, `media/home/`)
+- Home: nine picture tiles (js/home.js ORDER); magnets and AI are 2×2; the AI tile wipes source → three looks → source (20 s). `FS.homeIn` deals the tiles after the opening film. Icons: `FS.modeIcon`.
+- Tabs: one colour each through `--t` (`[data-v]`, `[data-tab]`, `[data-go]`); a new tab gets its colour there. The workspace tints itself with `--vt`.
+- Examples: `FS.lookPic(v)` on every 130-look button, `#mt-exrow` at the top of the AI tab, pictures first in the people studio. Light mode and reduced motion drop the movement only.
+- `.mt-ai` needs `grid-auto-rows: max-content`: without it a card with a scrolling row is squeezed.

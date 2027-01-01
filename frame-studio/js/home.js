@@ -27,10 +27,19 @@
     ['clip', '🎬', 'סרטון לאירוע', 'התמונות קמות לחיים: סרטון של עד דקה וחצי עם מוזיקה וכיתוב']
   ];
   var el = document.createElement('div'); el.id = 'fs-home'; el.setAttribute('dir', 'rtl'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'מסך הבית');
-  el.innerHTML = '<div class="hm-in"><header class="hm-head"><h1>מה עושים עכשיו?</h1><p class="hm-sub" id="hm-sub"></p></header>' +
-    '<button type="button" class="hm-tile hm-wide hm-dz" data-mode="designer"><span class="hm-ic">🖌️</span><span><b>עורך מוגדל</b><small>תבניות, טקסט, שכבות והסרת רקע על כל המסך</small></span><kbd>7</kbd></button><button type="button" class="hm-tile hm-wide hm-dz" data-mode="clip"><span class="hm-ic">🎬</span><span><b>סרטון לאירוע</b><small>התמונות קמות לחיים: סרטון של עד דקה וחצי עם מוזיקה וכיתוב</small></span><kbd>8</kbd></button><div class="hm-grid">' + MODES.slice(0, 6).map(function (m, i) {
-      return '<button type="button" class="hm-tile" data-mode="' + m[0] + '"><span class="hm-ic">' + m[1] + '</span><b>' + m[2] + '</b><small>' + m[3] + '</small><kbd>' + (i + 1) + '</kbd></button>';
-    }).join('') + '</div><button type="button" class="hm-tile hm-wide" data-mode="frames"><span class="hm-ic">🔗</span><span><b>מסגרות מלקוחות</b><small>שולחים קישור, הלקוח מעצב מסגרת לבד, והיא מגיעה לכאן</small></span><em id="hm-fl-n" hidden></em></button><p class="hm-foot">המקשים 1–8 בוחרים · <kbd>Home</kbd> חוזר לכאן · התמונות והסימונים נשמרים בין המצבים</p></div>';
+  /* v306: every kind of work is a picture of what comes out of it (media/home/, AI-made people), the two used most are large.
+     The look and the movement are in css/vivid.css and js/vivid.js */
+  var ICO = {
+    home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', magnets: 'M4 4h11v11H4zM9 19h11V8M4 12l3-3 4 4', ai: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.5 18.5h5', booth: 'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6',
+    strips: 'M7 3h10v18H7zM7 9h10M7 15h10', settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM9 19.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z', designer: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', clip: 'M3 9h18v11H3zM3 9l2-5 16 2v3M10 12.5v4l4-2z', frames: 'M3 3h18v18H3zM7 7h10v10H7z' };
+  function ico(m) { return '<svg class="hm-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICO[m] + '"/></svg>'; }
+  FS.modeIcon = ico;
+  function bg(m) { return '<span class="hm-bg" aria-hidden="true">' + (m === 'ai' ? [0, 1, 2, 3, 0].map(function (i) { return '<img src="media/home/ai-' + i + '.webp" alt="" decoding="async">'; }).join('') : '<img src="media/home/' + m + '.webp" alt="" decoding="async">') + '</span>'; }
+  var ORDER = ['magnets', 'ai', 'designer', 'clip', 'booth', 'strips', 'qr', 'frames', 'settings'], FRAMES = ['frames', '🔗', 'מסגרות מלקוחות', 'שולחים קישור, הלקוח מעצב מסגרת לבד, והיא מגיעה לכאן'];
+  el.innerHTML = '<div class="hm-in"><header class="hm-head"><h1>מה עושים עכשיו?</h1><p class="hm-sub" id="hm-sub"></p></header><div class="hm-grid">' + ORDER.map(function (k) {
+    var n = MODES.map(function (x) { return x[0]; }).indexOf(k), m = n < 0 ? FRAMES : MODES[n];
+    return '<button type="button" class="hm-tile" data-mode="' + k + '">' + bg(k) + '<span class="hm-tx"><b>' + ico(k) + '<span>' + m[2] + '</span></b><small>' + m[3] + '</small></span>' + (n < 0 ? '<em id="hm-fl-n" hidden></em>' : '<kbd>' + (n + 1) + '</kbd>') + '</button>';
+  }).join('') + '</div>' + '<p class="hm-foot">המקשים 1–8 בוחרים · <kbd>Home</kbd> חוזר לכאן · התמונות והסימונים נשמרים בין המצבים</p></div>';
   document.body.appendChild(el);
   var btn = document.createElement('button'); btn.type = 'button'; btn.id = 'fs-home-btn'; btn.title = 'מסך הבית (Home)'; btn.innerHTML = '🏠 <span>ראשי</span> <em id="hm-mode-name"></em>';
   document.body.appendChild(btn);
@@ -41,7 +50,7 @@
     var n = FS.state.photos.length, k = FS.marked().length;
     document.getElementById('hm-sub').textContent = n ? n + ' תמונות בעבודה' + (k ? ' · ' + k + ' מסומנות' : '') + ' · הן נשארות בכל מצב' : 'בוחרים מצב עבודה. אפשר לעבור ביניהם בכל רגע.';
   }
-  function show() { sub(); el.hidden = false; document.body.classList.add('hm-on'); var t = el.querySelector('[data-mode="' + mode + '"]') || el.querySelector('.hm-tile'); t.focus(); }
+  function show() { sub(); el.hidden = false; document.body.classList.add('hm-on'); if (FS.homeIn) FS.homeIn(el); var t = el.querySelector('[data-mode="' + mode + '"]') || el.querySelector('.hm-tile'); t.focus({ preventScroll: true }); }
   function hide() { el.hidden = true; document.body.classList.remove('hm-on'); }
   function setMode(m) {
     mode = m; ls('fs-home-mode', m); document.body.dataset.mode = m;
@@ -63,7 +72,7 @@
   /* v187: the modes bar, always at the top (over the workspace and the studio): 🏠 and the six, the current one lit, so the
      owner moves between them in one click and always sees how to get back */
   var bar = document.createElement('nav'); bar.id = 'fs-modebar'; bar.setAttribute('dir', 'rtl'); bar.setAttribute('aria-label', 'מצבי עבודה');
-  bar.innerHTML = '<button type="button" data-go="home" class="mb-home">🏠 ראשי</button>' + MODES.map(function (m) { return '<button type="button" data-go="' + m[0] + '">' + m[1] + ' <span>' + m[2] + '</span></button>'; }).join('');
+  bar.innerHTML = '<button type="button" data-go="home" class="mb-home">' + ico('home') + '<span>ראשי</span></button>' + MODES.map(function (m) { return '<button type="button" data-go="' + m[0] + '">' + ico(m[0]) + '<span>' + m[2] + '</span></button>'; }).join('');
   document.body.appendChild(bar); document.body.classList.add('has-modebar');
   bar.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'home') show(); else go(b.dataset.go); });
   /* v255: one top row in the workspace. The owner: "תאחד את השורה העליונה עם השורה הראשית". In the workspace the modes bar is
@@ -78,7 +87,7 @@
     var mark = top.querySelector('.mt-mark'); if (mark) mark.after(w); else top.prepend(w);
     mpill = w.querySelector('#mb-pill');
     mpop = document.createElement('div'); mpop.className = 'mb-pop'; mpop.setAttribute('role', 'menu'); mpop.hidden = true; mpop.setAttribute('dir', 'rtl');
-    mpop.innerHTML = '<button type="button" data-go="home">🏠 ראשי</button>' + MODES.map(function (m) { return '<button type="button" data-go="' + m[0] + '">' + m[1] + ' ' + m[2] + '</button>'; }).join('') + '<button type="button" data-go="frames">🔗 מסגרות מלקוחות</button>';
+    mpop.innerHTML = '<button type="button" data-go="home">' + ico('home') + '<span>ראשי</span></button>' + MODES.map(function (m) { return '<button type="button" data-go="' + m[0] + '">' + ico(m[0]) + '<span>' + m[2] + '</span></button>'; }).join('') + '<button type="button" data-go="frames">' + ico('frames') + '<span>מסגרות מלקוחות</span></button>';
     (document.getElementById('mt') || document.body).appendChild(mpop);
     function close() { mpop.hidden = true; mpill.setAttribute('aria-expanded', 'false'); }
     mpill.addEventListener('click', function (e) {
@@ -98,7 +107,7 @@
     Array.prototype.forEach.call(bar.querySelectorAll('[data-go]'), function (b) { b.classList.toggle('on', b.dataset.go === mode); });
     if (mpill) {
       var m = MODES.filter(function (x) { return x[0] === mode; })[0] || MODES[0];
-      mpill.innerHTML = '<i>' + m[1] + '</i><span>' + m[2] + '</span><b>▾</b>';
+      mpill.innerHTML = '<i>' + ico(m[0]) + '</i><span>' + m[2] + '</span><b>▾</b>';
       Array.prototype.forEach.call(mpop.querySelectorAll('[data-go]'), function (b) { b.classList.toggle('on', b.dataset.go === mode); });
     }
   }
