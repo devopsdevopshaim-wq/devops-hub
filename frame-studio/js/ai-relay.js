@@ -54,7 +54,7 @@
   function serveWan(first) {
     var L = [first], size = first.body.size, left = {}, now = { id: first.id, pct: 0, k: 'load' }, timer = 0;
     function more() { return L.length >= 8 ? Promise.resolve() : call('relay-take', { name: hostName(), ready: false, wan: true, kinds: ['animate'], size: size }).then(function (r) { if (r && r.ok && r.job) { L.push(r.job); return more(); } }); }
-    function done(id, result) { if (!left[id]) return Promise.resolve(); delete left[id]; return call('relay-done', { id: id, result: result }).then(function (r) { return r && r.ok ? r : r && r.error === 'offline' ? new Promise(function (ok) { setTimeout(ok, 4000); }).then(function () { return call('relay-done', { id: id, result: result }); }) : r; }); }
+    function done(id, result) { if (!left[id]) return Promise.resolve(); delete left[id]; return call('relay-done', { id: id, result: result }).then(function (r) { return r && r.ok ? r : r && r.error === 'too-big' ? call('relay-done', { id: id, result: { ok: false, error: 'local-failed', detail: 'הקטע יצא כבד מדי לשליחה לטלפון. אפשר ליצור אותו מתוך אופטימוס במחשב.' } }) : r && r.error === 'offline' ? new Promise(function (ok) { setTimeout(ok, 4000); }).then(function () { return call('relay-done', { id: id, result: result }); }) : r; }); }
     function beat() {
       var ids = Object.keys(left); if (!ids.length) return;
       call('relay-beat', { name: hostName(), ready: false, wan: true, run: ids.map(function (id) { return id === now.id ? now : { id: id, pct: 0, k: 'wait' }; }) }).then(function (r) { ((r && r.gone) || []).forEach(function (id) { delete left[id]; }); if (ids.length && !Object.keys(left).length) D.wan.cancel(); });

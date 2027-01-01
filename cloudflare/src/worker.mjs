@@ -58,7 +58,7 @@ const ROUTES = {
   // פריים מגנטים: the site's content and frames (public), and the business's data (signed in; the session is checked here)
   'frame-site': { svc: 'frame', kind: 'frame-site', max: 1000, free: true, method: 'GET' },
   'frame-file': { svc: 'frame', kind: 'frame-file', max: 1000, free: true, method: 'GET' },
-  'frame-biz': { svc: 'frame', kind: 'frame', max: 6000000 },
+  'frame-biz': { svc: 'frame', kind: 'frame', max: 9200000 },
   // a booking request from the site (anyone; checked against the calendar, the owner approves), and the owner's calendar feed
   'frame-book': { svc: 'frame', kind: 'frame-book', max: 8000 },
   // a customer designs the event's frame from the studio's link (framelink.mjs): the key in the link is the permission
