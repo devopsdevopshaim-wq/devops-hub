@@ -5010,5 +5010,14 @@
  "st_dz_added": "🖌️ Das Design ist in Optimus, markiert und druckbereit.",
  "st_ai_local_slow": "Dieser Computer ist für dieses Design zu langsam, daher wurde es gestoppt, um die Feier nicht aufzuhalten. Die eingebauten Designs sind in Sekunden fertig.",
  "st_ai_instant": "⚡ Sofort-Designs",
- "st_ai_instant_now": "Diese funktionieren jetzt auf dem Computer:"
+ "st_ai_instant_now": "Diese funktionieren jetzt auf dem Computer:",
+ "st_show_here": "Was hier erscheint",
+ "st_show_title": "☑️ Was das Programm zeigt",
+ "st_show_item": "Was das Programm zeigt",
+ "st_show_item_s": "Wählen, welche Modi und Tabs erscheinen",
+ "st_show_hint": "Was nicht angehakt ist, wird nur ausgeblendet. Es lässt sich jederzeit ohne Neuinstallation zurückholen.",
+ "st_show_ai": "Nur KI-Designs und der große Editor",
+ "st_show_tabs": "Tabs im Arbeitsbereich",
+ "st_show_always": "Fotos laden, Drucken und Einstellungen erscheinen immer. Die Auswahl wird auf diesem Gerät gespeichert.",
+ "st_show_min": "Mindestens ein Modus bleibt auf dem Startbildschirm."
 }

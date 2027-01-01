@@ -5007,5 +5007,14 @@
  "st_pc_keep": "Kuyruğu bırak",
  "st_dz_name": "Büyük düzenleyici",
  "st_dz_desc": "Şablonlar, metin, katmanlar ve arka plan silme, tam ekran",
- "st_dz_added": "🖌️ Tasarım Optimus'ta, işaretli ve baskıya hazır."
+ "st_dz_added": "🖌️ Tasarım Optimus'ta, işaretli ve baskıya hazır.",
+ "st_show_here": "Burada ne görünsün",
+ "st_show_title": "☑️ Programda ne görünsün",
+ "st_show_item": "Programda ne görünsün",
+ "st_show_item_s": "Hangi modların ve sekmelerin görüneceğini seçin",
+ "st_show_hint": "İşaretli olmayanlar yalnızca gizlenir. Yeniden yüklemeden istediğiniz an geri getirebilirsiniz.",
+ "st_show_ai": "Yalnızca AI tasarımları ve büyük düzenleyici",
+ "st_show_tabs": "Çalışma alanındaki sekmeler",
+ "st_show_always": "Fotoğraf yükleme, yazdırma ve ayarlar her zaman görünür. Seçim bu cihazda saklanır.",
+ "st_show_min": "Ana ekranda en az bir mod bırakın."
 }

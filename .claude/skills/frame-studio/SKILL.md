@@ -3894,3 +3894,6 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - A phone cannot run Wan2GP. `FS.wanRemote` (js/ai-relay.js) has the same status / run / cancel as `FSDesktop.wan`; clip/js/host.js hands it to the film as `program` with `remote: true`. The installed program takes the jobs in `serveWan()`.
 - Server: cloudflare/src/relay.mjs. `kinds` in relay-take keeps programs before v308 on pictures only. A clip stays until `relay-drop`, up to 3 hours, so closing the phone loses nothing (`pending()`, `fs-wan-jobs`).
 - The film's source is event-video/ in project-2026-01-19: the same change is made there.
+
+## v310: the owner chooses what is shown
+- `FS.home.choose()` (js/home.js): home button "מה מופיע כאן" and the first item in settings. Hidden modes and workspace tabs are a list in localStorage `fs-hide` (tabs as `t-edit`, `t-design`, `t-customers`, `t-hub`). Only hiding, per device; photos, print and settings cannot be hidden. A new mode goes in MODES + ORDER, a new workspace tab in TABS.

@@ -181,3 +181,12 @@ body.dz-on { overflow: hidden; } body.dz-on #fs-ver { display: none !important; 
 .fl-grid.pick { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); max-height: 300px; overflow-y: auto; margin-bottom: 10px; } .fl-p { padding: 6px; border: 2px solid transparent; border-radius: 10px; background: #8881; color: inherit; cursor: pointer; } .fl-p canvas { width: 100%; display: block; background: repeating-conic-gradient(#8883 0 25%, #8881 0 50%) 0 0/16px 16px; } .fl-p.on { border-color: #B8904F; background: #B8904F33; }
 .fl-send { display: grid; grid-template-columns: 1fr 220px; gap: 24px; } .fl-send canvas { width: 100%; height: auto; border-radius: 10px; } .fl-warn { padding: 10px 12px; border-radius: 10px; background: #C0392B22; }
 @media (max-width: 640px) { .fl-g { grid-template-columns: 96px 1fr; } .fl-send { grid-template-columns: 1fr; } #fl-qr { max-width: 200px; } }
+
+/* v310: what the program shows */
+.hm-pick { margin-top: 10px; min-height: 40px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--line-strong, rgba(128,128,128,.5)); background: transparent; color: inherit; font: 600 14px var(--f-body, 'Assistant', sans-serif); cursor: pointer; }
+.hm-pick:hover { background: rgba(128, 128, 128, .14); }
+.hm-pre { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.hm-cks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 8px 0 14px; }
+.hm-ck { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 12px; border: 1px solid var(--line, rgba(128,128,128,.3)); border-radius: 12px; cursor: pointer; font-weight: 600; }
+.hm-ck:has(:checked) { border-color: var(--c-rose, #B4234F); } .hm-ck:has(:focus-visible) { outline: 3px solid var(--c-gold, #D6B77E); outline-offset: 2px; }
+.hm-ck input { width: 20px; height: 20px; flex: none; accent-color: var(--c-rose, #B4234F); } .hm-ck svg { width: 22px; height: 22px; flex: none; }

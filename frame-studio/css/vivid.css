@@ -120,3 +120,12 @@ html:not(.fs-ivory) #mt .mt-exrow button { background: #2A2633; color: #F3EEFB; 
 
 @media (prefers-reduced-motion: reduce) { #fs-home::before, #fs-home.vv-play .hm-tile, .hm-tile[data-mode=ai] .hm-bg img, #mt .mt-view, #mt .mt-view > *, .vv-rip { animation: none !important; } .hm-tile, .hm-bg, .vv-ex, .vv-ex img { transition: none; } }
 html.fs-lite #fs-home::before { opacity: .35; }
+
+/* v310: only some of the modes are shown: equal tiles, and the settings tile closes the last row */
+.hm-grid.hm-some { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: clamp(150px, 24vh, 260px); }
+.hm-grid.hm-few { grid-auto-rows: clamp(170px, 30vh, 340px); }
+html .hm-grid.hm-some .hm-tile[data-mode] { grid-column: auto; grid-row: auto; }
+html .hm-grid.hm-some .hm-tile[data-mode=settings] { grid-column: span var(--rest); }
+@media (max-width: 1000px) { .hm-grid.hm-some { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 170px; } html .hm-grid.hm-some .hm-tile[data-mode=settings] { grid-column: span var(--rest2); } }
+@media (max-width: 760px) { .hm-grid.hm-few { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 24vh; } html .hm-grid.hm-few .hm-tile[data-mode=settings] { grid-column: auto; } html .hm-grid.hm-few .hm-tile[data-mode] small { display: block; } }
+html .hm-grid.hm-few .hm-tile[data-mode=settings] { max-height: 150px; }
