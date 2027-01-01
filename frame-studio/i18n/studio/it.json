@@ -5028,5 +5028,19 @@
  "st_tb_each": "Media per foto:",
  "st_tb_still": "Il lavoro è ancora in corso. Puoi passare a un’altra scheda e continuerà.",
  "st_tb_wait": "Le foto sono ancora in lavorazione. Sarà eseguito appena finisce.",
- "st_tb_booth": "La postazione foto si apre al termine del lavoro sulle foto."
+ "st_tb_booth": "La postazione foto si apre al termine del lavoro sulle foto.",
+ "st_pt_what": "Cosa è installato",
+ "st_pt_hint": "Ciò che è selezionato viene scaricato e installato. Ciò che non è selezionato viene rimosso dal computer per liberare spazio e si può aggiungere di nuovo in qualsiasi momento con internet.",
+ "st_pt_offline": "Lavorare senza internet",
+ "st_pt_guide": "Guida utente",
+ "st_pt_engine": "Il motore IA su questo computer (circa 5,5 GB)…",
+ "st_pt_ready": "installato",
+ "st_pt_queue": "in coda per il download",
+ "st_pt_wait": "in attesa di internet",
+ "st_pt_going": "intanto si può lavorare",
+ "st_pt_line": "⬇️ Scaricamento di ciò che ha scelto",
+ "st_pt_full": "Non c’è abbastanza spazio su disco per scaricare ciò che ha scelto.",
+ "st_pt_later": "Il download continuerà da solo quando ci sarà internet.",
+ "st_pt_done": "Tutto ciò che ha scelto è su questo computer, pronto senza internet.",
+ "st_pt_title": "☑️ Cosa è installato"
 }

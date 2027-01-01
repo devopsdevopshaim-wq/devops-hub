@@ -5025,5 +5025,19 @@
  "st_tb_each": "Fotoğraf başına ortalama:",
  "st_tb_still": "İş hâlâ sürüyor. Başka bir sekmeye geçebilirsiniz, devam eder.",
  "st_tb_wait": "Fotoğraflar hâlâ tasarlanıyor. Bitince hemen yapılacak.",
- "st_tb_booth": "Fotoğraflar üzerindeki iş bitince fotoğraf kabini açılır."
+ "st_tb_booth": "Fotoğraflar üzerindeki iş bitince fotoğraf kabini açılır.",
+ "st_pt_what": "Neler kurulu",
+ "st_pt_hint": "İşaretlenenler indirilir ve kurulur. İşaretlenmeyenler yer açmak için bilgisayardan kaldırılır ve internet varken istediğiniz zaman yeniden eklenebilir.",
+ "st_pt_offline": "İnternetsiz çalışma",
+ "st_pt_guide": "Kullanım kılavuzu",
+ "st_pt_engine": "Bu bilgisayardaki yapay zekâ motoru (yaklaşık 5,5 GB)…",
+ "st_pt_ready": "kurulu",
+ "st_pt_queue": "indirme sırasında",
+ "st_pt_wait": "internet bekleniyor",
+ "st_pt_going": "bu sırada çalışabilirsiniz",
+ "st_pt_line": "⬇️ Seçtikleriniz indiriliyor",
+ "st_pt_full": "Seçtiklerinizi indirmek için diskte yeterli yer yok.",
+ "st_pt_later": "İnternet olduğunda indirme kendiliğinden devam eder.",
+ "st_pt_done": "Seçtiklerinizin tümü bu bilgisayarda, internetsiz hazır.",
+ "st_pt_title": "☑️ Neler kurulu"
 }

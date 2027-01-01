@@ -2,6 +2,11 @@ name: Test the desktop program on Windows
 
 # The parts that start other programs on the computer behave differently on Windows, so they are tested there before a merge.
 on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop-test.yml'
   pull_request:
     paths:
       - 'desktop/**'
@@ -25,3 +30,32 @@ jobs:
           node-version: 20
       - run: npm run check
       - run: for i in 1 2 3 4 5; do node --test test/wan.test.js; done      # a race shows only sometimes
+      - run: node --test test/parts.test.js
+
+  # the installer itself: built, clicked through, and the program's own downloads checked (nothing is published)
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: node scripts/copy-app.mjs
+      - run: npx electron-builder --win --publish never -c.extraMetadata.version=1.0.9999 -c.compression=normal
+      - run: ls -la dist/*.exe
+      - name: Install, add, update
+        shell: pwsh
+        run: ./test/installer.ps1 -Setup (Resolve-Path dist/FrameStudio-Setup-1.0.9999.exe) -Out shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-shots
+          path: desktop/shots

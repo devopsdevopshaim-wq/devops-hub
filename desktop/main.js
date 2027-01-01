@@ -93,6 +93,28 @@ async function liveFile(request, url) {
   } finally { clearTimeout(timer); }
 }
 
+// ---------- what is installed (parts.js): the heavy files of each kind of work, only the ones the owner ticked ----------
+let parts = null;
+function getParts() {
+  if (parts) return parts;
+  let manifest = {}; try { manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'app', 'parts.json'), 'utf8')); } catch { /* started without a bundle */ }
+  parts = require('./parts').createParts({
+    root: path.join(app.getPath('userData'), 'parts'), ini: path.join(app.getPath('userData'), 'parts.ini'),
+    installerIni: app.isPackaged ? path.join(path.dirname(process.execPath), 'parts.ini') : '', manifest,
+    fetch: (url, init) => net.fetch(url, Object.assign({}, init, { bypassCustomProtocolHandlers: true })), log: (m) => console.log(m),
+  });
+  parts.onChange((s) => { for (const w of BrowserWindow.getAllWindows()) { try { if (!w.isDestroyed()) w.webContents.send('parts:change', s); } catch { /* closing */ } } });
+  return parts;
+}
+function registerParts() {
+  ipcMain.handle('parts:status', (event) => { fromApp(event); return getParts().status(); });
+  ipcMain.handle('parts:set', (event, on) => { fromApp(event); return getParts().set(on && typeof on === 'object' ? on : {}); });
+  ipcMain.handle('parts:retry', (event) => { fromApp(event); getParts().sync(); return getParts().status(); });
+  // 6 s after the start, and again every 5 minutes while something is missing (the hall had no internet)
+  setTimeout(() => getParts().sync(), 6000);
+  setInterval(() => { if (getParts().missing()) getParts().sync(); }, 5 * 60000).unref();
+}
+
 async function handleHttps(request) {
   const url = new URL(request.url);
 
@@ -102,9 +124,11 @@ async function handleHttps(request) {
     if (/\/sw\.js$/.test(url.pathname)) return new Response('', { status: 404, headers: { 'Content-Type': 'text/plain' } });
 
     if (request.method === 'GET' || request.method === 'HEAD') {
-      const live = await liveFile(request, url);
+      let rel = ''; try { rel = decodeURIComponent(url.pathname.slice(PREFIX.length)); } catch { /* not a file of ours */ }
+      const own = rel && getParts().file(rel);      // a part that was downloaded and checked: from the disk, with no internet
+      const live = own ? null : await liveFile(request, url);
       if (live) return live;
-      const file = bundledFile(url.pathname);
+      const file = own || bundledFile(url.pathname);
       if (file) {
         try {
           const st = await fs.promises.stat(file);
@@ -332,6 +356,9 @@ function openOutside(u) {
   } catch { /* ignore malformed */ }
 }
 
+// what the page must know before its first line runs: which kinds of work the installer was asked for
+function partsArg() { const s = getParts().status(); return encodeURIComponent(JSON.stringify(s.choice ? { stamp: s.stamp, on: s.choice } : {})); }
+
 function windowOptions() {
   return {
     width: 1400,
@@ -350,7 +377,7 @@ function windowOptions() {
       sandbox: true,
       devTools: !app.isPackaged,
       spellcheck: false,
-      additionalArguments: ['--fs-desktop-version=' + app.getVersion()],
+      additionalArguments: ['--fs-desktop-version=' + app.getVersion(), '--fs-parts=' + partsArg()],
     },
   };
 }
@@ -433,6 +460,7 @@ app.whenReady().then(() => {
   });
 
   registerWan();
+  registerParts();
   registerLocalAI();
 
   // printing straight to a chosen printer, at the sheet's exact size and without margins (the page lays the sheets out in
@@ -821,6 +849,7 @@ app.on('window-all-closed', () => { app.quit(); });
 app.on('will-quit', () => {
   quitting = true;
   if (wan) { try { wan.shutdown(); } catch { /* closing anyway */ } }
+  if (parts) { try { parts.shutdown(); } catch { /* closing anyway */ } }
   if (localAI) { try { localAI.shutdown(); } catch { /* closing anyway */ } }
   setTimeout(() => app.exit(0), 4000).unref();
 });

@@ -40,12 +40,15 @@ async function drawProjects() {
   let l = []; try { l = await store.list(); } catch { /* private mode */ } $('#mine').hidden = !l.length;
   $('#projects').innerHTML = l.map((r) => `<div class="card"><button data-act="openp" data-v="${r.id}"><img src="${esc(r.thumb || '')}" alt=""><span>${esc(r.P.names || EVENTS[r.P.event].name)}</span><small>${EVENTS[r.P.event].name}, ${Math.round(total(r.P))} שניות</small></button><button class="del" data-act="delp" data-v="${r.id}">מחיקה</button></div>`).join('');
 }
-async function take(files) {      // files -> media items
+let opening = Promise.resolve();      // photos still being read: the build waits for them
+function take(files) { const r = opening.then(() => read(files)); opening = r.catch(() => {}); return r; }
+async function read(files) {      // files -> media items
   const out = []; if (files.length + count() > 15) limit.px = 1800; for (const f of files) { if (files.length > 4) toast(`פותח תמונות, ${out.length + 1} מתוך ${files.length}`); try { const m = await loadMedia(f, f.name); media.set(m.id, m); out.push(m); } catch (e) { fail(e); } } return out;
 }
 let analysing = Promise.resolve();
 function analyseAll(list) { analysing = analysing.then(async () => { for (const m of list) { if (!media.has(m.id) || m.kind === 'audio') continue; if (m.kind === 'video' ? m.masks === undefined && (m.of || m.dur < 9) : !m.depth || !m.faces || m.who === undefined) { busy('מנתח את התמונות לתנועת תלת־ממד'); await analyse(m, () => { dirty = true; }); } } busy(''); dirty = true; }).catch((e) => { busy(''); console.warn(e); }); return analysing; }
 async function build() {
+  const b0 = $('#build'); if (b0.disabled) return; b0.disabled = true; b0.textContent = 'פותח את התמונות…'; await opening; b0.disabled = false; drawStart();
   const ms = [...media.values()].filter((m) => m.kind !== 'audio'); if (!ms.length) { toast('קודם בוחרים תמונה אחת לפחות.'); $('#drop').scrollIntoView({ block: 'center' }); return; }
   const b = $('#build'), was = b.textContent; b.disabled = true; b.textContent = 'מזהה פנים ובונה…';
   try {
@@ -351,7 +354,7 @@ $('#seek').addEventListener('input', (e) => { if (playing) pause(); t = e.target
 $('#setup').addEventListener('submit', (e) => { e.preventDefault(); build(); });
 $('#files').addEventListener('change', async (e) => { await take([...e.target.files]); e.target.value = ''; drawStart(); });
 $('#more').addEventListener('change', async (e) => { const f = [...e.target.files]; e.target.value = ''; const ms = await take(f); if (!ms.length) return; change(() => put(ms, sel + 1)); drawStrip(); go(sel); analyseAll(ms); });
-$('#song').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const audio = await decodeAudio(f), m = { id: uid(), kind: 'audio', name: f.name.replace(/\.\w+$/, ''), blob: f, audio, bpm: Math.round(tempo(audio)) }; for (const [k, x] of media) if (x.kind === 'audio' && $('#editor').hidden) media.delete(k); media.set(m.id, m); if ($('#editor').hidden) { drawStart(); toast('השיר ייכנס לסרטון, והמעברים ייפלו על הקצב שלו.'); return; } change(() => { Object.assign(P, { music: m.id, musicFrom: best(audio, total(P)) }); bpm = m.bpm; retime(total(P) + .3); }); drawPanel(); drawStrip(); toast(`השיר נוסף, בערך ${m.bpm} פעימות בדקה, והמעברים הותאמו לקצב.`); } catch { toast('לא הצלחתי לפתוח את קובץ השמע. נסו MP3 או M4A.'); } });
+$('#song').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let done; opening = Promise.all([opening, new Promise((r) => (done = r))]); try { const audio = await decodeAudio(f), m = { id: uid(), kind: 'audio', name: f.name.replace(/\.\w+$/, ''), blob: f, audio, bpm: Math.round(tempo(audio)) }; for (const [k, x] of media) if (x.kind === 'audio' && $('#editor').hidden) media.delete(k); media.set(m.id, m); if ($('#editor').hidden) { drawStart(); toast('השיר ייכנס לסרטון, והמעברים ייפלו על הקצב שלו.'); return; } change(() => { Object.assign(P, { music: m.id, musicFrom: best(audio, total(P)) }); bpm = m.bpm; retime(total(P) + .3); }); drawPanel(); drawStrip(); toast(`השיר נוסף, בערך ${m.bpm} פעימות בדקה, והמעברים הותאמו לקצב.`); } catch { toast('לא הצלחתי לפתוח את קובץ השמע. נסו MP3 או M4A.'); } finally { done(); } });
 const isFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
 addEventListener('dragover', (e) => { if (isFiles(e)) { e.preventDefault(); $('#drop').classList.add('over'); } }); addEventListener('dragleave', () => $('#drop').classList.remove('over'));
 addEventListener('drop', async (e) => { if (!isFiles(e)) return; e.preventDefault(); $('#drop').classList.remove('over'); const f = [...e.dataTransfer.files]; const ms = await take(f); if ($('#editor').hidden) drawStart(); else if (ms.length) { change(() => put(ms, sel + 1)); drawStrip(); go(sel); analyseAll(ms); } });
@@ -363,4 +366,6 @@ new ResizeObserver(fitCanvas).observe($('#screen')); addEventListener('pagehide'
 document.fonts.load('700 40px Assistant', 'א'); for (const [f] of Object.values(FONTS)) document.fonts.load(`700 40px "${f}"`, 'אב').then(() => (dirty = true), () => {});
 musicList().then((l) => { songs = l; if (tab === 'music') drawPanel(); }, () => {}); drawStart(); drawProjects(); loop();
 connect(async (f) => { await take(f); drawStart(); }); addEventListener('host-hidden', () => { if (playing) pause(); $('#demo').pause(); save(); });
+{ const early = globalThis.early; if (early) early.on = false; globalThis.early = null;      // what was chosen and pressed before this file had come (studio.html)
+  if ($('#song').files.length) $('#song').dispatchEvent(new Event('change')); if ($('#files').files.length) $('#files').dispatchEvent(new Event('change')); if (early?.build) build().catch(fail); }
 if (location.hash === '#test') globalThis.PC = { get P() { return P; }, set P(v) { P = v; }, get media() { return media; }, get en() { return en; }, exportVideo, joinInto, analyse, makeArt, get analysing() { return analysing; }, seek(x) { t = x; dirty = true; }, drawEditor, loadMedia };

@@ -62,6 +62,9 @@ jobs:
       - name: Test living photos with a stand-in Wan2GP
         run: node --test test/wan.test.js
 
+      - name: Test the parts that are downloaded by choice
+        run: node --test test/parts.test.js
+
       - name: Copy the studio into the app
         run: node scripts/copy-app.mjs
 

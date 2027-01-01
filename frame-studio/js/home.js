@@ -36,7 +36,7 @@
   FS.modeIcon = ico;
   function bg(m) { return '<span class="hm-bg" aria-hidden="true">' + (m === 'ai' ? [0, 1, 2, 3, 0].map(function (i) { return '<img src="media/home/ai-' + i + '.webp" alt="" decoding="async">'; }).join('') : '<img src="media/home/' + m + '.webp" alt="" decoding="async">') + '</span>'; }
   var ORDER = ['magnets', 'ai', 'designer', 'clip', 'booth', 'strips', 'qr', 'frames', 'settings'], FRAMES = ['frames', '🔗', 'מסגרות מלקוחות', 'שולחים קישור, הלקוח מעצב מסגרת לבד, והיא מגיעה לכאן'];
-  el.innerHTML = '<div class="hm-in"><header class="hm-head"><h1>מה עושים עכשיו?</h1><p class="hm-sub" id="hm-sub"></p><button type="button" class="hm-pick" id="hm-pick">☑️ <span>מה מופיע כאן</span></button></header><div class="hm-grid">' + ORDER.map(function (k) {
+  el.innerHTML = '<div class="hm-in"><header class="hm-head"><h1>מה עושים עכשיו?</h1><p class="hm-sub" id="hm-sub"></p><button type="button" class="hm-pick" id="hm-pick">☑️ <span>' + (FS.parts ? 'מה מותקן' : 'מה מופיע כאן') + '</span></button></header><div class="hm-grid">' + ORDER.map(function (k) {
     var n = MODES.map(function (x) { return x[0]; }).indexOf(k), m = n < 0 ? FRAMES : MODES[n];
     return '<button type="button" class="hm-tile" data-mode="' + k + '">' + bg(k) + '<span class="hm-tx"><b>' + ico(k) + '<span>' + m[2] + '</span></b><small>' + m[3] + '</small></span>' + (n < 0 ? '<em id="hm-fl-n" hidden></em>' : '<kbd>' + (n + 1) + '</kbd>') + '</button>';
   }).join('') + '</div>' + '<p class="hm-foot">המקשים 1–8 בוחרים · <kbd>Home</kbd> חוזר לכאן · התמונות והסימונים נשמרים בין המצבים</p></div>';
@@ -48,6 +48,7 @@
   function nameOf(m) { var r = MODES.filter(function (x) { return x[0] === m; })[0]; return r ? r[1] + ' ' + r[2] : ''; }
   function sub() {
     var n = FS.state.photos.length, k = FS.marked().length;
+    var dl = FS.parts && FS.parts.line(); if (dl) { document.getElementById('hm-sub').textContent = dl; return; }
     document.getElementById('hm-sub').textContent = n ? n + ' תמונות בעבודה' + (k ? ' · ' + k + ' מסומנות' : '') + ' · הן נשארות בכל מצב' : 'בוחרים מצב עבודה. אפשר לעבור ביניהם בכל רגע.';
   }
   /* v310: the owner chooses what the program shows (fs-hide: a list of what is hidden). Nothing is removed or uninstalled, so a
@@ -73,24 +74,31 @@
   /* the mode the program works in may have just been hidden */
   function home1() { if ((mode === 'magnets' || mode === 'booth' || mode === 'strips' || mode === 'ai') && hid[mode]) setMode(!hid.ai ? 'ai' : 'magnets'); }
   function choose() {
-    var row = function (k, name, ic) { return '<label class="hm-ck"><input type="checkbox" data-k="' + k + '">' + ic + '<span>' + name + '</span></label>'; };
-    var body = FS.dialog('☑️ מה מופיע בתוכנה', '<p class="hint">מה שלא מסומן רק מוסתר. אפשר להחזיר אותו בכל רגע, בלי להתקין מחדש.</p>' +
+    var P = FS.parts;      /* the program for Windows: a tick also installs, and no tick also frees the space (js/parts.js) */
+    var row = function (k, name, ic) { return '<label class="hm-ck"><input type="checkbox" data-k="' + k + '">' + ic + '<span>' + name + (P && P.text(k) ? '<small data-part="' + k + '">' + P.text(k) + '</small>' : '') + '</span></label>'; };
+    var body = FS.dialog(P ? '☑️ מה מותקן' : '☑️ מה מופיע בתוכנה', '<p class="hint">' + (P ? 'מה שמסומן יורד ומותקן. מה שלא מסומן מוסר מהמחשב כדי לפנות מקום, ואפשר להוסיף אותו שוב בכל רגע כשיש אינטרנט.' : 'מה שלא מסומן רק מוסתר. אפשר להחזיר אותו בכל רגע, בלי להתקין מחדש.') + '</p>' +
       '<div class="hm-pre"><button type="button" class="btn" data-pre="all">הכול</button><button type="button" class="btn" data-pre="ai">רק עיצובי AI ועורך מוגדל</button></div>' +
       '<h4>מסך הבית</h4><div class="hm-cks">' + ORDER.filter(function (k) { return k !== 'settings' && (k !== 'clip' || shown('clip') || hid.clip); }).map(function (k) { var m = MODES.filter(function (x) { return x[0] === k; })[0] || FRAMES; return row(k, m[2], ico(k)); }).join('') + '</div>' +
       '<h4>לשוניות בסביבת העבודה</h4><div class="hm-cks">' + TABS.map(function (t) { return row('t-' + t[0], t[1], ''); }).join('') + '</div>' +
+      (P ? '<h4>עבודה בלי אינטרנט</h4><div class="hm-cks">' + row('guide', 'מדריך למשתמש', '') + '</div>' + (FS.localAI ? '<button type="button" class="btn" id="hm-eng">מנוע ה־AI במחשב (כ־5.5GB)…</button>' : '') : '') +
       '<p class="hint">טעינת תמונות, הדפסה והגדרות מופיעות תמיד. הבחירה נשמרת במכשיר הזה.</p><button type="button" class="btn primary" id="hm-ok">סיום</button>');
     var all = Array.prototype.slice.call(body.querySelectorAll('[data-k]'));
-    function draw() { all.forEach(function (c) { c.checked = !hid[c.dataset.k]; }); }
-    function homes() { return all.filter(function (c) { return !/^t-/.test(c.dataset.k) && c.checked; }).length; }
+    function draw() { all.forEach(function (c) { c.checked = c.dataset.k === 'guide' ? P.wanted('guide') : !hid[c.dataset.k]; }); }
+    /* the files follow the ticks a few seconds after the last one, or when the window is done: a tick by mistake costs no download */
+    var late = 0, off = P ? P.watch(function () { if (!body.isConnected) return off(); Array.prototype.forEach.call(body.querySelectorAll('[data-part]'), function (x) { x.textContent = P.text(x.dataset.part); }); }) : null;
+    function files(now) { if (!P) return; clearTimeout(late); var o = {}; all.forEach(function (c) { if (!/^t-/.test(c.dataset.k)) o[c.dataset.k] = c.checked; }); late = setTimeout(function () { late = 0; P.set(o); }, now ? 0 : 5000); }
+    function homes() { return all.filter(function (c) { return !/^t-|^guide$/.test(c.dataset.k) && c.checked; }).length; }
     draw();
     all.forEach(function (c) { c.addEventListener('change', function () {
+      if (c.dataset.k === 'guide') return files();
       if (!homes()) { c.checked = true; FS.toast('משאירים לפחות מצב אחד במסך הבית.'); return; }
-      if (c.checked) delete hid[c.dataset.k]; else hid[c.dataset.k] = 1; saveHid();
+      if (c.checked) delete hid[c.dataset.k]; else hid[c.dataset.k] = 1; saveHid(); files();
     }); });
     Array.prototype.forEach.call(body.querySelectorAll('[data-pre]'), function (b) { b.addEventListener('click', function () {
-      hid = {}; if (b.dataset.pre === 'ai') ORDER.concat(TABS.map(function (t) { return 't-' + t[0]; })).forEach(function (k) { if (k !== 'ai' && k !== 'designer' && k !== 'settings') hid[k] = 1; }); draw(); saveHid();
+      hid = {}; if (b.dataset.pre === 'ai') ORDER.concat(TABS.map(function (t) { return 't-' + t[0]; })).forEach(function (k) { if (k !== 'ai' && k !== 'designer' && k !== 'settings') hid[k] = 1; }); draw(); saveHid(); files();
     }); });
-    body.querySelector('#hm-ok').addEventListener('click', function () { FS.closeDialog(); });
+    if (body.querySelector('#hm-eng')) body.querySelector('#hm-eng').addEventListener('click', function () { if (late) files(true); FS.localAI.open(); });
+    body.querySelector('#hm-ok').addEventListener('click', function () { if (late) files(true); FS.closeDialog(); });
   }
   function show() { sub(); fit(); el.hidden = false; document.body.classList.add('hm-on'); if (FS.homeIn) FS.homeIn(el); var t = !hid[mode] && el.querySelector('[data-mode="' + mode + '"]') || el.querySelector('[data-mode="' + (open8()[0] || 'settings') + '"]'); t.focus({ preventScroll: true }); }
   function hide() { el.hidden = true; document.body.classList.remove('hm-on'); }
@@ -164,6 +172,7 @@
     if (!el.hidden && /^[1-8]$/.test(e.key) && !document.querySelector('dialog[open]') && open8()[+e.key - 1]) { e.preventDefault(); go(open8()[+e.key - 1]); }
     else if (!el.hidden && e.key === 'Escape' && mode) { hide(); }
   });
+  if (FS.parts) FS.parts.watch(function () { if (!el.hidden) sub(); });
   FS.home = { choose: choose, show: show, hide: hide, go: go, mode: function () { return mode; } };
   if (mode === 'strips') mode = 'magnets';   /* since v311 a tab of its own */
   if (mode && mode !== 'booth') setMode(mode); else if (mode === 'booth') setMode('magnets');

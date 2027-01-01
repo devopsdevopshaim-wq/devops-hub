@@ -190,3 +190,5 @@ body.dz-on { overflow: hidden; } body.dz-on #fs-ver { display: none !important; 
 .hm-ck { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 12px; border: 1px solid var(--line, rgba(128,128,128,.3)); border-radius: 12px; cursor: pointer; font-weight: 600; }
 .hm-ck:has(:checked) { border-color: var(--c-rose, #B4234F); } .hm-ck:has(:focus-visible) { outline: 3px solid var(--c-gold, #D6B77E); outline-offset: 2px; }
 .hm-ck input { width: 20px; height: 20px; flex: none; accent-color: var(--c-rose, #B4234F); } .hm-ck svg { width: 22px; height: 22px; flex: none; }
+.hm-ck small { display: block; font-weight: 400; font-size: 13px; opacity: .75; }
+#hm-eng { margin-bottom: 14px; }

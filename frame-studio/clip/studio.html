@@ -73,6 +73,15 @@
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
 <input type="file" id="more" multiple hidden accept="image/*,video/*"><input type="file" id="clips" multiple hidden accept="video/*"><datalist id="acts"></datalist><input type="file" id="song" hidden accept="audio/*">
+<script>
+/* Until main.js has come (a slow phone network): a choice of photos is shown, a press on the build button is remembered and does not
+   reload the page. main.js then takes the files that wait in the two inputs and starts the build (see "early" there). */
+(function () { var $ = function (i) { return document.getElementById(i); }, e = window.early = { build: false }, f = $('files');
+  function said() { var n = f.files.length; if (!e.on || !n) return; $('build').textContent = n === 1 ? 'תמונה אחת נבחרה, רגע…' : n + ' קבצים נבחרו, רגע…'; } e.on = true;
+  f.addEventListener('change', said); said();
+  $('setup').addEventListener('submit', function (x) { x.preventDefault(); if (e.on) { e.build = true; $('build').textContent = 'טוען, הבנייה תתחיל לבד…'; } });
+})();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
