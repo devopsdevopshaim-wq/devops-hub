@@ -12,11 +12,13 @@ if (!window.TZ_HOST && !window.claude && !/^(localhost|127\.0\.0\.1)$/.test(loca
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/stage.css">
 </head>
 <body class="home">
 <header id="top">
   <button type="button" class="tb host" data-a="back" data-i="house" title="חזרה לאופטימוס" aria-label="חזרה לאופטימוס" hidden><span>אופטימוס</span></button>
   <button type="button" class="brand" data-a="home" title="לדף הבית"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 31V17" stroke="#5c7a4e" stroke-width="2.4" stroke-linecap="round"/><path d="M16 29C9 29 6 25 5 20c6 0 10 3 11 9Zm0 0c7 0 10-4 11-9-6 0-10 3-11 9Z" fill="#5c7a4e"/><path d="M7 4c1 9 3 14 9 14S24 13 25 4l-5 4-4-7-4 7-5-4Z" fill="#c5283d"/></svg><b>עורך מוגדל</b></button>
+  <nav class="hn" aria-label="קפיצה בדף הבית"><button type="button" data-a="go" data-v="tpls">תבניות</button><button type="button" data-a="go" data-v="ppl">אנשים ב־AI</button><button type="button" data-a="go" data-v="szs">עיצוב חדש</button></nav>
   <div class="ed">
     <input id="name" aria-label="שם העיצוב" maxlength="80"><span id="saved" role="status"></span><i class="sp"></i>
     <button type="button" class="ib" id="undo" data-a="undo" data-i="undo-2" title="ביטול" aria-label="ביטול"></button><button type="button" class="ib" id="redo" data-a="redo" data-i="redo-2" title="חזרה" aria-label="חזרה"></button>
