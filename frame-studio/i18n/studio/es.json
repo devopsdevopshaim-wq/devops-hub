@@ -5010,5 +5010,14 @@
  "st_dz_added": "🖌️ El diseño está en Optimus, marcado y listo para imprimir.",
  "st_ai_local_slow": "Este ordenador es demasiado lento para este diseño, así que lo detuve para no retrasar el evento. Los diseños integrados están listos en segundos.",
  "st_ai_instant": "⚡ Diseños al instante",
- "st_ai_instant_now": "Estos funcionan ahora en el ordenador:"
+ "st_ai_instant_now": "Estos funcionan ahora en el ordenador:",
+ "st_show_here": "Qué mostrar aquí",
+ "st_show_title": "☑️ Qué muestra el programa",
+ "st_show_item": "Qué muestra el programa",
+ "st_show_item_s": "Elige qué modos y pestañas aparecen",
+ "st_show_hint": "Lo que no está marcado solo se oculta. Puedes recuperarlo cuando quieras, sin reinstalar.",
+ "st_show_ai": "Solo diseños con IA y el editor ampliado",
+ "st_show_tabs": "Pestañas del espacio de trabajo",
+ "st_show_always": "Cargar fotos, imprimir y los ajustes aparecen siempre. La elección se guarda en este dispositivo.",
+ "st_show_min": "Deja al menos un modo en la pantalla de inicio."
 }

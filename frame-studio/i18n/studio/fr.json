@@ -5010,5 +5010,14 @@
  "st_dz_added": "🖌️ Le design est dans Optimus, sélectionné et prêt à imprimer.",
  "st_ai_local_slow": "Cet ordinateur est trop lent pour ce design, il a donc été arrêté pour ne pas retarder l'événement. Les designs intégrés sont prêts en quelques secondes.",
  "st_ai_instant": "⚡ Designs instantanés",
- "st_ai_instant_now": "Ceux-ci fonctionnent maintenant sur l'ordinateur :"
+ "st_ai_instant_now": "Ceux-ci fonctionnent maintenant sur l'ordinateur :",
+ "st_show_here": "Que montrer ici",
+ "st_show_title": "☑️ Ce que le programme affiche",
+ "st_show_item": "Ce que le programme affiche",
+ "st_show_item_s": "Choisissez les modes et onglets affichés",
+ "st_show_hint": "Ce qui n’est pas coché est seulement masqué. Vous pouvez le rétablir à tout moment, sans réinstaller.",
+ "st_show_ai": "Seulement les designs IA et le grand éditeur",
+ "st_show_tabs": "Onglets de l’espace de travail",
+ "st_show_always": "Le chargement des photos, l’impression et les réglages restent toujours affichés. Le choix est enregistré sur cet appareil.",
+ "st_show_min": "Gardez au moins un mode sur l’écran d’accueil."
 }

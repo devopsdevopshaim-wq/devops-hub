@@ -36,7 +36,7 @@
   FS.modeIcon = ico;
   function bg(m) { return '<span class="hm-bg" aria-hidden="true">' + (m === 'ai' ? [0, 1, 2, 3, 0].map(function (i) { return '<img src="media/home/ai-' + i + '.webp" alt="" decoding="async">'; }).join('') : '<img src="media/home/' + m + '.webp" alt="" decoding="async">') + '</span>'; }
   var ORDER = ['magnets', 'ai', 'designer', 'clip', 'booth', 'strips', 'qr', 'frames', 'settings'], FRAMES = ['frames', '🔗', 'מסגרות מלקוחות', 'שולחים קישור, הלקוח מעצב מסגרת לבד, והיא מגיעה לכאן'];
-  el.innerHTML = '<div class="hm-in"><header class="hm-head"><h1>מה עושים עכשיו?</h1><p class="hm-sub" id="hm-sub"></p></header><div class="hm-grid">' + ORDER.map(function (k) {
+  el.innerHTML = '<div class="hm-in"><header class="hm-head"><h1>מה עושים עכשיו?</h1><p class="hm-sub" id="hm-sub"></p><button type="button" class="hm-pick" id="hm-pick">☑️ <span>מה מופיע כאן</span></button></header><div class="hm-grid">' + ORDER.map(function (k) {
     var n = MODES.map(function (x) { return x[0]; }).indexOf(k), m = n < 0 ? FRAMES : MODES[n];
     return '<button type="button" class="hm-tile" data-mode="' + k + '">' + bg(k) + '<span class="hm-tx"><b>' + ico(k) + '<span>' + m[2] + '</span></b><small>' + m[3] + '</small></span>' + (n < 0 ? '<em id="hm-fl-n" hidden></em>' : '<kbd>' + (n + 1) + '</kbd>') + '</button>';
   }).join('') + '</div>' + '<p class="hm-foot">המקשים 1–8 בוחרים · <kbd>Home</kbd> חוזר לכאן · התמונות והסימונים נשמרים בין המצבים</p></div>';
@@ -50,13 +50,56 @@
     var n = FS.state.photos.length, k = FS.marked().length;
     document.getElementById('hm-sub').textContent = n ? n + ' תמונות בעבודה' + (k ? ' · ' + k + ' מסומנות' : '') + ' · הן נשארות בכל מצב' : 'בוחרים מצב עבודה. אפשר לעבור ביניהם בכל רגע.';
   }
-  function show() { sub(); el.hidden = false; document.body.classList.add('hm-on'); if (FS.homeIn) FS.homeIn(el); var t = el.querySelector('[data-mode="' + mode + '"]') || el.querySelector('.hm-tile'); t.focus({ preventScroll: true }); }
+  /* v310: the owner chooses what the program shows (fs-hide: a list of what is hidden). Nothing is removed or uninstalled, so a
+     mode is back the moment it is ticked. Loading photos, printing and the settings always stay. */
+  var TABS = [['edit', 'ערוך תמונה'], ['design', 'עורך מלא'], ['customers', 'תמונות לקוחות'], ['hub', 'מרכז האירוע']];
+  var hid = {}; try { (JSON.parse(ls('fs-hide') || '[]') || []).forEach(function (k) { hid[k] = 1; }); } catch (e) { hid = {}; }
+  delete hid.settings;
+  var css = document.createElement('style'); document.head.appendChild(css);
+  function shown(k) { return !hid[k] && !(k === 'clip' && document.documentElement.lang && document.documentElement.lang !== 'he'); }
+  function open8() { return (ORDER.some(function (k) { return hid[k]; }) ? ORDER.filter(function (k) { return k !== 'frames'; }) : MODES.map(function (m) { return m[0]; })).filter(shown); }
+  function fit() {
+    css.textContent = ORDER.filter(function (k) { return !shown(k); }).concat(Object.keys(hid).filter(function (k) { return /^t-/.test(k); })).map(function (k) {
+      return /^t-/.test(k) ? '#mt .mt-tabs [data-v="' + k.slice(2) + '"]{display:none!important}' : '#fs-home .hm-tile[data-mode="' + k + '"],#fs-modebar [data-go="' + k + '"],.mb-pop [data-go="' + k + '"]{display:none!important}' + (k === 'ai' ? '#mt .mt-tabs [data-v="ai"]{display:none!important}' : '');
+    }).join('');
+    var n = ORDER.filter(shown).length, some = ORDER.some(function (k) { return hid[k]; }), g = el.querySelector('.hm-grid'), c = n <= 5 ? 2 : 3;
+    g.classList.toggle('hm-some', some); g.classList.toggle('hm-few', some && n <= 5);
+    /* the settings tile, always last, fills what is left of its row */
+    g.style.setProperty('--cols', c); g.style.setProperty('--rest', c - (n - 1) % c); g.style.setProperty('--rest2', 2 - (n - 1) % 2);
+    var v = open8(); Array.prototype.forEach.call(el.querySelectorAll('.hm-tile'), function (t) { var i = v.indexOf(t.dataset.mode), kb = t.querySelector('kbd'); if (kb && i >= 0) kb.textContent = i + 1; });
+    el.querySelector('.hm-foot').hidden = some;
+  }
+  function saveHid() { ls('fs-hide', JSON.stringify(Object.keys(hid))); fit(); home1(); }
+  /* the mode the program works in may have just been hidden */
+  function home1() { if ((mode === 'magnets' || mode === 'booth' || mode === 'strips' || mode === 'ai') && hid[mode]) setMode(!hid.ai ? 'ai' : 'magnets'); }
+  function choose() {
+    var row = function (k, name, ic) { return '<label class="hm-ck"><input type="checkbox" data-k="' + k + '">' + ic + '<span>' + name + '</span></label>'; };
+    var body = FS.dialog('☑️ מה מופיע בתוכנה', '<p class="hint">מה שלא מסומן רק מוסתר. אפשר להחזיר אותו בכל רגע, בלי להתקין מחדש.</p>' +
+      '<div class="hm-pre"><button type="button" class="btn" data-pre="all">הכול</button><button type="button" class="btn" data-pre="ai">רק עיצובי AI ועורך מוגדל</button></div>' +
+      '<h4>מסך הבית</h4><div class="hm-cks">' + ORDER.filter(function (k) { return k !== 'settings' && (k !== 'clip' || shown('clip') || hid.clip); }).map(function (k) { var m = MODES.filter(function (x) { return x[0] === k; })[0] || FRAMES; return row(k, m[2], ico(k)); }).join('') + '</div>' +
+      '<h4>לשוניות בסביבת העבודה</h4><div class="hm-cks">' + TABS.map(function (t) { return row('t-' + t[0], t[1], ''); }).join('') + '</div>' +
+      '<p class="hint">טעינת תמונות, הדפסה והגדרות מופיעות תמיד. הבחירה נשמרת במכשיר הזה.</p><button type="button" class="btn primary" id="hm-ok">סיום</button>');
+    var all = Array.prototype.slice.call(body.querySelectorAll('[data-k]'));
+    function draw() { all.forEach(function (c) { c.checked = !hid[c.dataset.k]; }); }
+    function homes() { return all.filter(function (c) { return !/^t-/.test(c.dataset.k) && c.checked; }).length; }
+    draw();
+    all.forEach(function (c) { c.addEventListener('change', function () {
+      if (!homes()) { c.checked = true; FS.toast('משאירים לפחות מצב אחד במסך הבית.'); return; }
+      if (c.checked) delete hid[c.dataset.k]; else hid[c.dataset.k] = 1; saveHid();
+    }); });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-pre]'), function (b) { b.addEventListener('click', function () {
+      hid = {}; if (b.dataset.pre === 'ai') ORDER.concat(TABS.map(function (t) { return 't-' + t[0]; })).forEach(function (k) { if (k !== 'ai' && k !== 'designer' && k !== 'settings') hid[k] = 1; }); draw(); saveHid();
+    }); });
+    body.querySelector('#hm-ok').addEventListener('click', function () { FS.closeDialog(); });
+  }
+  function show() { sub(); fit(); el.hidden = false; document.body.classList.add('hm-on'); if (FS.homeIn) FS.homeIn(el); var t = !hid[mode] && el.querySelector('[data-mode="' + mode + '"]') || el.querySelector('[data-mode="' + (open8()[0] || 'settings') + '"]'); t.focus({ preventScroll: true }); }
   function hide() { el.hidden = true; document.body.classList.remove('hm-on'); }
   function setMode(m) {
     mode = m; ls('fs-home-mode', m); document.body.dataset.mode = m;
     document.getElementById('hm-mode-name').textContent = nameOf(m); if (typeof lit === 'function') lit();
   }
   function go(m) {
+    if (m === 'magnets' && hid.magnets && !hid.ai) m = 'ai';
     if (m === 'designer') { if (FS.designer) FS.designer.open(); return; }
     if (m === 'clip') { if (FS.clip) FS.clip.open(); return; }
     hide();
@@ -69,6 +112,7 @@
   }
   el.addEventListener('click', function (e) { var t = e.target.closest('[data-mode]'); if (t) go(t.dataset.mode); });
   btn.addEventListener('click', show);
+  el.querySelector('#hm-pick').addEventListener('click', choose);
   /* v187: the modes bar, always at the top (over the workspace and the studio): 🏠 and the six, the current one lit, so the
      owner moves between them in one click and always sees how to get back */
   var bar = document.createElement('nav'); bar.id = 'fs-modebar'; bar.setAttribute('dir', 'rtl'); bar.setAttribute('aria-label', 'מצבי עבודה');
@@ -116,11 +160,12 @@
     var tag = (e.target && e.target.tagName) || '';
     if (/INPUT|TEXTAREA|SELECT/.test(tag) || e.target.isContentEditable) return;
     if (e.key === 'Home' && !(FS.booth && FS.booth.isOn())) { e.preventDefault(); show(); return; }
-    if (!el.hidden && /^[1-8]$/.test(e.key) && MODES[+e.key - 1]) { e.preventDefault(); go(MODES[+e.key - 1][0]); }
+    if (!el.hidden && /^[1-8]$/.test(e.key) && !document.querySelector('dialog[open]') && open8()[+e.key - 1]) { e.preventDefault(); go(open8()[+e.key - 1]); }
     else if (!el.hidden && e.key === 'Escape' && mode) { hide(); }
   });
-  FS.home = { show: show, hide: hide, go: go, mode: function () { return mode; } };
+  FS.home = { choose: choose, show: show, hide: hide, go: go, mode: function () { return mode; } };
   if (mode && mode !== 'booth') setMode(mode); else if (mode === 'booth') setMode('magnets');
+  home1();
   /* the studio opens on the home screen */
   show();
 
@@ -164,6 +209,7 @@
   /* ---------- ⚙️ settings in one place ---------- */
   function settings() {
     var items = [
+      ['show', '☑️', 'מה מופיע בתוכנה', 'בוחרים אילו מצבים ולשוניות יופיעו'],
       ['printer', '🖨️', 'מדפסת ודרייבר', 'בחירת המדפסת, הנייר בדרייבר'],
       ['quick', '⚡', 'הדפסה מיידית', 'נייר, גודל מגנט ופריסה להדפסה בלחיצה'],
       ['doctor', '🩺', 'בדיקת מדפסת', 'למה לא מדפיס, דף ריק, גודל לא נכון'],
@@ -178,7 +224,8 @@
     body.addEventListener('click', function (e) {
       var b = e.target.closest('[data-st]'); if (!b) return; var k = b.dataset.st; FS.closeDialog();
       var bar = function (name) { FS.mate.show('main'); var t = document.querySelector('#mt .mt-sub [data-bar="' + name + '"]'); if (t) t.click(); };
-      if (k === 'printer') { if (FS.printerSetup) FS.printerSetup(); else FS.mate.print(); }
+      if (k === 'show') choose();
+      else if (k === 'printer') { if (FS.printerSetup) FS.printerSetup(); else FS.mate.print(); }
       else if (k === 'quick') FS.mate.qpSetup();
       else if (k === 'doctor') { if (FS.printDoctor && FS.printDoctor.show) FS.printDoctor.show(); else FS.toast('הבדיקה זמינה בתוכנה במחשב'); }
       else if (k === 'size') { setMode('magnets'); bar('size'); }

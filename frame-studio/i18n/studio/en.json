@@ -5010,5 +5010,14 @@
  "st_dz_added": "🖌️ The design is in Optimus, marked and ready to print.",
  "st_ai_local_slow": "This computer is too slow for this design, so I stopped it to keep the event moving. The built-in designs are ready in seconds.",
  "st_ai_instant": "⚡ Instant designs",
- "st_ai_instant_now": "These work on the computer now:"
+ "st_ai_instant_now": "These work on the computer now:",
+ "st_show_here": "What to show here",
+ "st_show_title": "☑️ What the program shows",
+ "st_show_item": "What the program shows",
+ "st_show_item_s": "Choose which modes and tabs appear",
+ "st_show_hint": "What is not ticked is only hidden. You can bring it back at any time, without reinstalling.",
+ "st_show_ai": "Only AI designs and the big editor",
+ "st_show_tabs": "Tabs in the workspace",
+ "st_show_always": "Loading photos, printing and settings always appear. The choice is kept on this device.",
+ "st_show_min": "Keep at least one mode on the home screen."
 }

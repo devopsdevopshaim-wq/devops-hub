@@ -5007,5 +5007,14 @@
  "st_pc_keep": "保留队列",
  "st_dz_name": "大屏编辑器",
  "st_dz_desc": "全屏使用模板、文字、图层和去背景",
- "st_dz_added": "🖌️ 设计已进入 Optimus，已选中，可以打印。"
+ "st_dz_added": "🖌️ 设计已进入 Optimus，已选中，可以打印。",
+ "st_show_here": "这里显示什么",
+ "st_show_title": "☑️ 程序显示哪些内容",
+ "st_show_item": "程序显示哪些内容",
+ "st_show_item_s": "选择显示哪些模式和标签",
+ "st_show_hint": "未勾选的内容只是隐藏，随时可以恢复，无需重新安装。",
+ "st_show_ai": "仅 AI 设计和大编辑器",
+ "st_show_tabs": "工作区标签",
+ "st_show_always": "载入照片、打印和设置始终显示。选择保存在此设备上。",
+ "st_show_min": "主屏幕至少保留一个模式。"
 }
