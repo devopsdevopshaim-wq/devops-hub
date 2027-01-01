@@ -27,7 +27,9 @@ public class Win {
   public static List<IntPtr> Dialogs() { var l = new List<IntPtr>(); EnumWindows((h, x) => { if (IsWindowVisible(h) && IsWindowEnabled(h) && Cls(h) == "#32770") l.Add(h); return true; }, IntPtr.Zero); return l; }
   public static List<C> Controls(IntPtr d) { var l = new List<C>(); EnumChildWindows(d, (h, x) => { if (!IsWindowVisible(h)) return true; var k = Cls(h); int s = GetWindowLong(h, -16) & 15;
     if (k == "Button") k = s == 2 || s == 3 ? "Check" : s == 4 || s == 9 ? "Radio" : s == 7 ? "Group" : "Push"; l.Add(new C { H = h, Kind = k, Text = Txt(h), Id = GetDlgCtrlID(h), On = (k == "Check" || k == "Radio") && Ask(h, 0xF0) == 1 }); return true; }, IntPtr.Zero); return l; }
-  public static void Click(IntPtr h) { PostMessage(h, 0xF5, IntPtr.Zero, IntPtr.Zero); }
+  // as the dialog itself hears a press: works also when the window is not in front
+  public static void Press(IntPtr d, C b) { PostMessage(d, 0x111, (IntPtr)b.Id, b.H); }
+  public static void Tick(IntPtr h, bool on) { IntPtr r; SendMessageTimeout(h, 0xF1, (IntPtr)(on ? 1 : 0), (string)null, 2, 2000, out r); }
   public static int Pick(IntPtr combo, string t) { IntPtr r; SendMessageTimeout(combo, 0x14D, (IntPtr)(-1), t, 2, 2000, out r); return (int)r; }
 }
 "@
@@ -59,13 +61,13 @@ function Wizard($name, $want, $lang) {
       if ($combo.Count) { $n = [Win]::Pick($combo[0].H, $lang); Write-Host "[$name] language $lang = $n"; if ($new) { Shot "$name-0-language" $d } }
       if ($boxes.Count -eq 10 -and -not $picked) {
         $picked = ($boxes | ForEach-Object { [int]$_.On }) -join ''; Shot "$name-1-before" $d
-        for ($i = 0; $i -lt 10; $i++) { if ($boxes[$i].On -ne [bool]$want[$keys[$i]]) { [Win]::Click($boxes[$i].H) } }
+        for ($i = 0; $i -lt 10; $i++) { [Win]::Tick($boxes[$i].H, [bool]$want[$keys[$i]]) }
         Start-Sleep -Milliseconds 500; Shot "$name-2-chosen" $d
       }
       $wizard = @($c | Where-Object Id -eq 1028).Count
       if (-not $combo.Count -and -not $wizard -and $new) { Shot "$name-3-message" $d }
       $go = @($push | Where-Object Id -eq 1); if (-not $go.Count -and -not $wizard) { $go = @($push | Where-Object Id -eq 2) }
-      if ($go.Count) { [Win]::Click($go[0].H) }
+      if ($go.Count) { [Win]::Press($d, $go[0]) }
     }
   }
   if (-not $picked) { Shot "$name-4-stuck"; throw "$name : the choice page was not seen" }
