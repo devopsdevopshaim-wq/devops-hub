@@ -6,6 +6,9 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const arg = (process.argv || []).find((a) => a.startsWith('--fs-desktop-version='));
 const version = arg ? arg.slice('--fs-desktop-version='.length) : '';
 
+// what the installer was asked for, known before the page's first line (main.js partsArg)
+let asked = {}; try { const a = (process.argv || []).find((x) => x.startsWith('--fs-parts=')); asked = a ? JSON.parse(decodeURIComponent(a.slice(11))) : {}; } catch { asked = {}; }
+
 // Calls with progress: the page passes a callback, the main process sends progress events tagged with a job id.
 function withProgress(channel, progressChannel, payload, onProgress) {
   const id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
@@ -62,6 +65,14 @@ contextBridge.exposeInMainWorld('FSDesktop', Object.freeze({
   machineId: () => ipcRenderer.invoke('machine-id'),
   localAI,
   wan,
+  // what is installed on this computer (parts.js): the choice, the downloads, a new choice
+  parts: Object.freeze({
+    asked: Object.freeze({ stamp: String(asked.stamp || ''), on: asked.on ? Object.freeze(Object.assign({}, asked.on)) : null }),
+    status: () => ipcRenderer.invoke('parts:status'),
+    set: (on) => ipcRenderer.invoke('parts:set', Object.fromEntries(Object.entries(on || {}).map(([k, v]) => [String(k), v === true]))),
+    retry: () => ipcRenderer.invoke('parts:retry'),
+    onChange: (fn) => { ipcRenderer.removeAllListeners('parts:change'); ipcRenderer.on('parts:change', (_e, s) => { try { fn(s); } catch { /* page error */ } }); },
+  }),
   // the first sign-in, kept encrypted by the operating system (see main.js vault:*)
   vault: Object.freeze({
     get: (k) => ipcRenderer.invoke('vault:get', k),

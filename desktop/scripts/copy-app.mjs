@@ -3,6 +3,7 @@
 // Run from anywhere: node desktop/scripts/copy-app.mjs
 import { cpSync, rmSync, mkdirSync, existsSync, statSync, readdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,6 +20,16 @@ const SKIP = [
   'media/promo',      // the promo films (videos/promo-src), ~96 MB with the vertical ones and the tutorial; streamed from the web
   'media/flyer',      // the A4 flyer (12 MB), for print, not used by the program
 ];
+
+// The heavy files of each kind of work are not in the installer: parts.js downloads the ones the owner ticked, from this exact
+// commit, checked by SHA-256. (Paths relative to frame-studio/. The engines of the big editor, models/pro, come from Hugging Face.)
+const PARTS = {
+  designer: [],
+  clip: ['clip/models', 'clip/vendor', 'clip/assets', 'models/face-paint-512-v2.onnx'],
+  booth: ['models/style', 'models/face-paint-512-v2.onnx'],
+  guide: ['guide', 'media/guide'],
+};
+SKIP.push(...new Set(Object.values(PARTS).flat()));
 
 // Files outside frame-studio/ that its pages reference via ../portfolio/...
 const PORTFOLIO = ['api.json', 'js/failover.js', 'js/track.js', 'css/mobile.css'];
@@ -42,24 +53,27 @@ cpSync(src, join(out, 'frame-studio'), {
   },
 });
 
-// v297: the engines of the people studio (find a person or a thing, fill what was erased) go inside the program, so it needs no
-// download at an event. They are too big for the repository: read here from Hugging Face, pinned and checked. The list is
-// the one in designer/js/pro-worker.js.
+// the list of the parts: every file with its size, SHA-256 and where it comes from
 {
-  const code = readFileSync(join(src, 'designer', 'js', 'pro-worker.js'), 'utf8'), dir = join(out, 'frame-studio', 'models', 'pro');
-  const list = [...code.matchAll(/\{ f: '([^']+)', u: '([^']+)', n: (\d+), sha: '([0-9a-f]{64})' \}/g)];
-  if (list.length !== 3) throw new Error('designer/js/pro-worker.js: 3 engines expected, found ' + list.length);
-  mkdirSync(dir, { recursive: true });
-  await Promise.all(list.map(async ([, name, path, size, sha]) => {
-    for (let i = 1; ; i++) {
-      try {
-        const r = await fetch('https://huggingface.co/' + path); if (!r.ok) throw new Error('http ' + r.status);
-        const b = Buffer.from(await r.arrayBuffer());
-        if (b.length !== +size || createHash('sha256').update(b).digest('hex') !== sha) throw new Error('not the pinned file');
-        writeFileSync(join(dir, name), b); console.log('engine ' + name + ' ' + (b.length / 1048576).toFixed(0) + ' MB'); return;
-      } catch (e) { if (i === 4) throw new Error('engine ' + name + ': ' + e.message); await new Promise((ok) => setTimeout(ok, i * 5000)); }
-    }
-  }));
+  const code = readFileSync(join(src, 'designer', 'js', 'pro-worker.js'), 'utf8');
+  const pro = [...code.matchAll(/\{ f: '([^']+)', u: '([^']+)', n: (\d+), sha: '([0-9a-f]{64})' \}/g)];
+  if (pro.length !== 3) throw new Error('designer/js/pro-worker.js: 3 engines expected, found ' + pro.length);
+  const git = (args, input) => execFileSync('git', args, { cwd: repo, input, maxBuffer: 1 << 30 });
+  const commit = git(['rev-parse', 'HEAD']).toString().trim(), slug = process.env.GITHUB_REPOSITORY || 'devopsdevopshaim-wq/devops-hub';
+  const parts = {}, url = (p) => p.split('/').map(encodeURIComponent).join('/');
+  for (const [id, paths] of Object.entries(PARTS)) {
+    const names = paths.length ? git(['ls-tree', '-r', '--name-only', '-z', 'HEAD', '--', ...paths.map((p) => 'frame-studio/' + p)]).toString().split('\0').filter(Boolean) : [];
+    for (const p of paths) if (!names.some((n) => n === 'frame-studio/' + p || n.startsWith('frame-studio/' + p + '/'))) throw new Error('part ' + id + ': nothing in ' + p);
+    // the bytes as the commit holds them (a Windows checkout may change line ends)
+    const blob = names.length ? git(['cat-file', '--batch'], names.map((n) => 'HEAD:' + n + '\n').join('')) : Buffer.alloc(0); let at = 0;
+    parts[id] = names.map((p) => {
+      const e = blob.indexOf(10, at), n = +blob.subarray(at, e).toString().split(' ')[2], b = blob.subarray(e + 1, e + 1 + n); at = e + 2 + n;
+      return { p, n, sha: createHash('sha256').update(b).digest('hex'), u: ['https://raw.githubusercontent.com/' + slug + '/' + commit + '/' + url(p), 'https://devopsdevopshaim-wq.github.io/devops-hub/' + url(p)] };
+    });
+  }
+  parts.designer = pro.map(([, f, u, n, sha]) => ({ p: 'frame-studio/models/pro/' + f, n: +n, sha, u: ['https://huggingface.co/' + u] }));
+  writeFileSync(join(desktop, 'app', 'parts.json'), JSON.stringify({ commit, parts }));
+  for (const [id, l] of Object.entries(parts)) console.log('part ' + id + ': ' + l.length + ' files, ' + (l.reduce((a, f) => a + f.n, 0) / 1048576).toFixed(0) + ' MB');
 }
 
 for (const f of PORTFOLIO) {

@@ -5028,5 +5028,19 @@
  "st_tb_each": "Moyenne par photo :",
  "st_tb_still": "Le travail est encore en cours. Vous pouvez changer d’onglet, il continuera.",
  "st_tb_wait": "Les photos sont encore en traitement. Ce sera fait dès la fin.",
- "st_tb_booth": "La borne photo s’ouvre une fois le travail sur les photos terminé."
+ "st_tb_booth": "La borne photo s’ouvre une fois le travail sur les photos terminé.",
+ "st_pt_what": "Ce qui est installé",
+ "st_pt_hint": "Ce qui est coché est téléchargé et installé. Ce qui n'est pas coché est retiré de l'ordinateur pour libérer de la place, et peut être ajouté de nouveau à tout moment avec internet.",
+ "st_pt_offline": "Travailler sans internet",
+ "st_pt_guide": "Guide d'utilisation",
+ "st_pt_engine": "Le moteur IA sur cet ordinateur (environ 5,5 Go)…",
+ "st_pt_ready": "installé",
+ "st_pt_queue": "en attente de téléchargement",
+ "st_pt_wait": "en attente d'internet",
+ "st_pt_going": "vous pouvez travailler pendant ce temps",
+ "st_pt_line": "⬇️ Téléchargement de votre choix",
+ "st_pt_full": "Il n'y a pas assez de place sur le disque pour télécharger votre choix.",
+ "st_pt_later": "Le téléchargement reprendra tout seul dès que internet revient.",
+ "st_pt_done": "Tout ce que vous avez choisi est sur cet ordinateur, prêt sans internet.",
+ "st_pt_title": "☑️ Ce qui est installé"
 }
