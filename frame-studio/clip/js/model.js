@@ -11,7 +11,12 @@ export const SCENES = {
   birthday: { name: 'בלונים וקונפטי', slots: 1 }, stage: { name: 'במה ואורות', slots: 1 },
 };
 export const MOTIONS = { push: 'התקרבות', pull: 'התרחקות', left: 'תנועה שמאלה', right: 'תנועה ימינה', rise: 'עלייה', orbit: 'סיבוב סביב הדמות', face: 'קלוז־אפ לפנים', still: 'סטטי', paint: 'הופך לציור' };
-export const TRANS = { corner: ['סביב הפינה', 9], crane: ['עגורן', 9], flight: ['מעוף', 9], through: ['דרך התמונה', 9], swoop: ['נחיתה', 9], glide: ['נסיעה הצידה', 8], cut: ['חיתוך', 0], fade: ['עמעום', 1], flash: ['הבזק', 2], zoom: ['זום', 3], slide: ['החלקה', 4], light: ['פס אור', 5], depth: ['לפי עומק', 6], iris: ['עיגול', 7] };
+export const TRANS = { walk: ['הולכים ימינה לאנשים הבאים', 10], walkl: ['הולכים שמאלה לאנשים הבאים', 10], dive: ['נכנסים קדימה בין האנשים', 10], corner: ['סביב הפינה', 9], crane: ['עגורן', 9], flight: ['מעוף', 9], through: ['דרך התמונה', 9], swoop: ['נחיתה', 9], glide: ['נסיעה הצידה', 8], cut: ['חיתוך', 0], fade: ['עמעום', 1], flash: ['הבזק', 2], zoom: ['זום', 3], slide: ['החלקה', 4], light: ['פס אור', 5], depth: ['לפי עומק', 6], iris: ['עיגול', 7] };
+/** One continuous camera from people to people (the commercial style): direction x, y and how much it goes forward. */
+export const WALKS = { walk: [1, 0, 0], walkl: [-1, 0, 0], dive: [0, 0, 1] };
+export const STEPS = ['walk', 'walk', 'dive', 'walkl', 'walkl', 'dive'];
+const ALONG = { walk: 'right', walkl: 'left', dive: 'push' };      // inside a shot the camera goes on the way it came in
+export const STYLES = { ad: 'פרסומת: מצלמה אחת רציפה', fly: 'תמונות שהמצלמה עפה ביניהן' };
 /** The order of the camera moves in an automatic film. */
 export const FLY = ['flight', 'corner', 'through', 'crane', 'swoop'];
 export const FX = { none: ['ללא', 0], confetti: ['קונפטי', 1], petals: ['עלי כותרת', 2], hearts: ['לבבות', 3], gold: ['נצנוצי זהב', 4], bokeh: ['בוקה', 5], snow: ['פתיתים', 6], lights: ['אורות', 7] };
@@ -50,7 +55,7 @@ export function starts(P) { let t = 0; return P.shots.map((s) => { const a = t; 
 
 export function newProject(o = {}) {
   const ev = EVENTS[o.event || 'wedding'];
-  return { id: uid(), v: 1, title: '', event: 'wedding', aspect: '9:16', length: 20, names: '', date: '', look: ev.look, fx: ev.fx, fxAmt: .7, music: ev.music, musicVol: .9, clipVol: .6, sfx: true,
+  return { id: uid(), v: 1, title: '', event: 'wedding', aspect: '9:16', length: 20, names: '', date: '', look: ev.look, fx: ev.fx, fxAmt: .7, music: ev.music, musicVol: .9, clipVol: .6, sfx: true, style: 'ad', ribbon: .8,
     font: ev.font, tstyle: ev.tstyle, pal: [...ev.pal], shots: [], updated: Date.now(), ...o };
 }
 export function applyEvent(P, id) {
@@ -72,8 +77,13 @@ export function autoEdit(P, media, music) {
   const [s1, s2, s3] = ev.scene, photo = (m, i, o = {}) => S({ kind: 'photo', media: [m.id], motion: MOVE[i % MOVE.length], ...o });
   // How many shots of about two seconds and up the length can hold
   const room = Math.max(3, Math.floor(len / Math.max(1.7, beat * 2)));
-  let left = 0;
-  if (pics.filter((m) => live.has(m.id)).length > 2) {      // the people move: they are the film, in the order of the photos
+  let left = 0; const ad = P.style === 'ad' && pics.length + clips.length > 1;
+  if (ad) {      // a commercial: only people, full screen, and one camera that walks from these to those
+    const all = [...pics.map((m) => live.get(m.id) || m), ...clips], n = Math.min(all.length, Math.max(2, Math.floor(len / 2.4))); left = all.length - n; const use = all.slice(0, n);
+    const add = (m, again) => (m.kind === 'video' ? S({ kind: 'clip', media: [m.id], from: 0, mute: !!m.of, w: 2 }) : S({ kind: 'photo', media: [m.id], motion: again && m.faces?.length ? 'face' : '', w: again ? .8 : 1 }));
+    use.forEach((m) => add(m)); if (!use.some((m) => m.kind === 'video') && len / n > 5.2) use.forEach((m) => add(m, true));      // a long film of few photos comes back to each, closer
+    Object.assign(shots[0], { text: openT, sub: openS, w: shots[0].w * 1.3 }); Object.assign(shots.at(-1), { text: close, w: shots.at(-1).w * 1.2 });
+  } else if (pics.filter((m) => live.has(m.id)).length > 2) {      // the people move: they are the film, in the order of the photos
     const all = [...pics.map((m) => live.get(m.id) || m), ...clips], n = Math.min(all.length, room); left = all.length - n;
     all.slice(0, n).forEach((m, i) => { const o = { text: i ? '' : openT, sub: i ? '' : openS, w: i ? 2 : 2.3 }; m.kind === 'video' ? S({ kind: 'clip', media: [m.id], from: 0, mute: !!m.of, ...o }) : photo(m, i, { ...o, w: 1.2 }); }); shots.at(-1).text ||= close;
     if (len - shots.reduce((a, s) => a + (s.kind === 'clip' ? media.find((m) => m.id === s.media[0]).dur : 5), 0) > 2) S({ kind: 'scene', scene: ev.scene.find((x) => SCENES[x].slots === 3) || 'polaroid', media: pics.slice(0, 3).map((x) => x.id), w: 2 });
@@ -116,7 +126,7 @@ export function autoEdit(P, media, music) {
   if (shots.some((s) => s.kind === 'clip' && s.mute)) len = Math.min(len, shots.reduce((a, s, i) => a + (s.kind === 'clip' ? capOf(s, media, i === shots.length - 1) : s.kind === 'scene' ? 4.5 : 4), 0));
   if (ev === EVENTS.wedding) for (const s of shots) if (s.kind === 'scene' && SCENES[s.scene].slots === 1) s.scene = 'wedding';
   unfit(shots, P.aspect);
-  shots.forEach((s, i) => { s.trans = i ? FLY[(i - 1) % FLY.length] : 'cut'; });      // one camera flies from photo to photo, every time another way
+  shots.forEach((s, i) => { s.trans = i ? (ad ? STEPS[(i - 1) % STEPS.length] : FLY[(i - 1) % FLY.length]) : 'cut'; if (ad && s.kind === 'photo') s.motion = s.motion || (i ? ALONG[s.trans] : 'push'); });      // one camera flies from photo to photo, every time another way
   quantize(shots, len, beat, media);
   return { shots, left };
 }
@@ -127,7 +137,7 @@ export function unfit(shots, aspect) {
 }
 /** Share len between the shots by weight, in whole beats. */
 // a clip keeps its last moment for the way to the next shot, so nobody freezes while the camera leaves
-function capOf(s, media, last) { if (s.kind !== 'clip') return 8; const d = media.find((m) => m.id === s.media[0])?.dur || 30; return Math.max(1, !last && d > 3.2 ? d - 1.3 : d > 2.4 && !last ? d - .9 : last ? d - .3 : d); }
+function capOf(s, media, last) { if (s.kind !== 'clip') return 8; const d = media.find((m) => m.id === s.media[0])?.dur || 30; return Math.max(1, !last && d > 3.2 ? d - 1.6 : d > 2.4 && !last ? d - .9 : last ? d - .3 : d); }
 export function quantize(shots, len, beat, media = []) {
   const cap = (s) => capOf(s, media, s === shots.at(-1));
   let beats = Math.max(shots.length, Math.floor((len + .01) / beat)); const W = shots.reduce((a, s) => a + s.w, 0);

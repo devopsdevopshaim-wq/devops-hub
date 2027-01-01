@@ -40,7 +40,12 @@ export async function english(text) {
   return out.length ? out.join(', then ') : 'they breathe, blink and smile softly, with small natural movements of the head and body';
 }
 const joins = (text) => (text || '').split(/[,\n]+/).some((x) => JOIN[x.trim()] || OLD[x.trim()]);
-export const promptFor = async (text, faces) => `The ${faces?.length === 1 ? 'person in this picture comes' : 'people in this picture come'} to life in one continuous shot, in exactly the same visual style as the picture: ${faces?.length === 1 ? forOne(await english(text), faces[0].x + faces[0].w / 2 > .5 ? 'left' : 'right') : await english(text)}. Keep every face, hairstyle, body, piece of clothing, object and the background exactly as in the picture. Natural speed and natural expressive motion. The camera stays almost still. No text${joins(text) ? '' : ', no new people'}, no scene change.`;
+/** calm: the second try after a clip that went wrong, with the smallest movement there is. */
+const CALM = 'they stand in place, breathe, blink softly and smile a little, the hands stay exactly where they are';
+/** What keeps a small video model exact. It cannot be told what NOT to draw (its fast version ignores that), so it is told what stays. */
+const EXACT = ' One simple, slow, smooth movement. The same number of people, each with the same face, two matching eyes that look the same way, natural eyelids, one head, two arms and two hands with five fingers. A hand that is not visible in the picture stays out of sight. Sharp, steady, realistic, high detail.';
+export const promptFor = async (text0, faces, calm) => { const text = calm ? '' : text0, does = calm ? CALM : await english(text); return `The ${faces?.length === 1 ? 'person in this picture comes' : 'people in this picture come'} to life in one continuous shot, in exactly the same visual style as the picture: ${faces?.length === 1 ? forOne(does, faces[0].x + faces[0].w / 2 > .5 ? 'left' : 'right') : does}. Keep every face, hairstyle, body, piece of clothing, object and the background exactly as in the picture. ${EXACT} The camera stays still. No text${joins(text) ? '' : ', no new people'}, no scene change.`.replace('  ', ' '); };
+export const hasGuest = (text) => joins(text);
 
 /** The photo cut to the shape the model works in, with every face inside. */
 export function frameFor(m, wide, W, H) {
@@ -59,9 +64,9 @@ export async function veoClip(m, aspect, onProgress) {
 
 /** What Wan2GP gets for each photo: the picture in the model's shape and the direction. */
 async function jobsFor(list, aspect) {
-  const wide = isWide(aspect), W = wide ? 832 : 480, H = wide ? 480 : 832, jobs = []; let i = 0;
-  for (const m of list) jobs.push({ name: `${++i}_${m.id}`, id: m.id, what: m.say || '', prompt: await promptFor(m.say, m.faces), photo: await new Promise((r) => frameFor(m, wide, W, H).toBlob(r, 'image/jpeg', .95)) });
-  return { size: `${W}x${H}`, jobs };
+  const wide = isWide(aspect), W = wide ? 1216 : 704, H = wide ? 704 : 1216, jobs = []; let i = 0;
+  for (const m of list) jobs.push({ name: `${++i}_${m.id}`, id: m.id, what: m.say || '', prompt: await promptFor(m.say, m.faces, m.calm), photo: await new Promise((r) => frameFor(m, wide, W, H).toBlob(r, 'image/jpeg', .95)) });
+  return { size: wide ? '832x480' : '480x832', jobs };      // the shape; the program makes it in the model's own 704 and goes down by itself when the card is too small
 }
 /** Inside the program: Wan2GP runs by itself and every clip comes back as it is ready. on(event, photo id) */
 export async function wanClips(wan, list, aspect, on) {

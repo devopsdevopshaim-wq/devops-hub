@@ -38,6 +38,9 @@ export function drawText(x, W, H, s, t, dur, P) {
       if (st === 'pop') { const z = .4 + .6 * back(q); x.translate(cx, y - L.size * .35); x.scale(z, z); x.translate(-cx, -(y - L.size * .35)); } else x.translate(0, (1 - eo(q)) * L.size * .55);
       paint(w, cx, y, L.size); x.restore(); }
   });
+  if (P.style === 'ad' && L.lines.length) {      // a fine line opens above the title, from the middle out
+    const q = eo(p * 1.2), w = W * .3 * q, y = L.top - L.size * .16, h = Math.max(1, L.size * .014), lg = x.createLinearGradient(W / 2 - w, 0, W / 2 + w, 0); for (const [a, c] of [[0, '00'], [.5, 'ff'], [1, '00']]) lg.addColorStop(a, P.pal[0] + c);
+    x.globalAlpha = g * q; x.shadowColor = P.pal[0]; x.shadowBlur = L.size * .05; x.fillStyle = lg; x.fillRect(W / 2 - w, y, w * 2, h); x.shadowColor = 'transparent'; }
   if (L.sub.length) { const q = eo((p - .45) / .55); x.globalAlpha = q * g; x.font = `700 ${L.ss}px "Assistant", sans-serif`; x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = L.ss * .5; x.fillStyle = '#fff';
     L.sub.forEach((l, i) => x.fillText(l, W / 2, L.top + L.lines.length * L.lh + L.ss * (1.35 + i * 1.3) + (1 - q) * L.ss * .5)); }
   x.restore(); return L;

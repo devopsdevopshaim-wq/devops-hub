@@ -3903,3 +3903,12 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - `FS.busy` is wrapped there: it times the work in the workspace, and a note (`#fs-took`) says how long it took, with the average for a photo when the message has "x מתוך y". The film and the editor are read from their own pages twice a second (`clipBusy()` in clip/js/main.js).
 - `FS.whenFree(fn)`: anything that adds pages waits for a run over the photos. A new mode that should stay open gets a row in DEF.
 - `--tb` is the height of the bar: a new full-screen layer must leave it free.
+
+## v312: the event film as a commercial, exact living clips, own music (clip/)
+- **Style** `P.style`: `'ad'` (new films) or `'fly'` (the older camera between hanging pictures; films without the field). `autoEdit` in ad style uses only people, full screen; a long film of few photos comes back to each, closer.
+- **The move** is transition kind 10 (`walk`, `walkl`, `dive`; `stroll()` in shaders.js, 1.8 s). Three layers: the people of A, the people of B, and both places WITHOUT people. `PHOTO` writes the people into alpha (above .6 a person, below .4 the place) when `hasWho`. `js/people.js` makes `m.who` (MODNet + MediaPipe) and `m.place` (push-pull fill) for photos, `m.masks` (8 a second) for clips. A depth map alone cut necks and hair: do not go back to it.
+- Motion blur in `stroll` is small on purpose (.0085): more doubles the eyes in every still frame. Petals never fall over a person in ad style (`calm`).
+- **Living clips**: FastWan learned 704 on the short side. `animate_wan2gp.py` turns the shape 480x832 into 704x1216 (`SHARP`) and goes back to 480 for the rest of the run when the card is out of memory; `"fast": true` in jobs.json keeps 480. The size on the wire did not change, so the server and older computers need nothing. It ignores a negative prompt (guidance 1), so `EXACT` in live.js says what stays.
+- **The check** `lookThrough(m)`: faces gone, added, melted, one eye changed, size; hands by the studio's `FS.checkBodies` when online. Good for 2.4 s or more: the clip is cut there (`m.good`). Less: made again once with `m.calm`, then the photo stays. Measured on 5 good clips (0 refused) and 10 damaged by hand (8 caught; the 2 missed were one slightly twisted eye). Not measured on fresh clips of a real card.
+- Enlarging a clip: Catmull-Rom plus the photo's own detail where nothing moved (`living()` in shaders.js).
+- **Own music**: on the start screen and first in the music tab; `best()` finds the strongest part, cuts fall on its tempo.
