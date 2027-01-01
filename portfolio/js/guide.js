@@ -731,6 +731,8 @@ window.Guide = (function () {
     setTimeout(function () {
       if (store('guide-seen')) return;
       wave();
+      if (matchMedia('(max-width: 760px)').matches) return;   // on a phone the bubble would cover the page: the face waves, a tap opens the chat
+      store('guide-seen', '1');   // said once, also to someone who only closes it
       showBubble(greet() + '! אני ' + NAME + ' 👋 ' + ROLE + '. אפשר לעזור לכם למצוא פרויקט, להבין מחירים או לקבוע שיחה.', [
         btn('💬 שיחה איתי', function () { store('guide-seen', '1'); openPanel(); }),
         btn('▶ סיור מודרך', function () { store('guide-seen', '1'); startTour(); }, 'ghost')

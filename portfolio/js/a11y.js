@@ -6,6 +6,17 @@
   var OPTS = [['contrast', 'ניגודיות גבוהה'], ['gray', 'גווני אפור'], ['links', 'הדגשת קישורים'], ['font', 'גופן קריא'], ['pause', 'עצירת תנועה ווידאו'], ['cursor', 'סמן עכבר גדול'], ['spacing', 'ריווח שורות']];
   var st = { size: 0 };
   try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  // the portfolio used to have a second, smaller menu with its own memory: its choices move here once
+  try {
+    var old = JSON.parse(localStorage.getItem('spider-a11y') || 'null');
+    if (old) {
+      if (old.size && !st.size) st.size = old.size * 2;
+      if (old.contrast) st.contrast = true;
+      if (old.links) st.links = true;
+      if (old.calm) st.pause = true;
+      localStorage.setItem(KEY, JSON.stringify(st)); localStorage.removeItem('spider-a11y');
+    }
+  } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function apply() {
     OPTS.forEach(function (o) { root.classList.toggle('a11y-' + o[0], !!st[o[0]]); });
@@ -15,7 +26,8 @@
   }
   function el(tag, attrs, kids) { var n = document.createElement(tag); Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); }); (kids || []).forEach(function (c) { n.appendChild(c); }); return n; }
   function build() {
-    var btn = el('button', { type: 'button', id: 'a11y-btn', 'aria-label': 'תפריט נגישות', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'a11y-panel', title: 'נגישות' }, [el('span', { 'aria-hidden': 'true', text: '♿' })]);
+    var btn = el('button', { type: 'button', id: 'a11y-btn', 'aria-label': 'תפריט נגישות', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'a11y-panel', title: 'נגישות' });
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="4.6" r="1.9" fill="currentColor"/><path d="M5 8.4c2.3.7 4.6 1 7 1s4.7-.3 7-1M12 9.4v5m0 0-3 6m3-6 3 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var panel = el('div', { id: 'a11y-panel', role: 'dialog', 'aria-label': 'תפריט נגישות', hidden: '' });
     var grid = el('div', { class: 'a11y-grid' });
     var minus = el('button', { type: 'button', text: 'הקטנת טקסט', 'aria-label': 'הקטנת גודל הטקסט' }), plus = el('button', { type: 'button', text: 'הגדלת טקסט', 'aria-label': 'הגדלת גודל הטקסט' });

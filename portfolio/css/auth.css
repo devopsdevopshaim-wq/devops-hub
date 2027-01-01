@@ -48,7 +48,7 @@
 .af-menu[hidden] { display: none; }
 .af-menu a { display: block; padding: 10px 12px; border-radius: 10px; color: #f1eefc; text-decoration: none; font-size: 14px; }
 .af-menu a:hover { background: rgba(224,178,90,.16); }
-@media (max-width: 640px) { .admin-fab { top: auto; bottom: 92px; inset-inline-start: 12px; } .af-menu { position: absolute; bottom: 48px; } }
+@media (max-width: 640px) { .admin-fab { top: auto; bottom: 92px; inset-inline-start: 12px; } html.has-rail .admin-fab { bottom: calc(18px + env(safe-area-inset-bottom)); inset-inline-start: 74px; } html.has-rail.has-ticker .admin-fab { bottom: calc(18px + var(--tk-h, 38px)); } .af-menu { position: absolute; bottom: 48px; } }
 
 /* the promo video, playable on the gate before signing in */
 .gate-promo { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }

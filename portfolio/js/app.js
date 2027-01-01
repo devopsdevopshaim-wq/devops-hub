@@ -257,6 +257,23 @@
     return hay.indexOf(state.query) !== -1;
   }
 
+  // Without a filter the grid opens with its first page only. The other cards exist (links and the guide can jump to them) but stay folded.
+  var moreBtn = document.getElementById('grid-more');
+  function fold(n) {
+    var first = matchMedia('(max-width: 640px)').matches ? 12 : 18;
+    var on = !state.all && !state.edit && !state.query && state.cat === 'all' && state.show === 'all' && n > first + 3;
+    Array.prototype.forEach.call(grid.children, function (c, i) { c.classList.toggle('over', on && i >= first); });
+    grid.classList.toggle('short', on);
+    moreBtn.hidden = !on;
+    moreBtn.textContent = 'הצגת כל ' + n + ' הפרויקטים';
+  }
+  function unfold() { state.all = true; grid.classList.remove('short'); moreBtn.hidden = true; observe(grid.querySelectorAll('.over.reveal:not(.in)')); }
+  moreBtn.addEventListener('click', function () {
+    var next = grid.querySelector('.card.over .more');
+    unfold();
+    if (next) next.focus({ preventScroll: true });
+  });
+
   function render() {
     var list = state.data.projects.filter(matches);
     if (state.sort === 'az') list.sort(function (a, b) { return a.title.localeCompare(b.title, 'he'); });
@@ -266,6 +283,7 @@
       list = list.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return (state.cat === 'all' ? keys.indexOf(a[0].category) - keys.indexOf(b[0].category) : 0) || (pos[a[0].id] - pos[b[0].id]) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
     }
     grid.replaceChildren.apply(grid, list.map(card));
+    fold(list.length);
     if (!list.length) grid.appendChild(el('p', { class: 'empty', text: 'אין פרויקט שמתאים לסינון. נסו לנקות אותו.' }));
     syncFilters();
     document.getElementById('all-title').textContent = state.cat === 'all' ? 'הכול' : state.data.categories[state.cat];
@@ -689,6 +707,7 @@
     var c = document.getElementById('p-' + p.id);
     if (!c) { state.query = ''; q.value = ''; selectCat('all'); c = document.getElementById('p-' + p.id); }
     if (!c) return null;
+    if (c.classList.contains('over')) unfold();
     c.classList.add('in');
     c.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
     c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');

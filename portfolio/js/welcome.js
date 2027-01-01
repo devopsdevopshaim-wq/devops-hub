@@ -1,5 +1,5 @@
 /* The friendly front door. For a client or a visitor it adds a greeting, one big search, the things people come for (big cards in plain words),
-   subjects, and help one tap away; it also gives everyone an accessibility panel. The admin keeps the working view (?view=client previews this one). */
+   subjects, and help one tap away. The admin keeps the working view (?view=client previews this one). */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -10,39 +10,6 @@
     return e;
   }
   var root = document.documentElement;
-
-  // ---- accessibility: kept in this browser
-  var KEY = 'spider-a11y', A11Y = (function () { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } })();
-  function applyA11y() {
-    root.classList.toggle('a11y-big', A11Y.size === 1); root.classList.toggle('a11y-bigger', A11Y.size === 2);
-    root.classList.toggle('a11y-contrast', !!A11Y.contrast); root.classList.toggle('a11y-links', !!A11Y.links); root.classList.toggle('a11y-calm', !!A11Y.calm);
-    try { localStorage.setItem(KEY, JSON.stringify(A11Y)); } catch (e) {}
-  }
-  function a11yPanel() {
-    var fab = el('button', { type: 'button', class: 'a11y-fab', 'aria-label': 'נגישות', 'aria-expanded': 'false', title: 'נגישות', text: '♿' });
-    var panel = el('div', { class: 'a11y-panel', role: 'dialog', 'aria-label': 'הגדרות נגישות', hidden: '' });
-    panel.appendChild(el('h3', { text: 'נגישות והתאמה' }));
-    var rowSize = el('div', { class: 'row' });
-    [['A', 0, 'טקסט רגיל'], ['A+', 1, 'טקסט גדול'], ['A++', 2, 'טקסט גדול מאוד']].forEach(function (s) {
-      var b = el('button', { type: 'button', 'aria-label': s[2], text: s[0], 'aria-pressed': String((A11Y.size || 0) === s[1]) });
-      b.addEventListener('click', function () { A11Y.size = s[1]; applyA11y(); Array.prototype.forEach.call(rowSize.children, function (x, i) { x.setAttribute('aria-pressed', String(i === s[1])); }); });
-      rowSize.appendChild(b);
-    });
-    panel.appendChild(rowSize);
-    [['contrast', 'ניגודיות גבוהה'], ['links', 'קו תחתון לקישורים'], ['calm', 'בלי אנימציות']].forEach(function (o) {
-      var b = el('button', { type: 'button', text: o[1], 'aria-pressed': String(!!A11Y[o[0]]) });
-      b.addEventListener('click', function () { A11Y[o[0]] = !A11Y[o[0]]; b.setAttribute('aria-pressed', String(!!A11Y[o[0]])); applyA11y(); });
-      panel.appendChild(b);
-    });
-    var reset = el('button', { type: 'button', text: 'איפוס' });
-    reset.addEventListener('click', function () { A11Y = {}; applyA11y(); panel.querySelectorAll('button[aria-pressed]').forEach(function (x, i) { x.setAttribute('aria-pressed', String(i === 0)); }); });
-    panel.appendChild(reset);
-    fab.addEventListener('click', function () { var open = panel.hidden; panel.hidden = !open; fab.setAttribute('aria-expanded', String(open)); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { panel.hidden = true; fab.setAttribute('aria-expanded', 'false'); fab.focus(); } });
-    document.body.appendChild(fab); document.body.appendChild(panel);
-  }
-  applyA11y();
-  a11yPanel();
 
   // ---- the front door
   var QUICK = [
