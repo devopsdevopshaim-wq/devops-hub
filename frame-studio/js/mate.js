@@ -106,6 +106,7 @@
     /* AI */
     '<section class="mt-view" data-view="ai" hidden><div class="mt-ai">' +
       '<p class="mt-hint" id="mt-ai-target"></p>' +
+      '<div class="mt-card mt-exs"><h3>דוגמאות: כך זה יוצא <small>לוחצים על דוגמה, והעיצוב נעשה על התמונות המסומנות · האנשים בדוגמאות נוצרו ב־AI</small></h3><div class="mt-exrow" id="mt-exrow" tabindex="0"></div></div>' +
       '<div class="mt-card mt-aibac"><h3>◧ לפני | אחרי <small>התמונות שה־AI עובד עליהן: המקור מימין, התוצאה משמאל · לחיצה מגדילה</small></h3><div class="mt-aiba" id="mt-aiba"></div><p class="mt-hint" id="mt-aiba-more"></p></div>' +
       '<div class="mt-card mt-guard"><h3>🛡️ סינון AI <small>כל עריכה נבדקת מול המקור על המחשב (בלי אינטרנט): אותן פנים, אותה תמונה. עריכה שלא עוברת לא נשמרת על התמונה</small></h3>' +
         '<div class="mt-chips"><label class="mt-chk-l"><input type="checkbox" id="mt-keep-ppl"> 🧍 אף אחד לא נעלם: כשה־AI לא שומר על כל המצטלמים, נבנה מקום חדש והאנשים האמיתיים מונחים בו (מומלץ לאירוע)</label></div>' +
@@ -1129,14 +1130,15 @@
   $('#mt-aiba', root).addEventListener('click', function (e) { var t = e.target.closest('.mt-tile'), p = t && byId(t.dataset.id); if (p) big(p); });
   FS.on('doc', function () { if (on() && view === 'ai') $$('#mt-aiba .mt-tile', root).forEach(function (el) { enqueue(el); }); });
   /* every category of the AI view closes; a click on its heading opens it (fold.js) */
-  setTimeout(function () { if (FS.foldify) FS.foldify($('.mt-ai', root), 'mate-ai', '.mt-aibac'); }, 0);
+  setTimeout(function () { if (FS.foldify) FS.foldify($('.mt-ai', root), 'mate-ai', '.mt-aibac, .mt-exs'); }, 0);
   function buildAI() {
     setTimeout(function () { if (FS.foldCount) FS.foldCount($('.mt-ai', root)); }, 50);
     aiTarget(); aiBA();
     $('#mt-ai-local', root).innerHTML = LOCAL.concat(FS.LOCAL_PLUS || []).map(function (x) { return '<button data-la="' + x[0] + '">' + x[1] + '</button>'; }).join('');
     function cards(list, sel, kind) { $(sel, root).innerHTML = list.map(function (v, i) { return '<button data-ai="' + kind + ':' + i + '"><i>' + (kind === 'st' || kind === 'wo' ? v[2] : v[1]) + '</i><span>' + esc(kind === 'st' || kind === 'wo' ? v[1] : v[0]) + '</span></button>'; }).join(''); }
+    $('#mt-exrow', root).innerHTML = (FS.AI_FIGURES || []).map(function (v, i) { var p = FS.lookPic(v); return FS.hasLookPic(v) ? '<button type="button" class="vv-ex" data-ai="fg:' + i + '">' + p + '<span>' + esc(v[0]) + '</span></button>' : ''; }).join('');
     cards(FS.AI_KIDS || [], '#mt-ai-kids', 'ki'); cards(FS.AI_FANTASY || [], '#mt-ai-fantasy', 'fa'); offlineCard();
-    (FS.AI_FIGURE_CATS || []).forEach(function (c) { $('#mt-ai-f-' + c[0], root).innerHTML = FS.AI_FIGURES.map(function (v, i) { return v[3] === c[0] ? '<button data-ai="fg:' + i + '"><i>' + v[1] + '</i><span>' + esc(v[0]) + '</span></button>' : ''; }).join(''); });
+    (FS.AI_FIGURE_CATS || []).forEach(function (c) { $('#mt-ai-f-' + c[0], root).innerHTML = FS.AI_FIGURES.map(function (v, i) { return v[3] === c[0] ? '<button data-ai="fg:' + i + '" class="vv-ex">' + FS.lookPic(v) + '<span>' + esc(v[0]) + '</span></button>' : ''; }).join(''); });
     cards(FS.AI_2027 || [], '#mt-ai-2027', 'n7'); cards(FS.AI_PREMIUM || [], '#mt-ai-premium', 'pr'); cards(FS.AI_GAMES || [], '#mt-ai-games', 'gm');
     cards(FS.AI_HEROES || [], '#mt-ai-heroes', 'he'); cards(FS.AI_REAL || [], '#mt-ai-real', 're'); cards(FS.AI_EDITS || [], '#mt-ai-edits', 'ed'); cards(FS.AI_VIRAL || [], '#mt-ai-viral', 'vi'); cards(FS.AI_STYLES || [], '#mt-ai-styles', 'st'); cards(FS.AI_WOW || [], '#mt-ai-wow', 'wo');
     $('#mt-dai', root).innerHTML = localChips();

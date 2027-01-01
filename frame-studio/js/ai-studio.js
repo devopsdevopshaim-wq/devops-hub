@@ -672,7 +672,10 @@
   /* 🆕 2027: every new design in one place at the top, and only there: the countries, the new heroes, the new looks */
   /* the people looks of the big editor (designer/js/figure-looks.js), here too, a group each (the owner, v297) */
   var FL = window.FIGURE_LOOKS || { list: [], cats: [] }, FI = { wear: '👗', event: '🎉', job: '🧑‍🍳', world: '🌌', era: '⏳', trip: '🌍', feast: '🎊', draw: '🎨' };
-  FS.AI_FIGURES = FL.list.map(function (l) { return [l.name, l.i, FS.lookWords(l.w, l.d), l.cat]; });
+  FS.AI_FIGURES = FL.list.map(function (l) { return [l.name, l.i, FS.lookWords(l.w, l.d), l.cat, l.id, l.c]; });
+  /* v306: an example picture on the look's button (figure-looks.js pics); without one, its sign on its two colours */
+  FS.hasLookPic = function (v) { return FL.pics.indexOf(v[4]) >= 0; };
+  FS.lookPic = function (v) { return FL.pics.indexOf(v[4]) >= 0 ? '<img alt="" loading="lazy" src="designer/people/looks/' + v[4] + '.webp">' : '<i class="vv-c" style="background:linear-gradient(150deg,' + v[5][0] + ',' + v[5][1] + ')">' + v[1] + '</i>'; };
   FS.AI_FIGURE_CATS = FL.cats.map(function (c) { return [c[0], FI[c[0]] + ' על הדמויות: ' + c[1]]; });
   FS.AI_2027 = COUNTRIES.concat(GAMES_2027).map(pro(PREM_KEEP)).concat(HEROES_NEW.concat(HEROES_FILM).map(hero), LOOKS_NEW.map(pro(PREM_KEEP)));
 
@@ -719,7 +722,7 @@
   });
   FS.AI_FIGURES.forEach(function (v) {
     var b = document.createElement('button'); b.className = 'ai-style hot'; b.title = v[0];
-    b.innerHTML = '<i>' + v[1] + '</i><span>' + FS.esc(v[0]) + '</span>';
+    b.classList.add('vv-ex'); b.innerHTML = FS.lookPic(v) + '<span>' + FS.esc(v[0]) + '</span>';
     b.addEventListener('click', function () { FS.runAI(v[2], v[0]); }); $('#ax-f-' + v[3]).appendChild(b);
   });
   (FS.AI_2027 || []).forEach(function (v) {

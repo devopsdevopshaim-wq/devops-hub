@@ -158,6 +158,6 @@
   out.forEach(function (l) { l.i = ICON[+l.id.slice(1) - 1]; });   /* the sign on the card in the studio's AI tab */
   /* looks with a picture on their card (people/looks/<id>.webp, AI-made people); the others show their two colours.
      A new picture is added here, and is then kept offline too (sw.js lists the same files) */
-  var PICS = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f13', 'f14', 'f15', 'f16', 'f17', 'f18'];
+  var PICS = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f13', 'f14', 'f15', 'f16', 'f17', 'f18', 'f7', 'f48', 'f65', 'f79', 'f95', 'f107'];
   window.FIGURE_LOOKS = { pics: PICS, list: out, cats: [['wear', 'אופנה'], ['event', 'אירוע'], ['job', 'מקצועות'], ['world', 'עולמות'], ['era', 'תקופות'], ['trip', 'מסביב לעולם'], ['feast', 'חגים ועונות'], ['draw', 'איור']] };
 })();

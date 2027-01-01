@@ -77,6 +77,8 @@ js/eye-sort.js	👁️ מכין את בדיקת העיניים…
 js/frame-link.js	" maxlength="40" aria-label="שם המסגרת">
 js/home.js	התמונות קמות לחיים: סרטון של עד דקה וחצי עם מוזיקה וכיתוב
 js/invite.js	","names":"the celebrants as printed, e.g. נועה & דניאל","title":"a short heading for a photo magnet, Hebrew","date":"YYYY-MM-DD or empty","time":"HH:MM or empty","venue":"place name or empty",
+js/mate.js	דוגמאות: כך זה יוצא
+js/mate.js	לוחצים על דוגמה, והעיצוב נעשה על התמונות המסומנות · האנשים בדוגמאות נוצרו ב־AI
 js/mate.js	עם הפנים האמיתיות
 js/mate.js	👁️ מיון: עיניים פקוחות ומבט למצלמה
 js/mate.js	🔎 בדיקת עיניים וחדות
