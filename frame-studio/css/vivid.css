@@ -1,0 +1,131 @@
+/* ==========================================================================
+   v306: the living look. The home screen is a table of pictures (js/home.js, media/home/), every tab has its own jewel colour
+   and goes down when pressed, and every screen takes a breath of its tab's colour. Loaded last, over the white and the night
+   look. js/vivid.js plays the opening and the press. Light mode (html.fs-lite) and "reduce motion" keep the colours and the
+   pictures and drop the movement.
+   ========================================================================== */
+:root { --vv-ease: cubic-bezier(.16, 1, .3, 1); --c-gold: #946512; --c-teal: #0F6E67; --c-rose: #B4234F; --c-violet: #6A3BBB; --c-blue: #1B5DA3; --c-green: #2C7238; --c-clay: #AC4B18; --c-ink: #3B3F4C; }
+
+/* ---------- home ---------- */
+#fs-home { padding: 18px 24px 26px; overflow-x: hidden; }
+#fs-home::before { content: ''; position: fixed; z-index: 0; left: 50%; top: 50%; width: 190vmax; height: 190vmax; margin: -95vmax 0 0 -95vmax; pointer-events: none; opacity: .5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-500 -500 1000 1000' fill='none' stroke='%23C9A04F' stroke-width='1'%3E%3Cg id='a'%3E%3Cpath id='b' d='M46 -19L500 170M19 -46L-170 -500M-46 19L-500 -170M-19 46L170 500'/%3E%3C/g%3E%3Cpath d='M46 19L170 -500M19 46L500 -170M-46 -19L-170 500M-19 -46L-500 170' opacity='.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  animation: vv-iris 260s linear infinite; }
+@keyframes vv-iris { to { transform: rotate(360deg); } }
+.hm-in { position: relative; z-index: 1; width: min(1320px, 100%); }
+.hm-head { margin-bottom: 16px; }
+.hm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(124px, 17.4vh, 210px); gap: 14px; }
+.hm-tile { --tc: var(--c-ink); }
+.hm-tile, html.fs-ivory .hm-tile { min-height: 0; padding: 0; border: 0; border-radius: 16px; overflow: hidden; isolation: isolate; display: block; text-align: start; color: #fff; background: #1b1a1f;
+  box-shadow: 0 16px 30px -16px rgba(40, 26, 6, .6); transition: transform .45s var(--vv-ease), box-shadow .45s var(--vv-ease); }
+.hm-tile[data-mode=magnets], .hm-tile[data-mode=ai] { grid-column: span 2; grid-row: span 2; }
+.hm-tile[data-mode=frames] { grid-column: span 2; }
+html:not([lang=he]) .hm-tile[data-mode=designer] { grid-column: span 2; }
+.hm-tile[data-mode=magnets] { --tc: #20413f; } .hm-tile[data-mode=ai] { --tc: #3a1420; } .hm-tile[data-mode=designer] { --tc: #6d0f24; } .hm-tile[data-mode=clip] { --tc: #2b1420; }
+.hm-tile[data-mode=booth] { --tc: #331227; } .hm-tile[data-mode=strips] { --tc: #0b3336; } .hm-tile[data-mode=qr] { --tc: #0d3320; } .hm-tile[data-mode=frames] { --tc: #571f0b; } .hm-tile[data-mode=settings] { --tc: #14151a; }
+.hm-bg, .hm-bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hm-bg { z-index: -2; transition: transform 1.1s var(--vv-ease); }
+.hm-bg img { object-fit: cover; object-position: 50% 22%; }
+.hm-tile[data-mode=qr] .hm-bg img, .hm-tile[data-mode=settings] .hm-bg img { object-position: 50% 30%; }
+.hm-tile[data-mode=clip] .hm-bg img { object-position: 50% 8%; }
+.hm-tile[data-mode=ai] .hm-bg img { object-position: 50% 12%; }
+.hm-tile::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--tc) 2%, color-mix(in srgb, var(--tc) 88%, transparent) 30%, color-mix(in srgb, var(--tc) 45%, transparent) 44%, transparent 60%); }
+.hm-tile::after { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .3s; background: radial-gradient(260px 260px at var(--mx, 50%) var(--my, 30%), rgba(255, 240, 205, .42), transparent 70%); }
+.hm-tx { position: absolute; inset-inline: 0; bottom: 0; padding: 11px 15px; display: grid; gap: 3px; }
+.hm-tile b { display: flex; align-items: center; gap: 9px; font-size: 19px; line-height: 1.2; }
+.hm-tile small, html.fs-ivory .hm-tile small { max-width: none; color: #F6EFE3; font-size: 13.5px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-svg { width: 1.25em; height: 1.25em; flex: none; }
+.hm-tile[data-mode=magnets] b, .hm-tile[data-mode=ai] b { font-size: 29px; } .hm-tile[data-mode=magnets] small, .hm-tile[data-mode=ai] small { font-size: 16px; }
+.hm-tile[data-mode=magnets] .hm-tx, .hm-tile[data-mode=ai] .hm-tx { padding: 20px 22px; }
+.hm-tile kbd { top: 10px; inset-inline: auto 10px; color: #fff; border: 0; background: rgba(15, 12, 10, .55); font: 700 12px var(--f-body, 'Assistant', sans-serif); padding: 2px 8px; }
+#hm-fl-n { position: absolute; top: 10px; inset-inline-end: 10px; }
+.hm-tile:hover, .hm-tile:focus-visible, html.fs-ivory .hm-tile:hover { transform: translateY(-4px); background: #1b1a1f; box-shadow: 0 28px 44px -20px rgba(40, 26, 6, .75); }
+.hm-tile:hover .hm-bg { transform: scale(1.055); } .hm-tile:hover::after { opacity: 1; }
+.hm-tile:focus-visible { outline: 3px solid var(--c-gold); outline-offset: 3px; }
+.hm-tile:active, html.fs-ivory .hm-tile:active { transform: translateY(2px) scale(.975); box-shadow: 0 5px 10px -6px rgba(40, 26, 6, .8); transition-duration: .09s; }
+/* the couple changes clothes: the source, then three looks, one wiping over the other, back to the source */
+.hm-tile[data-mode=ai] .hm-bg img + img { clip-path: inset(0 0 0 100%); }
+.hm-tile[data-mode=ai] .hm-bg img:nth-child(2) { clip-path: none; animation: vv-w1 20s var(--vv-ease) infinite; }
+.hm-tile[data-mode=ai] .hm-bg img:nth-child(3) { animation: vv-w2 20s var(--vv-ease) infinite; }
+.hm-tile[data-mode=ai] .hm-bg img:nth-child(4) { animation: vv-w3 20s var(--vv-ease) infinite; }
+.hm-tile[data-mode=ai] .hm-bg img:nth-child(5) { animation: vv-w4 20s var(--vv-ease) infinite; }
+@keyframes vv-w1 { 0%, 10% { clip-path: inset(0 0 0 100%); } 17%, 100% { clip-path: inset(0); } }
+@keyframes vv-w2 { 0%, 33% { clip-path: inset(0 0 0 100%); } 40%, 100% { clip-path: inset(0); } }
+@keyframes vv-w3 { 0%, 58% { clip-path: inset(0 0 0 100%); } 65%, 100% { clip-path: inset(0); } }
+@keyframes vv-w4 { 0%, 84% { clip-path: inset(0 0 0 100%); } 91%, 100% { clip-path: inset(0); } }
+/* the opening: the pictures are laid on the table one after the other */
+#fs-home.vv-play .hm-tile { animation: vv-deal .7s var(--vv-ease) backwards; animation-delay: calc(var(--i) * 50ms); }
+@keyframes vv-deal { from { opacity: 0; transform: translateY(46px) rotate(var(--r, 3deg)) scale(.92); } }
+@media (max-width: 1000px) { .hm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 138px; gap: 10px; } .hm-tile[data-mode=ai], .hm-tile[data-mode=magnets] { grid-row: span 1; grid-auto-rows: 180px; } .hm-tile[data-mode=qr] { grid-column: 1; } }
+@media (max-width: 760px) { #fs-home { padding: 14px 12px 24px; place-items: start center; } .hm-grid { grid-auto-rows: 128px; } .hm-tile[data-mode=ai], .hm-tile[data-mode=magnets] { grid-row: span 2; } .hm-tile[data-mode=magnets] b, .hm-tile[data-mode=ai] b { font-size: 24px; }
+  .hm-tile:not([data-mode=ai]):not([data-mode=magnets]):not([data-mode=frames]) small { display: none; } .hm-tile b { font-size: 16.5px; } .hm-tx { padding: 11px 12px; } .hm-tile small { font-size: 13px; } }
+
+/* ---------- the tabs: a colour each, a key that goes down ---------- */
+[data-v=main], [data-tab=photos], [data-go=home], [data-go=magnets], [data-tab=event] { --t: var(--c-gold); }
+[data-v=edit], [data-tab=adjust], [data-go=strips], [data-tab=collage] { --t: var(--c-teal); }
+[data-v=design], [data-tab=frames], [data-go=designer] { --t: var(--c-rose); }
+[data-v=ai], [data-tab=styles], [data-tab=ai], [data-go=ai] { --t: var(--c-violet); }
+[data-v=print], [data-tab=output], [data-go=booth], [data-tab=filters] { --t: var(--c-blue); }
+[data-v=hub], [data-tab=live], [data-go=qr], [data-tab=curate] { --t: var(--c-green); }
+[data-v=customers], [data-tab=customers], [data-go=frames], [data-go=clip] { --t: var(--c-clay); }
+[data-go=settings] { --t: var(--c-ink); }
+html:root:root body #mt .mt-tabs { gap: 5px; background: none; box-shadow: none; padding: 4px 0; }
+html:root:root body #mt .mt-tabs button, html:root:root body #fs-modebar button, html:root:root body .tools button[role=tab] {
+  --t0: var(--t, var(--c-gold)); position: relative; overflow: hidden; border: 1px solid color-mix(in srgb, var(--t0) 26%, transparent) !important; color: color-mix(in srgb, var(--t0) 80%, #120c04) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--t0) 5%, #fff), color-mix(in srgb, var(--t0) 17%, #fff)) !important; box-shadow: none !important; font-weight: 700;
+  transition: transform .3s var(--vv-ease), background .25s, color .2s, box-shadow .3s var(--vv-ease); }
+html:root:root body #mt .mt-tabs button:hover, html:root:root body #fs-modebar button:hover, html:root:root body .tools button[role=tab]:hover { transform: translateY(-2px); background: linear-gradient(180deg, color-mix(in srgb, var(--t0) 10%, #fff), color-mix(in srgb, var(--t0) 30%, #fff)) !important; }
+html:root:root body #mt .mt-tabs button.on, html:root:root body #fs-modebar button.on, html:root:root body .tools button[role=tab][aria-selected=true] {
+  color: #fff !important; border-color: transparent !important; background: linear-gradient(180deg, color-mix(in srgb, var(--t0) 96%, #fff), var(--t0) 46%, color-mix(in srgb, var(--t0) 86%, #000)) !important;
+  box-shadow: 0 9px 16px -9px var(--t0), inset 0 1px 0 rgba(255, 255, 255, .38) !important; }
+html:root:root body #mt .mt-tabs button:active, html:root:root body #fs-modebar button:active, html:root:root body .tools button[role=tab]:active { transform: translateY(2px) scale(.96); box-shadow: inset 0 3px 7px rgba(20, 10, 0, .3) !important; transition-duration: .07s; }
+html:root:root body #mt .mt-tabs button.on::after, html:root:root body .tools button[role=tab][aria-selected=true]::after { display: none; }
+html:root:root body #mt .mt-tabs button svg, html:root:root body .tools button[role=tab] svg { stroke: currentColor; color: inherit; filter: none; transition: transform .45s var(--vv-ease); }
+html:root:root body #mt .mt-tabs button:hover svg, html:root:root body .tools button[role=tab]:hover svg, #fs-modebar button:hover svg { transform: scale(1.16) rotate(-5deg); }
+#mt .mt-tabs button:focus-visible, #fs-modebar button:focus-visible, .tools button[role=tab]:focus-visible { outline: 3px solid var(--t); outline-offset: 2px; }
+#fs-modebar button { display: inline-flex; align-items: center; gap: 7px; }
+html.fs-ivory #mt .mb-pop button { display: flex; align-items: center; gap: 9px; } .mb-pop .hm-svg { color: var(--t); } #mt .mb-pill i { display: inline-flex; }
+/* the night look: the same colours, deep */
+html:root:root:not(.fs-ivory) body #mt .mt-tabs button:not(.on), html:root:root:not(.fs-ivory) body #fs-modebar button:not(.on), html:root:root:not(.fs-ivory) body .tools button[role=tab]:not([aria-selected=true]) { background: linear-gradient(180deg, color-mix(in srgb, var(--t0) 30%, #1c1c20), color-mix(in srgb, var(--t0) 20%, #151518)) !important; color: color-mix(in srgb, var(--t0) 32%, #fff) !important; border-color: color-mix(in srgb, var(--t0) 55%, transparent) !important; }
+html:root:root:not(.fs-ivory) body #mt .mt-tabs button:not(.on):hover, html:root:root:not(.fs-ivory) body #fs-modebar button:not(.on):hover, html:root:root:not(.fs-ivory) body .tools button[role=tab]:not([aria-selected=true]):hover { background: color-mix(in srgb, var(--t0) 48%, #1c1c20) !important; }
+/* the light that runs out from the finger */
+.vv-rip { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: rgba(255, 255, 255, .75); pointer-events: none; animation: vv-rip .6s var(--vv-ease) forwards; }
+@keyframes vv-rip { from { transform: scale(0); opacity: .8; } to { transform: scale(26); opacity: 0; } }
+
+/* ---------- every screen in its tab's colour ---------- */
+#mt { --vt: var(--c-gold); }
+#mt:has(.mt-view[data-view=edit]:not([hidden])) { --vt: var(--c-teal); } #mt:has(.mt-view[data-view=design]:not([hidden])) { --vt: var(--c-rose); } #mt:has(.mt-view[data-view=ai]:not([hidden])) { --vt: var(--c-violet); }
+html.fs-ivory #mt { background: radial-gradient(1200px 620px at 92% -6%, color-mix(in srgb, var(--vt) 20%, transparent), transparent 66%), radial-gradient(1000px 680px at -6% 106%, color-mix(in srgb, var(--vt) 15%, transparent), transparent 64%), #FBF9F5; }
+html:not(.fs-ivory) #mt { background-image: radial-gradient(1200px 620px at 92% -6%, color-mix(in srgb, var(--vt) 34%, transparent), transparent 66%); }
+#mt .mt-view:not([hidden]) { animation: vv-view .38s var(--vv-ease); }
+@keyframes vv-view { from { opacity: 0; } }
+#mt .mt-view:not([hidden]) > * { animation: vv-rise .5s var(--vv-ease) backwards; }
+#mt .mt-view:not([hidden]) > :nth-child(2) { animation-delay: 50ms; } #mt .mt-view:not([hidden]) > :nth-child(n + 3) { animation-delay: 100ms; }
+@keyframes vv-rise { from { translate: 0 16px; } }
+
+/* ---------- examples on the AI looks ---------- */
+button.vv-ex, .ai-style.vv-ex { position: relative; overflow: hidden; display: flex !important; flex-direction: column; align-items: stretch; gap: 0; padding: 0 !important; text-align: center; transition: transform .4s var(--vv-ease), box-shadow .4s var(--vv-ease); }
+.vv-ex img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .8s var(--vv-ease); }
+#mt .vv-ex i.vv-c, .ai-style.vv-ex i.vv-c { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5; font-style: normal; font-size: 38px; filter: none; }
+.vv-ex span { padding: 7px 6px 8px; line-height: 1.25; }
+.vv-ex:hover { transform: translateY(-3px); } .vv-ex:hover img { transform: scale(1.06); } .vv-ex:active { transform: translateY(1px) scale(.97); }
+
+#mt .mt-ai > * { min-width: 0; } #mt .mt-ai { grid-auto-rows: max-content; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { #mt .mt-ai { grid-template-columns: minmax(0, 1fr) clamp(380px, 30vw, 560px); } }
+.mt-exrow { display: flex; gap: 12px; overflow-x: auto; padding: 6px 2px 12px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--c-violet) transparent; }
+#mt .mt-exrow button { flex: 0 0 150px; scroll-snap-align: start; border: 0; border-radius: 14px; background: #fff; color: #2A2140; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 20px -14px rgba(60, 30, 110, .7); }
+#mt .mt-exrow button:hover { box-shadow: 0 18px 28px -16px rgba(60, 30, 110, .85); } .mt-exrow button:focus-visible { outline: 3px solid var(--c-violet); outline-offset: 2px; }
+html:not(.fs-ivory) #mt .mt-exrow button { background: #2A2633; color: #F3EEFB; }
+@media (max-width: 760px) { #mt .mt-exrow button { flex-basis: 124px; } }
+
+@media (prefers-reduced-motion: reduce) { #fs-home::before, #fs-home.vv-play .hm-tile, .hm-tile[data-mode=ai] .hm-bg img, #mt .mt-view, #mt .mt-view > *, .vv-rip { animation: none !important; } .hm-tile, .hm-bg, .vv-ex, .vv-ex img { transition: none; } }
+html.fs-lite #fs-home::before { opacity: .35; }
+
+/* v310: only some of the modes are shown: equal tiles, and the settings tile closes the last row */
+.hm-grid.hm-some { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: clamp(150px, 24vh, 260px); }
+.hm-grid.hm-few { grid-auto-rows: clamp(170px, 30vh, 340px); }
+html .hm-grid.hm-some .hm-tile[data-mode] { grid-column: auto; grid-row: auto; }
+html .hm-grid.hm-some .hm-tile[data-mode=settings] { grid-column: span var(--rest); }
+@media (max-width: 1000px) { .hm-grid.hm-some { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 170px; } html .hm-grid.hm-some .hm-tile[data-mode=settings] { grid-column: span var(--rest2); } }
+@media (max-width: 760px) { .hm-grid.hm-few { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 24vh; } html .hm-grid.hm-few .hm-tile[data-mode=settings] { grid-column: auto; } html .hm-grid.hm-few .hm-tile[data-mode] small { display: block; } }
+html .hm-grid.hm-few .hm-tile[data-mode=settings] { max-height: 150px; }

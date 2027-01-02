@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-i18n-fixed="he">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#121016" />
+<title>📸 עמדת צילום</title>
+<!-- 📱 The booth tablet (v288). Served by the studio's computer over the hall's Wi-Fi (desktop/booth-lan.js), never from the web:
+     open it from the QR code in the booth's settings. The tablet is only a screen: the photo, the design and the print happen on
+     the computer (js/booth-tab.js). Self-contained (no files from elsewhere), so it loads with no internet. -->
+<style>
+:root { --gold: #E6C990; --gold2: #D6B77E; --bg: #121016; --card: #1d1a24; --ink: #f4f1ea; --dim: #b9b2c7; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: radial-gradient(1200px 700px at 50% -10%, #2a2233, var(--bg)); color: var(--ink); font: 18px/1.4 system-ui, -apple-system, "Segoe UI", Heebo, Arial, sans-serif; overflow: hidden; user-select: none; }
+main { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; }
+header b { font-size: 20px; letter-spacing: .3px; } header b span { color: var(--gold); }
+.st { display: none; padding: 0 18px 18px; min-height: 0; } .st.on { display: grid; }
+h1 { margin: 6px 0 14px; font-size: clamp(26px, 4.2vw, 44px); text-align: center; }
+.big { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 76px; padding: 16px 30px; border-radius: 20px; border: 1px solid rgba(255,255,255,.18); background: #24212c; color: inherit; font-family: inherit; font-weight: 700; font-size: 24px; cursor: pointer; }
+.big.gold { background: linear-gradient(180deg, var(--gold), var(--gold2)); color: #17130E; border-color: transparent; box-shadow: 0 10px 30px rgba(214,183,126,.25); }
+.big:disabled { opacity: .4; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.row .big { flex: 1 1 220px; }
+.tiny { background: none; border: 0; color: var(--dim); font: inherit; font-size: 15px; cursor: pointer; padding: 8px; }
+/* camera */
+#s-cam { grid-template-rows: auto 1fr auto; gap: 14px; }
+.cam { position: relative; min-height: 0; border-radius: 24px; overflow: hidden; background: #000; display: grid; place-items: center; }
+.cam video { width: 100%; height: 100%; object-fit: cover; } .cam video.mir { transform: scaleX(-1); }
+.cam .hint { padding: 30px; text-align: center; color: var(--dim); font-size: 22px; }
+.cam .hint b { display: block; font-size: 90px; margin-bottom: 8px; }
+.count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 220px; font-weight: 800; color: #fff; text-shadow: 0 6px 40px rgba(0,0,0,.6); pointer-events: none; }
+.flash { animation: fl .4s ease-out; } @keyframes fl { from { box-shadow: inset 0 0 0 2000px rgba(255,255,255,.9); } to { box-shadow: inset 0 0 0 2000px rgba(255,255,255,0); } }
+/* design */
+#s-pick { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
+.pv { position: relative; min-height: 0; overflow: hidden; display: grid; place-items: center; background: #0c0b0f; border-radius: 24px; padding: 12px; }
+.pv img { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; }   /* out of the flow: a tall photo never grows over the designs */
+.side { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-height: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; overflow: auto; align-content: start; padding: 2px; }
+.ds { display: grid; justify-items: center; gap: 6px; padding: 14px 8px; min-height: 118px; border-radius: 18px; border: 1px solid rgba(255,255,255,.14); background: var(--card); color: inherit; font-family: inherit; font-weight: 600; font-size: 17px; cursor: pointer; text-align: center; }
+.ds i { font-style: normal; font-size: 40px; line-height: 1; } .ds.on { border-color: var(--gold); background: #33291c; box-shadow: 0 0 0 3px rgba(230,201,144,.35) inset; }
+.wait { position: absolute; inset: 0; display: none; place-items: center; align-content: center; gap: 12px; background: rgba(10,8,14,.72); border-radius: 24px; text-align: center; font-size: 26px; font-weight: 700; }
+.wait.on { display: grid; } .wait small { font-size: 18px; color: var(--dim); font-weight: 500; }
+.spin { width: 74px; height: 74px; border-radius: 50%; border: 6px solid rgba(230,201,144,.25); border-top-color: var(--gold); animation: sp 1s linear infinite; } @keyframes sp { to { transform: rotate(360deg); } }
+.copies { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 20px; }
+.copies button { width: 60px; height: 60px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: #24212c; color: inherit; font-family: inherit; font-weight: 700; font-size: 30px; cursor: pointer; }
+.copies b { min-width: 40px; text-align: center; font-size: 30px; }
+.msg { min-height: 26px; text-align: center; color: var(--gold); font-size: 17px; }
+/* done */
+#s-done { place-items: center; align-content: center; text-align: center; gap: 10px; } #s-done .em { font-size: 120px; } #s-done p { color: var(--dim); font-size: 22px; margin: 0; }
+.off { position: fixed; inset: 0; display: none; place-items: center; align-content: center; gap: 14px; background: rgba(10,8,14,.92); text-align: center; padding: 30px; z-index: 9; }
+.off.on { display: grid; } .off b { font-size: 70px; }
+@media (max-width: 820px), (orientation: portrait) { #s-pick { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } .pv { min-height: 34vh; } .side { grid-template-rows: auto minmax(120px, 34vh) auto; } }
+[dir=ltr] .copies { direction: ltr; }
+</style>
+</head>
+<body>
+<main>
+  <header><b>📸 <span data-t="title">עמדת צילום</span></b><button class="tiny" id="fs" data-t="full">⛶ מסך מלא</button></header>
+
+  <section class="st on" id="s-cam">
+    <h1 data-t="smile">מצטלמים! 😊</h1>
+    <div class="cam" id="cam"><video id="v" playsinline muted autoplay></video><div class="hint" id="hint" hidden><b>📸</b><span data-t="tapcam">לוחצים על "צילום" ומצטלמים</span></div><div class="count" id="count" hidden></div></div>
+    <div class="row"><button class="big gold" id="shot" data-t="shoot">📸 צילום</button></div>
+    <input type="file" id="file" accept="image/*" capture="user" hidden />
+  </section>
+
+  <section class="st" id="s-pick">
+    <div class="pv"><img id="pv" alt="" /><div class="wait" id="wait"><div class="spin"></div><span id="waitt" data-t="designing">מעצבים…</span><small id="waits"></small></div></div>
+    <div class="side">
+      <h1 id="pickh" data-t="pick">בוחרים עיצוב</h1>
+      <div class="grid" id="grid"></div>
+      <div>
+        <div class="msg" id="msg"></div>
+        <div class="copies" id="cp"><span data-t="copies">עותקים</span><button id="minus">−</button><b id="n">1</b><button id="plus">+</button></div>
+        <div class="row" style="margin-top:12px"><button class="big" id="again" data-t="again">↺ צילום חוזר</button><button class="big gold" id="ok" data-t="print">✔ מאשרים ומדפיסים</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="st" id="s-done"><div class="em">🎉</div><h1 data-t="done">ההדפסה בדרך!</h1><p id="donep"></p><p data-t="next">עוד רגע חוזרים לצילום הבא</p></section>
+</main>
+<div class="off" id="off"><b>📶</b><h1 data-t="nolink">אין חיבור למחשב</h1><p data-t="nolink2">בודקים שהטאבלט והמחשב על אותה רשת Wi-Fi ושהתוכנה פתוחה.</p><button class="big gold" id="retry" data-t="retry">↻ לנסות שוב</button></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = new URLSearchParams(location.search).get('k') || '';
+  var $ = function (id) { return document.getElementById(id); };
+  var T = {
+    he: { title: 'עמדת צילום', full: '⛶ מסך מלא', smile: 'מצטלמים! 😊', tapcam: 'לוחצים על "צילום" ומצטלמים', shoot: '📸 צילום', designing: 'מעצבים…', pick: 'בוחרים עיצוב', copies: 'עותקים', again: '↺ צילום חוזר', print: '✔ מאשרים ומדפיסים', done: 'ההדפסה בדרך!', next: 'עוד רגע חוזרים לצילום הבא', nolink: 'אין חיבור למחשב', nolink2: 'בודקים שהטאבלט והמחשב על אותה רשת Wi-Fi ושהתוכנה פתוחה.', retry: '↻ לנסות שוב',
+      none: 'בלי עיצוב', sec: 'שניות', ready: 'אוהבים? מאשרים ומדפיסים, או בוחרים עיצוב אחר', choose: 'בוחרים עיצוב, ואז מאשרים להדפסה', people: 'העיצוב לא שמר על כל האנשים. בוחרים עיצוב אחר 🙂', failed: 'העיצוב לא הצליח. בוחרים עיצוב אחר.', offline: 'אין עכשיו AI. אפשר להדפיס בלי עיצוב.', uploading: 'שולחים את התמונה…', printing: 'שולחים להדפסה…', one: 'תמונה', many: 'תמונות', printed: 'התמונה הזו כבר הודפסה', key: 'סורקים שוב את הקוד מהמחשב', printer: 'ההדפסה לא יצאה. קוראים לצלם ומנסים שוב.', wait: 'המדפסת צריכה עזרה. קוראים לצלם 🙂', gone: 'התמונה כבר לא כאן. מצטלמים שוב.' },
+    en: { title: 'Photo booth', full: '⛶ Full screen', smile: 'Smile! 😊', tapcam: 'Tap "Take photo" and smile', shoot: '📸 Take photo', designing: 'Designing…', pick: 'Pick a design', copies: 'Copies', again: '↺ Retake', print: '✔ Approve and print', done: 'Printing now!', next: 'Back to the camera in a moment', nolink: 'No link to the computer', nolink2: 'Check that the tablet and the computer are on the same Wi-Fi and the program is open.', retry: '↻ Try again',
+      none: 'No design', sec: 'seconds', ready: 'Like it? Approve and print, or pick another design', choose: 'Pick a design, then approve to print', people: 'This design did not keep everyone. Pick another one 🙂', failed: 'The design did not work. Pick another one.', offline: 'No AI right now. You can print without a design.', uploading: 'Sending the photo…', printing: 'Sending to print…', one: 'photo', many: 'photos', printed: 'This photo was already printed', key: 'Scan the code on the computer again', printer: 'It did not print. Call the photographer and try again.', wait: 'The printer needs help. Call the photographer 🙂', gone: 'This photo is gone. Take a new one.' }
+  };
+  var lang = 'he', cfg = null, sid = '', cur = null, n = 1, busy = false, idle = null, stream = null;
+  function t(k) { return (T[lang] || T.he)[k] || T.he[k] || k; }
+  function words() {
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'he' || lang === 'ar' ? 'rtl' : 'ltr';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = t(e.dataset.t); });
+  }
+  function api(op, data) {
+    return fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-booth-key': KEY }, body: JSON.stringify({ op: op, data: data || {} }) })
+      .then(function (r) { if (r.status === 403) throw Object.assign(new Error('key'), { key: true }); return r.json(); })
+      .then(function (j) { $('off').classList.remove('on'); return j; }, function (e) { offline(e); throw e; });
+  }
+  function offline(e) { $('off').classList.add('on'); $('off').querySelector('p').textContent = t(e && e.key ? 'key' : 'nolink2'); }
+  function step(s) { ['cam', 'pick', 'done'].forEach(function (x) { $('s-' + x).classList.toggle('on', x === s); }); poke(); if (s === 'cam') camOn(); else camOff(); }
+  /* nobody touched the tablet for 2 minutes: back to the camera (a photo never approved is let go) */
+  function poke() { clearTimeout(idle); idle = setTimeout(function () { if (!$('s-cam').classList.contains('on') && !busy) restart(); }, 120000); }
+  document.addEventListener('pointerdown', poke, true);
+  function restart() { if (sid) api('retake', { sid: sid }).catch(function () {}); sid = ''; cur = null; n = 1; msg(''); step('cam'); }
+
+  /* the camera: live with a 3-2-1 where the browser allows it (a secure page), else the tablet's own camera app */
+  var live = !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  function camOn() {
+    if (!live) { $('hint').hidden = false; $('v').hidden = true; return; }
+    if (stream) return;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false }).then(function (s) {
+      stream = s; var v = $('v'); v.srcObject = s; v.classList.add('mir'); v.hidden = false; $('hint').hidden = true; v.play().catch(function () {});
+    }, function () { live = false; camOn(); });
+  }
+  function camOff() { if (stream) { stream.getTracks().forEach(function (x) { x.stop(); }); stream = null; } }
+  $('shot').addEventListener('click', function () {
+    if (busy) return;
+    if (!live || !stream) { $('file').click(); return; }
+    var v = $('v'), c = $('count'), k = 3; c.hidden = false; c.textContent = k;
+    var iv = setInterval(function () {
+      k--; if (k > 0) { c.textContent = k; return; }
+      clearInterval(iv); c.textContent = '😊';
+      var cv = document.createElement('canvas'); cv.width = v.videoWidth; cv.height = v.videoHeight; cv.getContext('2d').drawImage(v, 0, 0);
+      $('cam').classList.add('flash'); setTimeout(function () { $('cam').classList.remove('flash'); c.hidden = true; }, 400);
+      send(cv);
+    }, 900);
+  });
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); URL.revokeObjectURL(im.src); send(c); };
+    im.src = URL.createObjectURL(f);
+  });
+  /* the photo to the computer, at most 2000 px (enough for a print, quick over Wi-Fi) */
+  function send(src) {
+    var k = Math.min(1, 2000 / Math.max(src.width, src.height)), c = document.createElement('canvas');
+    c.width = Math.round(src.width * k); c.height = Math.round(src.height * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    busy = true; msg(''); step('pick'); $('pv').src = c.toDataURL('image/jpeg', 0.8); wait(t('uploading'));
+    api('photo', { b64: c.toDataURL('image/jpeg', 0.9).split(',')[1], mime: 'image/jpeg' }).then(function (r) {
+      busy = false; unwait();
+      if (!r.ok) { msg(t('failed')); return; }
+      sid = r.sid; $('pv').src = r.preview; cur = null; n = 1; grid(); copies(); msg(t('choose'));
+    }, function () { busy = false; unwait(); step('cam'); });
+  }
+
+  function grid() {
+    var l = (cfg && cfg.designs) || [];
+    $('grid').innerHTML = '<button class="ds' + (cur === -1 ? ' on' : '') + '" data-i="-1"><i>📷</i>' + t('none') + '</button>' +
+      l.map(function (d) { return '<button class="ds' + (cur === d.i ? ' on' : '') + '" data-i="' + d.i + '"><i>' + d.icon + '</i>' + esc(d.label) + '</button>'; }).join('');
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var tick = null;
+  function wait(txt) { var t0 = Date.now(); $('waitt').textContent = txt; $('waits').textContent = ''; $('wait').classList.add('on'); clearInterval(tick); tick = setInterval(function () { $('waits').textContent = Math.round((Date.now() - t0) / 1000) + ' ' + t('sec'); }, 500); }
+  function unwait() { clearInterval(tick); $('wait').classList.remove('on'); }
+  function msg(s) { $('msg').textContent = s || ''; }
+  $('grid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-i]'); if (!b || busy || !sid) return;
+    var i = Number(b.dataset.i); busy = true; cur = i; grid(); wait(t('designing')); msg('');
+    api('design', { sid: sid, i: i }).then(function (r) {
+      busy = false; unwait(); if (r.preview) $('pv').src = r.preview;
+      if (r.ok) msg(t('ready')); else { cur = -1; grid(); msg(t(r.error === 'people' ? 'people' : r.error === 'offline' ? 'offline' : r.error === 'gone' ? 'gone' : 'failed')); }
+    }, function () { busy = false; unwait(); });
+  });
+  function copies() { var max = (cfg && cfg.copiesMax) || 1; $('cp').style.display = max > 1 ? '' : 'none'; $('n').textContent = n; $('minus').disabled = n <= 1; $('plus').disabled = n >= max; }
+  $('minus').addEventListener('click', function () { n = Math.max(1, n - 1); copies(); });
+  $('plus').addEventListener('click', function () { n = Math.min((cfg && cfg.copiesMax) || 1, n + 1); copies(); });
+  $('again').addEventListener('click', function () { if (!busy) restart(); });
+  $('ok').addEventListener('click', function () {
+    if (busy || !sid) return; busy = true; wait(t('printing'));
+    api('print', { sid: sid, copies: n }).then(function (r) {
+      busy = false; unwait();
+      if (!r.ok) { msg(t(/^(printed|printer|wait|gone)$/.test(r.error) ? r.error : 'printer')); return; }
+      $('donep').textContent = r.copies + ' ' + (r.copies > 1 ? t('many') : t('one'));
+      sid = ''; step('done'); setTimeout(function () { if ($('s-done').classList.contains('on')) restart(); }, 7000);
+    }, function () { busy = false; unwait(); });
+  });
+  $('s-done').addEventListener('click', restart);
+  $('fs').addEventListener('click', function () { var d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(function () {}); else if (document.exitFullscreen) document.exitFullscreen().catch(function () {}); });
+  $('retry').addEventListener('click', load);
+  function load() {
+    api('config').then(function (c) { cfg = c; lang = T[c.lang] ? c.lang : (c.lang === 'he' ? 'he' : 'en'); words(); grid(); copies(); }, function () {});
+  }
+  /* the owner's choices can change during the event: read again every minute while nobody is in the middle of a photo */
+  setInterval(function () { if ($('s-cam').classList.contains('on') && !busy) load(); }, 60000);
+  words(); load(); step('cam');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+js/ai-designs.js	(^|[^\\u05d0-\\u05ea])[ובהל]?
+js/ai-designs.js	אביב
+js/ai-designs.js	אדומ
+js/ai-designs.js	אפור
+js/ai-designs.js	אפרסק
+js/ai-designs.js	ארנב
+js/ai-designs.js	בז
+js/ai-designs.js	בלונ
+js/ai-designs.js	גן
+js/ai-designs.js	ג׳ונגל
+js/ai-designs.js	הוד
+js/ai-designs.js	ורדים
+js/ai-designs.js	זיתים
+js/ai-designs.js	חד קרן
+js/ai-designs.js	חד־קרן
+js/ai-designs.js	חנוכה
+js/ai-designs.js	טכנולוג
+js/ai-designs.js	יוקר
+js/ai-designs.js	ירושלי
+js/ai-designs.js	ירח
+js/ai-designs.js	כסוף
+js/ai-designs.js	כפרי
+js/ai-designs.js	לבנ
+js/ai-designs.js	לימונ
+js/ai-designs.js	ממתק
+js/ai-designs.js	מנדל
+js/ai-designs.js	מנטה
+js/ai-designs.js	מרוק
+js/ai-designs.js	נורות
+js/ai-designs.js	עננ
+js/ai-designs.js	עץ
+js/ai-designs.js	פמפס
+js/ai-designs.js	פרחונ
+js/ai-designs.js	פרפר
+js/ai-designs.js	רחוב
+js/ai-designs.js	רימונ
+js/ai-designs.js	שיש
+js/ai-designs.js	תימנ
+js/ai-relay.js	Wan2GP תפוס במחשב. נסו שוב כשהוא יסיים.
+js/ai-relay.js	המחשב כבר קיבל 12 תמונות. שלחו את השאר כשהן יסתיימו.
+js/ai-relay.js	המחשב לא הצליח ליצור את הקטע. בדקו בו ש־Wan2GP עולה לבד, ונסו שוב.
+js/ai-relay.js	הקטע יצא כבד מדי לשליחה לטלפון. אפשר ליצור אותו מתוך אופטימוס במחשב.
+js/ai-relay.js	השליחה למחשב לא הצליחה. בדקו את החיבור לאינטרנט ונסו שוב.
+js/ai-relay.js	השרת עוד לא עודכן. נסו שוב בעוד כמה דקות.
+js/ai-relay.js	חלק מהתמונות חיכו יותר משלוש שעות ונמחקו. שלחו אותן שוב.
+js/ai-relay.js	צריך להתחבר שוב לחשבון באופטימוס.
+js/ai-relay.js	תמונות מהטלפון: המחשב מחיה אותן…
+js/ai-relay.js	📱 תמונה מהטלפון: המחשב מחיה אותה…
+js/ai-studio.js	עיצובים, עם הפנים האמיתיות
+js/ai-studio.js	על הדמויות:
+js/ai-studio.js	תמונות · ⏱
+js/ai.js	ה־AI צייר יד או זרוע מיותרת, אז התמונה לא הוחלה. כדאי לנסות שוב.
+js/clip.js	סרטון לאירוע
+js/deals.js	value="חברה">חברה בע״מ
+js/deals.js	value="מורשה">עוסק מורשה
+js/deals.js	value="פטור">עוסק פטור
+js/eye-sort.js	> למיין לבד בכל טעינה של כמה תמונות
+js/eye-sort.js	אין תמונות למיין
+js/eye-sort.js	אנשים לא מביטים למצלמה
+js/eye-sort.js	אנשים עם עיניים עצומות
+js/eye-sort.js	אפשר להחזיר עד שסוגרים את התוכנה.
+js/eye-sort.js	בדיקת העיניים לא נטענה, ולכן שום תמונה לא הוצאה. מנסים שוב.
+js/eye-sort.js	בלי פנים
+js/eye-sort.js	בספק ·
+js/eye-sort.js	בספק, מחכות להחלטה שלך
+js/eye-sort.js	הוצאה ביד
+js/eye-sort.js	הוצאו
+js/eye-sort.js	הוצאו ·
+js/eye-sort.js	התמונות נשארו
+js/eye-sort.js	התמונות שבתוכנה
+js/eye-sort.js	לא בטוח, גם אחרי בדיקה שנייה
+js/eye-sort.js	להוציא
+js/eye-sort.js	להחזיר
+js/eye-sort.js	להחזיר את כולן
+js/eye-sort.js	למיין עכשיו את
+js/eye-sort.js	לראות
+js/eye-sort.js	לראות מה הוצא
+js/eye-sort.js	מבט לא למצלמה
+js/eye-sort.js	נשארו
+js/eye-sort.js	נשארות רק תמונות שבהן כל מי שמקדימה עם עיניים פקוחות ומביט למצלמה. תמונות בלי פנים, כמו טבעות או עוגה, נשארות. הכול נבדק במחשב הזה, והקבצים המקוריים שלך לא נמחקים.
+js/eye-sort.js	תמונות חזרו
+js/eye-sort.js	תמונות,
+js/eye-sort.js	⏹ המיון נעצר. שום תמונה לא הוצאה.
+js/eye-sort.js	👁️ בודק עיניים ומבט ·
+js/eye-sort.js	👁️ מיון לפי עיניים ומבט
+js/eye-sort.js	👁️ מכין את בדיקת העיניים…
+js/frame-link.js	" maxlength="40" aria-label="שם המסגרת">
+js/home.js	התמונות קמות לחיים: סרטון של עד דקה וחצי עם מוזיקה וכיתוב
+js/invite.js	","names":"the celebrants as printed, e.g. נועה & דניאל","title":"a short heading for a photo magnet, Hebrew","date":"YYYY-MM-DD or empty","time":"HH:MM or empty","venue":"place name or empty",
+js/mate.js	דוגמאות: כך זה יוצא
+js/mate.js	לוחצים על דוגמה, והעיצוב נעשה על התמונות המסומנות · האנשים בדוגמאות נוצרו ב־AI
+js/mate.js	עם הפנים האמיתיות
+js/mate.js	👁️ מיון: עיניים פקוחות ומבט למצלמה
+js/mate.js	🔎 בדיקת עיניים וחדות
+js/parts.js	% · אפשר לעבוד בינתיים
+js/parts.js	· בתור להורדה
+js/parts.js	· מותקן
+js/parts.js	· מחכה לאינטרנט
+js/parts.js	⬇️ מוריד את מה שבחרת:
+js/tabs.js	" title="סגירת הלשונית" aria-label="סגירת הלשונית">✕

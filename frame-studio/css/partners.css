@@ -1,0 +1,5 @@
+/* v256 🤝 the partners page: download.css plus the few parts of its own */
+.pt-agree { display: flex !important; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; cursor: pointer; }
+.pt-agree input { width: 20px !important; height: 20px; flex: none; margin-top: 2px; accent-color: #D6B77E; }
+.pt-link input { width: 100%; font-size: 15px; padding: 10px 12px; border-radius: 10px; }
+.pt-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }

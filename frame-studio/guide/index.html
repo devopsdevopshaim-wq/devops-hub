@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="he" data-i18n-fixed="he"><head><meta charset="utf-8" /><title>Optimus · Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>(function () {
+  var L = ["he", "en", "es", "pt", "fr", "de", "ar", "zh", "ru", "it", "tr"], q = (location.search.match(/[?&]lang=([a-z]{2})/) || [])[1], ls = navigator.languages || [navigator.language || ''];
+  var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
+  var saved = null; try { saved = localStorage.getItem('fs-lang'); } catch (e) { /* private mode */ }
+  var pick = L.indexOf(q) >= 0 ? q : L.indexOf(saved) >= 0 ? saved : null;
+  for (var i = 0; !pick && i < ls.length; i++) { var c = String(ls[i]).slice(0, 2).toLowerCase(); if (c !== 'en' && L.indexOf(c) >= 0) pick = c; }
+  if (!pick) pick = /^(he|iw)/i.test(ls.join(',')) || /Jerusalem|Tel_Aviv/.test(tz) ? 'he' : 'en';
+  location.replace(pick + '.html' + location.hash);
+})();</script></head>
+<body><p><a href="he.html">עברית</a> · <a href="en.html">English</a></p></body></html>
