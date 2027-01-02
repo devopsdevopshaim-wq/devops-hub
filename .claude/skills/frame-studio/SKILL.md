@@ -3921,3 +3921,7 @@ A tab of its own in the quick workspace (after "הדפסה"), with three panels:
 - .github/workflows/desktop-test.yml builds the installer on Windows, clicks through it (test/installer.ps1) and keeps screenshots; it runs on pushes to claude/** too.
 - The choice does not make the AI faster (that is the graphics card): it makes the download, the updates and the disk smaller.
 - clip/studio.html keeps an early choice: files picked and the build button pressed before main.js has come are used when it does (`early`); `build()` waits for photos and a song that are still being read (`opening`).
+
+## v314: example pictures for 127 of the 130 looks
+- `designer/people/looks/<id>.webp` (264x330, AI-made people only), ids in `PICS` of figure-looks.js and in sw.js. The first 18 of `PICS` are the short row in the picture editing view (mate.js). Without one: f23, f67, f128 (writing in the picture, too close to a film hero, loose hands); they keep their sign on two colours.
+- How they are made: a new picture on the server starts with flux-1-schnell, which cannot keep a sheet of six. So a good sheet of six AI-made people is *edited* (`restyle`, hd 1536): `fluxModel` klein-9b gives big clean faces, dev follows the words better but small faces come out worse. The model sometimes swaps neighbouring panels: look at every cell before naming it.

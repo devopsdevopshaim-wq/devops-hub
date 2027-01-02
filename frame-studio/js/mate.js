@@ -1136,7 +1136,8 @@
     aiTarget(); aiBA();
     $('#mt-ai-local', root).innerHTML = LOCAL.concat(FS.LOCAL_PLUS || []).map(function (x) { return '<button data-la="' + x[0] + '">' + x[1] + '</button>'; }).join('');
     function cards(list, sel, kind) { $(sel, root).innerHTML = list.map(function (v, i) { return '<button data-ai="' + kind + ':' + i + '"><i>' + (kind === 'st' || kind === 'wo' ? v[2] : v[1]) + '</i><span>' + esc(kind === 'st' || kind === 'wo' ? v[1] : v[0]) + '</span></button>'; }).join(''); }
-    $('#mt-exrow', root).innerHTML = (FS.AI_FIGURES || []).map(function (v, i) { var p = FS.lookPic(v); return FS.hasLookPic(v) ? '<button type="button" class="vv-ex" data-ai="fg:' + i + '">' + p + '<span>' + esc(v[0]) + '</span></button>' : ''; }).join('');
+    // a short row of 18 (the first in figure-looks.js PICS); all the others are in their groups
+    $('#mt-exrow', root).innerHTML = (FS.AI_FIGURES || []).map(function (v, i) { var p = FS.lookPic(v); return FS.hasLookPic(v) && window.FIGURE_LOOKS.pics.indexOf(v[4]) < 18 ? '<button type="button" class="vv-ex" data-ai="fg:' + i + '">' + p + '<span>' + esc(v[0]) + '</span></button>' : ''; }).join('');
     cards(FS.AI_KIDS || [], '#mt-ai-kids', 'ki'); cards(FS.AI_FANTASY || [], '#mt-ai-fantasy', 'fa'); offlineCard();
     (FS.AI_FIGURE_CATS || []).forEach(function (c) { $('#mt-ai-f-' + c[0], root).innerHTML = FS.AI_FIGURES.map(function (v, i) { return v[3] === c[0] ? '<button data-ai="fg:' + i + '" class="vv-ex">' + FS.lookPic(v) + '<span>' + esc(v[0]) + '</span></button>' : ''; }).join(''); });
     cards(FS.AI_2027 || [], '#mt-ai-2027', 'n7'); cards(FS.AI_PREMIUM || [], '#mt-ai-premium', 'pr'); cards(FS.AI_GAMES || [], '#mt-ai-games', 'gm');
